@@ -14,7 +14,8 @@
 
 - **새 게임은 새 폴더에 별도 페이지로 만들어요.** `<id>/index.html`(안에 `<!-- build:start -->`, `<!-- build:end -->` 표시), `<id>/style.css`, `<id>/js/main.js`가 기본이고, 규칙과 접속 코드가 있으면 `<id>/js/sim.js`, `<id>/js/net.js`로 이름 지어요. 그래야 release가 규칙 번호를 알아서 올려요. 첫 화면으로 돌아가는 링크(`../`)도 넣어요.
 - 첫 화면 카드는 `js/hub.js`의 `GAMES`에 한 줄 더하면 생겨요. 아직 만드는 중이면 `ready: false`로 둬요.
-- 같이 쓰는 파일: `js/art.js`(캐릭터 그림), `js/audio.js`, `js/account.js`(로그인과 기록), `js/net.js`의 `Room`, `js/update.js`(새 버전 안내), `js/config.js`, `fonts/`. 여기를 바꾸면 모든 게임에 영향이 있으니, 한 게임에만 필요한 것은 그 게임 폴더에 둬요.
+- 같이 쓰는 파일: `js/art.js`(캐릭터 그림), `js/wardrobe.js`(옷 목록), `js/outfits.js`(옷 그림), `js/audio.js`, `js/account.js`(로그인과 기록), `js/net.js`의 `Room`, `js/update.js`(새 버전 안내), `js/config.js`, `fonts/`. 여기를 바꾸면 모든 게임에 영향이 있으니, 한 게임에만 필요한 것은 그 게임 폴더에 둬요.
+- 옷은 `drawMan(g, { wear: 'lion' })`, `drawCrew(g, { wear: 'navy' })`처럼 옷 이름(k)으로 입혀요. 옷 목록과 볼깨물기 아이템(`sim.js`의 `KINDS`)은 통신에서 번호로 쓰니 순서를 바꾸지 말고 뒤에만 더해요.
 - 루트의 `js/main.js`, `sim.js`, `ai.js`, `render.js`는 볼깨물기 전용이에요. 다른 게임에서 불러 쓰지 않아요.
 - 2명 접속은 `new Room(code, cb, '<id>')`로 게임 id를 넘겨요. 채널이 나뉘어서 방 번호가 같아도 섞이지 않아요. 볼깨물기만 id 없이 불러요.
 - 기록이나 저장값에도 위의 게임 id를 써요.

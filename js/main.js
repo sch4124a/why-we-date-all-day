@@ -4,6 +4,8 @@ import { View, portrait } from './render.js';
 import { Room, newCode } from './net.js';
 import * as Snd from './audio.js';
 import { drawMochi } from './art.js';
+import { drawThumb } from './scenes.js';
+import { drawItem } from './items.js';
 import { watchUpdates, refresh } from './update.js';
 import { initHub, drawHub, SITE } from './hub.js';
 import * as Account from './account.js';
@@ -22,7 +24,16 @@ const input = { x: 0, y: 0, act: false };
 let screen = 'hub';
 let game = null; // {s, mode:'solo'|'lead'|'guest', me, ai, net, mid, lastEv, remEv, sendT, paused, done}
 let duo = null; // {room, peer, role, score:{me,you}}
-let solo = { role: store.get('role', 'crew'), level: store.get('level', 'normal') };
+let solo = { role: store.get('role', 'crew'), level: store.get('level', 'normal'), map: Sim.safeMap(store.get('map', 'plane')) };
+// 꾸미기 옷: 내가 맡는 역할마다 하나씩 기억해요. 번호는 OUTFITS의 순서
+const safeLook = (r, n) => (Sim.OUTFITS[r][n] ? +n : 0);
+const look = { man: safeLook('man', store.get('look:man', 0)), crew: safeLook('crew', store.get('look:crew', 0)) };
+function looks() { // 화면에 보이는 두 사람의 옷. 상대 옷은 상대가 고른 대로
+  if (!duo) return look;
+  const foe = other(duo.role);
+  return { [duo.role]: look[duo.role], [foe]: duo.look[foe] };
+}
+const lookKeys = () => { const l = looks(); return { man: Sim.OUTFITS.man[l.man].k, crew: Sim.OUTFITS.crew[l.crew].k }; };
 
 // ───────────── 화면 전환 ─────────────
 function show(id) {
@@ -34,6 +45,7 @@ function show(id) {
   $('#hud').hidden = !playing || id === 'result';
   $('#skill').hidden = id !== 'play';
   if (id !== 'play') { joy.id = null; input.x = input.y = 0; }
+  drawPics();
 }
 let toastT = 0;
 function toast(msg, ms = 2600) {
@@ -54,21 +66,58 @@ for (const b of $$('[data-go]')) b.onclick = () => show(b.dataset.go);
 function syncSolo() {
   for (const b of $$('#solo [data-role]')) b.setAttribute('aria-checked', b.dataset.role === solo.role);
   for (const b of $$('#solo [data-level]')) b.setAttribute('aria-checked', b.dataset.level === solo.level);
+  syncPicks();
 }
 for (const b of $$('#solo [data-role]')) b.onclick = () => { solo.role = b.dataset.role; store.set('role', solo.role); syncSolo(); };
 for (const b of $$('#solo [data-level]')) b.onclick = () => { solo.level = b.dataset.level; store.set('level', solo.level); syncSolo(); };
+// ───────────── 맵과 옷 고르기 ─────────────
+for (const box of $$('.maps')) for (const k of Sim.MAP_KEYS) {
+  const b = document.createElement('button'), n = document.createElement('span');
+  b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.map = k; b.setAttribute('aria-label', Sim.MAPS[k].name);
+  n.textContent = Sim.MAPS[k].short;
+  b.append(document.createElement('canvas'), n);
+  b.onclick = () => pickMap(k);
+  box.append(b);
+}
+const nowMap = () => (duo ? duo.map : solo.map);
+function pickMap(k) {
+  if (duo) {
+    duo.map = k;
+    if (duo.peer) duo.room.send(duo.room.lead ? { t: 'lob', lr: duo.role, mp: k } : { t: 'map', mp: k });
+  }
+  solo.map = k; store.set('map', k);
+  syncPicks();
+}
+for (const box of $$('.dress')) for (const [i, b] of [...box.querySelectorAll('button')].entries()) b.onclick = () => {
+  const r = duo ? duo.role : solo.role, n = Sim.OUTFITS[r].length;
+  look[r] = (look[r] + (i ? 1 : n - 1)) % n; store.set('look:' + r, look[r]);
+  sendLook(); syncPicks();
+};
+function sendLook() { if (duo?.peer) duo.room.send({ t: 'look', l: look }); }
+function syncPicks() {
+  for (const b of $$('.maps button')) b.setAttribute('aria-checked', b.dataset.map === nowMap());
+  const r = duo ? duo.role : solo.role;
+  for (const el of $$('.dress span')) el.textContent = Sim.OUTFITS[r][look[r]].name;
+}
+// 맵과 아이템 그림은 화면에 처음 보일 때 한 번만 그려요
+function drawPics(again = false) {
+  for (const b of $$(`#${screen} .maps button`)) if (again || !b.dataset.drawn) { if (drawThumb(b.firstElementChild, b.dataset.map)) b.dataset.drawn = '1'; }
+  for (const cv of $$(`#${screen} canvas[data-item]`)) if (!cv.width || cv.width !== 80) {
+    cv.width = cv.height = 80; const g = cv.getContext('2d'); g.translate(40, 43); drawItem(g, cv.dataset.item, 0.6, 2.05);
+  }
+}
 syncSolo();
 $('#solo-start').onclick = () => start('solo', solo.role);
 
 // ───────────── 게임 시작과 진행 ─────────────
-function start(mode, me, seed) {
-  const s = Sim.newGame(seed);
+function start(mode, me, seed, map = solo.map) {
+  const s = Sim.newGame(seed, map);
   game = { s, mode, me, mid: seed ?? 0, ai: mode === 'solo' ? new AI(other(me), solo.level) : null, net: null, lastEv: 0, remEv: 0, sendT: 0, paused: false, done: 0, lastTick: 0, dashWas: 0 };
-  view.parts = []; view.bubs = {};
+  view.reset(s.map);
   input.act = false;
   const b = $('#skill'); b.className = me; b.firstElementChild.textContent = me === 'man' ? '앙!' : '쏙!';
   $('#res-score').hidden = true;
-  Snd.music(true);
+  Snd.music(true, false, s.map);
   keepAwake();
   show('play');
 }
@@ -82,9 +131,16 @@ function onEvent(e) {
   if (e.k === 'bonk') { sfx.bonk(); if (me === 'man') Snd.buzz(60); }
   if (e.k === 'go') sfx.go();
   if (e.k === 'bite') { setTimeout(sfx.chomp, 330); setTimeout(sfx.stretch, 420); setTimeout(sfx.squeak, 480); setTimeout(sfx.pop, 1330); Snd.buzz([40, 60, 120]); game.bitten = true; }
-  if (e.k === 'item') { sfx.item(); }
+  if (e.k === 'item') { (e.i === 'box' ? sfx.dress : e.i === 'candy' ? (e.who === 'man' ? sfx.grow : sfx.shrink) : e.i === 'bubble' ? sfx.bubble : sfx.item)(); }
+  if (e.k === 'slip') { sfx.slip(); if (e.who === me) Snd.buzz(60); }
+  if (e.k === 'pop') sfx.pop();
+  if (e.k === 'bump') { sfx.bonk(); if (e.who === me) Snd.buzz(40); }
+  if (e.k === 'boing') {
+    sfx.boing(); Snd.buzz(50);
+    if (game.mode === 'guest' && me === 'man' && Number.isFinite(e.vx + e.vy)) { s.man.dash = 0; s.man.vx = e.vx; s.man.vy = e.vy; } // 내 캐릭터는 내 휴대폰에서 튕겨요
+  }
   if (e.k === 'mochi') { sfx.mochi(); Snd.buzz(50); }
-  if (e.k === 'turb') { sfx.ding(); setTimeout(sfx.rumble, 1400); }
+  if (e.k === 'turb') { if (e.m === 'tram') { sfx.tram(); setTimeout(sfx.tram, 1500); } else if (e.m === 'snow') sfx.snow(); else { sfx.ding(); setTimeout(sfx.rumble, 1400); } }
 }
 
 const DT = 1 / 60;
@@ -94,7 +150,7 @@ function tick() {
   Sim.stepChar(s, me, input, DT);
   if (mode === 'solo') Sim.stepChar(s, foe, G.ai.step(s, DT), DT);
   else if (G.net) {
-    Sim.followNet(s[foe], G.net, DT);
+    Sim.followNet(s[foe], G.net, DT, s.map);
     if (G.net.dash > 0 && !G.dashWas) onEvent({ k: 'dash', who: foe });
     if (G.net.bonk > 0 && !G.bonkWas) onEvent({ k: 'bonk' });
     G.dashWas = G.net.dash > 0; G.bonkWas = G.net.bonk > 0;
@@ -108,7 +164,7 @@ function tick() {
     G.lastTick = sec;
     if (s.phase === 'count' && sec > 0) sfx.count();
     if (s.phase === 'play' && sec <= 10 && sec > 0) sfx.tick();
-    if (s.phase === 'play') Snd.music(true, sec <= 15);
+    if (s.phase === 'play') Snd.music(true, sec <= 15, s.map);
   }
   if (mode !== 'solo' && duo?.room) {
     G.sendT -= DT;
@@ -164,7 +220,7 @@ $('#btn-menu').onclick = () => {
   $('#menu-title').textContent = game.mode === 'solo' ? '잠깐 쉬어요' : '친구는 계속 뛰고 있어요!';
   game.paused = game.mode === 'solo'; show('menu'); if (game.paused) Snd.music(false);
 };
-$('#resume').onclick = () => { game.paused = false; Snd.music(true); show('play'); };
+$('#resume').onclick = () => { game.paused = false; Snd.music(true, false, game.s.map); show('play'); };
 $('#quit').onclick = goHome;
 document.addEventListener('visibilitychange', () => { if (document.hidden && screen === 'play' && game.mode === 'solo' && !game.done) $('#btn-menu').onclick(); });
 
@@ -181,7 +237,7 @@ function enter(code, pref) {
   if (duo) leave();
   const guest = !pref;
   try { pref ||= sessionStorage.getItem('cheekbite:role:' + code); } catch { /* 무시 */ } // 새로고침해도 맡은 역할 그대로
-  const d = (duo = { peer: null, role: pref || 'man', score: { me: 0, you: 0 }, status: 'connecting', guest });
+  const d = (duo = { peer: null, role: pref || 'man', score: { me: 0, you: 0 }, status: 'connecting', guest, map: solo.map, look: { man: 0, crew: 0 } });
   d.room = new Room(code, {
     peer: (p, why) => { if (duo === d) onPeer(p, why); },
     msg: (m) => { if (duo === d) { try { onMsg(m); } catch { /* 이상한 메시지는 무시 */ } } },
@@ -193,7 +249,7 @@ function enter(code, pref) {
 }
 function openLobby() { game = null; Snd.music(false); show('lobby'); syncLobby(); }
 function leave() {
-  const d = duo; duo = null; d?.room.close();
+  const d = duo; duo = null; d?.room.close(); syncPicks();
   try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 무시 */ }
 }
 function onPeer(p, why) {
@@ -202,8 +258,9 @@ function onPeer(p, why) {
     sfx.item();
     if (duo.room.lead) {
       if (!had && duo.guest && p.pref) duo.role = other(p.pref);
-      duo.room.send({ t: 'lob', lr: duo.role });
+      duo.room.send({ t: 'lob', lr: duo.role, mp: duo.map });
     }
+    duo.look = { man: 0, crew: 0 }; sendLook();
     duo.score = { me: 0, you: 0 };
     if (screen === 'result') toast('친구가 돌아왔어요!');
   } else if (game && game.mode !== 'solo' && !game.done) { // 하던 판은 컴퓨터가 이어받기
@@ -214,24 +271,32 @@ function onPeer(p, why) {
 }
 function swap() {
   if (duo.peer && !duo.room.lead) { duo.role = other(duo.role); duo.room.send({ t: 'swap', r: duo.role }); }
-  else { duo.role = other(duo.role); duo.room.pref = duo.role; if (duo.peer) duo.room.send({ t: 'lob', lr: duo.role }); }
+  else { duo.role = other(duo.role); duo.room.pref = duo.role; if (duo.peer) duo.room.send({ t: 'lob', lr: duo.role, mp: duo.map }); }
   syncLobby();
 }
 function go() {
   if (!duo?.peer) return;
   if (duo.room.lead) {
     const sd = 1 + ((Math.random() * 1e9) | 0);
-    duo.room.send({ t: 'start', lr: duo.role, sd });
-    start('lead', duo.role, sd);
+    duo.room.send({ t: 'start', lr: duo.role, sd, mp: duo.map });
+    start('lead', duo.role, sd, duo.map);
   } else { $('#again').disabled = true; setTimeout(() => { $('#again').disabled = false; }, 1500); duo.room.send({ t: 'go' }); }
 }
 const busy = () => game && game.mode !== 'solo' && !game.done;
 function onMsg(m) {
   const lead = duo.room.lead;
-  if (m.t === 'lob' && !lead) { duo.role = other(m.lr === 'man' ? 'man' : 'crew'); syncLobby(); if (screen === 'result') toast(`이번에는 내가 ${NAME[duo.role]}!`); }
-  else if (m.t === 'swap' && lead && !busy()) { duo.role = other(m.r === 'man' ? 'man' : 'crew'); duo.room.pref = duo.role; duo.room.send({ t: 'lob', lr: duo.role }); syncLobby(); if (screen === 'result') toast(`이번에는 내가 ${NAME[duo.role]}!`); }
+  const setRole = (r) => { const ch = duo.role !== r; duo.role = r; return ch; };
+  const setMap = (k) => { const ch = duo.map !== k; duo.map = k; return ch; };
+  const tell = (role, map) => { // 결과 화면에서는 버튼만 봐서는 모르니 말로 알려 줘요
+    syncLobby();
+    if (screen === 'result' && (role || map)) toast(role ? `이번에는 내가 ${NAME[duo.role]}!` : `다음은 ${Sim.MAPS[duo.map].name}!`);
+  };
+  if (m.t === 'lob' && !lead) tell(setRole(other(m.lr === 'man' ? 'man' : 'crew')), setMap(Sim.safeMap(m.mp)));
+  else if (m.t === 'swap' && lead && !busy()) { const ch = setRole(other(m.r === 'man' ? 'man' : 'crew')); duo.room.pref = duo.role; duo.room.send({ t: 'lob', lr: duo.role, mp: duo.map }); tell(ch, false); }
+  else if (m.t === 'map' && lead) { const ch = setMap(Sim.safeMap(m.mp)); if (!busy()) duo.room.send({ t: 'lob', lr: duo.role, mp: duo.map }); tell(false, ch); }
+  else if (m.t === 'look') { duo.look = { man: safeLook('man', m.l?.man), crew: safeLook('crew', m.l?.crew) }; }
   else if (m.t === 'go' && lead && !busy()) { if (game && game.mode === 'solo' && !game.done) return; go(); }
-  else if (m.t === 'start' && !lead) { duo.role = other(m.lr === 'man' ? 'man' : 'crew'); start('guest', duo.role, m.sd); }
+  else if (m.t === 'start' && !lead) { duo.role = other(m.lr === 'man' ? 'man' : 'crew'); duo.map = Sim.safeMap(m.mp); start('guest', duo.role, m.sd, duo.map); }
   else if (m.t === 's' && game && game.mode !== 'solo' && m.m === game.mid) {
     if (!m.c.every(Number.isFinite)) return;
     game.net = Sim.unpackChar(m.c);
@@ -245,6 +310,7 @@ function onMsg(m) {
 }
 function syncLobby() {
   if (!duo) return;
+  syncPicks();
   $('#room-code').textContent = duo.room?.code || '';
   if (duo.room && duo.peer) try { sessionStorage.setItem('cheekbite:role:' + duo.room.code, duo.role); } catch { /* 무시 */ }
   for (const r of ['man', 'crew']) {
@@ -350,7 +416,7 @@ function hud(t) {
     $('#lives').setAttribute('aria-label', `남은 볼 ${s.lives}개`);
   }
   const b = $('#skill'), q = c.cd / Sim.SKILL[me].cd;
-  b.style.setProperty('--cd', q.toFixed(3)); b.classList.toggle('ready', q <= 0 && s.phase === 'play');
+  b.style.setProperty('--cd', q.toFixed(3)); b.classList.toggle('ready', q <= 0 && s.phase === 'play'); b.classList.toggle('zip', c.zip > 0);
 }
 function drawJoy() {
   if (joy.id === null || screen !== 'play') return;
@@ -366,19 +432,19 @@ function frame(now) {
   const live = game && !game.paused;
   if (live) { acc = Math.min(acc + dt, 0.2); while (acc >= DT) { acc -= DT; tick(); if (!game) break; } }
   view.step(dt, live ? game?.s : null);
-  const t = view.t;
+  const t = view.t, keys = lookKeys();
   if (game && ['play', 'menu', 'result'].includes(screen)) {
-    view.game(game.s, { me: game.me, taunt: game.ai?.emote === 'taunt' });
+    view.game(game.s, { me: game.me, taunt: game.ai?.emote === 'taunt', look: looks() });
     if (screen !== 'result') hud(t);
     drawJoy();
-    if (screen === 'result' && game.pic) portrait($('#res-pic'), 'both', game.pic.win, t, { bitten: game.pic.bitten });
+    if (screen === 'result' && game.pic) portrait($('#res-pic'), 'both', game.pic.win, t, { bitten: game.pic.bitten, look: keys });
   } else {
-    screen === 'hub' ? drawHub(view) : view.title(screen === 'title');
-    if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const on = b.dataset.role === solo.role; portrait(b.firstElementChild, b.dataset.role, on ? (b.dataset.role === 'man' ? 'hunt' : 'happy') : '', on ? t : t * 0.5, { moving: on }); }
-    if (screen === 'lobby') for (const r of ['man', 'crew']) { const here = r === duo?.role || duo?.peer; portrait($(`#seat-${r} canvas`), r, here && duo.peer ? (r === 'man' ? 'hunt' : 'happy') : '', t, { moving: !!duo?.peer }); }
+    screen === 'hub' ? drawHub(view) : view.title(screen === 'title', keys);
+    if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const on = b.dataset.role === solo.role; portrait(b.firstElementChild, b.dataset.role, on ? (b.dataset.role === 'man' ? 'hunt' : 'happy') : '', on ? t : t * 0.5, { moving: on, look: keys }); }
+    if (screen === 'lobby') for (const r of ['man', 'crew']) { const here = r === duo?.role || duo?.peer; portrait($(`#seat-${r} canvas`), r, here && duo.peer ? (r === 'man' ? 'hunt' : 'happy') : '', t, { moving: !!duo?.peer, look: keys }); }
   }
 }
-document.fonts?.load('20px Jua', '볼깨물기').catch(() => {});
+document.fonts?.load('20px Jua', '볼깨물기').then(() => drawPics(true)).catch(() => {});
 requestAnimationFrame(frame);
 watchUpdates(() => { if (screen === 'play') toast('새 버전이 나왔어요. 이 판이 끝나면 새로고침해 주세요', 3500); });
 initHub({ open: show, say: toast });
