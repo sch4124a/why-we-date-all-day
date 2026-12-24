@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>치웠어? 안치웠어?</title>
+<meta name="description" content="어지르는 남친, 치우는 여친! 방과 거실에서 겨뤄요. 링크만 열면 둘이서도 혼자서도 바로 할 수 있어요.">
+<meta property="og:title" content="치웠어? 안치웠어?">
+<meta property="og:description" content="어지르는 남친, 치우는 여친">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sch4124a.github.io/why-we-date-all-day/img/og-clean.png">
+<meta name="theme-color" content="#bfdff5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="치웠어? 안치웠어?">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="../img/icon-192.png">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="preload" href="../fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
+<!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
+<script>window.BUILD = { v: '6f03c145b6', rules: 1 };</script>
+<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=6f03c145b6","../js/ai.js":"../js/ai.js?v=6f03c145b6","../js/art.js":"../js/art.js?v=6f03c145b6","../js/audio.js":"../js/audio.js?v=6f03c145b6","../js/closet.js":"../js/closet.js?v=6f03c145b6","../js/config.js":"../js/config.js?v=6f03c145b6","../js/goods.js":"../js/goods.js?v=6f03c145b6","../js/hub.js":"../js/hub.js?v=6f03c145b6","../js/items.js":"../js/items.js?v=6f03c145b6","../js/main.js":"../js/main.js?v=6f03c145b6","../js/net.js":"../js/net.js?v=6f03c145b6","../js/outfits.js":"../js/outfits.js?v=6f03c145b6","../js/props.js":"../js/props.js?v=6f03c145b6","../js/render.js":"../js/render.js?v=6f03c145b6","../js/scenes.js":"../js/scenes.js?v=6f03c145b6","../js/shop.js":"../js/shop.js?v=6f03c145b6","../js/sim.js":"../js/sim.js?v=6f03c145b6","../js/update.js":"../js/update.js?v=6f03c145b6","../js/wardrobe.js":"../js/wardrobe.js?v=6f03c145b6","../js/win.js":"../js/win.js?v=6f03c145b6","./js/ai.js":"./js/ai.js?v=6f03c145b6","./js/main.js":"./js/main.js?v=6f03c145b6","./js/sim.js":"./js/sim.js?v=6f03c145b6","./js/sound.js":"./js/sound.js?v=6f03c145b6","./js/stuff.js":"./js/stuff.js?v=6f03c145b6","./js/view.js":"./js/view.js?v=6f03c145b6"}}</script>
+<link rel="stylesheet" href="style.css?v=6f03c145b6">
+<script type="module" src="js/main.js?v=6f03c145b6"></script>
+<!-- build:end -->
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header id="hud" hidden>
+  <canvas id="meter" role="img" aria-label="남은 개수"></canvas>
+  <div id="clock" role="timer">45</div>
+  <button id="btn-menu" class="round" aria-label="메뉴"><i class="pause"></i></button>
+</header>
+<button id="skill" hidden aria-label="기술 쓰기"><span></span><em aria-hidden="true"></em></button>
+
+<section id="title" class="screen">
+  <h1 class="sr">치웠어? 안치웠어?</h1>
+  <div class="stack">
+    <button class="btn pink" data-go="solo">혼자 하기<small>컴퓨터랑 한 판</small></button>
+    <button class="btn mint" data-go="duo">둘이 하기<small>링크로 친구 부르기</small></button>
+    <div class="row">
+      <a class="btn mini" href="../">다른 게임</a>
+      <button class="btn mini" data-go="help">놀이 방법</button>
+      <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
+    </div>
+  </div>
+</section>
+
+<section id="solo" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2>누구로 할까요?</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
+    <div class="bd">
+      <div class="who" role="radiogroup" aria-label="역할">
+        <button role="radio" data-role="man"><canvas></canvas><b>뽀글이</b><small></small></button>
+        <button role="radio" data-role="girl"><canvas></canvas><b>여자친구</b><small></small></button>
+      </div>
+      <div class="maps" role="radiogroup" aria-label="맵 고르기"></div>
+      <div class="fit"></div>
+      <div class="seg" role="radiogroup" aria-label="컴퓨터 실력">
+        <button role="radio" data-level="easy">순한맛</button>
+        <button role="radio" data-level="normal">보통맛</button>
+        <button role="radio" data-level="hard">매운맛</button>
+      </div>
+    </div>
+    <footer>
+      <button class="btn pink" id="solo-start">시작!</button>
+    </footer>
+  </div>
+</section>
+
+<section id="duo" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2>둘이 하기</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
+    <div class="bd">
+      <button class="btn pink" id="duo-make">방 만들기<small>링크를 보내면 바로 들어와요</small></button>
+      <div class="or">받은 방 번호가 있다면</div>
+      <form id="duo-join">
+        <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="12345" aria-label="방 번호 다섯 자리">
+        <button class="btn mint">들어가기</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="lobby" class="screen sheet" hidden>
+  <div class="card win">
+    <header><p class="room">방 번호 <b id="room-code">00000</b></p><button class="x" data-click="#lobby-leave" aria-label="닫기"></button></header>
+    <div class="bd">
+      <div class="who">
+        <div id="seat-man"><canvas></canvas><b>뽀글이</b><small></small></div>
+        <div id="seat-girl"><canvas></canvas><b>여자친구</b><small></small></div>
+      </div>
+      <p id="lobby-msg" aria-live="polite"></p>
+      <div class="maps" role="radiogroup" aria-label="맵 고르기"></div>
+      <div class="fit"></div>
+    </div>
+    <footer>
+      <button class="btn pink" id="lobby-refresh" hidden>새로고침하고 만나기</button>
+      <button class="btn mint" id="invite">친구에게 링크 보내기</button>
+      <button class="btn pink" id="lobby-start" hidden>시작!</button>
+      <div class="row">
+        <button class="btn mini" id="swap-role">역할 바꾸기</button>
+        <button class="btn mini" id="lobby-leave">나가기</button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<section id="result" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2 id="res-title"></h2><button class="x" data-click="#res-home" aria-label="닫기"></button></header>
+    <div class="bd">
+      <canvas id="res-pic"></canvas>
+      <p id="res-sub"></p>
+      <p id="res-score" hidden></p>
+      <button class="link" id="res-log"></button>
+    </div>
+    <footer>
+      <button class="btn pink" id="again">한 판 더!</button>
+      <button class="btn mint" id="res-map"></button>
+      <div class="row">
+        <button class="btn mini" id="res-swap">역할 바꾸기</button>
+        <button class="btn mini" id="res-home">처음으로</button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<section id="menu" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2 id="menu-title">잠깐 쉬어요</h2><button class="x" data-click="#resume" aria-label="닫기"></button></header>
+    <footer>
+      <button class="btn pink" id="resume">계속하기</button>
+      <div class="row">
+        <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
+        <button class="btn mini" id="quit">그만하기</button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<section id="help" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2>이렇게 놀아요</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
+    <div class="bd">
+      <ul class="how">
+        <li><b>이기는 법</b> 45초가 끝났을 때 남은 개수가 <em>목표보다 많으면 뽀글이</em>, <em>목표 이하이면 여자친구</em>가 이겨요. 딱 목표만큼이면 여자친구 승!</li>
+        <li><b>방</b> 뽀글이는 모아 둔 쓰레기를 <em>휙!</em> 던져요. 여자친구는 지나가며 줍고, 봉투가 차면 쓰레기통에 비워요.</li>
+        <li><b>거실</b> 뽀글이는 세탁기에서 빨래를 꺼내 빨래대에 널어요. 여자친구는 마른 빨래를 개서 서랍에 넣어요. 막 넌 빨래는 마를 때까지 못 개요.</li>
+        <li><b>치웠어?</b> 여자친구가 가까이에서 물어보면 뽀글이가 얼어붙어요. 거실에서는 뽀글이도 <em>탈탈!</em> 물을 튀겨요.</li>
+        <li><b>아이템</b> 내 것만 반짝여요. 커피, 팝콘, 이어폰, 빨래 한 아름은 뽀글이에게, 커피, 확성기, 로봇청소기, 햇살은 여자친구에게 와요.</li>
+        <li><b>차려입기</b> 옷과 소품을 예산 10 안에서 골라요. 저마다 작은 효과가 있어요. 로그인하고 게임하면 쌓이는 포인트로 샵에서 더 살 수 있어요.</li>
+      </ul>
+    </div>
+    <footer>
+      <button class="btn pink" data-go="title">알겠어요</button>
+    </footer>
+  </div>
+</section>
+
+<div id="update" role="status"><span>새 버전이 나왔어요!</span><button>새로고침</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>이 게임은 자바스크립트가 필요해요.</noscript>
+</body>
+</html>

@@ -55,6 +55,11 @@ const GAMES = {
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
     best: { crew: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 정답 도전!'), man: (t) => (t?.wins ? `최고 ${+t.best_score}점` : '첫 승 도전!') },
   },
+  clean: {
+    name: '치웠어?', roles: { man: '뽀글이', girl: '여자친구' },
+    level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
+    best: { man: (t) => (t?.best_score ? `한 판에 ${+t.best_score}개 어지름` : '첫 어지르기 도전!'), girl: (t) => (t?.best_score ? `한 판에 ${+t.best_score}개 치움` : '첫 청소 도전!') },
+  },
 };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 

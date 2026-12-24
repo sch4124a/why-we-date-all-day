@@ -32,6 +32,10 @@ export const POWER = {
     man: { red: 'start', blue: 'stamina', green: 'rush', yellow: 'candy', sky: 'shade', purple: 'smooth', lion: 'strong', bunny: 'calm', bear: 'shut', bird: 'whim', leaf: 'veil' },
     girl: { dress: 'tire', denim: 'stamina', knit: 'told', coat: 'gift', bear: 'sure', hanbok: 'firm', ruby: 'candy', bowler: 'detect', navy: 'strong', sky: 'stay', crop: 'save' },
   },
+  clean: {
+    man: { lion: 'roar', bunny: 'fast', bear: 'tough', bird: 'fly', leaf: 'hide', red: 'early', blue: 'more', green: 'calm', yellow: 'long', sky: 'late', purple: 'magnet' },
+    girl: { ruby: 'loud', bowler: 'fast', navy: 'tough', sky: 'fly', crop: 'belly', dress: 'more', denim: 'quick', knit: 'reach', coat: 'long', bear: 'magnet', hanbok: 'late' },
+  },
 };
 const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
   fart: { fast: '발이 빨라요', quick: '버튼이 빨리 차요', long: '아이템이 오래가요', magnet: '아이템을 끌어와요', gift: '선물을 들고 시작해요' },
@@ -44,6 +48,10 @@ const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
   lunch: {
     start: '가게로 끄는 첫 힘이 더 세요', stamina: '힘이 천천히 빠져요', rush: '가게 앞에 있는 시간이 짧아져요', candy: '사탕을 들고 시작해요', shade: '선글라스를 들고 시작해요', smooth: '거짓말을 이어서 해도 덜 떨려요', strong: '끄는 힘이 세요', calm: '표정 관리가 쉬워요', shut: '재료 소진 팻말을 들고 시작해요', whim: '변덕을 한 번 더 부려요', veil: '첫 식은땀은 안 보여요',
     tire: '남친 힘이 빨리 빠져요', told: '변덕을 부리면 뭐가 바뀌었는지 보여요', gift: '남친이 선물을 잡아도 자주 나도 받아요', sure: '한쪽으로 계속 끌면 더 세져요', firm: '남친이 처음 확 끄는 힘을 버텨요', detect: '탐정처럼 거짓말을 잘 잡아요', stay: '가게 앞에서 2초 더 있어요', save: '첫 꽝은 하트가 안 줄어요',
+  },
+  clean: {
+    roar: '"치웠어?"에 걸리면 어흥! 되받아쳐요', fast: '발이 빨라요', tough: '깜짝 놀라도 금방 정신 차려요', fly: '가구와 빨래 위를 훨훨 넘어가요', hide: '"치웠어?"가 가까이 와야만 들켜요', early: '처음 10초 동안 손이 빨라요', more: '한 번에 하나 더 들어요', calm: '놀라도 조금 빨리 정신 차려요', long: '아이템 효과가 오래가요', late: '마지막 10초에 손이 빨라져요', magnet: '내 아이템을 끌어와요',
+    loud: '"치웠어?"가 더 멀리 들려요', belly: '날아온 것을 배로 통! 튕겨요', quick: '줍고 개는 손이 빨라요', reach: '쓰레기통과 서랍에 멀리서도 넣어요',
   },
 };
 const lay = (game) => Object.fromEntries(['man', 'girl'].flatMap((who) => Object.entries(POWER[game][who]).map(([k, e]) => [`${who}-${k}`, SAY[game][e]])));
@@ -76,6 +84,12 @@ export const TIPS = {
     ...lay('lunch'),
     shoes: '끄는 힘이 조금 세져요', battery: '힘이 조금 천천히 빠져요', clover: '상대가 선물을 먼저 잡아도 가끔 나도 하나 받아요',
     'man-band': '식은땀이 난 다음에는 표정 관리가 쉬워요', 'girl-band': '꽝을 겪은 다음 골목에서 힘이 나요', 'man-watch': '가게 앞에 있는 시간이 조금 짧아져요', 'girl-watch': '가게 앞에 조금 더 오래 있어요',
+  },
+  clean: {
+    name: '치웠어? 안치웠어?',
+    note: '옷마다 힘이 하나씩 있고, 방과 거실에서 모두 힘이 나요.',
+    ...lay('clean'),
+    shoes: '발이 조금 빨라요', battery: '버튼이 조금 빨리 차요', clover: '내 아이템이 조금 더 자주 나와요', band: '깜짝 놀라도 조금 빨리 일어나요', 'man-watch': '목표가 1개 줄어서 이기기 쉬워져요', 'girl-watch': '목표가 1개 늘어서 이기기 쉬워져요',
   },
 };
 // 효과가 빠진 물건 찾기. games: 확인할 게임 id들. 처음부터 입는 옷('')은 없어도 돼요

@@ -54,6 +54,17 @@ export const GAMES = [
       g.beginPath(); g.moveTo(62, y + 1); g.quadraticCurveTo(64, y + 13, 74, y + 13); g.quadraticCurveTo(84, y + 13, 86, y + 1); g.quadraticCurveTo(74, y + 9, 62, y + 1); g.fillStyle = '#e0403f'; g.fill(); g.stroke();
     },
   },
+  {
+    id: 'clean', name: '치웠어? 안치웠어?', sub: '어지르는 남친, 치우는 여친', href: 'clean/', ready: true,
+    pic(g, t) {
+      const q = (t * 0.55) % 1, line = (w) => { g.strokeStyle = C.line; g.lineWidth = w; g.stroke(); };
+      g.save(); g.translate(70, 97); g.scale(0.8, 0.8); shadow(g, 0, 0, 16); drawCrew(g, { t, fx: -0.6, mood: q > 0.6 ? 'taunt' : '', puff: 0.6 }); g.restore();
+      g.save(); g.translate(25, 60); manHead(g, 21, { eye: 'happy', mo: 'cat', fx: 0.6, t: 0 }); g.restore();
+      const sock = (x, y, a, k) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); g.beginPath(); g.moveTo(-5, -12); g.lineTo(5, -12); g.lineTo(5, 0); g.quadraticCurveTo(13, 2, 12, 8); g.quadraticCurveTo(10, 12, 2, 11); g.quadraticCurveTo(-6, 10, -5, 0); g.closePath(); g.fillStyle = '#9fd6c0'; g.fill(); line(2.2); g.beginPath(); g.moveTo(-4, -7); g.lineTo(4, -7); g.strokeStyle = '#fff'; g.lineWidth = 2.6; g.stroke(); g.restore(); };
+      sock(18, 90, 0.2, 0.72); sock(41, 91, -0.5, 0.62);
+      if (q < 0.6) sock(34 + q * 48, 34 - Math.sin((q / 0.6) * Math.PI) * 20, q * 9, 0.8); // 양말이 휙
+    },
+  },
 ];
 
 const $ = (s) => document.querySelector(s);

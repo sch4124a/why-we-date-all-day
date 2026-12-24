@@ -65,6 +65,8 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 .many .gcard b { font-size: 18px; text-wrap: balance; }
 .many .gcard small { font-size: 14px; margin-top: 2px; }
 @media (max-height: 620px) { .many .gcard { gap: 2px; padding: 6px 6px 9px; } .many .gcard canvas { width: 58px; height: 58px; } .many .gcard b { font-size: 16px; } .many .gcard small { font-size: 13px; } }
+.many .gcard:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 14px; text-align: left; } /* 홀수면 마지막 카드는 한 줄 가득 */
+@media (max-height: 760px) and (orientation: portrait) { .many:has(.gcard:nth-child(5)) .gcard { padding: 6px 6px 9px; } .many:has(.gcard:nth-child(5)) canvas { width: 60px; height: 60px; } .many:has(.gcard:nth-child(5)) .gcard:not(:last-child:nth-child(odd)) small { display: none; } } /* 다섯 개가 스크롤 없이 다 보이게 */
 .gcard.soon canvas { opacity: .6; }
 .gcard.soon b { opacity: .72; }
 
