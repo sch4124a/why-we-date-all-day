@@ -1,5 +1,6 @@
 // 게임 규칙. 화면이나 통신을 전혀 모르는 순수 로직이라 테스트하기 쉬워요.
 import { OUTFITS } from './wardrobe.js';
+import { check } from './goods.js';
 export { OUTFITS };
 
 export const W = 400, H = 500;
@@ -75,10 +76,18 @@ export const KINDS = ['coffee', 'mochi', 'tart', 'candy', 'bubble', 'banana', 'p
 const CHANCE = [['box', 0.3], ['mochi', 0.2], ['coffee', 0.1], ['tart', 0.1], ['candy', 0.1], ['bubble', 0.1], ['banana', 0.1]];
 
 // 옷 상자(box)를 주우면 무작위로 한 벌 입고, 입는 동안만 힘(fx)이 나요.
-// 같은 옷을 꾸미기로 처음부터 입을 수도 있는데, 그때는 힘이 없어요.
+// 샵에서 골라 입고 온 옷(base)은 한 판에 두 번 잠깐 힘이 나고, 나머지 시간에는 모습만 그대로예요.
 // 효과가 이어지는 시간(초). 쫓는 쪽이 유리해지지 않게 뽀글이는 조금 짧아요
+// 샵 옷은 시계가 WAKE초를 지날 때마다 힘이 나요. 이어지는 시간은 옷마다 달라요 (컴퓨터끼리 붙여 맞춘 값)
+export const WAKE = [45, 15];
+export const HOLD = { man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2 }, crew: { dash: 9, fast: 9, tough: 9, fly: 5, belly: 6 } };
 export const LAST = { man: { coffee: 2.2, tart: 4, candy: 5, wear: 6 }, crew: { coffee: 3.4, tart: 6, candy: 7, wear: 8 } };
-// 지금 입은 옷의 힘. 상자에서 나온 옷이 아니면 ''
+// 샵에서 가져온 소품의 힘 (goods.js의 PROPS). 옷보다 작게, 처음부터 끝까지
+export const PERK = { shoes: 1.04, battery: 1.15, clover: 1.4, band: 1.6, watch: 3 };
+export const perk = (c, k) => (c.props.includes(k) ? PERK[k] : 1);
+const DAZE = ['stun', 'bub', 'slip']; // 반창고를 붙이면 빨리 지나가는 것
+const fade = (c, k, dt) => { c[k] = Math.max(0, c[k] - dt * (DAZE.includes(k) ? perk(c, 'band') : 1)); };
+// 지금 입은 옷의 힘. 힘이 나는 시간이 아니면 ''
 export const power = (c) => (c.wt > 0 ? OUTFITS[c.who][c.wear]?.fx || '' : '');
 
 export const SKILL = {
@@ -90,11 +99,13 @@ const newChar = (who, x, y, fx) => ({
   who, x, y, vx: 0, vy: 0, fx, fy: 0, walk: 0,
   dash: 0, dx: fx, dy: 0, cd: 0, tired: 0, bonk: 0, // 조종하는 쪽이 관리
   stun: 0, boost: 0, inv: 0, shield: 0, zip: 0, mag: 0, bub: 0, slip: 0, wt: 0, wear: 0, // 규칙(방장)이 관리
+  base: 0, props: [], // 샵에서 고른 차림: 옷 번호와 소품 이름. 한 판 동안 그대로
 });
 const TIMERS = ['stun', 'boost', 'inv', 'zip', 'mag', 'bub', 'slip', 'wt'];
 
-export function newGame(seed = (Math.random() * 1e9) | 0, map = 'plane') {
-  return {
+// kits: { man, crew } 역할마다 고른 차림 { wear, props }. 예산을 넘은 것은 여기서 빠져요
+export function newGame(seed = (Math.random() * 1e9) | 0, map = 'plane', kits = {}) {
+  const s = {
     map: safeMap(map),
     phase: 'count', pt: COUNT_TIME, time: ROUND, lives: LIVES, winner: null, seed,
     man: newChar('man', 200, 462, 0), crew: newChar('crew', 200, 112, 0),
@@ -102,6 +113,25 @@ export function newGame(seed = (Math.random() * 1e9) | 0, map = 'plane') {
     turb: { warn: 0, on: 0, dx: 0 }, nextTurb: 17,
     ev: [], evn: 0,
   };
+  for (const who of ['man', 'crew']) {
+    const kit = check(who, kits[who]);
+    s[who].base = OUTFITS[who].findIndex((o) => o.k === kit.wear); s[who].props = kit.props;
+    if (kit.props.includes('watch')) s.time += who === 'man' ? PERK.watch : -PERK.watch; // 커플 시계: 둘 다 차면 그대로
+  }
+  s.round = s.time;
+  return s;
+}
+// 축구 유니폼과 외출복은 힘 대신 작은 도움: 뽀글이는 출발할 때 쌩, 승무원은 물린 뒤에 더 오래 숨기
+const plain = (c) => c.base > 0 && !OUTFITS[c.who][c.base].fx;
+// 입고 온 옷의 힘 켜기
+function wake(s) {
+  for (const who of ['man', 'crew']) {
+    const c = s[who];
+    const fx = OUTFITS[who][c.base].fx;
+    if (!fx || c.wt > 0) continue;
+    c.wear = c.base; c.wt = HOLD[who][fx];
+    emit(s, 'kit', { who, o: c.base });
+  }
 }
 
 function rnd(s) { // 작은 난수 생성기 (mulberry32)
@@ -145,9 +175,9 @@ export const canDash = (c) => c.cd <= 0 && c.dash <= 0 && c.stun <= 0 && c.bonk 
 // 한 캐릭터를 입력대로 움직이기. inp: {x, y, act, mul}
 export function stepChar(s, who, inp, dt) {
   const c = s[who], K = SKILL[who], pw = power(c);
-  c.cd = Math.max(0, c.cd - dt * (c.zip > 0 ? 4 : 1)); // 에그타르트를 먹으면 기술이 금방 차요
+  c.cd = Math.max(0, c.cd - dt * (c.zip > 0 ? 4 : perk(c, 'battery'))); // 에그타르트를 먹으면 기술이 금방 차요
   c.tired = Math.max(0, c.tired - dt);
-  c.bonk = Math.max(0, c.bonk - dt);
+  c.bonk = Math.max(0, c.bonk - dt * perk(c, 'band'));
   const live = s.phase === 'play';
   let ix = live ? inp.x || 0 : 0, iy = live ? inp.y || 0 : 0;
   const mag = Math.hypot(ix, iy);
@@ -172,7 +202,7 @@ export function stepChar(s, who, inp, dt) {
     c.vx = c.dx * K.dashSpeed; c.vy = c.dy * K.dashSpeed;
     if (c.dash === 0) { c.vx *= 0.3; c.vy *= 0.3; if (who === 'man') c.tired = 0.3; }
   } else {
-    const sp = K.speed * (inp.mul || 1) * (c.boost > 0 ? 1.35 : pw === 'fast' ? (who === 'man' ? 1.2 : 1.25) : 1) * (c.tired > 0 ? 0.55 : 1);
+    const sp = K.speed * (inp.mul || 1) * perk(c, 'shoes') * (c.boost > 0 ? 1.35 : pw === 'fast' ? (who === 'man' ? 1.2 : 1.25) : 1) * (c.tired > 0 ? 0.55 : 1);
     // 눈길에서는 천천히 방향이 바뀌고, 껍질을 밟으면 가던 쪽으로 주르륵
     const k = 1 - Math.exp(-dt * (c.slip > 0 ? 0.8 : on === 'snow' && c.bub <= 0 ? 4 : 14));
     c.vx += (ix * sp - c.vx) * k;
@@ -219,11 +249,11 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export function stepRules(s, dt) {
   const { man, crew } = s;
   for (const c of [man, crew]) {
-    for (const k of TIMERS) c[k] = Math.max(0, c[k] - dt);
+    for (const k of TIMERS) fade(c, k, dt);
   }
   if (s.phase === 'count') {
     s.pt -= dt;
-    if (s.pt <= 0) { s.phase = 'play'; s.pt = 0; emit(s, 'go'); }
+    if (s.pt <= 0) { s.phase = 'play'; s.pt = 0; if (plain(man)) man.boost = 2; emit(s, 'go'); }
     return;
   }
   if (s.phase === 'bite') {
@@ -231,12 +261,13 @@ export function stepRules(s, dt) {
     if (s.pt <= 0) {
       if (s.lives <= 0) return finish(s, 'man');
       s.phase = 'play'; s.pt = 0;
-      man.stun = 1.3; crew.inv = 2.6; crew.boost = 1.4;
+      man.stun = 1.3; crew.inv = plain(crew) ? 3.2 : 2.6; crew.boost = 1.4;
     }
     return;
   }
   if (s.phase !== 'play') return;
 
+  if (WAKE.some((w) => s.time > w && s.time - dt <= w)) wake(s);
   s.time = Math.max(0, s.time - dt);
   if (s.time <= 0) return finish(s, 'crew');
 
@@ -269,15 +300,16 @@ export function stepRules(s, dt) {
     const got = s.items.find((i) => i.k !== 'peel' && dist(i, c) < 22);
     if (!got) continue;
     s.items = s.items.filter((i) => i !== got);
-    if (got.k === 'coffee') c.boost = LAST[who].coffee;
-    else if (got.k === 'tart') c.zip = LAST[who].tart;
-    else if (got.k === 'candy') c.mag = LAST[who].candy;
+    const long = perk(c, 'clover');
+    if (got.k === 'coffee') c.boost = LAST[who].coffee * long;
+    else if (got.k === 'tart') c.zip = LAST[who].tart * long;
+    else if (got.k === 'candy') c.mag = LAST[who].candy * long;
     else if (got.k === 'bubble') { if (power(foe) !== 'tough') foe.bub = who === 'man' ? 1.1 : 1.8; }
     else if (got.k === 'banana') s.items.push({ id: s.itemId++, k: 'peel', x: got.x, y: got.y, t: 14, o: me });
     else if (got.k === 'box') {
-      const n = OUTFITS[who].length - 1;
-      c.wear = c.wear ? 1 + ((c.wear + Math.floor(rnd(s) * (n - 1))) % n) : 1 + Math.floor(rnd(s) * n); // 방금 입은 옷은 빼고
-      c.wt = LAST[who].wear;
+      const list = OUTFITS[who].map((o, i) => i).filter((i) => OUTFITS[who][i].fx && i !== c.wear); // 방금 입은 옷은 빼고
+      c.wear = list[Math.floor(rnd(s) * list.length)];
+      c.wt = LAST[who].wear * long;
     } else if (who === 'crew') c.shield = 1;
     else c.boost = Math.max(c.boost, 1.6);
     emit(s, 'item', { who, i: got.k, o: got.k === 'box' ? c.wear : 0, x: got.x, y: got.y });
@@ -325,7 +357,7 @@ export function stepRules(s, dt) {
 // 손님 쪽 화면용: 판정 없이 시계만 흐르게
 export function stepTimers(s, dt) {
   const dec = (o, k) => { o[k] = Math.max(0, o[k] - dt); };
-  for (const c of [s.man, s.crew]) for (const k of TIMERS) dec(c, k);
+  for (const c of [s.man, s.crew]) for (const k of TIMERS) fade(c, k, dt);
   if (s.phase === 'play') { dec(s, 'time'); dec(s.turb, 'warn'); dec(s.turb, 'on'); } else dec(s, 'pt');
   for (const it of s.items) it.t -= dt;
 }

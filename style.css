@@ -17,7 +17,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #2f6fd6; outline-
 
 .screen { position: fixed; inset: 0; display: flex; justify-content: center; padding: calc(16px + var(--sat)) 20px calc(20px + var(--sab)); }
 #title, #hub { align-items: flex-end; pointer-events: none; }
-#title .stack, #hub .stack, #account { pointer-events: auto; }
+#title .stack, #hub .stack, #account, #shop { pointer-events: auto; }
 .stack { width: min(100%, 340px); display: grid; gap: 12px; }
 .sheet { align-items: center; background: rgba(90, 52, 54, .26); overflow-y: auto; }
 .card {
@@ -41,14 +41,15 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 .link { min-height: 40px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
 .link:disabled { text-decoration: none; cursor: default; }
-#account .btn { width: auto; padding: 6px 12px; min-height: 42px; font-size: 16px; }
+#account .btn, #shop .btn { width: auto; padding: 6px 12px; min-height: 42px; font-size: 16px; }
 
 /* 게임 고르는 첫 화면 */
-#account { position: absolute; top: calc(6px + var(--sat)); right: 8px; }
-#account .btn { position: relative; }
-#account .btn::after { content: ''; position: absolute; inset: -8px; } /* 작아도 누르기 쉽게 */
-@media (max-width: 420px) { #account { top: calc(4px + var(--sat)); right: 5px; } #account .btn { min-height: 34px; padding: 2px 9px 4px; font-size: 14px; border-radius: 15px; } }
-@media (max-width: 340px) { #account { right: 3px; } #account .btn { padding: 2px 6px 4px; font-size: 13px; } }
+#account, #shop { position: absolute; top: calc(6px + var(--sat)); right: 8px; }
+#shop { right: auto; left: 8px; }
+#account .btn, #shop .btn { position: relative; }
+#account .btn::after, #shop .btn::after { content: ''; position: absolute; inset: -8px; } /* 작아도 누르기 쉽게 */
+@media (max-width: 420px) { #account { top: calc(4px + var(--sat)); right: 5px; } #shop { top: calc(4px + var(--sat)); left: 5px; } #account .btn, #shop .btn { min-height: 34px; padding: 2px 9px 4px; font-size: 14px; border-radius: 15px; } }
+@media (max-width: 340px) { #account { right: 3px; } #shop { left: 3px; } #account .btn, #shop .btn { padding: 2px 6px 4px; font-size: 13px; } }
 .gcard { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 10px; width: 100%; padding: 6px 14px 8px 8px; text-align: left; background: var(--cream); border: 3.5px solid var(--line); border-radius: 26px; box-shadow: inset 0 -5px 0 #f1e2cf, 0 4px 0 var(--line); }
 .gcard:active { transform: translateY(4px); box-shadow: inset 0 -3px 0 #f1e2cf; }
 .gcard canvas { width: 84px; height: 84px; display: block; border-radius: 20px; background: #ffdfe2; }
@@ -82,9 +83,7 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 .maps button { padding: 0 0 4px; border: 3px solid var(--sand); border-radius: 18px; background: #fff; overflow: hidden; font-size: 16px; line-height: 1.35; }
 .maps canvas { width: 100%; height: 62px; display: block; margin-bottom: 3px; }
 .maps [aria-checked=true] { border-color: var(--pink); background: #fff0f1; box-shadow: 0 0 0 2px var(--pink); }
-.dress { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; margin-top: -4px; font-size: 18px; }
-.dress button { height: 40px; border: 3px solid var(--line); border-radius: 15px; background: #ffe27a; font-size: 15px; font-family: sans-serif; }
-.dress button:active { transform: translateY(2px); }
+.row .btn.mini { padding-inline: 4px; }
 
 .or { font-size: 15px; }
 #duo-join { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
@@ -128,8 +127,9 @@ h3 { font-size: 20px; font-weight: 400; margin-bottom: -6px; }
 #update button { min-height: 38px; padding: 4px 14px; border-radius: 18px; background: #ffe27a; }
 #toast { position: fixed; left: 50%; top: calc(66px + var(--sat)); translate: -50% 0; max-width: calc(100vw - 32px); padding: 9px 18px; background: var(--line); color: #fff; border-radius: 20px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; text-align: center; width: max-content; }
 #toast.on { opacity: 1; }
-@media (max-height: 620px) { .card { gap: 9px; padding: 14px 16px 12px; } .who canvas { height: 84px; } .maps canvas { height: 48px; } #res-pic { height: 120px; } h2 { font-size: 23px; } .btn { font-size: 21px; padding: 9px 14px; } }
+@media (max-height: 680px) { .card { gap: 9px; padding: 14px 16px 12px; } .who canvas { height: 84px; } .maps canvas { height: 48px; } #res-pic { height: 120px; } h2 { font-size: 23px; } .btn { font-size: 21px; padding: 9px 14px; } }
 @media (orientation: landscape) and (max-height: 480px) {
+  #shop { top: auto; bottom: calc(10px + var(--sab)); }
   #title, #hub { justify-content: flex-end; align-items: center; padding-right: 40px; } #title .stack, #hub .stack { width: 42%; }
   .many.stack { max-height: 94dvh; gap: 8px; } .many .gcard { padding: 5px 6px 8px; border-radius: 20px; } .many .gcard canvas { width: 54px; height: 54px; }
   #hud { width: 100%; padding: 0 20px; } #clock { position: absolute; left: 20px; top: 52px; } .round { grid-column: 3; }

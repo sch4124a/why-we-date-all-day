@@ -2,6 +2,8 @@
 // 캐릭터 좌표계: 원점은 발밑, 위쪽이 -y, 키는 약 86.
 
 import { hoodBack, hoodFront, manSuit, crewHat, hasHat, crewSuit } from './outfits.js';
+import { dayHat } from './closet.js';
+import { onFoot, onWrist, onHip, onHead } from './props.js';
 
 const TAU = Math.PI * 2;
 
@@ -383,6 +385,7 @@ export function crewHead(g, R, o = {}) {
   line(g, [-R * 0.5, -R * 0.36, -R * 0.05, -R * 0.42, px - R * 0.12, -R * 0.68], lw * 0.7, C.hairWLight);
   line(g, [R * 0.62, -R * 0.78, R * 0.74, -R * 0.68, R * 0.8, -R * 0.52], lw * 0.9, C.hairWLight);
   if (hasHat(wear)) { crewHat(g, R, wear, fx); return; }
+  dayHat(g, R, wear);
   // 빨간 리본
   g.save();
   g.translate(bx, -R * 1.0);
@@ -399,7 +402,7 @@ export function crewHead(g, R, o = {}) {
 
 // ───────────────────────── 몸 ─────────────────────────
 
-function legs(g, walk, moving, shoe, leg, y0, w) {
+function legs(g, walk, moving, shoe, leg, y0, w, sneak) {
   const a = moving ? Math.sin(walk) : 0;
   for (const s of [-1, 1]) {
     const lift = moving ? Math.max(0, s * a) * 6 : 0;
@@ -408,18 +411,20 @@ function legs(g, walk, moving, shoe, leg, y0, w) {
     g.lineCap = 'round';
     g.strokeStyle = C.line; g.lineWidth = 9; g.stroke();
     g.strokeStyle = leg; g.lineWidth = 6; g.stroke();
-    ell(g, x + s * 0.8, -2.5 - lift, 6, 4); fs(g, shoe, C.line, 1.8);
+    if (sneak) onFoot(g, x, -2.5 - lift, s); else { ell(g, x + s * 0.8, -2.5 - lift, 6, 4); fs(g, shoe, C.line, 1.8); }
   }
 }
-function arm(g, x, y, ang, len, sleeve, hand) {
+function arm(g, x, y, ang, len, sleeve, hand, watch, short) {
   g.save();
   g.translate(x, y);
   g.rotate(ang);
   g.beginPath(); g.moveTo(0, 0); g.lineTo(0, len);
   g.lineCap = 'round';
   g.strokeStyle = C.line; g.lineWidth = 11; g.stroke();
-  g.strokeStyle = sleeve; g.lineWidth = 7.6; g.stroke();
+  g.strokeStyle = short ? C.skin : sleeve; g.lineWidth = 7.6; g.stroke();
+  if (short) { g.beginPath(); g.moveTo(0, 0); g.lineTo(0, len * 0.4); g.strokeStyle = sleeve; g.stroke(); }
   ell(g, 0, len + 3, 4.2, 4.2); fs(g, hand, C.line, 1.7);
+  if (watch) onWrist(g, len - 0.6);
   g.restore();
 }
 
@@ -448,10 +453,11 @@ function varsity(g) {
   for (const y of [-25, -20]) { ell(g, 2.6, y, 1.1, 1.1); fs(g, C.cream, null); }
 }
 
-// p: {walk, moving, fx, fy, mood, t, dash, stun, puff, wear, la, ra, ...}
+// p: {walk, moving, fx, fy, mood, t, dash, stun, puff, wear, props, la, ra, ...}
+// props: 몸에 지닌 소품 이름들 (goods.js의 PROPS). 예: ['shoes', 'clover']
 // wear: wardrobe.js의 옷 이름(k). la, ra: 왼팔과 오른팔 각도(라디안)를 직접 정하고 싶을 때만 넘겨요
 export function drawMan(g, p) {
-  const t = p.t || 0, mv = p.moving, w = p.walk || 0;
+  const t = p.t || 0, mv = p.moving, w = p.walk || 0, has = (k) => !!p.props?.includes(k);
   const hop = mv ? Math.abs(Math.sin(w)) * 3 : Math.sin(t * 3) * 0.8;
   const tilt = p.stun ? Math.sin(t * 9) * 0.1 : mv ? Math.sin(w) * 0.05 : 0;
   const sq = p.dash ? 1.1 : 1;
@@ -459,15 +465,16 @@ export function drawMan(g, p) {
   g.rotate((p.dash ? (p.fx || 0) * 0.28 : 0) + tilt);
   g.scale(sq, 2 - sq);
   const suit = manSuit(p.wear), sleeve = suit?.sleeve || C.cream, hand = suit?.hand || C.skin;
-  legs(g, w, mv, suit?.shoe || C.white, suit?.leg || '#4b5a7a', -14, 7);
+  legs(g, w, mv, suit?.shoe || C.white, suit?.leg || '#4b5a7a', -14, 7, has('shoes'));
   g.translate(0, -hop);
   // 팔: 쫓을 때는 앞으로 만세
   const grab = p.mood === 'hunt' || p.dash, up = grab || p.mood === 'win' || p.la !== undefined || p.ra !== undefined;
   const la = p.la ?? (grab ? 1.95 + Math.sin(t * 16) * 0.2 : p.mood === 'win' ? 2.0 : mv ? Math.sin(w) * 0.7 + 0.35 : 0.35);
   const ra = p.ra ?? (grab ? -1.95 - Math.sin(t * 16 + 1) * 0.2 : p.mood === 'win' ? -2.0 : mv ? Math.sin(w) * 0.7 - 0.35 : -0.35);
-  const arms = () => { for (const [x, a] of [[-13, la], [13, ra]]) { suit?.wing?.(g, x, up ? -30 : -31, a, up ? 13 : 9); arm(g, x, up ? -30 : -31, a, up ? 13 : 9, sleeve, hand); } };
+  const arms = () => { for (const [x, a] of [[-13, la], [13, ra]]) { suit?.wing?.(g, x, up ? -30 : -31, a, up ? 13 : 9); arm(g, x, up ? -30 : -31, a, up ? 13 : 9, sleeve, hand, x > 0 && has('watch'), suit?.short); } };
   if (!up) arms();
   if (suit) suit.body(g, t, p.fx || 0); else varsity(g);
+  if (has('battery')) onHip(g);
   if (up) arms();
   // 머리
   const m = p.mood;
@@ -481,6 +488,7 @@ export function drawMan(g, p) {
   g.translate((p.fx || 0) * 1.5, -56);
   g.rotate(-tilt * 1.4);
   manHead(g, 23, { ...face, wear: p.wear, fx: p.fx || 0, fy: p.fy || 0, blink: p.blink, t: mv || p.stun ? t : t * 0.3 });
+  if (p.props?.length) onHead(g, 23, p.props, 'man', p.fx || 0);
   g.restore();
 }
 
@@ -516,14 +524,14 @@ function redJacket(g) {
 }
 
 export function drawCrew(g, p) {
-  const t = p.t || 0, mv = p.moving, w = p.walk || 0;
+  const t = p.t || 0, mv = p.moving, w = p.walk || 0, has = (k) => !!p.props?.includes(k);
   const hop = mv ? Math.abs(Math.sin(w)) * 3.2 : Math.sin(t * 3 + 1) * 0.8;
   const tilt = mv ? Math.sin(w) * 0.05 : 0;
   g.save();
   if (p.dash) g.rotate((p.fx || 0.6) * 0.3);
   g.rotate(tilt);
   const suit = crewSuit(p.wear), sleeve = suit?.sleeve || C.red, hand = suit?.hand || C.skin;
-  legs(g, w, mv, suit?.shoe || C.red, suit?.leg || '#f6cdb6', -13, 5.5);
+  legs(g, w, mv, suit?.shoe || C.red, suit?.leg || '#f6cdb6', -13, 5.5, has('shoes'));
   g.translate(0, -hop);
   const m = p.mood;
   const flail = m === 'scared' && mv;
@@ -531,9 +539,10 @@ export function drawCrew(g, p) {
   const la = p.la ?? (flail ? 2.0 + Math.sin(t * 20) * 0.35 : m === 'win' ? 2.1 : mv ? Math.sin(w) * 0.7 + 0.4 : 0.4);
   const ra = p.ra ?? (flail ? -2.0 - Math.sin(t * 20 + 1.4) * 0.35 : m === 'win' ? -0.6 : mv ? Math.sin(w) * 0.7 - 0.4 : -0.4);
   const up = flail || m === 'win' || p.la !== undefined || p.ra !== undefined;
-  if (!up && !cover) { arm(g, -11.5, -30, la, 8, sleeve, hand); arm(g, 11.5, -30, ra, 8, sleeve, hand); }
+  if (!up && !cover) { arm(g, -11.5, -30, la, 8, sleeve, hand, false, suit?.short); arm(g, 11.5, -30, ra, 8, sleeve, hand, has('watch'), suit?.short); }
   if (suit) suit.body(g, t, p.belly ? Math.sin(p.belly * 40) * 3.2 * p.belly * 2 : mv ? Math.sin(w * 2) : 0); else redJacket(g);
-  if (up) { arm(g, -11.5, -29, la, 13, sleeve, hand); arm(g, 11.5, -29, ra, m === 'win' ? 8 : 13, sleeve, hand); }
+  if (has('battery')) onHip(g);
+  if (up) { arm(g, -11.5, -29, la, 13, sleeve, hand, false, suit?.short); arm(g, 11.5, -29, ra, m === 'win' ? 8 : 13, sleeve, hand, has('watch'), suit?.short); }
   const face = m === 'scared' ? { eye: 'scared', mo: 'eek' }
     : m === 'ouch' ? { eye: 'squeeze', mo: 'eek' }
     : m === 'cover' ? { eye: 'cry', mo: 'sad' }
@@ -547,6 +556,7 @@ export function drawCrew(g, p) {
     ...face, wear: p.wear, fx: p.fx || 0, fy: p.fy || 0, blink: p.blink, t: mv ? t : t * 0.3,
     puff: p.puff || 0, bitten: p.bitten || 0, jig: mv ? Math.sin(w * 2) : 0,
   });
+  if (p.props?.length) onHead(g, 23, p.props, 'girl', p.fx || 0);
   if (cover) { // 두 손으로 볼 감싸기
     for (const s of [-1, 1]) { ell(g, s * 20, 14, 5, 5.6); fs(g, hand, C.line, 1.8); }
   }

@@ -133,13 +133,15 @@ export function note(g, line) {
   if (GAMES[g.game]) ls.set('last', tab = g.game);
   const tell = (t) => { if (line) line.textContent = t; };
   tell('');
-  if (!signedIn()) return tell(g.duo ? '첫 화면에서 로그인하면 기록이 남아요' : '로그인하면 기록이 남아요');
+  if (!signedIn()) return tell(g.duo ? '첫 화면에서 로그인하면 기록과 포인트가 쌓여요' : '로그인하면 기록과 포인트가 쌓여요');
   tell('기록에 남기는 중…');
+  const had = ls.get('wallet')?.points; // 마지막으로 본 포인트 (shop.js가 적어 둬요)
   supa().then(() => {
     if (!user) return tell('다시 로그인하면 기록이 남아요');
     return flush(g.game).then(() => {
       const n = mine[g.game].tally.all?.streak || 0;
-      tell(g.won && n > 1 ? `지금 ${n}연승! 기록에 남겼어요` : '기록에 남겼어요');
+      const got = mine[g.game].wallet?.points - had; // 샵이 아직 없으면 NaN
+      tell([got > 0 && `+${got}포인트!`, g.won && n > 1 && `지금 ${n}연승이에요`].filter(Boolean).join(' ') || '기록에 남겼어요');
     });
   }).catch(() => tell('인터넷이 연결되면 기록에 남길게요'));
 }

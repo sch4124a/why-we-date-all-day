@@ -1,6 +1,7 @@
-// 입는 옷 그림: 뽀글이의 동물 옷과 승무원의 시대별 유니폼.
+// 입는 옷 그림: 뽀글이의 동물 옷과 승무원의 시대별 유니폼. 축구 유니폼과 외출복은 closet.js에 있어요.
 // 좌표계는 art.js와 같아요. 몸은 발밑이 원점, 머리는 얼굴 가운데가 원점이고 R이 얼굴 반지름.
 import { C, ell, fs, rr, line, heart, star } from './art.js';
+import { kitOf, dayOf, dayHat } from './closet.js';
 
 const TAU = Math.PI * 2;
 const GOLD = '#ffd66b', NAVY = '#33456e', SKY = '#86b0d3', GLOVE = '#fffdf6';
@@ -88,7 +89,7 @@ export function hoodFront(g, R, kind, fx, t) {
 
 export function manSuit(kind) {
   const S = SUITS[kind];
-  if (!S) return null;
+  if (!S) return kitOf(kind);
   return {
     leg: S.f, shoe: S.paw, sleeve: S.f, hand: S.paw,
     body(g, t, fx) {
@@ -130,10 +131,11 @@ export function manSuit(kind) {
 
 // ───────────────────────── 승무원 유니폼 ─────────────────────────
 
-const HAT = { ruby: 1, bowler: 1, navy: 1, sky: 1 };
+const HAT = { ruby: 1, bowler: 1, navy: 1, sky: 1, knit: 1 };
 export const hasHat = (kind) => !!HAT[kind];
 
 export function crewHat(g, R, kind, fx) {
+  if (kind === 'knit') return dayHat(g, R, kind);
   const lw = R * 0.085;
   g.save();
   g.translate(-fx * R * 0.1 + R * 0.08, -R * 1.0);
@@ -207,7 +209,7 @@ export function crewSuit(kind) {
     g.beginPath(); g.moveTo(-5, -36.4); g.quadraticCurveTo(0, -33, 5, -36.4); g.closePath(); fs(g, C.skin, C.line, 1.2);
     heart(g, 0, -29, 2.5); fs(g, '#fff', null);
   } };
-  return null;
+  return dayOf(kind);
 }
 function dress(g, col, w, y1) { // 허리가 잘록한 원피스
   g.beginPath();
