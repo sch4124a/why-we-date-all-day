@@ -28,6 +28,11 @@ const GAMES = {
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
     best: { man: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 승 도전!'), crew: (t) => (t?.clean_wins ? `완벽 방어 ${t.clean_wins}번` : '완벽 방어 도전!') },
   },
+  where: {
+    name: '어디야?', roles: { man: '뽀글이', girl: '여자친구' },
+    level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
+    best: { man: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 도착 도전!'), girl: (t) => (t?.best_score ? `잔소리 ${t.best_score}번 명중` : '잔소리 명중 도전!') },
+  },
   fart: {
     name: '방구 피하기', roles: { puff: '뀌기', dodge: '피하기' },
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },

@@ -17,7 +17,7 @@ export const GAMES = [
     },
   },
   {
-    id: 'where', name: '어디야? 대체 언제와?', sub: '지각이다! 잔소리를 피해 뛰어라', href: 'where/', ready: false,
+    id: 'where', name: '어디야? 대체 언제와?', sub: '지각이다! 잔소리를 피해 뛰어라', href: 'where/', ready: true,
     pic(g, t) {
       g.save(); g.translate(40, 98); g.scale(0.82, 0.82); g.rotate(0.1); shadow(g, 0, 0, 16);
       drawMan(g, { t, moving: true, walk: t * 13, fx: 0.7 }); g.restore();
