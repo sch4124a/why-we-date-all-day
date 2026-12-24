@@ -29,6 +29,31 @@ export const GAMES = [
       g.restore();
     },
   },
+  {
+    id: 'fart', name: '방구 피하기', sub: '뿡! 냄새 구름을 피해라', href: 'fart/', ready: false,
+    pic(g, t) {
+      g.save(); g.translate(70, 98); g.scale(0.74, 0.74); shadow(g, 0, 0, 16); drawMan(g, { t, fx: -0.6, mood: 'win' }); g.restore();
+      for (let i = 0; i < 3; i++) {
+        const q = (t * 0.35 + i / 3) % 1;
+        g.globalAlpha = Math.min(1, q * 5, (1 - q) * 2.5) * 0.9;
+        cloud(g, 44 - q * 26, 84 - q * 34 - (i % 2) * 8, 0.36 + q * 0.3, i % 2 ? '#c9e08a' : '#dceba8');
+      }
+      g.globalAlpha = 1;
+      g.fillStyle = '#6f8a2f'; g.font = '19px Jua, sans-serif'; g.textAlign = 'center'; g.save(); g.translate(26, 30); g.rotate(-0.14 + Math.sin(t * 6) * 0.05); g.fillText('뿡!', 0, 0); g.restore();
+    },
+  },
+  {
+    id: 'lunch', name: '변덕쟁이 남자친구의 점심 메뉴를 맞춰라', sub: '오늘은 뭐가 먹고 싶을까?', href: 'lunch/', ready: false,
+    pic(g, t) {
+      g.save(); g.translate(36, 68); manHead(g, 25, { eye: 'normal', mo: 'cat', fx: 0.5, t: 0, blink: t % 3 < 0.12 }); g.restore();
+      const y = 30 + Math.sin(t * 2.4) * 2;
+      g.fillStyle = '#fff'; g.strokeStyle = C.line; g.lineWidth = 2.2;
+      for (const [x, yy, r] of [[56, 54, 2.6], [61, 47, 4]]) { g.beginPath(); g.arc(x, yy, r, 0, 7); g.fill(); g.stroke(); }
+      g.beginPath(); g.ellipse(74, y, 22, 19, 0, 0, 7); g.fill(); g.stroke();
+      g.beginPath(); g.ellipse(74, y + 1, 12, 5, 0, 0, 7); g.fillStyle = '#ffd98a'; g.fill(); g.stroke(); // 라면 한 그릇
+      g.beginPath(); g.moveTo(62, y + 1); g.quadraticCurveTo(64, y + 13, 74, y + 13); g.quadraticCurveTo(84, y + 13, 86, y + 1); g.quadraticCurveTo(74, y + 9, 62, y + 1); g.fillStyle = '#e0403f'; g.fill(); g.stroke();
+    },
+  },
 ];
 
 const $ = (s) => document.querySelector(s);
@@ -36,11 +61,12 @@ let pics = [];
 
 // open(화면 이름), say(안내 문구)
 export function initHub({ open, say }) {
+  $('#games').classList.toggle('many', GAMES.length > 2);
   pics = GAMES.map((game) => {
     const b = document.createElement('button');
     b.className = 'gcard' + (game.ready ? '' : ' soon'); b.dataset.game = game.id;
     const cv = document.createElement('canvas'), txt = document.createElement('span'), n = document.createElement('b'), s = document.createElement('small');
-    n.textContent = game.name; s.textContent = game.ready ? game.sub : '열심히 만드는 중이에요';
+    n.textContent = game.name; s.textContent = game.ready ? game.sub : '만드는 중이에요';
     txt.append(n, s); b.append(cv, txt);
     b.onclick = () => { if (!game.ready) say('곧 나와요! 조금만 기다려 주세요'); else if (game.href) location.href = game.href; else open(game.screen); };
     $('#games').append(b);

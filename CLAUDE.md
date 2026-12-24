@@ -9,6 +9,8 @@
 | 첫 화면 (게임 고르기) | | `js/hub.js`, `index.html`의 `#hub` |
 | 볼깨물기 게임 | `bite` | 루트의 `index.html`, `style.css`, `js/` (이미 보낸 방 링크 `/#12345`가 열려야 해서 루트에 그대로 둬요) |
 | 어디야? 대체 언제와? | `where` | `where/` 폴더 (별도 페이지) |
+| 방구 피하기 | `fart` | `fart/` 폴더 (별도 페이지) |
+| 변덕쟁이 남자친구의 점심 메뉴를 맞춰라 | `lunch` | `lunch/` 폴더 (별도 페이지) |
 
 - **새 게임은 새 폴더에 별도 페이지로 만들어요.** `<id>/index.html`(안에 `<!-- build:start -->`, `<!-- build:end -->` 표시), `<id>/style.css`, `<id>/js/main.js`가 기본이고, 규칙과 접속 코드가 있으면 `<id>/js/sim.js`, `<id>/js/net.js`로 이름 지어요. 그래야 release가 규칙 번호를 알아서 올려요. 첫 화면으로 돌아가는 링크(`../`)도 넣어요.
 - 첫 화면 카드는 `js/hub.js`의 `GAMES`에 한 줄 더하면 생겨요. 아직 만드는 중이면 `ready: false`로 둬요.
@@ -19,7 +21,7 @@
 
 ## 올리기
 
-- `main`에 올리면 1~2분 뒤 https://sch4124a.github.io/cheek-bite/ 에 바로 공개돼요. 여러 작업이 같은 `main`에 올리니, 올리기 전에 `git pull --rebase`로 최신 내용을 받아요.
+- `main`에 올리면 1~2분 뒤 https://sch4124a.github.io/why-we-date-all-day/ 에 바로 공개돼요. 여러 작업이 같은 `main`에 올리니, 올리기 전에 `git pull --rebase`로 최신 내용을 받아요.
 - **올리기 직전에 꼭 `node dev/release.mjs`를 실행하고 같이 커밋해요.** 이걸로 버전이 바뀌어야 플레이 중인 사람에게 "새 버전이 나왔어요" 안내가 뜨고, 예전 파일과 새 파일이 섞이지 않아요. 새 js 파일도 알아서 잡아요. `node dev/release.mjs --check`로 확인할 수 있어요.
 - `index.html`들의 build 구역이나 `version.json`에서 충돌이 나면 아무 쪽이나 고른 뒤 release를 다시 실행해요.
 - **플레이 중인 사람을 끊지 않아요.** 자동 새로고침은 넣지 않고, 새로고침은 사람이 누를 때만 해요 (사용자 요청).

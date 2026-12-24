@@ -49,6 +49,15 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 .gcard:nth-child(even) canvas { background: #d3f0ea; }
 .gcard b { display: block; font-weight: 400; font-size: 22px; line-height: 1.2; }
 .gcard small { display: block; margin-top: 3px; font-size: 15px; }
+.many { grid-template-columns: 1fr 1fr; gap: 10px; }
+.many.stack { width: min(100%, 360px); max-height: 56dvh; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 6px; scrollbar-width: none; }
+.many .gcard { grid-template-columns: 1fr; justify-items: center; align-content: start; gap: 4px; padding: 8px 8px 11px; text-align: center; border-radius: 24px; }
+.many .gcard canvas { width: 78px; height: 78px; }
+.many .gcard:nth-child(4n+3) canvas { background: #eef3cd; }
+.many .gcard:nth-child(4n+4) canvas { background: #ffe9c4; }
+.many .gcard b { font-size: 18px; text-wrap: balance; }
+.many .gcard small { font-size: 14px; margin-top: 2px; }
+@media (max-height: 620px) { .many .gcard { gap: 2px; padding: 6px 6px 9px; } .many .gcard canvas { width: 58px; height: 58px; } .many .gcard b { font-size: 16px; } .many .gcard small { font-size: 13px; } }
 .gcard.soon canvas { opacity: .6; }
 .gcard.soon b { opacity: .72; }
 
@@ -103,6 +112,7 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 @media (max-height: 620px) { .card { gap: 9px; padding: 14px 16px 12px; } .who canvas { height: 84px; } #res-pic { height: 120px; } h2 { font-size: 23px; } .btn { font-size: 21px; padding: 9px 14px; } }
 @media (orientation: landscape) and (max-height: 480px) {
   #title, #hub { justify-content: flex-end; align-items: center; padding-right: 40px; } #title .stack, #hub .stack { width: 42%; }
+  .many.stack { max-height: 94dvh; gap: 8px; } .many .gcard { padding: 5px 6px 8px; border-radius: 20px; } .many .gcard canvas { width: 54px; height: 54px; }
   #hud { width: 100%; padding: 0 20px; } #clock { position: absolute; left: 20px; top: 52px; } .round { grid-column: 3; }
 }
 @media (prefers-reduced-motion: reduce) { .card, #clock.hot, #skill.ready { animation: none; } }
