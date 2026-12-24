@@ -55,7 +55,6 @@ const GAMES = {
     best: { crew: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 정답 도전!'), man: (t) => (t?.wins ? `최고 ${+t.best_score}점` : '첫 승 도전!') },
   },
 };
-const here = () => location.origin + location.pathname;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 let user = null, joining = !ls.get('been'), busy = false, tab = GAMES[ls.get('last')] ? ls.get('last') : 'bite'; // tab: 마지막으로 한 게임부터 보여요
@@ -78,7 +77,7 @@ function supa() {
     }
     // 같은 주소를 쓰는 다른 앱과 섞이지 않게 저장 이름을 따로 써요
     const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
-      auth: { storage: jar, storageKey: AUTH, flowType: 'pkce', detectSessionInUrl: false },
+      auth: { storage: jar, storageKey: AUTH, detectSessionInUrl: false },
     });
     sb.auth.onAuthStateChange((_e, s) => setUser(s?.user || null));
     const { data } = await sb.auth.getSession();
@@ -106,9 +105,9 @@ async function desk(body, token) { // 가입 창구 (supabase/functions/playroom
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.err || 'server');
 }
-// 이름을 로그인용 주소로 바꿔요. 창구 함수의 mailOf와 똑같아야 해요
-async function mailOf(name) {
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(name.toLowerCase()));
+// 아이디를 로그인용 주소로 바꿔요. 창구 함수의 mailOf와 똑같아야 해요
+async function mailOf(id) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id.toLowerCase()));
   return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 40) + '@player.playroom.invalid';
 }
 
@@ -174,9 +173,6 @@ const CSS = `
 #ac button:disabled { opacity: .55; }
 #ac .b { width: 100%; font-size: 20px; padding: 10px 14px; border: 3.5px solid #5a3436; border-radius: 22px; background: #ff7d8c; color: #fff; box-shadow: inset 0 -5px 0 #e25a6d, 0 4px 0 #5a3436; text-shadow: 0 2px 0 rgba(90, 52, 54, .45); }
 #ac .b:active { transform: translateY(3px); box-shadow: inset 0 -3px 0 #e25a6d, 0 1px 0 #5a3436; }
-#ac .kakao, #ac .google { font-size: 18px; text-shadow: none; }
-#ac .kakao { background: #fee500; color: #191600; box-shadow: inset 0 -5px 0 #ecd400, 0 4px 0 #5a3436; }
-#ac .google { background: #fff; color: #3c4043; box-shadow: inset 0 -5px 0 #eceff1, 0 4px 0 #5a3436; }
 #ac form, #ac .out, #ac .in { display: grid; gap: 10px; }
 #ac .in { gap: 12px; }
 #ac .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 3px solid #5a3436; border-radius: 18px; overflow: hidden; background: #fff; }
@@ -192,7 +188,6 @@ const CSS = `
 #ac .keep input:checked::after { content: ''; width: 7px; height: 13px; margin-top: -4px; border: solid #fff; border-width: 0 4px 4px 0; border-radius: 2px; transform: rotate(45deg); }
 #ac .say { min-height: 1.45em; }
 #ac .say.bad { color: #b3283f; }
-#ac .or { font-size: 15px; }
 #ac .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #ac .two > div { padding: 9px 6px; border: 3px solid #f3dcc0; border-radius: 20px; background: #fff; display: grid; }
 #ac .two b, #ac .three b { font-weight: 400; font-size: 21px; }
@@ -213,21 +208,20 @@ const HTML = `
   <h2 id="ac-t"></h2>
   <div class="out">
     <p class="wait"></p>
-    <button type="button" class="b kakao" hidden>카카오로 계속하기</button>
-    <button type="button" class="b google" hidden>Google로 계속하기</button>
-    <div class="or" hidden>이름으로 해도 돼요</div>
     <form>
       <div class="seg" role="radiogroup" aria-label="가입하거나 로그인하기">
         <button type="button" role="radio" data-join="1">처음이에요</button><button type="button" role="radio" data-join="">로그인</button>
       </div>
-      <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="10" placeholder="이름 (2~10자)" aria-label="이름, 두 글자에서 열 글자">
+      <input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16" placeholder="아이디 (영어, 숫자)" aria-label="아이디, 영어와 숫자로 네 글자에서 열여섯 글자">
       <input name="password" type="password" maxlength="72" placeholder="비밀번호 (8자 이상)" aria-label="비밀번호, 여덟 글자 이상">
-      <p class="tip">비밀번호는 다시 찾을 수 없으니 꼭 기억해 주세요.</p>
+      <input name="nickname" autocomplete="nickname" spellcheck="false" maxlength="10" placeholder="닉네임 (1~10자)" aria-label="닉네임, 한 글자에서 열 글자">
+      <p class="tip">꼭 기억해 주세요. 잊으면 다시 찾을 수 없어요.</p>
       <label class="keep"><input type="checkbox" checked><span>이 기기에서 로그인 유지</span></label>
       <button class="b go"></button>
     </form>
   </div>
   <div class="in" hidden>
+    <p class="tip uid"></p>
     <div class="seg games" role="radiogroup" aria-label="게임 고르기"></div>
     <div class="two"></div>
     <div class="three"></div>
@@ -249,7 +243,6 @@ function build() {
   for (const b of $$('[data-join]')) b.onclick = () => { joining = !!b.dataset.join; paint(); };
   for (const g in GAMES) { const b = el('button', '', GAMES[g].name); b.type = 'button'; b.role = 'radio'; b.dataset.game = g; b.onclick = () => load(g); $('.games').append(b); }
   $('.games').hidden = Object.keys(GAMES).length < 2;
-  $('.kakao').onclick = () => oauth('kakao'); $('.google').onclick = () => oauth('google');
   $('.logout').onclick = logout; $('.drop').onclick = drop;
   $('.close').onclick = $('.ok').onclick = close;
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape' && !busy) close(); });
@@ -264,13 +257,12 @@ export function mount(place) {
 }
 export function open(game = tab) {
   build(); back = document.activeElement; tab = GAMES[game] ? game : 'bite'; box.hidden = false; paint();
-  if (signedIn()) load(game); else social();
+  if (signedIn()) load(game);
 }
 async function load(game) {
   tab = game; paint();
   try { await supa(); if (user) await flush(game); } catch { if (tab === game) { paint(); say('인터넷 연결을 확인해 주세요. 기록은 휴대폰에 잘 있어요.', true); } return; }
   if (tab === game) paint();
-  if (!user) social();
 }
 function say(msg, bad) { const p = $('.say'); p.textContent = msg; p.classList.toggle('bad', !!bad); }
 function wait(on) { busy = on; for (const b of $$('button, input')) b.disabled = on; }
@@ -283,12 +275,14 @@ function paint() {
     $('#ac-t').textContent = '기록 남기기';
     $('.wait').textContent = n ? `이 휴대폰에서 한 ${n}판도 같이 넣어 드려요.` : '한 계정에 두 캐릭터 기록이 모두 남아요.';
     for (const b of $$('[data-join]')) b.setAttribute('aria-checked', !!b.dataset.join === joining);
-    $('.tip').hidden = !joining; $('.go').textContent = joining ? '가입하고 시작' : '로그인';
+    $('form .tip').hidden = $('[name=nickname]').hidden = !joining; $('.go').textContent = joining ? '가입하고 시작' : '로그인';
     $('[name=password]').autocomplete = joining ? 'new-password' : 'current-password';
     return;
   }
   const me = mine[tab], G = GAMES[tab], T = me?.tally || {};
   $('#ac-t').textContent = me ? `${me.name}의 기록` : '기록을 가져오는 중…';
+  const login = user?.user_metadata?.login;
+  $('.uid').hidden = !login; $('.uid').textContent = `아이디 ${login}`;
   for (const b of $$('[data-game]')) b.setAttribute('aria-checked', b.dataset.game === tab);
   const wins = (a, b) => (me ? `${a || 0}판 ${b || 0}승` : '…');
   $('.two').hidden = !Object.keys(G.roles).length;
@@ -313,27 +307,29 @@ function day(at) {
   return ago <= 0 ? '오늘' : ago === 1 ? '어제' : `${d.getMonth() + 1}월 ${d.getDate()}일`;
 }
 
-// ───────────── 이름으로 가입하고 로그인하기 ─────────────
+// ───────────── 아이디로 가입하고 로그인하기 ─────────────
 const WHY = {
-  name: '이름은 한글, 영어, 숫자로 2~10자예요.',
+  id: '아이디는 영어와 숫자로 4~16자예요.',
+  name: '닉네임은 한글, 영어, 숫자로 1~10자예요.',
   password: '비밀번호는 8자 이상으로 해 주세요.',
-  taken: '이미 있는 이름이에요. 다른 이름은 어때요?',
+  taken: '이미 있는 아이디예요. 다른 아이디는 어때요?',
   slow: '지금 가입이 몰렸어요. 조금 뒤에 다시 해 주세요.',
-  invalid_credentials: '이름이나 비밀번호가 달라요.',
+  invalid_credentials: '아이디나 비밀번호가 달라요.',
   over_request_rate_limit: '너무 여러 번 했어요. 조금 뒤에 다시 해 주세요.',
 };
 async function submit(e) {
   e.preventDefault();
   if (busy) return;
-  const nameIn = $('[name=username]'), passIn = $('[name=password]');
-  const name = nameIn.value.normalize('NFC').trim(), password = passIn.value;
-  if (!/^[\p{L}\p{N}_]{2,10}$/u.test(name)) return say(WHY.name, true);
+  const passIn = $('[name=password]'), text = (k) => $(`[name=${k}]`).value.normalize('NFC').trim();
+  const id = text('username').toLowerCase(), name = text('nickname'), password = passIn.value;
+  if (!/^[a-z0-9_]{4,16}$/.test(id)) return say(WHY.id, true);
   if (password.length < 8 || new TextEncoder().encode(password).length > 72) return say(WHY.password, true);
+  if (joining && !/^[\p{L}\p{N}_ ]{1,10}$/u.test(name)) return say(WHY.name, true);
   wait(true); say(joining ? '가입하는 중…' : '로그인하는 중…'); once(!$('.keep input').checked);
   try {
     const sb = await supa();
-    if (joining) await desk({ op: 'join', name, password });
-    const { error } = await sb.auth.signInWithPassword({ email: await mailOf(name), password });
+    if (joining) await desk({ op: 'join', id, name, password });
+    const { error } = await sb.auth.signInWithPassword({ email: await mailOf(id), password });
     if (error) throw error;
     passIn.value = ''; document.activeElement?.blur?.();
     await welcome();
@@ -352,61 +348,12 @@ async function welcome() {
   say(!ok ? '로그인했어요. 기록은 잠시 뒤에 다시 열어 주세요.' : n ? `반가워요! 이 휴대폰에서 한 ${n}판을 넣었어요.` : '반가워요!');
 }
 
-// ───────────── 구글, 카카오 ─────────────
-// Supabase에서 켜져 있는 것만 버튼이 보여요. 나중에 켜면 게임을 다시 올리지 않아도 나타나요
-function buttons(on) {
-  for (const p of ['kakao', 'google']) $('.' + p).hidden = !on.includes(p);
-  $('.or').hidden = !on.length;
-}
-async function social() {
-  buttons(ls.get('social') || []);
-  try {
-    const r = await fetch(`${CFG.SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: CFG.SUPABASE_KEY } });
-    const { external } = await r.json();
-    const on = ['kakao', 'google'].filter((p) => external[p]);
-    ls.set('social', on); buttons(on);
-  } catch { /* 이름으로 로그인하면 돼요 */ }
-}
-async function oauth(provider) {
-  const ua = navigator.userAgent;
-  // 구글은 카카오톡 같은 앱 속 화면에서 로그인을 막아 두었어요
-  if (provider === 'google' && /KAKAOTALK/i.test(ua)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here()); return; }
-  if (provider === 'google' && /Instagram|FBAN|FBAV|NAVER\(|Line\/|DaumApps/i.test(ua)) return say('구글 로그인은 사파리나 크롬에서 열어야 돼요.', true);
-  wait(true); say('로그인 화면으로 가는 중…'); once(!$('.keep input').checked);
-  try {
-    const { error } = await (await supa()).auth.signInWithOAuth({
-      provider,
-      // 카카오는 닉네임만 받아요. 이메일은 묻지 않아요
-      options: { redirectTo: here(), ...(provider === 'kakao' && { queryParams: { scope: 'profile_nickname' } }) },
-    });
-    if (error) throw error;
-  } catch { wait(false); say('잘 안 됐어요. 잠시 뒤에 다시 해 주세요.', true); }
-}
-addEventListener('pageshow', (e) => { if (e.persisted && box && busy) { wait(false); say(''); } }); // 로그인 화면에서 뒤로 왔을 때
-
-async function comeBack() { // 구글이나 카카오에서 돌아왔을 때
-  const u = new URL(location.href), h = new URLSearchParams(u.hash.slice(1));
-  const code = u.searchParams.get('code'), err = u.searchParams.get('error') || h.get('error');
-  if (!code && !err) return false;
-  for (const k of ['code', 'error', 'error_code', 'error_description', 'sb']) u.searchParams.delete(k);
-  try { history.replaceState(null, '', u.pathname + u.search + (h.has('error') || h.has('sb') ? '' : u.hash)); } catch { /* 무시 */ }
-  build(); box.hidden = false; paint(); buttons(ls.get('social') || []);
-  if (err) { say(err === 'access_denied' ? '로그인을 취소했어요.' : '로그인을 마치지 못했어요. 다시 해 주세요.', true); return true; }
-  wait(true); say('로그인하는 중…');
-  try {
-    const { error } = await (await supa()).auth.exchangeCodeForSession(code);
-    if (error) throw error;
-    await welcome();
-  } catch { wait(false); say('로그인을 마치지 못했어요. 처음 누른 브라우저에서 다시 해 주세요.', true); }
-  return true;
-}
-
 // ───────────── 나가기 ─────────────
 let armed = 0;
 async function logout() {
   wait(true);
   try { await (await supa()).auth.signOut({ scope: 'local' }); } catch { /* 아래에서 이 휴대폰의 로그인을 지워요 */ }
-  jar.removeItem(AUTH); once(false); setUser(null); wait(false); paint(); social();
+  jar.removeItem(AUTH); once(false); setUser(null); wait(false); paint();
 }
 async function drop() {
   if (Date.now() - armed > 6000) { armed = Date.now(); $('.drop').textContent = '한 번 더 누르면 기록까지 지워져요'; return; }
@@ -420,9 +367,8 @@ async function drop() {
   } catch { wait(false); say('지우지 못했어요. 잠시 뒤에 다시 해 주세요.', true); }
 }
 
-comeBack().then((yes) => {
-  // 로그인해 둔 휴대폰이면 미리 연결하고, 밀린 판이 있으면 보내요
-  if (yes || !jar.getItem(AUTH)) return;
+// 로그인해 둔 휴대폰이면 미리 연결하고, 밀린 판이 있으면 보내요
+if (jar.getItem(AUTH)) {
   stay();
   setTimeout(() => supa().then(() => user && waiting().length && flush(tab)).catch(() => {}), 1500);
-});
+}

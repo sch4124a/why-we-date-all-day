@@ -1,4 +1,4 @@
-// 게임 가입 창구. 이름과 비밀번호만으로 가입하기(join)와 계정 지우기(leave) 두 가지만 해요.
+// 게임 가입 창구. 아이디, 비밀번호, 닉네임으로 가입하기(join)와 계정 지우기(leave) 두 가지만 해요.
 // 이 프로젝트의 메일 발송은 팀원에게만 되어서, 메일 확인이 필요한 일반 가입 대신 여기서 계정을 만들어요.
 // 로그인 확인은 함수 안에서 직접 하므로 verify_jwt는 꺼 둡니다.
 import postgres from "npm:postgres@3.4.7";
@@ -27,12 +27,14 @@ const reply = (body: unknown, status = 200) =>
 const sha = async (s: string) =>
   [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, "0")).join("");
 // js/account.js의 mailOf와 똑같아야 해요. 실제로는 메일이 갈 수 없는 주소예요
-const mailOf = async (name: string) => `${(await sha(name.toLowerCase())).slice(0, 40)}@player.playroom.invalid`;
+const mailOf = async (id: string) => `${(await sha(id.toLowerCase())).slice(0, 40)}@player.playroom.invalid`;
 
 async function join(b: Record<string, unknown>, req: Request) {
-  const name = typeof b.name === "string" ? b.name.normalize("NFC").trim() : "";
+  const id = typeof b.id === "string" ? b.id.toLowerCase() : "";
+  const name = typeof b.name === "string" ? b.name.normalize("NFC").trim() : ""; // 닉네임. 겹쳐도 돼요
   const password = typeof b.password === "string" ? b.password : "";
-  if (!/^[\p{L}\p{N}_]{2,10}$/u.test(name)) return reply({ err: "name" }, 400);
+  if (!/^[a-z0-9_]{4,16}$/.test(id)) return reply({ err: "id" }, 400);
+  if (!/^[\p{L}\p{N}_ ]{1,10}$/u.test(name)) return reply({ err: "name" }, 400);
   if (password.length < 8 || new TextEncoder().encode(password).length > 72) return reply({ err: "password" }, 400);
   const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
   const [{ ok }] = await sql`select playroom.may_join(${(await sha(KEY + ip)).slice(0, 32)}) as ok`;
@@ -41,8 +43,8 @@ async function join(b: Record<string, unknown>, req: Request) {
     method: "POST",
     headers: { ...admin, "content-type": "application/json" },
     body: JSON.stringify({
-      email: await mailOf(name), password, email_confirm: true,
-      user_metadata: { name }, app_metadata: { app: "playroom" },
+      email: await mailOf(id), password, email_confirm: true,
+      user_metadata: { name, login: id }, app_metadata: { app: "playroom" },
     }),
   });
   if (r.ok) return reply({ ok: true });

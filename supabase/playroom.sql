@@ -47,7 +47,7 @@ create table playroom.play (
 );
 create index play_recent on playroom.play (user_id, game, played_at desc);
 
--- 이름 가입 횟수 제한용 (하루 지나면 지움). 접속 주소는 되돌릴 수 없게 바꿔서 넣어요
+-- 가입 횟수 제한용 (하루 지나면 지움). 접속 주소는 되돌릴 수 없게 바꿔서 넣어요
 create table playroom.join_log (
   id bigint generated always as identity primary key,
   ip_hash text not null,
@@ -156,7 +156,7 @@ begin
   return playroom.me(p_game);
 end $$;
 
--- 이름으로 가입해도 되는지 (가입 창구만 불러요): 한 주소에서 한 시간 20번, 전체 하루 300번
+-- 가입해도 되는지 (가입 창구만 불러요): 한 주소에서 한 시간 20번, 전체 하루 300번
 create function playroom.may_join(p_ip_hash text) returns boolean
 language plpgsql set search_path = '' as $$
 begin

@@ -47,10 +47,10 @@
 - **업데이트해도 로그인과 기록이 그대로 남아야 해요 (사용자 요청).** 휴대폰에 저장하는 이름 `playroom:…`과 게임 id, 역할 id를 바꾸지 않아요. 기록은 서버에 있어서 게임 파일을 새로 올려도 지워지지 않아요.
 - 한 계정으로 남자와 여자 캐릭터를 모두 해요 (사용자 요청). 계정에 역할을 묶지 말고, 기록은 `role`로만 나눠요.
 - '이 기기에서 로그인 유지'를 끄면 `sessionStorage`에 둬서 창을 닫을 때 로그아웃돼요. 로그인했는지는 `Account.signedIn()`으로 봐요.
-- 이름은 다른 사람이 지은 글자라 `innerHTML`로 넣지 않아요. 같은 주소에 다른 앱도 있어요.
+- 닉네임은 다른 사람이 지은 글자라 `innerHTML`로 넣지 않아요. 같은 주소에 다른 앱도 있어요.
 - DB는 `playroom` 스키마 하나만 써요 (`supabase/playroom.sql` 다음에 `supabase/playroom-shop.sql`). 다른 앱의 스키마와 `auth` 설정은 건드리지 않아요. 표를 바꿔야 하면 사용자가 SQL Editor에서 직접 Run 해요.
-- 이름 가입과 계정 지우기는 Edge Function `playroom`(`supabase/functions/playroom/`)이 해요. 비밀 키는 저장소에 올리지 않아요.
-- 카카오와 Google 버튼은 Supabase에서 켜면 저절로 나타나요.
+- 가입할 때는 아이디(영어, 숫자 4~16자), 비밀번호, 닉네임만 받아요. 구글과 카카오 로그인은 넣지 않아요 (사용자 결정). 아이디는 겹칠 수 없고 닉네임은 겹쳐도 돼요.
+- 가입과 계정 지우기는 Edge Function `playroom`(`supabase/functions/playroom/`)이 해요. 비밀 키는 저장소에 올리지 않아요.
 
 ## 아이템 샵과 포인트
 
