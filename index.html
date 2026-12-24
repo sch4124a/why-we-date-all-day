@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>볼깨물기</title>
+<meta name="description" content="앙! 뽀글이가 승무원의 찹쌀떡 볼을 노려요. 둘이서, 또는 컴퓨터와 하는 귀여운 술래잡기.">
+<meta property="og:title" content="볼깨물기 · 앙! 찹쌀떡 볼을 지켜라">
+<meta property="og:description" content="링크만 열면 바로 시작! 둘이서 하는 귀여운 술래잡기 게임">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sch4124a.github.io/cheek-bite/">
+<meta property="og:image" content="https://sch4124a.github.io/cheek-bite/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#9fdcf2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="볼깨물기">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header id="hud" hidden>
+  <canvas id="lives" role="img" aria-label="남은 볼"></canvas>
+  <div id="clock" role="timer">60</div>
+  <button id="btn-menu" class="round" aria-label="메뉴"><i class="pause"></i></button>
+</header>
+<button id="skill" hidden aria-label="기술 쓰기"><span></span></button>
+
+<section id="title" class="screen">
+  <h1 class="sr">볼깨물기</h1>
+  <div class="stack">
+    <button class="btn pink" data-go="solo">혼자 하기<small>컴퓨터랑 한 판</small></button>
+    <button class="btn mint" data-go="duo">둘이 하기<small>링크로 친구 부르기</small></button>
+    <div class="row">
+      <button class="btn mini" data-go="help">어떻게 해요?</button>
+      <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
+    </div>
+  </div>
+</section>
+
+<section id="solo" class="screen sheet" hidden>
+  <div class="card">
+    <h2>누구로 할까요?</h2>
+    <div class="who" role="radiogroup" aria-label="캐릭터">
+      <button role="radio" data-role="man"><canvas></canvas><b>뽀글이</b><small>볼을 깨물러 가요</small></button>
+      <button role="radio" data-role="crew"><canvas></canvas><b>승무원</b><small>볼을 지켜요</small></button>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="컴퓨터 실력">
+      <button role="radio" data-level="easy">순한맛</button>
+      <button role="radio" data-level="normal">보통맛</button>
+      <button role="radio" data-level="hard">매운맛</button>
+    </div>
+    <button class="btn pink" id="solo-start">시작!</button>
+    <button class="link" data-go="title">뒤로</button>
+  </div>
+</section>
+
+<section id="duo" class="screen sheet" hidden>
+  <div class="card">
+    <h2>둘이 하기</h2>
+    <button class="btn pink" id="duo-make">방 만들기<small>링크를 보내면 바로 들어와요</small></button>
+    <div class="or">받은 방 번호가 있다면</div>
+    <form id="duo-join">
+      <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="12345" aria-label="방 번호 다섯 자리">
+      <button class="btn mint">들어가기</button>
+    </form>
+    <button class="link" data-go="title">뒤로</button>
+  </div>
+</section>
+
+<section id="lobby" class="screen sheet" hidden>
+  <div class="card">
+    <p class="room">방 번호 <b id="room-code">00000</b></p>
+    <div class="who">
+      <div id="seat-man"><canvas></canvas><b>뽀글이</b><small></small></div>
+      <div id="seat-crew"><canvas></canvas><b>승무원</b><small></small></div>
+    </div>
+    <p id="lobby-msg" aria-live="polite"></p>
+    <button class="btn mint" id="invite">친구에게 링크 보내기</button>
+    <button class="btn pink" id="lobby-start" hidden>시작!</button>
+    <div class="row">
+      <button class="btn mini" id="lobby-swap">역할 바꾸기</button>
+      <button class="btn mini" id="lobby-leave">나가기</button>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="screen sheet" hidden>
+  <div class="card">
+    <h2 id="res-title"></h2>
+    <canvas id="res-pic"></canvas>
+    <p id="res-sub"></p>
+    <p id="res-score" hidden></p>
+    <button class="btn pink" id="again">한 판 더!</button>
+    <div class="row">
+      <button class="btn mini" id="res-swap">역할 바꾸기</button>
+      <button class="btn mini" id="res-home">처음으로</button>
+    </div>
+  </div>
+</section>
+
+<section id="menu" class="screen sheet" hidden>
+  <div class="card">
+    <h2 id="menu-title">잠깐 쉬어요</h2>
+    <button class="btn pink" id="resume">계속하기</button>
+    <div class="row">
+      <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
+      <button class="btn mini" id="quit">그만하기</button>
+    </div>
+  </div>
+</section>
+
+<section id="help" class="screen sheet" hidden>
+  <div class="card">
+    <h2>이렇게 놀아요</h2>
+    <ul class="how">
+      <li><b>움직이기</b> 화면 아무 데나 대고 끌어요.</li>
+      <li><b>뽀글이</b> 60초 안에 볼을 3번 깨물면 이겨요. <em>앙!</em> 버튼으로 돌진해요. 벽에 부딪히면 어질어질해요.</li>
+      <li><b>승무원</b> 60초 동안 볼을 지키면 이겨요. <em>쏙!</em> 버튼을 쓰는 순간에는 안 물려요.</li>
+      <li><b>커피</b> 잠깐 빨라져요. <b>찹쌀떡</b> 승무원이 주우면 볼 대신 한 번 물려 줘요.</li>
+      <li><b>난기류</b> 벨트 표시가 켜지면 둘 다 옆으로 밀려요.</li>
+    </ul>
+    <button class="btn pink" data-go="title">알겠어요</button>
+  </div>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>이 게임은 자바스크립트가 필요해요.</noscript>
+</body>
+</html>
