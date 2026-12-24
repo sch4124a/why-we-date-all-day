@@ -214,6 +214,21 @@ function curl(g, x, y, r, a) {
   g.stroke();
 }
 
+// 동그란 안경
+function glasses(g, x, y, R, fx) {
+  const r = R * 0.31, gap = R * 0.41, col = '#3a2a2c';
+  g.lineCap = 'round';
+  for (const s of [-1, 1]) line(g, [x + s * (gap + r), y - R * 0.04, s * R * 0.93 - fx * R * 0.06, y - R * 0.07], R * 0.065, col); // 다리
+  line(g, [x - gap + r * 0.95, y - R * 0.05, x, y - R * 0.13, x + gap - r * 0.95, y - R * 0.05], R * 0.075, col);
+  for (const s of [-1, 1]) {
+    ell(g, x + s * gap, y, r, r);
+    fs(g, 'rgba(255,255,255,.07)', col, R * 0.075);
+    g.beginPath(); // 유리 반짝
+    g.arc(x + s * gap, y, r * 0.72, -Math.PI * 0.42, -Math.PI * 0.16);
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = R * 0.055; g.stroke();
+  }
+}
+
 export function manHead(g, R, o = {}) {
   const { eye = 'normal', mo = 'cat', fx = 0, fy = 0, blink = false, t = 0, chew = 0, drool = false } = o;
   const lw = R * 0.085;
@@ -244,7 +259,7 @@ export function manHead(g, R, o = {}) {
   blushMark(g, X + R * 0.58, Y + R * 0.42, R * 0.16);
   // 볼 가득 우물우물
   if (chew) {
-    ell(g, X + R * 0.62, Y + R * 0.46, R * (0.3 + 0.05 * Math.sin(t * 14)), R * 0.27);
+    ell(g, X + R * 0.6, Y + R * 0.58, R * (0.28 + 0.05 * Math.sin(t * 14)), R * 0.23);
     fs(g, '#ffd3bf', C.line, lw * 0.8);
   }
   eyes(g, eye, X, Y + R * 0.12, R * 0.42, R * 0.175, blink, fx * R * 0.05);
@@ -254,7 +269,8 @@ export function manHead(g, R, o = {}) {
     line(g, [X - R * 0.58, Y - R * 0.17 - eb * R * 0.07, X - R * 0.28, Y - R * 0.17 + eb * R * 0.05], lw * 1.05, C.hairM);
     line(g, [X + R * 0.58, Y - R * 0.17 - eb * R * 0.07, X + R * 0.28, Y - R * 0.17 + eb * R * 0.05], lw * 1.05, C.hairM);
   }
-  mouth(g, mo, X, Y + R * 0.46, R * (mo === 'open' ? 0.22 : 0.17));
+  glasses(g, X, Y + R * 0.13, R, fx);
+  mouth(g, mo, X, Y + R * (mo === 'open' ? 0.52 : 0.54), R * (mo === 'open' ? 0.2 : 0.17));
   if (drool) {
     g.fillStyle = '#a7dcf7';
     ell(g, X + R * 0.24, Y + R * (0.7 + 0.05 * Math.sin(t * 6)), R * 0.06, R * 0.1); g.fill();
