@@ -5,6 +5,7 @@ import { Room, newCode } from './net.js';
 import * as Snd from './audio.js';
 import { drawMochi } from './art.js';
 import { watchUpdates, refresh } from './update.js';
+import { initHub, drawHub, SITE } from './hub.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const { sfx } = Snd;
@@ -17,7 +18,7 @@ const store = {
 
 const view = new View($('#stage'));
 const input = { x: 0, y: 0, act: false };
-let screen = 'title';
+let screen = 'hub';
 let game = null; // {s, mode:'solo'|'lead'|'guest', me, ai, net, mid, lastEv, remEv, sendT, paused, done}
 let duo = null; // {room, peer, role, score:{me,you}}
 let solo = { role: store.get('role', 'crew'), level: store.get('level', 'normal') };
@@ -26,6 +27,7 @@ let solo = { role: store.get('role', 'crew'), level: store.get('level', 'normal'
 function show(id) {
   screen = id;
   document.body.dataset.screen = id;
+  document.title = id === 'hub' ? SITE : '볼깨물기 게임';
   for (const s of $$('.screen')) s.hidden = s.id !== id;
   const playing = id === 'play' || id === 'menu' || id === 'result';
   $('#hud').hidden = !playing || id === 'result';
@@ -269,6 +271,7 @@ $('#invite').onclick = async () => {
   catch { prompt('이 링크를 친구에게 보내 주세요', url); }
 };
 function fromHash() {
+  if (location.hash === '#bite') { history.replaceState(null, '', location.pathname + location.search); if (!duo && !game) show('title'); return; } // 볼깨물기로 바로 가는 주소
   const m = /^#(\d{5})$/.exec(location.hash);
   if (m && duo?.room.code !== m[1]) enter(m[1], null);
 }
@@ -365,7 +368,7 @@ function frame(now) {
     drawJoy();
     if (screen === 'result' && game.pic) portrait($('#res-pic'), 'both', game.pic.win, t, { bitten: game.pic.bitten });
   } else {
-    view.title(screen === 'title');
+    screen === 'hub' ? drawHub(view) : view.title(screen === 'title');
     if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const on = b.dataset.role === solo.role; portrait(b.firstElementChild, b.dataset.role, on ? (b.dataset.role === 'man' ? 'hunt' : 'happy') : '', on ? t : t * 0.5, { moving: on }); }
     if (screen === 'lobby') for (const r of ['man', 'crew']) { const here = r === duo?.role || duo?.peer; portrait($(`#seat-${r} canvas`), r, here && duo.peer ? (r === 'man' ? 'hunt' : 'happy') : '', t, { moving: !!duo?.peer }); }
   }
@@ -373,5 +376,7 @@ function frame(now) {
 document.fonts?.load('20px Jua', '볼깨물기').catch(() => {});
 requestAnimationFrame(frame);
 watchUpdates(() => { if (screen === 'play') toast('새 버전이 나왔어요. 이 판이 끝나면 새로고침해 주세요', 3500); });
+initHub({ open: show, say: toast });
+show('hub');
 fromHash();
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__t = { get game() { return game; }, get duo() { return duo; }, view, input }; // 개발용

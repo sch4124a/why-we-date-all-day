@@ -28,11 +28,13 @@ export const newCode = () => String(10000 + (crypto.getRandomValues(new Uint32Ar
 
 export class Room {
   // cb: {peer(peer|null), msg(m), status(text)}
-  constructor(code, cb) {
+  // game: 게임 id. 볼깨물기('')가 아니면 채널을 따로 써서 방 번호가 같아도 섞이지 않아요
+  constructor(code, cb, game = '') {
+    this.topic = `${CFG.CHANNEL_PREFIX}${game && game + ':'}${code}`;
     this.code = code; this.cb = cb;
     this.id = Math.random().toString(36).slice(2, 10);
     // 먼저 들어온 사람이 방장. 새로고침해도 순서를 지켜요.
-    const key = `cheekbite:t0:${code}`;
+    const key = `cheekbite:t0:${game && game + ':'}${code}`;
     let t0 = Date.now();
     try { t0 = +sessionStorage.getItem(key) || t0; sessionStorage.setItem(key, t0); } catch { /* 사생활 보호 모드 */ }
     this.t0 = t0;
@@ -57,7 +59,7 @@ export class Room {
     try {
       const c = await client();
       if (this.closed || turn !== this.turn) return;
-      const ch = c.channel(CFG.CHANNEL_PREFIX + this.code, { config: { broadcast: { self: false, ack: false } } });
+      const ch = c.channel(this.topic, { config: { broadcast: { self: false, ack: false } } });
       this.ch = ch; this.joined = false;
       ch.on('broadcast', { event: 'm' }, ({ payload }) => { if (this.ch === ch) this.recv(payload, false); });
       ch.subscribe((st) => {

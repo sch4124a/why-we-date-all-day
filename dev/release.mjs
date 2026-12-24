@@ -1,6 +1,7 @@
 // 올리기 직전에 실행: node dev/release.mjs
 //   version.json과 index.html의 버전 표시를 새 내용에 맞춰 바꿔요. 바뀐 게 없으면 그대로 둬요.
-//   --rules : 두 휴대폰이 주고받는 내용이 달라졌을 때 규칙 번호를 직접 올려요 (sim.js, net.js 변경은 자동).
+//   --rules, --rules=bite, --rules=where : 두 휴대폰이 주고받는 내용이 달라졌을 때 규칙 번호를 직접 올려요 (sim.js, net.js 변경은 자동).
+//   --same-rules : sim.js나 net.js를 고쳤지만 예전 버전과 같이 놀아도 괜찮을 때 번호를 그대로 둬요.
 //   --check : 고치지 않고, 실행을 빠뜨렸으면 실패로 끝나요.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,31 +13,50 @@ const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
 const MARK = /<!-- build:start[\s\S]*?build:end -->/;
 
-const html = rd('index.html');
-if (!MARK.test(html)) throw new Error('index.html에 build:start ~ build:end 표시가 없어요');
+const has = (f) => fs.existsSync(path.join(ROOT, f));
+const list = (dir) => (has(dir) ? fs.readdirSync(path.join(ROOT, dir), { recursive: true }).map((f) => dir + '/' + String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.js')).sort() : []);
+
+// 페이지: 루트(볼깨물기와 첫 화면) + build 표시가 있는 하위 폴더의 게임들
+const games = fs.readdirSync(ROOT, { withFileTypes: true }).filter((d) => d.isDirectory() && has(d.name + '/index.html') && MARK.test(rd(d.name + '/index.html'))).map((d) => d.name).sort();
+const pages = ['', ...games].map((id) => ({ id, dir: id ? id + '/' : '', html: rd((id ? id + '/' : '') + 'index.html') }));
+if (!MARK.test(pages[0].html)) throw new Error('index.html에 build:start ~ build:end 표시가 없어요');
 let old = {};
 try { old = JSON.parse(rd('version.json')); } catch { /* 처음이거나 충돌 표시가 남은 경우 */ }
 
-const mods = fs.readdirSync(path.join(ROOT, 'js'), { recursive: true }).map((f) => 'js/' + String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.js')).sort();
-const v = sha([html.replace(MARK, ''), rd('style.css'), ...mods.map((f) => f + rd(f))].join('\0'));
-const rulesHash = sha(rd('js/sim.js') + rd('js/net.js'));
-// 충돌로 version.json이 깨졌으면 index.html에 적힌 번호를 이어받아요
-const prev = Math.max(old.rules || 0, ...[...html.matchAll(/rules: (\d+)/g)].map((m) => +m[1]), 1);
-const rules = process.argv.includes('--rules') || (old.rulesHash && old.rulesHash !== rulesHash) || (!old.rulesHash && old.rules) ? prev + 1 : prev;
+const shared = list('js');
+const all = [...shared, ...games.flatMap((id) => list(id + '/js'))];
+const v = sha([...pages.flatMap((p) => [p.html.replace(MARK, ''), has(p.dir + 'style.css') ? rd(p.dir + 'style.css') : '']), ...all.map((f) => f + rd(f))].join('\0'));
 
-const imports = Object.fromEntries(mods.map((f) => ['./' + f, `./${f}?v=${v}`]));
-const block = `<!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
-<script>window.BUILD = { v: '${v}', rules: ${rules} };</script>
+// 규칙 번호는 게임마다 따로. 주고받는 내용이 바뀐 게임만 올라가요
+const only = (process.argv.find((a) => a.startsWith('--rules')) || '').split('=')[1]; // --rules=where 처럼 한 게임만
+function rulesOf(p) {
+  const was = p.id ? old.games?.[p.id] || {} : old;
+  const files = ['js/net.js', ...(p.id ? [p.dir + 'js/sim.js', p.dir + 'js/net.js'] : ['js/sim.js'])].filter(has);
+  const rulesHash = sha(files.map(rd).join(''));
+  // 충돌로 version.json이 깨졌으면 페이지에 적힌 번호를 이어받아요
+  const prev = Math.max(was.rules || 0, ...[...p.html.matchAll(/rules: (\d+)/g)].map((m) => +m[1]), 1);
+  const force = process.argv.some((a) => a.startsWith('--rules')) && (only === undefined || only === (p.id || 'bite'));
+  const bump = force || (was.rulesHash && was.rulesHash !== rulesHash && !process.argv.includes('--same-rules'));
+  return { rules: bump ? prev + 1 : prev, rulesHash };
+}
+const out = {}, ver = { v };
+for (const p of pages) {
+  const r = rulesOf(p), up = p.id ? '../' : './';
+  const imports = Object.fromEntries([...shared.map((f) => up + f), ...(p.id ? list(p.id + '/js').map((f) => './' + f.slice(p.dir.length)) : [])].map((f) => [f, `${f}?v=${v}`]));
+  const block = `<!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
+<script>window.BUILD = { v: '${v}', rules: ${r.rules} };</script>
 <script type="importmap">${JSON.stringify({ imports })}</script>
 <link rel="stylesheet" href="style.css?v=${v}">
 <script type="module" src="js/main.js?v=${v}"></script>
 <!-- build:end -->`;
-const nextHtml = html.replace(MARK, block), nextVer = JSON.stringify({ v, rules, rulesHash }) + '\n';
-const same = nextHtml === html && fs.existsSync(path.join(ROOT, 'version.json')) && rd('version.json') === nextVer;
+  out[p.dir + 'index.html'] = p.html.replace(MARK, () => block);
+  if (p.id) (ver.games ||= {})[p.id] = r; else Object.assign(ver, r);
+}
+out['version.json'] = JSON.stringify(ver) + '\n';
+const same = Object.entries(out).every(([f, s]) => has(f) && rd(f) === s);
 if (process.argv.includes('--check')) {
-  console.log(same ? `최신이에요 (${v}, 규칙 ${rules})` : 'node dev/release.mjs를 실행한 뒤 올려 주세요');
+  console.log(same ? `최신이에요 (${v})` : 'node dev/release.mjs를 실행한 뒤 올려 주세요');
   process.exit(same ? 0 : 1);
 }
-fs.writeFileSync(path.join(ROOT, 'index.html'), nextHtml);
-fs.writeFileSync(path.join(ROOT, 'version.json'), nextVer);
-console.log(same ? '바뀐 내용이 없어요' : `버전 ${old.v || '-'} → ${v}, 규칙 ${old.rules || '-'} → ${rules}`);
+for (const [f, t] of Object.entries(out)) fs.writeFileSync(path.join(ROOT, f), t);
+console.log(same ? '바뀐 내용이 없어요' : `버전 ${old.v || '-'} → ${v}, 규칙 bite ${ver.rules}${games.map((id) => `, ${id} ${ver.games[id].rules}`).join('')}`);

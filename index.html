@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>볼깨물기</title>
-<meta name="description" content="앙! 뽀글이가 승무원의 찹쌀떡 볼을 노려요. 둘이서, 또는 컴퓨터와 하는 귀여운 술래잡기.">
-<meta property="og:title" content="볼깨물기 · 앙! 찹쌀떡 볼을 지켜라">
-<meta property="og:description" content="링크만 열면 바로 시작! 둘이서 하는 귀여운 술래잡기 게임">
+<title>오래 사귀는 이유를 맞춰봐</title>
+<meta name="description" content="뽀글이와 승무원 커플의 귀여운 미니게임 모음. 링크만 열면 둘이서도 혼자서도 바로 할 수 있어요.">
+<meta property="og:title" content="오래 사귀는 이유를 맞춰봐">
+<meta property="og:description" content="링크만 열면 바로 시작! 둘이서 하는 귀여운 미니게임">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sch4124a.github.io/cheek-bite/">
 <meta property="og:image" content="https://sch4124a.github.io/cheek-bite/img/og.png">
@@ -16,17 +16,17 @@
 <meta name="theme-color" content="#9fdcf2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="볼깨물기">
+<meta name="apple-mobile-web-app-title" content="오래 사귀는 이유">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
 <!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
-<script>window.BUILD = { v: 'e88d3fb665', rules: 1 };</script>
-<script type="importmap">{"imports":{"./js/ai.js":"./js/ai.js?v=e88d3fb665","./js/art.js":"./js/art.js?v=e88d3fb665","./js/audio.js":"./js/audio.js?v=e88d3fb665","./js/config.js":"./js/config.js?v=e88d3fb665","./js/main.js":"./js/main.js?v=e88d3fb665","./js/net.js":"./js/net.js?v=e88d3fb665","./js/render.js":"./js/render.js?v=e88d3fb665","./js/sim.js":"./js/sim.js?v=e88d3fb665","./js/update.js":"./js/update.js?v=e88d3fb665"}}</script>
-<link rel="stylesheet" href="style.css?v=e88d3fb665">
-<script type="module" src="js/main.js?v=e88d3fb665"></script>
+<script>window.BUILD = { v: '8a1e9ec4f7', rules: 1 };</script>
+<script type="importmap">{"imports":{"./js/ai.js":"./js/ai.js?v=8a1e9ec4f7","./js/art.js":"./js/art.js?v=8a1e9ec4f7","./js/audio.js":"./js/audio.js?v=8a1e9ec4f7","./js/config.js":"./js/config.js?v=8a1e9ec4f7","./js/hub.js":"./js/hub.js?v=8a1e9ec4f7","./js/main.js":"./js/main.js?v=8a1e9ec4f7","./js/net.js":"./js/net.js?v=8a1e9ec4f7","./js/render.js":"./js/render.js?v=8a1e9ec4f7","./js/sim.js":"./js/sim.js?v=8a1e9ec4f7","./js/update.js":"./js/update.js?v=8a1e9ec4f7"}}</script>
+<link rel="stylesheet" href="style.css?v=8a1e9ec4f7">
+<script type="module" src="js/main.js?v=8a1e9ec4f7"></script>
 <!-- build:end -->
 </head>
 <body>
@@ -39,12 +39,19 @@
 </header>
 <button id="skill" hidden aria-label="기술 쓰기"><span></span></button>
 
-<section id="title" class="screen">
-  <h1 class="sr">볼깨물기</h1>
+<section id="hub" class="screen">
+  <h1 class="sr">오래 사귀는 이유를 맞춰봐</h1>
+  <div id="account"></div>
+  <div class="stack" id="games"></div>
+</section>
+
+<section id="title" class="screen" hidden>
+  <h2 class="sr">볼깨물기 게임</h2>
   <div class="stack">
     <button class="btn pink" data-go="solo">혼자 하기<small>컴퓨터랑 한 판</small></button>
     <button class="btn mint" data-go="duo">둘이 하기<small>링크로 친구 부르기</small></button>
     <div class="row">
+      <button class="btn mini" data-go="hub">다른 게임</button>
       <button class="btn mini" data-go="help">어떻게 해요?</button>
       <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
     </div>

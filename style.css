@@ -16,8 +16,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 button:focus-visible, input:focus-visible { outline: 3px solid #2f6fd6; outline-offset: 3px; }
 
 .screen { position: fixed; inset: 0; display: flex; justify-content: center; padding: calc(16px + var(--sat)) 20px calc(20px + var(--sab)); }
-#title { align-items: flex-end; pointer-events: none; }
-#title .stack { pointer-events: auto; }
+#title, #hub { align-items: flex-end; pointer-events: none; }
+#title .stack, #hub .stack, #account { pointer-events: auto; }
 .stack { width: min(100%, 340px); display: grid; gap: 12px; }
 .sheet { align-items: center; background: rgba(90, 52, 54, .26); overflow-y: auto; }
 .card {
@@ -40,6 +40,17 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 .btn:disabled { opacity: .5; }
 .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 .link { min-height: 40px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+
+/* 게임 고르는 첫 화면 */
+#account { position: absolute; top: calc(10px + var(--sat)); right: 12px; }
+.gcard { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 10px; width: 100%; padding: 6px 14px 8px 8px; text-align: left; background: var(--cream); border: 3.5px solid var(--line); border-radius: 26px; box-shadow: inset 0 -5px 0 #f1e2cf, 0 4px 0 var(--line); }
+.gcard:active { transform: translateY(4px); box-shadow: inset 0 -3px 0 #f1e2cf; }
+.gcard canvas { width: 84px; height: 84px; display: block; border-radius: 20px; background: #ffdfe2; }
+.gcard:nth-child(even) canvas { background: #d3f0ea; }
+.gcard b { display: block; font-weight: 400; font-size: 22px; line-height: 1.2; }
+.gcard small { display: block; margin-top: 3px; font-size: 15px; }
+.gcard.soon canvas { opacity: .6; }
+.gcard.soon b { opacity: .72; }
 
 .who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .who > * { padding: 8px 6px 10px; border: 3px solid var(--sand); border-radius: 22px; background: #fff; display: grid; justify-items: center; }
@@ -91,7 +102,7 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 #toast.on { opacity: 1; }
 @media (max-height: 620px) { .card { gap: 9px; padding: 14px 16px 12px; } .who canvas { height: 84px; } #res-pic { height: 120px; } h2 { font-size: 23px; } .btn { font-size: 21px; padding: 9px 14px; } }
 @media (orientation: landscape) and (max-height: 480px) {
-  #title { justify-content: flex-end; align-items: center; padding-right: 40px; } #title .stack { width: 42%; }
+  #title, #hub { justify-content: flex-end; align-items: center; padding-right: 40px; } #title .stack, #hub .stack { width: 42%; }
   #hud { width: 100%; padding: 0 20px; } #clock { position: absolute; left: 20px; top: 52px; } .round { grid-column: 3; }
 }
 @media (prefers-reduced-motion: reduce) { .card, #clock.hot, #skill.ready { animation: none; } }

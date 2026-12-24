@@ -18,7 +18,7 @@ async function check() {
   if (found || document.hidden || Date.now() - last < 20000) return;
   last = Date.now();
   try {
-    const r = await fetch(`version.json?t=${last}`, { cache: 'no-store' });
+    const r = await fetch(new URL(`../version.json?t=${last}`, import.meta.url), { cache: 'no-store' });
     const j = r.ok ? await r.json() : null;
     if (j?.v && j.v !== BUILD.v) { found = j; document.body.dataset.update = '1'; onNew?.(); }
   } catch { /* 인터넷이 잠깐 끊긴 경우: 다음에 다시 */ }
