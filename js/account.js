@@ -7,7 +7,11 @@
 //     game: 게임 id, role: 역할 id (둘 다 영어 소문자 1~12자), level과 map은 영어 소문자와 숫자 1~12자이고 없어도 돼요
 //     score: 점수(숫자, 볼깨물기는 물린 횟수), secs: 걸린 시간(초)
 //     글자줄(선택)에는 "로그인하면 기록이 남아요"나 "지금 3연승!" 같은 한마디를 적어 줘요
-//   Account.open('bite')           내 기록 창 열기
+//   Account.open('bite')           내 기록 창 열기 (로그인 전이면 로그인 창)
+//   Account.on((me) => …)          로그인이 바뀌거나 서버에서 새 값을 받을 때마다 불러 줘요. me는 마지막으로 받은 내 정보, 로그아웃이면 null
+//   Account.signedIn()             로그인해 둔 휴대폰인지
+//   await Account.refresh('bite')  밀린 판을 보내고 내 정보를 새로 받아요. 로그인 전이면 null
+//   await Account.call('playroom_…', { … })   로그인한 채로 서버 함수 부르기. 로그인 전이면 'login' 오류
 import * as CFG from './config.js';
 
 const ls = {
@@ -30,7 +34,9 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 
 let user = null, joining = !ls.get('been'), busy = false, tab = GAMES[ls.get('last')] ? ls.get('last') : 'bite'; // tab: 마지막으로 한 게임부터 보여요
 const mine = {}; // 게임마다 서버에서 받아 온 내 기록
-const slots = [];
+const slots = [], fans = new Set();
+let latest = null; // 마지막으로 받은 내 정보
+const tellAll = () => { for (const f of fans) try { f(latest); } catch (e) { console.error(e); } };
 
 // ───────────── Supabase 연결 ─────────────
 let sbP = null;
@@ -55,9 +61,11 @@ function supa() {
   })().catch((e) => { sbP = null; throw e; }));
 }
 function setUser(u) {
+  const changed = user?.id !== u?.id;
   user = u;
-  if (!u) for (const k in mine) delete mine[k];
+  if (changed) { latest = null; for (const k in mine) delete mine[k]; }
   for (const b of slots) b.textContent = label();
+  if (changed) tellAll();
 }
 async function rpc(name, args) {
   const { data, error } = await (await supa()).rpc(name, args);
@@ -86,6 +94,7 @@ function flush(game) { // 밀린 판을 보내고 내 기록을 받아 와요. �
     const q = waiting().slice(0, KEEP);
     mine[game] = q.length ? await rpc('playroom_save', { plays: q, game }) : await rpc('playroom_me', { game });
     if (q.length) { const sent = new Set(q.map((g) => g.id)); ls.set('plays', waiting().filter((g) => !sent.has(g.id))); }
+    latest = mine[game]; tellAll();
     return q.length;
   };
   return (line_ = line_.then(run, run));
@@ -98,7 +107,7 @@ export function note(g, line) {
   if (GAMES[g.game]) ls.set('last', tab = g.game);
   const tell = (t) => { if (line) line.textContent = t; };
   tell('');
-  if (!user && !ls.get('auth')) return tell(g.duo ? '첫 화면에서 로그인하면 기록이 남아요' : '로그인하면 기록이 남아요');
+  if (!signedIn()) return tell(g.duo ? '첫 화면에서 로그인하면 기록이 남아요' : '로그인하면 기록이 남아요');
   tell('기록에 남기는 중…');
   supa().then(() => {
     if (!user) return tell('다시 로그인하면 기록이 남아요');
@@ -107,6 +116,21 @@ export function note(g, line) {
       tell(g.won && n > 1 ? `지금 ${n}연승! 기록에 남겼어요` : '기록에 남겼어요');
     });
   }).catch(() => tell('인터넷이 연결되면 기록에 남길게요'));
+}
+
+export const signedIn = () => !!(user || ls.get('auth'));
+export function on(fn) { fans.add(fn); fn(latest); return () => fans.delete(fn); }
+export async function refresh(game = tab) {
+  if (!signedIn()) return null;
+  await supa();
+  if (!user) return null;
+  await flush(game);
+  return latest;
+}
+export async function call(name, args) {
+  if (signedIn()) await supa();
+  if (!user) throw new Error('login');
+  return rpc(name, args);
 }
 
 // ───────────── 내 기록 창 ─────────────
@@ -199,7 +223,7 @@ function build() {
 }
 let back = null;
 function close() { box.hidden = true; back?.focus?.(); }
-const label = () => (user || ls.get('auth') ? '내 기록' : '로그인');
+const label = () => (signedIn() ? '내 기록' : '로그인');
 export function mount(place) {
   const b = el('button', place.dataset.button || 'btn mini', label()); b.type = 'button';
   b.onclick = () => open(place.dataset.game || tab);
@@ -207,7 +231,7 @@ export function mount(place) {
 }
 export function open(game = tab) {
   build(); back = document.activeElement; tab = GAMES[game] ? game : 'bite'; box.hidden = false; paint();
-  if (user || ls.get('auth')) load(game); else social();
+  if (signedIn()) load(game); else social();
 }
 async function load(game) {
   tab = game; paint();
