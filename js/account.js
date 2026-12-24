@@ -18,6 +18,17 @@ const ls = {
   get(k) { try { return JSON.parse(localStorage.getItem('playroom:' + k)); } catch { return null; } },
   set(k, v) { try { v == null ? localStorage.removeItem('playroom:' + k) : localStorage.setItem('playroom:' + k, JSON.stringify(v)); } catch { /* 저장 못 해도 괜찮아요 */ } },
 };
+// 로그인 정보를 두는 곳. '로그인 유지'면 이 기기에 계속 두고, 끄면 이 창을 닫을 때 사라져요
+const mem = new Map(); // 저장을 막아 둔 브라우저에서는 이 화면이 열려 있는 동안만
+const once = (on) => { try { if (on == null) return sessionStorage.getItem('playroom:once') === '1'; on ? sessionStorage.setItem('playroom:once', '1') : sessionStorage.removeItem('playroom:once'); } catch { /* 무시 */ } return !!on; };
+const jar = {
+  getItem(k) { try { return sessionStorage.getItem(k) ?? localStorage.getItem(k) ?? mem.get(k) ?? null; } catch { return mem.get(k) ?? null; } },
+  setItem(k, v) {
+    try { const [a, b] = once() ? [sessionStorage, localStorage] : [localStorage, sessionStorage]; a.setItem(k, v); b.removeItem(k); mem.delete(k); } catch { mem.set(k, v); }
+  },
+  removeItem(k) { mem.delete(k); try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch { /* 무시 */ } },
+};
+const AUTH = 'playroom:auth'; // 바꾸면 모두 다시 로그인해야 하니 그대로 둬요
 const KEEP = 30; // 로그인 전에 휴대폰이 기억하는 판 수
 // 내 기록 창에 보이는 게임들. 새 게임은 여기에 한 묶음 더하면 탭이 생겨요 (서버는 고칠 것이 없어요).
 //   roles: 역할 id와 이름, level: 컴퓨터 이름, best: 역할마다 한 줄 자랑 (t는 그 역할의 누적 기록, 없으면 undefined)
@@ -67,7 +78,7 @@ function supa() {
     }
     // 같은 주소를 쓰는 다른 앱과 섞이지 않게 저장 이름을 따로 써요
     const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
-      auth: { storageKey: 'playroom:auth', flowType: 'pkce', detectSessionInUrl: false },
+      auth: { storage: jar, storageKey: AUTH, flowType: 'pkce', detectSessionInUrl: false },
     });
     sb.auth.onAuthStateChange((_e, s) => setUser(s?.user || null));
     const { data } = await sb.auth.getSession();
@@ -133,7 +144,7 @@ export function note(g, line) {
   }).catch(() => tell('인터넷이 연결되면 기록에 남길게요'));
 }
 
-export const signedIn = () => !!(user || ls.get('auth'));
+export const signedIn = () => !!(user || jar.getItem(AUTH));
 export function on(fn) { fans.add(fn); fn(latest); return () => fans.delete(fn); }
 export async function refresh(game = tab) {
   if (!signedIn()) return null;
@@ -173,6 +184,10 @@ const CSS = `
 #ac input { width: 100%; min-width: 0; font: 20px Jua, sans-serif; color: #5a3436; background: #fff; border: 3px solid #5a3436; border-radius: 18px; padding: 10px 14px; user-select: text; -webkit-user-select: text; }
 #ac input::placeholder { color: #a08a7c; }
 #ac .tip { font-size: 15px; }
+#ac .keep { display: flex; justify-content: center; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#ac .keep input { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 28px; padding: 0; border-radius: 10px; display: grid; place-items: center; cursor: pointer; }
+#ac .keep input:checked { background: #59c3b5; }
+#ac .keep input:checked::after { content: ''; width: 7px; height: 13px; margin-top: -4px; border: solid #fff; border-width: 0 4px 4px 0; border-radius: 2px; transform: rotate(45deg); }
 #ac .say { min-height: 1.45em; }
 #ac .say.bad { color: #b3283f; }
 #ac .or { font-size: 15px; }
@@ -206,6 +221,7 @@ const HTML = `
       <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="10" placeholder="이름 (2~10자)" aria-label="이름, 두 글자에서 열 글자">
       <input name="password" type="password" maxlength="72" placeholder="비밀번호 (8자 이상)" aria-label="비밀번호, 여덟 글자 이상">
       <p class="tip">비밀번호는 다시 찾을 수 없으니 꼭 기억해 주세요.</p>
+      <label class="keep"><input type="checkbox" checked><span>이 기기에서 로그인 유지</span></label>
       <button class="b go"></button>
     </form>
   </div>
@@ -258,12 +274,12 @@ function say(msg, bad) { const p = $('.say'); p.textContent = msg; p.classList.t
 function wait(on) { busy = on; for (const b of $$('button, input')) b.disabled = on; }
 
 function paint() {
-  const inn = !!user || (!!ls.get('auth') && !sbP), n = waiting().length;
+  const inn = !!user || (!!jar.getItem(AUTH) && !sbP), n = waiting().length;
   $('.in').hidden = !inn; $('.out').hidden = inn; $('.ok').hidden = !inn; $('.close').hidden = inn; $('.logout').hidden = $('.drop').hidden = !inn;
   say(''); armed = 0; $('.drop').textContent = '계정 지우기';
   if (!inn) {
     $('#ac-t').textContent = '기록 남기기';
-    $('.wait').textContent = n ? `이 휴대폰에서 한 ${n}판도 같이 넣어 드려요.` : '로그인하면 이긴 판과 연승이 남아요.';
+    $('.wait').textContent = n ? `이 휴대폰에서 한 ${n}판도 같이 넣어 드려요.` : '한 계정에 두 캐릭터 기록이 모두 남아요.';
     for (const b of $$('[data-join]')) b.setAttribute('aria-checked', !!b.dataset.join === joining);
     $('.tip').hidden = !joining; $('.go').textContent = joining ? '가입하고 시작' : '로그인';
     $('[name=password]').autocomplete = joining ? 'new-password' : 'current-password';
@@ -311,7 +327,7 @@ async function submit(e) {
   const name = nameIn.value.normalize('NFC').trim(), password = passIn.value;
   if (!/^[\p{L}\p{N}_]{2,10}$/u.test(name)) return say(WHY.name, true);
   if (password.length < 8 || new TextEncoder().encode(password).length > 72) return say(WHY.password, true);
-  wait(true); say(joining ? '가입하는 중…' : '로그인하는 중…');
+  wait(true); say(joining ? '가입하는 중…' : '로그인하는 중…'); once(!$('.keep input').checked);
   try {
     const sb = await supa();
     if (joining) await desk({ op: 'join', name, password });
@@ -324,8 +340,10 @@ async function submit(e) {
     say(WHY[x.code] || WHY[x.message] || (x instanceof TypeError || x.message === 'load' || x.name === 'AuthRetryableFetchError' ? '인터넷 연결을 확인해 주세요.' : '잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'), true);
   }
 }
+// 오래 안 와도 브라우저가 저장한 것을 지우지 않게 부탁해 둬요 (파이어폭스는 허락 창이 떠서 빼요)
+function stay() { if (!once() && !/Firefox\//.test(navigator.userAgent)) try { navigator.storage?.persist?.().catch(() => {}); } catch { /* 무시 */ } }
 async function welcome() {
-  ls.set('been', 1); joining = false;
+  ls.set('been', 1); joining = false; stay();
   let n = 0, ok = true;
   try { n = await flush(tab); } catch { ok = false; /* 기록은 휴대폰에 남아 있으니 다음에 보내요 */ }
   wait(false); paint();
@@ -352,7 +370,7 @@ async function oauth(provider) {
   // 구글은 카카오톡 같은 앱 속 화면에서 로그인을 막아 두었어요
   if (provider === 'google' && /KAKAOTALK/i.test(ua)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here()); return; }
   if (provider === 'google' && /Instagram|FBAN|FBAV|NAVER\(|Line\/|DaumApps/i.test(ua)) return say('구글 로그인은 사파리나 크롬에서 열어야 돼요.', true);
-  wait(true); say('로그인 화면으로 가는 중…');
+  wait(true); say('로그인 화면으로 가는 중…'); once(!$('.keep input').checked);
   try {
     const { error } = await (await supa()).auth.signInWithOAuth({
       provider,
@@ -386,7 +404,7 @@ let armed = 0;
 async function logout() {
   wait(true);
   try { await (await supa()).auth.signOut({ scope: 'local' }); } catch { /* 아래에서 이 휴대폰의 로그인을 지워요 */ }
-  ls.set('auth', null); setUser(null); wait(false); paint(); social();
+  jar.removeItem(AUTH); once(false); setUser(null); wait(false); paint(); social();
 }
 async function drop() {
   if (Date.now() - armed > 6000) { armed = Date.now(); $('.drop').textContent = '한 번 더 누르면 기록까지 지워져요'; return; }
@@ -402,5 +420,7 @@ async function drop() {
 
 comeBack().then((yes) => {
   // 로그인해 둔 휴대폰이면 미리 연결하고, 밀린 판이 있으면 보내요
-  if (!yes && ls.get('auth')) setTimeout(() => supa().then(() => user && waiting().length && flush(tab)).catch(() => {}), 1500);
+  if (yes || !jar.getItem(AUTH)) return;
+  stay();
+  setTimeout(() => supa().then(() => user && waiting().length && flush(tab)).catch(() => {}), 1500);
 });
