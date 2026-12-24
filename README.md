@@ -178,6 +178,7 @@
 | `js/sim.js` | 볼깨물기 규칙 (맵, 속도, 판정, 아이템, 옷의 힘) |
 | `js/ai.js` | 컴퓨터 상대와 난이도 |
 | `js/art.js` | 캐릭터와 소품 그림 (전부 코드로 그림) |
+| `js/win.js` | 모든 창의 공통 틀 (닫기와 아래 버튼이 늘 보이게) |
 | `js/wardrobe.js`, `js/outfits.js`, `js/closet.js` | 옷 목록과 옷 그림 (모든 게임이 같이 써요) |
 | `js/shop.js`, `js/goods.js`, `js/props.js` | 아이템 샵 화면, 물건과 예산 규칙, 소품 그림 (모든 게임이 같이 써요) |
 | `js/scenes.js`, `js/items.js` | 볼깨물기 맵 그림과 아이템 그림 |

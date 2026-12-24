@@ -75,6 +75,23 @@
 - 한 게임에서만 쓰는 것(방구 피하기의 음식처럼)은 샵에 넣지 않고 그 게임 안에 둬요.
 - 효과는 작게 만들고 컴퓨터끼리 붙여 균형을 봐요. 오래 한 사람이 무조건 이기면 안 돼요.
 
+## 창 (시작 카드, 대기실, 결과, 게임 방법 등)
+
+모든 창은 **오른쪽 위의 ✕와 아래쪽 큰 버튼이 스크롤 없이 늘 보여야 해요 (사용자 요청).** `js/win.js`가 틀을 맡고, `account.js`를 부르면 같이 들어와요. 새 창도 같은 모양으로 만들어요.
+
+```html
+<section id="help" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2>제목</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
+    <div class="bd">길어질 수 있는 내용. 여기만 스크롤돼요</div>
+    <footer><button class="btn pink" data-go="title">알겠어요</button></footer>
+  </div>
+</section>
+```
+
+- ✕가 다른 버튼과 같은 일을 하면 `data-click="#lobby-leave"`처럼 적어요. "뒤로" 같은 작은 글자 링크는 만들지 않아요.
+- 글자를 적는 창은 키보드 위에 남은 자리에 맞춰 줄어들어요. 390x664, 320x454, 가로 844x340에서 버튼이 다 보이는지 확인해요.
+
 ## 올리기
 
 - `main`에 올리면 1~2분 뒤 https://sch4124a.github.io/why-we-date-all-day/ 에 바로 공개돼요. 여러 작업이 같은 `main`에 올리니, 올리기 전에 `git pull --rebase`로 최신 내용을 받아요.

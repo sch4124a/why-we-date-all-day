@@ -92,7 +92,7 @@ const CSS = `
 #sh button:focus-visible, .shrow button:focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
 #sh .hd { display: grid; grid-template-columns: 1fr auto 44px; align-items: center; gap: 8px; padding-left: 6px; }
 #sh .pt, .shbadge b { font-weight: 400; background: #ffe27a; border: 3px solid #5a3436; border-radius: 16px; padding: 2px 11px; font-variant-numeric: tabular-nums; }
-#sh .x { grid-column: 3; width: 44px; height: 44px; border-radius: 50%; font-size: 22px; }
+#sh .x { grid-column: 3; } /* 모양은 win.js */
 #sh .top { display: grid; grid-template-columns: 116px 1fr; gap: 12px; align-items: center; background: #dff3f0; border-radius: 22px; padding: 6px 12px 6px 6px; }
 #sh .me { width: 116px; height: 124px; display: block; }
 #sh .bud { display: grid; gap: 5px; }
@@ -132,7 +132,7 @@ function build() {
   style();
   box = el('section'); box.id = 'sh'; box.hidden = true;
   box.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="sh-t">
-    <div class="hd"><h2 id="sh-t"></h2><span class="pt" role="status"></span><button type="button" class="x" aria-label="닫기">✕</button></div>
+    <div class="hd"><h2 id="sh-t"></h2><span class="pt" role="status"></span><button type="button" class="x" aria-label="닫기"></button></div>
     <div class="top"><canvas class="me" aria-hidden="true"></canvas><div class="bud"><b style="font-weight:400"></b><div class="pips" aria-hidden="true">${'<i></i>'.repeat(BUDGET)}</div><p aria-live="polite"></p></div></div>
     <div class="seg" role="radiogroup" aria-label="누구 옷장"></div>
     <div class="list"><h3>옷 한 벌</h3><div class="g w"></div><h3>소품 여러 개</h3><div class="g p"></div></div>

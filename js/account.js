@@ -13,6 +13,7 @@
 //   await Account.refresh('bite')  밀린 판을 보내고 내 정보를 새로 받아요. 로그인 전이면 null
 //   await Account.call('playroom_…', { … })   로그인한 채로 서버 함수 부르기. 로그인 전이면 'login' 오류
 import * as CFG from './config.js';
+import './win.js'; // 창의 공통 틀: 닫기와 아래 버튼은 늘 보이고 가운데만 스크롤돼요
 
 const ls = {
   get(k) { try { return JSON.parse(localStorage.getItem('playroom:' + k)); } catch { return null; } },
@@ -162,13 +163,13 @@ export async function call(name, args) {
 
 // ───────────── 내 기록 창 ─────────────
 const CSS = `
-#ac { position: fixed; inset: 0; z-index: 7; display: flex; justify-content: center; align-items: center; overflow-y: auto; background: rgba(90, 52, 54, .36); color: #5a3436;
+#ac { position: fixed; inset: 0; z-index: 7; display: flex; justify-content: center; align-items: center; overflow: hidden; background: rgba(90, 52, 54, .36); color: #5a3436;
   padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px)); font: 17px/1.45 Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; }
 #ac[hidden], #ac [hidden] { display: none !important; }
 #ac * { box-sizing: border-box; margin: 0; }
-#ac .c { width: min(100%, 360px); margin: auto; padding: 20px 20px 14px; display: grid; gap: 12px; text-align: center; background: #fff8ec; border: 4px solid #5a3436; border-radius: 30px; box-shadow: 0 7px 0 rgba(90, 52, 54, .35); }
+#ac .c { width: min(100%, 360px); margin: auto; text-align: center; background: #fff8ec; border: 4px solid #5a3436; border-radius: 30px; box-shadow: 0 7px 0 rgba(90, 52, 54, .35); }
 #ac h2 { font-size: 26px; font-weight: 400; line-height: 1.25; overflow-wrap: anywhere; }
-#ac button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-height: 44px; touch-action: manipulation; }
+#ac button:where(:not(.x)) { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-height: 44px; touch-action: manipulation; }
 #ac button:focus-visible, #ac input:focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
 #ac button:disabled { opacity: .55; }
 #ac .b { width: 100%; font-size: 20px; padding: 10px 14px; border: 3.5px solid #5a3436; border-radius: 22px; background: #ff7d8c; color: #fff; box-shadow: inset 0 -5px 0 #e25a6d, 0 4px 0 #5a3436; text-shadow: 0 2px 0 rgba(90, 52, 54, .45); }
@@ -186,7 +187,7 @@ const CSS = `
 #ac .keep input { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 28px; padding: 0; border-radius: 10px; display: grid; place-items: center; cursor: pointer; }
 #ac .keep input:checked { background: #59c3b5; }
 #ac .keep input:checked::after { content: ''; width: 7px; height: 13px; margin-top: -4px; border: solid #fff; border-width: 0 4px 4px 0; border-radius: 2px; transform: rotate(45deg); }
-#ac .say { min-height: 1.45em; }
+#ac .say:empty { display: none; }
 #ac .say.bad { color: #b3283f; }
 #ac .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #ac .two > div { padding: 9px 6px; border: 3px solid #f3dcc0; border-radius: 20px; background: #fff; display: grid; }
@@ -201,35 +202,39 @@ const CSS = `
 #ac li.none { display: block; text-align: center; }
 #ac .foot { display: flex; justify-content: center; gap: 6px 18px; flex-wrap: wrap; }
 #ac .foot button, #ac .foot a { font-size: 15px; color: inherit; text-decoration: underline; text-underline-offset: 4px; min-height: 40px; line-height: 40px; padding: 0 4px; }
-@media (max-height: 620px) { #ac .c { gap: 8px; padding: 12px 16px 8px; } #ac h2 { font-size: 22px; } #ac .b { font-size: 18px; } }
+@media (max-height: 620px) { #ac h2 { font-size: 22px; } #ac .b { font-size: 18px; } }
 `;
 const HTML = `
-<div class="c" role="dialog" aria-modal="true" aria-labelledby="ac-t">
-  <h2 id="ac-t"></h2>
-  <div class="out">
-    <p class="wait"></p>
-    <form>
-      <div class="seg" role="radiogroup" aria-label="가입하거나 로그인하기">
-        <button type="button" role="radio" data-join="1">처음이에요</button><button type="button" role="radio" data-join="">로그인</button>
-      </div>
-      <input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16" placeholder="아이디 (영어, 숫자)" aria-label="아이디, 영어와 숫자로 네 글자에서 열여섯 글자">
-      <input name="password" type="password" maxlength="72" placeholder="비밀번호 (8자 이상)" aria-label="비밀번호, 여덟 글자 이상">
-      <input name="nickname" autocomplete="nickname" spellcheck="false" maxlength="10" placeholder="닉네임 (1~10자)" aria-label="닉네임, 한 글자에서 열 글자">
-      <p class="tip">꼭 기억해 주세요. 잊으면 다시 찾을 수 없어요.</p>
-      <label class="keep"><input type="checkbox" checked><span>이 기기에서 로그인 유지</span></label>
-      <button class="b go"></button>
-    </form>
+<div class="c win" role="dialog" aria-modal="true" aria-labelledby="ac-t">
+  <header><h2 id="ac-t"></h2><button type="button" class="x" aria-label="닫기"></button></header>
+  <div class="bd">
+    <div class="out">
+      <p class="wait"></p>
+      <form id="ac-f">
+        <div class="seg" role="radiogroup" aria-label="가입하거나 로그인하기">
+          <button type="button" role="radio" data-join="1">처음이에요</button><button type="button" role="radio" data-join="">로그인</button>
+        </div>
+        <input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16" placeholder="아이디 (영어, 숫자)" aria-label="아이디, 영어와 숫자로 네 글자에서 열여섯 글자">
+        <input name="password" type="password" maxlength="72" placeholder="비밀번호 (8자 이상)" aria-label="비밀번호, 여덟 글자 이상">
+        <input name="nickname" autocomplete="nickname" spellcheck="false" maxlength="10" placeholder="닉네임 (1~10자)" aria-label="닉네임, 한 글자에서 열 글자">
+        <p class="tip">꼭 기억해 주세요. 잊으면 다시 찾을 수 없어요.</p>
+        <label class="keep"><input type="checkbox" checked><span>이 기기에서 로그인 유지</span></label>
+      </form>
+    </div>
+    <div class="in" hidden>
+      <p class="tip uid"></p>
+      <div class="seg games" role="radiogroup" aria-label="게임 고르기"></div>
+      <div class="two"></div>
+      <div class="three"></div>
+      <ul></ul>
+    </div>
+    <div class="foot"><button type="button" class="logout">로그아웃</button><button type="button" class="drop">계정 지우기</button><a target="_blank" rel="noopener">개인정보 안내</a></div>
   </div>
-  <div class="in" hidden>
-    <p class="tip uid"></p>
-    <div class="seg games" role="radiogroup" aria-label="게임 고르기"></div>
-    <div class="two"></div>
-    <div class="three"></div>
-    <ul></ul>
-  </div>
-  <p class="say" role="status" aria-live="polite"></p>
-  <button type="button" class="b ok" hidden>좋아요</button>
-  <div class="foot"><button type="button" class="close">닫기</button><button type="button" class="logout">로그아웃</button><button type="button" class="drop">계정 지우기</button><a target="_blank" rel="noopener">개인정보 안내</a></div>
+  <footer>
+    <p class="say" role="status" aria-live="polite"></p>
+    <button class="b go" form="ac-f"></button>
+    <button type="button" class="b ok" hidden>좋아요</button>
+  </footer>
 </div>`;
 let box = null;
 const $ = (s) => box.querySelector(s), $$ = (s) => [...box.querySelectorAll(s)];
@@ -244,7 +249,7 @@ function build() {
   for (const g in GAMES) { const b = el('button', '', GAMES[g].name); b.type = 'button'; b.role = 'radio'; b.dataset.game = g; b.onclick = () => load(g); $('.games').append(b); }
   $('.games').hidden = Object.keys(GAMES).length < 2;
   $('.logout').onclick = logout; $('.drop').onclick = drop;
-  $('.close').onclick = $('.ok').onclick = close;
+  $('.x').onclick = $('.ok').onclick = close;
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape' && !busy) close(); });
 }
 let back = null;
@@ -269,7 +274,7 @@ function wait(on) { busy = on; for (const b of $$('button, input')) b.disabled =
 
 function paint() {
   const inn = !!user || (!!jar.getItem(AUTH) && !sbP), n = waiting().length;
-  $('.in').hidden = !inn; $('.out').hidden = inn; $('.ok').hidden = !inn; $('.close').hidden = inn; $('.logout').hidden = $('.drop').hidden = !inn;
+  $('.in').hidden = !inn; $('.out').hidden = inn; $('.ok').hidden = !inn; $('.go').hidden = inn; $('.logout').hidden = $('.drop').hidden = !inn;
   say(''); armed = 0; $('.drop').textContent = '계정 지우기';
   if (!inn) {
     $('#ac-t').textContent = '기록 남기기';

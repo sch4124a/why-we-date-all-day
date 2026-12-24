@@ -116,12 +116,8 @@ a.btn { text-align: center; text-decoration: none; }
   #hud { width: 100%; padding: 0 20px; } #clock { position: absolute; left: 20px; top: 52px; } .round { grid-column: 3; }
 }
 @media (prefers-reduced-motion: reduce) { .card, #clock.hot, #skill.ready, #skill.full { animation: none; } }
-@media (max-height: 700px) { #pick .card { gap: 8px; padding: 12px 16px 12px; } #pick-pic { height: 70px; } #foods canvas { width: 40px; height: 40px; } #solo .card { gap: 10px; } }
+@media (max-height: 700px) { #pick .bd { gap: 8px; } #pick-pic { height: 70px; } #foods canvas { width: 40px; height: 40px; } }
 @media (max-width: 340px) { #foods { gap: 6px; } #foods button { font-size: 12.5px; } #pick .btn.mini { font-size: 15px; padding-inline: 6px; } }
-/* 가로 화면: 고르는 카드를 두 줄로 넓게 펴서 시작 버튼이 바로 보이게 */
 @media (orientation: landscape) and (max-height: 480px) {
-  #solo .card, #pick .card { width: min(680px, 94vw); max-width: none; display: grid; grid-template-columns: 1fr 1.25fr; column-gap: 20px; align-items: center; }
-  #solo .card > *, #pick .card > * { grid-column: 2; } #solo .card > h2, #pick .card > h2 { grid-column: 1 / -1; }
-  #solo .who { grid-column: 1; grid-row: 2 / span 4; } #pick #pick-pic { grid-column: 1; grid-row: 2 / span 3; height: 130px; } #pick .fit { grid-column: 1; grid-row: 5; }
-  #help .card { width: min(620px, 94vw); max-width: none; }
+  #pick-pic { height: 96px; }
 }
