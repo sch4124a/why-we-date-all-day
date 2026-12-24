@@ -6,6 +6,7 @@ import * as Snd from './audio.js';
 import { drawMochi } from './art.js';
 import { watchUpdates, refresh } from './update.js';
 import { initHub, drawHub, SITE } from './hub.js';
+import * as Account from './account.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const { sfx } = Snd;
@@ -137,6 +138,8 @@ function result() {
   if (duo) { $('#res-score').hidden = false; $('#res-score').textContent = `나 ${duo.score.me} : ${duo.score.you} 친구`; }
   game.pic = { win: s.winner, bitten: bites };
   $('#again').disabled = false;
+  $('#res-log').disabled = !!duo; // 방에 있을 때는 글자로만
+  Account.note({ game: 'bite', duo: game.mode !== 'solo', role: me, level: game.mode !== 'solo' ? null : duo ? 'normal' : solo.level, map: s.map, won, score: bites, secs: 60 - s.time }, $('#res-log'));
   lock?.release?.().catch(() => {}); lock = null;
   show('result');
 }
@@ -151,6 +154,8 @@ $('#res-swap').onclick = () => {
   swap(); toast(`이번에는 내가 ${NAME[duo.role]}!`);
 };
 $('#res-home').onclick = goHome;
+$('#res-log').onclick = () => Account.open('bite');
+Account.mount($('#account'));
 function goHome() { game = null; Snd.music(false); if (duo) leave(); show('title'); }
 
 // 메뉴

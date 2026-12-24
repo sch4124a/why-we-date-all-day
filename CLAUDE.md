@@ -14,10 +14,39 @@
 
 - **새 게임은 새 폴더에 별도 페이지로 만들어요.** `<id>/index.html`(안에 `<!-- build:start -->`, `<!-- build:end -->` 표시), `<id>/style.css`, `<id>/js/main.js`가 기본이고, 규칙과 접속 코드가 있으면 `<id>/js/sim.js`, `<id>/js/net.js`로 이름 지어요. 그래야 release가 규칙 번호를 알아서 올려요. 첫 화면으로 돌아가는 링크(`../`)도 넣어요.
 - 첫 화면 카드는 `js/hub.js`의 `GAMES`에 한 줄 더하면 생겨요. 아직 만드는 중이면 `ready: false`로 둬요.
-- 같이 쓰는 파일: `js/art.js`(캐릭터 그림), `js/audio.js`, `js/net.js`의 `Room`, `js/update.js`(새 버전 안내), `js/config.js`, `fonts/`. 여기를 바꾸면 모든 게임에 영향이 있으니, 한 게임에만 필요한 것은 그 게임 폴더에 둬요.
+- 같이 쓰는 파일: `js/art.js`(캐릭터 그림), `js/audio.js`, `js/account.js`(로그인과 기록), `js/net.js`의 `Room`, `js/update.js`(새 버전 안내), `js/config.js`, `fonts/`. 여기를 바꾸면 모든 게임에 영향이 있으니, 한 게임에만 필요한 것은 그 게임 폴더에 둬요.
 - 루트의 `js/main.js`, `sim.js`, `ai.js`, `render.js`는 볼깨물기 전용이에요. 다른 게임에서 불러 쓰지 않아요.
 - 2명 접속은 `new Room(code, cb, '<id>')`로 게임 id를 넘겨요. 채널이 나뉘어서 방 번호가 같아도 섞이지 않아요. 볼깨물기만 id 없이 불러요.
 - 기록이나 저장값에도 위의 게임 id를 써요.
+
+## 로그인과 기록
+
+로그인은 선택이에요. 안 해도 모든 게임을 할 수 있고, 로그인하면 **모든 게임의 기록이 한 계정에** 남아요 (사용자 요청). 그래서 새 게임을 만들 때 아래 연결을 꼭 넣어요. 서버나 SQL은 고칠 것이 없어요.
+
+1. 한 판이 끝나 결과를 보여 줄 때 **한 번만** 불러요. 로그인 전이면 휴대폰에 적어 뒀다가 로그인할 때 같이 넣어요.
+   ```js
+   import * as Account from '../../js/account.js';
+   // 결과 카드에 <button class="link" id="res-log"></button> 한 줄
+   $('#res-log').disabled = duo; // 둘이 할 때는 눌러서 방을 벗어나지 않게 글자로만
+   $('#res-log').onclick = () => Account.open('fart');
+   Account.note({ game: 'fart', duo, role: 'run', level: duo ? null : 'normal', map: 'park', won, score, secs }, $('#res-log'));
+   ```
+   - `game`: 위 표의 게임 id. `role`: 역할 id. 둘 다 영어 소문자 1~12자이고, 한 번 정하면 바꾸지 않아요.
+   - `level`(컴퓨터 세기)과 `map`: 영어 소문자와 숫자 1~12자. 없으면 `null`.
+   - `won`: 이 휴대폰 사람이 이겼는지. `score`: 0~1000000, `secs`: 0~3600. 형식이 틀린 판은 조용히 버려져요.
+   - 둘이 하면 각자 휴대폰에서 자기 결과를 불러요.
+2. `js/account.js`의 `GAMES`에 한 묶음을 더해요. 내 기록 창에 탭이 생겨요. `roles`에 적은 역할마다 `best` 한 줄이 꼭 있어야 해요.
+   ```js
+   fart: { name: '방구 피하기', roles: { run: '피하는 쪽' }, level: { normal: '보통맛 컴퓨터' }, best: { run: (t) => `최고 ${t?.best_score || 0}점` } },
+   ```
+   `t`에는 `games, wins, duo_games, duo_wins, clean_wins(점수 0으로 이긴 판), best_secs(이긴 판 중 가장 빠른 시간), best_score, streak, best_streak`가 있어요.
+3. 시험은 로그인하지 않은 채로 한 판 끝내서 `localStorage`의 `playroom:plays`에 한 줄이 생기는지 보면 돼요. 실제 서버로 시험했다면 '계정 지우기'로 꼭 지워요.
+
+- 로그인 버튼은 첫 화면에만 있어요. 게임 페이지에도 두고 싶으면 `Account.mount(자리)`를 써요.
+- 이름은 다른 사람이 지은 글자라 `innerHTML`로 넣지 않아요. 같은 주소에 다른 앱도 있어요.
+- DB는 `playroom` 스키마 하나만 써요 (`supabase/playroom.sql`). 다른 앱의 스키마와 `auth` 설정은 건드리지 않아요. 표를 바꿔야 하면 사용자가 SQL Editor에서 직접 Run 해요.
+- 이름 가입과 계정 지우기는 Edge Function `playroom`(`supabase/functions/playroom/`)이 해요. 비밀 키는 저장소에 올리지 않아요.
+- 카카오와 Google 버튼은 Supabase에서 켜면 저절로 나타나요.
 
 ## 올리기
 

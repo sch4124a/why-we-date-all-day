@@ -40,9 +40,15 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 .btn:disabled { opacity: .5; }
 .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 .link { min-height: 40px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+.link:disabled { text-decoration: none; cursor: default; }
+#account .btn { width: auto; padding: 6px 12px; min-height: 42px; font-size: 16px; }
 
 /* 게임 고르는 첫 화면 */
-#account { position: absolute; top: calc(10px + var(--sat)); right: 12px; }
+#account { position: absolute; top: calc(6px + var(--sat)); right: 8px; }
+#account .btn { position: relative; }
+#account .btn::after { content: ''; position: absolute; inset: -8px; } /* 작아도 누르기 쉽게 */
+@media (max-width: 420px) { #account { top: calc(4px + var(--sat)); right: 5px; } #account .btn { min-height: 34px; padding: 2px 9px 4px; font-size: 14px; border-radius: 15px; } }
+@media (max-width: 340px) { #account { right: 3px; } #account .btn { padding: 2px 6px 4px; font-size: 13px; } }
 .gcard { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 10px; width: 100%; padding: 6px 14px 8px 8px; text-align: left; background: var(--cream); border: 3.5px solid var(--line); border-radius: 26px; box-shadow: inset 0 -5px 0 #f1e2cf, 0 4px 0 var(--line); }
 .gcard:active { transform: translateY(4px); box-shadow: inset 0 -3px 0 #f1e2cf; }
 .gcard canvas { width: 84px; height: 84px; display: block; border-radius: 20px; background: #ffdfe2; }
