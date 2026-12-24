@@ -170,7 +170,9 @@ $('#duo-join').onsubmit = (e) => {
 };
 function enter(code, pref) {
   if (duo) leave();
-  const d = (duo = { peer: null, role: pref || 'man', score: { me: 0, you: 0 }, status: 'connecting', guest: !pref });
+  const guest = !pref;
+  try { pref ||= sessionStorage.getItem('cheekbite:role:' + code); } catch { /* 무시 */ } // 새로고침해도 맡은 역할 그대로
+  const d = (duo = { peer: null, role: pref || 'man', score: { me: 0, you: 0 }, status: 'connecting', guest });
   d.room = new Room(code, {
     peer: (p, why) => { if (duo === d) onPeer(p, why); },
     msg: (m) => { if (duo === d) { try { onMsg(m); } catch { /* 이상한 메시지는 무시 */ } } },
@@ -235,6 +237,7 @@ function onMsg(m) {
 function syncLobby() {
   if (!duo) return;
   $('#room-code').textContent = duo.room?.code || '';
+  if (duo.room && duo.peer) try { sessionStorage.setItem('cheekbite:role:' + duo.room.code, duo.role); } catch { /* 무시 */ }
   for (const r of ['man', 'crew']) {
     const el = $('#seat-' + r), mine = r === duo.role;
     el.classList.toggle('mine', mine); el.classList.toggle('empty', !mine && !duo.peer);
