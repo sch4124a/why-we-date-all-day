@@ -62,7 +62,7 @@ let munch = 0, tipOf = null;
 function openPick() {
   const { role } = cast();
   game = null; munch = 0; tipOf = null; Snd.music(false);
-  $('#pick-title').textContent = role === 'puff' ? '무엇을 먹고 뀔까요?' : '무엇을 먹고 피할까요?';
+  $('#pick-title').textContent = role === 'puff' ? '뭘 먹고 뀔까요?' : '뭘 먹고 피할까요?';
   $('#foods').replaceChildren(...MENU[role].map((f) => {
     const b = document.createElement('button'), cv = document.createElement('canvas'), n = document.createElement('span'), i = document.createElement('i');
     b.dataset.food = f; b.type = 'button'; n.textContent = TEXT[role][f][0]; b.title = TEXT[role][f][1]; b.append(cv, n, i); b.onclick = () => toggle(f); return b;
