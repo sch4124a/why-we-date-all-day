@@ -28,6 +28,11 @@ const GAMES = {
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
     best: { man: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 승 도전!'), crew: (t) => (t?.clean_wins ? `완벽 방어 ${t.clean_wins}번` : '완벽 방어 도전!') },
   },
+  fart: {
+    name: '방구 피하기', roles: { puff: '뀌기', dodge: '피하기' },
+    level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
+    best: { puff: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 승 도전!'), dodge: (t) => (t?.best_score ? `최고 ${t.best_score}개 피함` : '첫 방구 피하기 도전!') },
+  },
 };
 const here = () => location.origin + location.pathname;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };

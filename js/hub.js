@@ -30,7 +30,7 @@ export const GAMES = [
     },
   },
   {
-    id: 'fart', name: '방구 피하기', sub: '뿡! 냄새 구름을 피해라', href: 'fart/', ready: false,
+    id: 'fart', name: '방구 피하기', sub: '뿡! 냄새 구름을 피해라', href: 'fart/', ready: true,
     pic(g, t) {
       g.save(); g.translate(70, 98); g.scale(0.74, 0.74); shadow(g, 0, 0, 16); drawMan(g, { t, fx: -0.6, mood: 'win' }); g.restore();
       for (let i = 0; i < 3; i++) {
