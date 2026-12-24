@@ -553,6 +553,8 @@ export function drawCrew(g, p) {
   g.restore();
 }
 
+export { legs, arm, varsity, redJacket }; // 자세를 직접 정하는 게임(lunch)에서 써요
+
 export function shadow(g, x, y, r) {
   g.fillStyle = 'rgba(90,52,54,.18)';
   ell(g, x, y, r, r * 0.38);

@@ -43,7 +43,7 @@ export const GAMES = [
     },
   },
   {
-    id: 'lunch', name: '변덕쟁이 남자친구의 점심 메뉴를 맞춰라', sub: '오늘은 뭐가 먹고 싶을까?', href: 'lunch/', ready: false,
+    id: 'lunch', name: '변덕쟁이 남자친구의 점심 메뉴를 맞춰라', sub: '오늘은 뭐가 먹고 싶을까?', href: 'lunch/', ready: true,
     pic(g, t) {
       g.save(); g.translate(36, 68); manHead(g, 25, { eye: 'normal', mo: 'cat', fx: 0.5, t: 0, blink: t % 3 < 0.12 }); g.restore();
       const y = 30 + Math.sin(t * 2.4) * 2;

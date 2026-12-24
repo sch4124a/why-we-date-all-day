@@ -38,6 +38,11 @@ const GAMES = {
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
     best: { puff: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 승 도전!'), dodge: (t) => (t?.best_score ? `최고 ${t.best_score}개 피함` : '첫 방구 피하기 도전!') },
   },
+  lunch: {
+    name: '점심 메뉴', roles: { crew: '여자친구', man: '남자친구' },
+    level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
+    best: { crew: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 정답 도전!'), man: (t) => (t?.wins ? `최고 ${+t.best_score}점` : '첫 승 도전!') },
+  },
 };
 const here = () => location.origin + location.pathname;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };

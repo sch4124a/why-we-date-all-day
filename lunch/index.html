@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>변덕쟁이 남자친구의 점심 메뉴를 맞춰라</title>
+<meta name="description" content="저기도 맛있어 보이는데~ 변덕쟁이 남친의 진짜 점심 메뉴를 맞히는 귀여운 심리 게임">
+<meta property="og:title" content="변덕쟁이 남자친구의 점심 메뉴를 맞춰라">
+<meta property="og:description" content="저기도 맛있어 보이는데~ 진짜 먹고 싶은 건 뭘까? 둘이서 하는 심리 게임">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sch4124a.github.io/why-we-date-all-day/img/og-lunch.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="theme-color" content="#9fdcf2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="../img/icon-192.png">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="preload" href="../fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
+<!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
+<script>window.BUILD = { v: '109ce675f5', rules: 1 };</script>
+<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=109ce675f5","../js/ai.js":"../js/ai.js?v=109ce675f5","../js/art.js":"../js/art.js?v=109ce675f5","../js/audio.js":"../js/audio.js?v=109ce675f5","../js/config.js":"../js/config.js?v=109ce675f5","../js/hub.js":"../js/hub.js?v=109ce675f5","../js/items.js":"../js/items.js?v=109ce675f5","../js/main.js":"../js/main.js?v=109ce675f5","../js/net.js":"../js/net.js?v=109ce675f5","../js/outfits.js":"../js/outfits.js?v=109ce675f5","../js/render.js":"../js/render.js?v=109ce675f5","../js/scenes.js":"../js/scenes.js?v=109ce675f5","../js/sim.js":"../js/sim.js?v=109ce675f5","../js/update.js":"../js/update.js?v=109ce675f5","../js/wardrobe.js":"../js/wardrobe.js?v=109ce675f5","./js/ai.js":"./js/ai.js?v=109ce675f5","./js/food.js":"./js/food.js?v=109ce675f5","./js/main.js":"./js/main.js?v=109ce675f5","./js/people.js":"./js/people.js?v=109ce675f5","./js/sim.js":"./js/sim.js?v=109ce675f5","./js/view.js":"./js/view.js?v=109ce675f5"}}</script>
+<link rel="stylesheet" href="style.css?v=109ce675f5">
+<script type="module" src="js/main.js?v=109ce675f5"></script>
+<!-- build:end -->
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header id="hud" hidden>
+  <canvas id="hearts" role="img" aria-label="남은 하트"></canvas>
+  <div id="clock" role="timer"><b>12:00</b><small>1/7</small></div>
+  <button id="btn-menu" class="round" aria-label="메뉴"><i class="pause"></i></button>
+</header>
+
+<section id="panel" hidden>
+  <button id="item" hidden><canvas></canvas><span></span></button>
+  <div id="bar" aria-hidden="true"><i></i></div>
+  <div id="tastes" aria-label="남친이 한 말"></div>
+  <div id="cands" aria-label="오늘의 메뉴 여덟 가지"></div>
+  <p id="guide" aria-live="polite"></p>
+  <div id="acts">
+    <div class="tri" data-act="ask"></div>
+    <div data-act="wait"><button class="btn lilac" id="whim">변덕 부리기<small></small></button></div>
+    <div class="tri" data-act="whim"></div>
+    <div class="two" data-act="ans"><button class="btn mint" data-yes="1"><span>응!</span><small></small></button><button class="btn pink" data-yes="0"><span>아니~</span><small></small></button></div>
+    <div data-act="poker"><div id="needle" aria-hidden="true"><b></b><i></i></div><button class="btn pink" id="tap">톡!</button></div>
+    <div data-act="tug" class="tug">
+      <button class="btn pull" data-dir="-1"><i>◀</i><span></span></button>
+      <button class="btn mini" id="pass">지나<br>가자</button><div id="mine"><canvas></canvas><small>진짜</small></div>
+      <button class="btn pull" data-dir="1"><i>▶</i><span></span></button>
+    </div>
+  </div>
+</section>
+
+<section id="title" class="screen">
+  <h1 class="sr">변덕쟁이 남자친구의 점심 메뉴를 맞춰라</h1>
+  <div class="stack">
+    <button class="btn pink" data-go="solo">혼자 하기<small>컴퓨터랑 한 판</small></button>
+    <button class="btn mint" data-go="duo">둘이 하기<small>링크로 애인이나 친구 부르기</small></button>
+    <div class="row">
+      <a class="btn mini" href="../">다른 게임</a>
+      <button class="btn mini" data-go="help">어떻게 해요?</button>
+      <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
+    </div>
+  </div>
+</section>
+
+<section id="solo" class="screen sheet" hidden>
+  <div class="card">
+    <h2>누구로 할까요?</h2>
+    <div class="who" role="radiogroup" aria-label="캐릭터">
+      <button role="radio" data-role="crew"><canvas></canvas><b>여자친구</b><small>진짜 메뉴를 맞혀요</small></button>
+      <button role="radio" data-role="man"><canvas></canvas><b>남자친구</b><small>변덕으로 헷갈리게 해요</small></button>
+    </div>
+    <div class="gear"></div>
+    <div class="seg" role="radiogroup" aria-label="컴퓨터 실력">
+      <button role="radio" data-level="easy">순한맛</button>
+      <button role="radio" data-level="normal">보통맛</button>
+      <button role="radio" data-level="hard">매운맛</button>
+    </div>
+    <button class="btn pink" id="solo-start">시작!</button>
+    <button class="link" data-go="title">뒤로</button>
+  </div>
+</section>
+
+<section id="duo" class="screen sheet" hidden>
+  <div class="card">
+    <h2>둘이 하기</h2>
+    <button class="btn pink" id="duo-make">방 만들기<small>링크를 보내면 바로 들어와요</small></button>
+    <div class="or">받은 방 번호가 있다면</div>
+    <form id="duo-join">
+      <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="12345" aria-label="방 번호 다섯 자리">
+      <button class="btn mint">들어가기</button>
+    </form>
+    <button class="link" data-go="title">뒤로</button>
+  </div>
+</section>
+
+<section id="lobby" class="screen sheet" hidden>
+  <div class="card">
+    <p class="room">방 번호 <b id="room-code">00000</b></p>
+    <div class="who">
+      <div id="seat-crew"><canvas></canvas><b>여자친구</b><small></small></div>
+      <div id="seat-man"><canvas></canvas><b>남자친구</b><small></small></div>
+    </div>
+    <div class="gear"></div>
+    <p id="lobby-msg" aria-live="polite"></p>
+    <button class="btn pink" id="lobby-refresh" hidden>새로고침하고 만나기</button>
+    <button class="btn mint" id="invite">링크 보내기</button>
+    <button class="btn pink" id="lobby-start" hidden>시작!</button>
+    <div class="row">
+      <button class="btn mini" id="lobby-swap">역할 바꾸기</button>
+      <button class="btn mini" id="lobby-leave">나가기</button>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="screen sheet" hidden>
+  <div class="card">
+    <h2 id="res-title"></h2>
+    <canvas id="res-pic"></canvas>
+    <p id="res-sub"></p>
+    <ul id="res-list"></ul>
+    <p id="res-score" hidden></p>
+    <button class="btn pink" id="again">한 판 더!</button>
+    <div class="row">
+      <button class="btn mini" id="res-swap">역할 바꾸기</button>
+      <button class="btn mini" id="res-home">처음으로</button>
+    </div>
+    <button class="link" id="res-log"></button>
+  </div>
+</section>
+
+<section id="menu" class="screen sheet" hidden>
+  <div class="card">
+    <h2 id="menu-title">잠깐 쉬어요</h2>
+    <button class="btn pink" id="resume">계속하기</button>
+    <div class="row">
+      <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
+      <button class="btn mini" id="quit">그만하기</button>
+    </div>
+  </div>
+</section>
+
+<section id="help" class="screen sheet" hidden>
+  <div class="card">
+    <h2>이렇게 놀아요</h2>
+    <ul class="how">
+      <li>골목마다 가게가 두 곳 나와요. 남친이 <b>진짜 먹고 싶은 메뉴</b>는 여덟 가지 중 하나예요.</li>
+      <li><b>여자친구</b> 하나씩 물어보고, 진짜 같은 가게 쪽 버튼을 <em>꾹</em> 눌러 끌고 가요. 꽝이면 하트가 줄고, 대신 얼마나 비슷한지 알려 줘요.</li>
+      <li><b>남자친구</b> 참말이나 거짓말로 대답하고, 바늘이 하트 칸에 올 때 <em>톡!</em> 놓치면 식은땀이 나요. 엉뚱한 가게로 끌고 가도 돼요.</li>
+      <li><b>변덕</b> 남친은 한 판에 한 번 진짜 메뉴를 바꿀 수 있어요. 매콤, 국물, 면 중에 하나만 바뀌어요.</li>
+      <li>일곱 골목 안에 못 찾거나 하트를 다 쓰면 남친이 이겨요.</li>
+    </ul>
+    <h3>선물 상자에서 나오는 아이템</h3>
+    <ul class="how items"></ul>
+    <h3>옷마다 힘이 달라요</h3>
+    <ul class="how wears"></ul>
+    <button class="btn pink" data-go="title">알겠어요</button>
+  </div>
+</section>
+
+<div id="update" role="status"><span>새 버전이 나왔어요!</span><button>새로고침</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>이 게임은 자바스크립트가 필요해요.</noscript>
+</body>
+</html>
