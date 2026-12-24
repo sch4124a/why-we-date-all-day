@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { gaps } from '../js/goods.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -19,6 +20,9 @@ const list = (dir) => (has(dir) ? fs.readdirSync(path.join(ROOT, dir), { recursi
 // 페이지: 루트(볼깨물기와 첫 화면) + build 표시가 있는 하위 폴더의 게임들
 const games = fs.readdirSync(ROOT, { withFileTypes: true }).filter((d) => d.isDirectory() && has(d.name + '/index.html') && MARK.test(rd(d.name + '/index.html'))).map((d) => d.name).sort();
 const pages = ['', ...games].map((id) => ({ id, dir: id ? id + '/' : '', html: rd((id ? id + '/' : '') + 'index.html') }));
+// 샵의 모든 옷과 소품은 모든 게임에서 효과가 있어야 해요 (사용자 결정)
+const miss = gaps(pages.map((p) => p.id || 'bite'));
+if (miss.length) { console.error(`효과가 빠진 물건이 있어서 올릴 수 없어요. js/goods.js의 POWER, SAY, TIPS를 채우고 게임 규칙에도 넣어 주세요.\n  ${miss.join('\n  ')}`); process.exit(1); }
 if (!MARK.test(pages[0].html)) throw new Error('index.html에 build:start ~ build:end 표시가 없어요');
 let old = {};
 try { old = JSON.parse(rd('version.json')); } catch { /* 처음이거나 충돌 표시가 남은 경우 */ }

@@ -190,8 +190,8 @@ export class View {
   pose(s) {
     const t = this.t, ph = s.phase, m = ph === 'shop' ? s.pull.man : 0, c = ph === 'shop' ? s.pull.crew : 0, walk = ph === 'walk', last = s.log[s.log.length - 1];
     const blink = (o) => ((t + o) * 0.85) % 3 < 0.12, lk = this.off.crew > this.off.man ? 1 : -1;
-    const man = { t, wear: s.wear.man, moving: walk, walk: this.walk, x: this.off.man, lean: this.lean.man, la: 0.35, ra: -0.35, fx: 0.35 * lk, eye: 'normal', mo: 'cat', blink: blink(0), shade: s.on.shade > 0 };
-    const crew = { t, wear: s.wear.crew, moving: walk, walk: this.walk + 1, x: this.off.crew, lean: this.lean.crew, la: 0.4, ra: -0.4, fx: -0.35 * lk, eye: 'normal', mo: 'smile', blink: blink(1.3), puff: 0.15 };
+    const man = { t, wear: s.wear.man, props: s.prop.man, moving: walk, walk: this.walk, x: this.off.man, lean: this.lean.man, la: 0.35, ra: -0.35, fx: 0.35 * lk, eye: 'normal', mo: 'cat', blink: blink(0), shade: s.on.shade > 0 };
+    const crew = { t, wear: s.wear.crew, props: s.prop.crew, moving: walk, walk: this.walk + 1, x: this.off.crew, lean: this.lean.crew, la: 0.4, ra: -0.4, fx: -0.35 * lk, eye: 'normal', mo: 'smile', blink: blink(1.3), puff: 0.15 };
     const reach = (p, d) => { if (d > 0) p.ra = -1.75 + Math.sin(t * 13) * 0.14; else p.la = 1.75 + Math.sin(t * 13) * 0.14; p.fx = d * 0.9; };
     if (walk) { man.fx = 0.7; crew.fx = 0.7; man.mo = 'smile'; }
     if (ph === 'ans') { man.eye = 'closed'; man.mo = 'o'; man.fx = Math.sin(t * 1.6) * 0.5; crew.fx = -0.7 * lk; crew.eye = 'sparkle'; }
@@ -286,7 +286,7 @@ export class View {
     if (show) for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU + t * 0.25; g.fillStyle = i % 2 ? (S.hit ? '#ffe9a6' : '#e9e2ee') : (S.hit ? '#fff6d8' : '#f5f0f7'); g.beginPath(); g.moveTo(0, 20); g.lineTo(Math.cos(a) * 400, 20 + Math.sin(a) * 400); g.lineTo(Math.cos(a + 0.27) * 400, 20 + Math.sin(a + 0.27) * 400); g.fill(); }
     else { line(g, [-w / 2, -92, 0, -66, w / 2, -92], 2); for (let i = 0; i < 9; i++) { const a = i / 8, x = -w / 2 + a * w, y = -92 + 52 * a * (1 - a); g.beginPath(); g.moveTo(x - 11, y); g.lineTo(x + 11, y); g.lineTo(x, y + 20); g.closePath(); fs(g, i % 2 ? col : '#fff', C.line, 1.6); } }
     // 둘이 나란히 앉아서
-    const man = { t, wear: s.wear.man, la: 0.5, ra: -0.5, fx: 0.45, up: 0, eye: 'happy', mo: 'chew', chew: 1 }, crew = { t, wear: s.wear.crew, la: 0.5, ra: -0.5, fx: -0.6, eye: 'sparkle', mo: 'o', puff: 0.2 };
+    const man = { t, wear: s.wear.man, props: s.prop.man, la: 0.5, ra: -0.5, fx: 0.45, up: 0, eye: 'happy', mo: 'chew', chew: 1 }, crew = { t, wear: s.wear.crew, props: s.prop.crew, la: 0.5, ra: -0.5, fx: -0.6, eye: 'sparkle', mo: 'o', puff: 0.2 };
     if (show && S.hit) { man.eye = 'sparkle'; man.la = 2; man.ra = -2; man.up = 1; man.mo = 'open'; crew.eye = 'happy'; crew.mo = 'smile'; crew.la = 2; crew.ra = -2; crew.up = 1; crew.puff = 0.6; }
     if (show && !S.hit) { man.chew = 0; man.eye = 'closed'; man.mo = 'tongue'; man.fx = -0.5; crew.eye = s.hearts > 0 ? 'squeeze' : 'cry'; crew.mo = 'eek'; crew.la = 2; crew.ra = -2; crew.up = 1; }
     const hop = show && S.hit ? Math.abs(Math.sin(t * 8)) * 7 : 0;
@@ -313,7 +313,7 @@ export class View {
     this.street(null); g.restore(); [this.sw, this.k, this.cam, this.pairs] = keep;
     const fr = g.createLinearGradient(0, base, 0, vh); fr.addColorStop(0, 'rgba(255,241,228,0)'); fr.addColorStop(1, 'rgba(255,241,228,.9)'); g.fillStyle = fr; g.fillRect(0, base, this.vw, vh - base);
     g.save(); g.translate(vw / 2, base + 6 * k); g.scale(1.5 * k, 1.5 * k);
-    couple(g, { link: true, man: { x: -25, t, wear: gear.man.wear, moving: true, walk: t * 9, la: 1.5 + Math.sin(t * 5) * 0.2, ra: 0, fx: Math.sin(t * 1.4), eye: 'sparkle', mo: 'open', drool: true }, crew: { x: 25, t, wear: gear.crew.wear, moving: true, walk: t * 9 + 1, la: 0, ra: -0.4, fx: -0.6, eye: 'normal', mo: 'eek', puff: 0.3, blink: t % 3 < 0.12 } });
+    couple(g, { link: true, man: { x: -25, t, ...gear.man, moving: true, walk: t * 9, la: 1.5 + Math.sin(t * 5) * 0.2, ra: 0, fx: Math.sin(t * 1.4), eye: 'sparkle', mo: 'open', drool: true }, crew: { x: 25, t, ...gear.crew, moving: true, walk: t * 9 + 1, la: 0, ra: -0.4, fx: -0.6, eye: 'normal', mo: 'eek', puff: 0.3, blink: t % 3 < 0.12 } });
     // 자꾸 바뀌는 속마음
     const n = Math.floor(t / 0.95), q = (t / 0.95) % 1, z = 1 + Math.max(0, 1 - q * 5) * 0.25; for (const [a, b, r] of [[-40, -98, 3], [-45, -106, 4.6]]) { ell(g, a, b, r, r); fs(g, '#fff', C.line, 2); } ell(g, -60, -132, 32, 26); fs(g, '#fff', C.line, 2.2); g.translate(-60, -132); g.scale(z, z); drawFood(g, this.show[(n * 3) % 8], 18, { t, mood: 'happy' }); g.restore();
     if (!logo) return;
@@ -334,15 +334,15 @@ function fit(cv) {
   const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.scale(dpr, dpr); return { g, w: r.width, h: r.height };
 }
 export function portrait(cv, who, t, o = {}) {
-  const f = fit(cv); if (!f) return; const { g } = f, s = f.h / 116;
+  const f = fit(cv); if (!f) return; const { g } = f, s = f.h / 124;
   g.translate(f.w / 2, f.h - 9 * s); g.scale(s, s); shadow(g, 0, 0, 17);
   const man = who === 'man', on = o.on;
-  person(g, who, { t, wear: o.wear, moving: on, walk: t * 10, la: on && man ? 1.7 + Math.sin(t * 8) * 0.15 : 0.35, ra: on && !man ? -1.7 - Math.sin(t * 8) * 0.15 : -0.35, up: on, fx: Math.sin(t * 1.2) * 0.35, eye: on ? (man ? 'sparkle' : 'happy') : 'normal', mo: on && man ? 'open' : man ? 'cat' : 'smile', drool: on && man, blink: t % 3 < 0.12, puff: 0.3 });
+  person(g, who, { t, ...o.fit, moving: on, walk: t * 10, la: on && man ? 1.7 + Math.sin(t * 8) * 0.15 : 0.35, ra: on && !man ? -1.7 - Math.sin(t * 8) * 0.15 : -0.35, up: on, fx: Math.sin(t * 1.2) * 0.35, eye: on ? (man ? 'sparkle' : 'happy') : 'normal', mo: on && man ? 'open' : man ? 'cat' : 'smile', drool: on && man, blink: t % 3 < 0.12, puff: 0.3 });
 }
 export function ending(cv, s, t) {
   const f = fit(cv); if (!f) return; const { g } = f, k = Math.min(f.h / 150, f.w / 300), win = s.winner === 'crew', time = s.how === 'time';
   g.translate(f.w / 2, f.h - 8 * k); g.scale(k, k);
-  const m = { x: -52, t, wear: s.wear.man, fx: 0.4, la: 0.4, ra: -0.4 }, c = { x: 52, t, wear: s.wear.crew, fx: -0.4, la: 0.4, ra: -0.4, puff: 0.2 };
+  const m = { x: -52, t, wear: s.wear.man, props: s.prop.man, fx: 0.4, la: 0.4, ra: -0.4 }, c = { x: 52, t, wear: s.wear.crew, props: s.prop.crew, fx: -0.4, la: 0.4, ra: -0.4, puff: 0.2 };
   if (win) { Object.assign(m, { eye: 'happy', mo: 'chew', chew: 1 }); Object.assign(c, { eye: 'happy', mo: 'smile', la: 2, ra: -2, up: 1 }); } else if (time) { Object.assign(m, { eye: 'cry', mo: 'chew', chew: 1 }); Object.assign(c, { eye: 'normal', mo: 'chew' }); } else { Object.assign(m, { eye: 'happy', mo: 'tongue', la: 2, ra: -2, up: 1 }); Object.assign(c, { eye: 'cry', mo: 'sad' }); }
   g.save(); g.scale(1.28, 1.28); shadow(g, m.x, 0, 16); shadow(g, c.x, 0, 16); for (const [w, p] of [['man', m], ['crew', c]]) { g.save(); g.translate(p.x, 0); person(g, w, p); g.restore(); } g.restore();
   g.save(); g.translate(0, -44 + Math.sin(t * 3) * 3); drawFood(g, time && !win ? 'samgak' : s.menus[s.truth], 31, { t, mood: win ? 'happy' : time ? '' : 'sad' }); g.restore();

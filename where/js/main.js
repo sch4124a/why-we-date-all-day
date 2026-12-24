@@ -1,11 +1,11 @@
 import * as Sim from './sim.js';
 import { AI } from './ai.js';
 import { View, portrait } from './render.js';
-import { JERSEY, DRESS, jerseyIcon, girl as drawGirl } from './art.js';
 import * as Snd from './audio.js';
 import { Room, newCode } from '../../js/net.js';
 import { watchUpdates, refresh } from '../../js/update.js';
 import * as Account from '../../js/account.js';
+import * as Shop from '../../js/shop.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const { sfx } = Snd, ID = 'where';
@@ -15,10 +15,8 @@ const store = {
   get(k, d, ok) { try { const v = localStorage.getItem(`cheekbite:${ID}:${k}`); return v && (!ok || ok.includes(v)) ? v : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(`cheekbite:${ID}:${k}`, v); } catch { /* 저장 못 해도 괜찮아요 */ } },
 };
-const WARDROBE = { man: Sim.JERSEYS, girl: Sim.DRESSES }, INFO = { man: JERSEY, girl: DRESS };
-// 역할마다 차림 하나: { wear: 옷, props: [소품] }. 게임, 그림, 상대에게 보내는 메시지가 모두 여기만 봐요
-const gear = { man: { wear: store.get('man', 'red', Sim.JERSEYS), props: [] }, girl: { wear: store.get('girl', 'dress', Sim.DRESSES), props: [] } };
-const anyOf = (a) => a[(Math.random() * a.length) | 0];
+// 역할마다 차림 하나: { wear: 옷, props: [소품] }. 고르고 사는 것은 모두 샵(js/shop.js)이 맡아요
+const gear = () => ({ man: Shop.kit('man'), girl: Shop.kit('girl') });
 
 const view = new View($('#stage'));
 const input = { up: false, down: false, jump: false };
@@ -46,38 +44,21 @@ document.addEventListener('click', (e) => { const b = e.target.closest('button')
 for (const b of $$('[data-go]')) b.onclick = () => show(b.dataset.go);
 
 // ───────────── 혼자 하기 ─────────────
-function syncSolo() { for (const b of $$('#solo [data-role]')) b.setAttribute('aria-checked', b.dataset.role === solo.role); for (const b of $$('#solo [data-level]')) b.setAttribute('aria-checked', b.dataset.level === solo.level); }
+function syncSolo() { for (const b of $$('#solo [data-role]')) b.setAttribute('aria-checked', b.dataset.role === solo.role); for (const b of $$('#solo [data-level]')) b.setAttribute('aria-checked', b.dataset.level === solo.level); syncFits(); }
 for (const b of $$('#solo [data-role]')) b.onclick = () => { solo.role = b.dataset.role; store.set('role', solo.role); syncSolo(); };
 for (const b of $$('#solo [data-level]')) b.onclick = () => { solo.level = b.dataset.level; store.set('level', solo.level); syncSolo(); };
+// ───────────── 차림 ─────────────
+const nowRole = () => (duo ? duo.role : solo.role);
+const fits = $$('.fit').map((el) => Shop.mount(el, { game: ID, who: nowRole }));
+function syncFits() { for (const f of fits) f(); }
+for (const b of $$('[data-shop]')) b.onclick = () => Shop.open({ game: ID, who: b.dataset.shop === 'both' ? '' : nowRole() });
+Shop.watch(() => sendGear());
 syncSolo();
 $('#solo-start').onclick = () => start('solo', solo.role);
 
-// ───────────── 옷장 ─────────────
-let closet = { who: 'man', back: 'title' };
-for (const b of $$('[data-closet]')) b.onclick = () => { closet.back = screen; closet.who = duo ? duo.role : screen === 'solo' ? solo.role : screen === 'result' && game ? game.me : closet.who; show('closet'); syncCloset(true); };
-for (const b of $$('[data-who]')) b.onclick = () => { closet.who = b.dataset.who; syncCloset(true); };
-function syncCloset(build) {
-  const w = closet.who, I = INFO[w][gear[w].wear];
-  for (const b of $$('[data-who]')) b.setAttribute('aria-checked', b.dataset.who === w);
-  if (build) $('#fits').replaceChildren(...WARDROBE[w].map((id) => {
-    const b = document.createElement('button'), c = document.createElement('canvas'); b.setAttribute('role', 'radio'); b.dataset.fit = id; b.setAttribute('aria-label', INFO[w][id].name); b.append(c);
-    b.onclick = () => { gear[w].wear = id; store.set(w, id); syncCloset(); sendGear(); };
-    requestAnimationFrame(() => thumb(c, w, id)); return b;
-  }));
-  for (const b of $$('#fits button')) b.setAttribute('aria-checked', b.dataset.fit === gear[w].wear);
-  $('#fit-name span').textContent = w === 'man' ? `${I.name} 유니폼` : I.name; $('#fit-name small').textContent = I.eff;
-}
-function thumb(c, w, id) {
-  const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2.5); c.width = r.width * d; c.height = r.height * d;
-  const g = c.getContext('2d'); g.scale(d, d); g.translate(r.width / 2, 0); g.lineJoin = 'round'; g.lineCap = 'round'; const k = r.height / 66;
-  if (w === 'man') { g.translate(0, 33 * k); jerseyIcon(g, id, 1.5 * k); } else { g.beginPath(); g.rect(-r.width / 2, 0, r.width, r.height); g.clip(); g.translate(0, 64 * k); g.scale(0.72 * k, 0.72 * k); drawGirl(g, { t: 0.4, dress: id, mood: 'wait', fx: 0.1 }); }
-}
-$('#closet-ok').onclick = () => show(closet.back);
-document.fonts?.ready.then(() => { if (screen === 'closet') syncCloset(true); });
-
 // ───────────── 게임 시작과 진행 ─────────────
 function start(mode, me, seed) {
-  const them = other(me), both = { [me]: gear[me], [them]: duo?.gear?.[them] || { wear: anyOf(WARDROBE[them]), props: [] } };
+  const them = other(me), both = { [me]: Shop.kit(me), [them]: duo?.gear?.[them] || Shop.randomKit(them) };
   const s = Sim.newGame(seed, both.man, both.girl);
   game = { s, mode, me, mid: seed ?? 0, ai: mode === 'solo' ? new AI(them, solo.level) : null, lastEv: 0, sendT: 0, paused: false, done: 0, lastTick: 0, spot: null };
   view.parts = []; view.bub = {}; view.fly = []; view.mood = { k: 'wait', t: 0 }; view.iris = 0; view.was = ''; view.done = 0; view.bonk = null;
@@ -143,7 +124,7 @@ function result() {
   const hits = st.nag + st.caught;
   $('#res-stat').textContent = `잔소리 ${st.nag}번, 쿵 ${st.bump}번, 아이템 ${st.item}개, 숨바꼭질 ${st.caught ? `${st.caught}번 들킴` : '안 들킴'}`;
   if (duo) { $('#res-score').hidden = false; $('#res-score').textContent = `나 ${duo.score.me} : ${duo.score.you} 상대`; }
-  game.pic = { win: s.winner, man: s.man.jersey, girl: s.girl.dress };
+  game.pic = { win: s.winner, man: { wear: s.man.wear, props: s.man.props }, girl: { wear: s.girl.wear, props: s.girl.props } };
   $('#again').disabled = false; $('#res-log').disabled = !!duo; // 방에 있을 때는 글자로만
   const pair = game.mode !== 'solo';
   Account.note({ game: ID, duo: pair, role: me, level: pair ? null : duo ? 'normal' : solo.level, map: null, won, score: me === 'man' ? hits + st.bump : hits, secs: s.limit - s.time }, $('#res-log'));
@@ -189,7 +170,7 @@ function enter(code, pref) {
 }
 function openLobby() { game = null; Snd.music(false); show('lobby'); syncLobby(); }
 function leave() { const d = duo; duo = null; d?.room.close(); try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 무시 */ } }
-function sendGear() { if (duo?.peer) duo.room.send({ t: 'gear', gear }); }
+function sendGear() { if (duo?.peer) duo.room.send({ t: 'gear', gear: gear() }); }
 function onPeer(p, why) {
   const had = duo.peer; duo.peer = p;
   if (p) {
@@ -211,12 +192,12 @@ function swap() {
 }
 function go() {
   if (!duo?.peer) return;
-  if (duo.room.lead) { const sd = 1 + ((Math.random() * 1e9) | 0); duo.room.send({ t: 'start', lr: duo.role, sd, gear }); start(duo.role === 'man' ? 'host' : 'guest', duo.role, sd); }
+  if (duo.room.lead) { const sd = 1 + ((Math.random() * 1e9) | 0); duo.room.send({ t: 'start', lr: duo.role, sd, gear: gear() }); start(duo.role === 'man' ? 'host' : 'guest', duo.role, sd); }
   else { $('#again').disabled = true; setTimeout(() => { $('#again').disabled = false; }, 1500); sendGear(); duo.room.send({ t: 'go' }); }
 }
 const busy = () => game && game.mode !== 'solo' && !game.done;
 const roleOf = (r) => other(r === 'man' ? 'man' : 'girl');
-const tidy = (g) => ({ man: Sim.tidy(g?.man, 'man'), girl: Sim.tidy(g?.girl, 'girl') });
+const tidy = (g) => ({ man: Shop.check('man', g?.man), girl: Shop.check('girl', g?.girl) });
 function onMsg(m) {
   const lead = duo.room.lead;
   if (m.t === 'gear') duo.gear = tidy(m.gear);
@@ -234,6 +215,7 @@ function onMsg(m) {
 }
 function syncLobby() {
   if (!duo) return;
+  syncFits();
   $('#room-code').textContent = duo.room?.code || '';
   if (duo.room && duo.peer) try { sessionStorage.setItem(duo.key, duo.role); } catch { /* 무시 */ }
   for (const r of ['man', 'girl']) { const el = $('#seat-' + r), mine = r === duo.role; el.classList.toggle('mine', mine); el.classList.toggle('empty', !mine && !duo.peer); el.querySelector('small').textContent = mine ? '나' : duo.peer ? '상대' : '기다리는 중'; }
@@ -303,7 +285,7 @@ addEventListener('keydown', (e) => {
 
 // ───────────── 그리기 루프 ─────────────
 let rz = 0;
-const onResize = () => { clearTimeout(rz); rz = setTimeout(() => { view.resize(); if (screen === 'closet') syncCloset(true); }, 60); };
+const onResize = () => { clearTimeout(rz); rz = setTimeout(() => { view.resize(); }, 60); };
 addEventListener('resize', onResize); addEventListener('orientationchange', onResize);
 let clockKey = '';
 function hud() {
@@ -321,17 +303,17 @@ function frame(now) {
   if (live) { acc = Math.min(acc + dt, 0.2); while (acc >= DT) { acc -= DT; tick(); if (!game) break; } }
   view.step(dt, game?.s, live && !!game);
   const t = view.t;
-  if (game && ['play', 'menu', 'result', 'closet'].includes(screen)) {
+  if (game && ['play', 'menu', 'result'].includes(screen)) {
     view.game(game.s, { me: game.me });
     if (screen === 'play' || screen === 'menu') hud();
     if (screen === 'result' && game.pic) portrait($('#res-pic'), 'both', t, game.pic);
   } else {
+    const G = gear();
     if (screen === 'title') floor = $('#title .stack').getBoundingClientRect().top;
-    view.title(screen === 'title', dt, { man: gear.man.wear, girl: gear.girl.wear }, floor);
-    if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const r = b.dataset.role, on = r === solo.role; portrait(b.firstElementChild, r, on ? t : t * 0.5, { on, fit: gear[r].wear }); }
-    if (screen === 'lobby') for (const r of ['man', 'girl']) portrait($(`#seat-${r} canvas`), r, t, { on: !!duo?.peer, fit: (r === duo?.role ? gear[r] : duo?.gear?.[r] || gear[r]).wear });
+    view.title(screen === 'title', dt, G, floor);
+    if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const r = b.dataset.role, on = r === solo.role; portrait(b.firstElementChild, r, on ? t : t * 0.5, { on, fit: G[r] }); }
+    if (screen === 'lobby') for (const r of ['man', 'girl']) portrait($(`#seat-${r} canvas`), r, t, { on: !!duo?.peer, fit: r === duo?.role ? G[r] : duo?.gear?.[r] || G[r] });
   }
-  if (screen === 'closet') portrait($('#fit-pic'), closet.who, t, { on: closet.who === 'man', fit: gear[closet.who].wear });
 }
 document.fonts?.load('20px Jua', '어디야').catch(() => {});
 document.body.dataset.screen = 'title';

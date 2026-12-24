@@ -21,10 +21,10 @@
 <link rel="apple-touch-icon" href="../img/icon-180.png">
 <link rel="preload" href="../fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
 <!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
-<script>window.BUILD = { v: '4233f7bf2b', rules: 2 };</script>
-<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=4233f7bf2b","../js/ai.js":"../js/ai.js?v=4233f7bf2b","../js/art.js":"../js/art.js?v=4233f7bf2b","../js/audio.js":"../js/audio.js?v=4233f7bf2b","../js/closet.js":"../js/closet.js?v=4233f7bf2b","../js/config.js":"../js/config.js?v=4233f7bf2b","../js/goods.js":"../js/goods.js?v=4233f7bf2b","../js/hub.js":"../js/hub.js?v=4233f7bf2b","../js/items.js":"../js/items.js?v=4233f7bf2b","../js/main.js":"../js/main.js?v=4233f7bf2b","../js/net.js":"../js/net.js?v=4233f7bf2b","../js/outfits.js":"../js/outfits.js?v=4233f7bf2b","../js/props.js":"../js/props.js?v=4233f7bf2b","../js/render.js":"../js/render.js?v=4233f7bf2b","../js/scenes.js":"../js/scenes.js?v=4233f7bf2b","../js/shop.js":"../js/shop.js?v=4233f7bf2b","../js/sim.js":"../js/sim.js?v=4233f7bf2b","../js/update.js":"../js/update.js?v=4233f7bf2b","../js/wardrobe.js":"../js/wardrobe.js?v=4233f7bf2b","./js/ai.js":"./js/ai.js?v=4233f7bf2b","./js/art.js":"./js/art.js?v=4233f7bf2b","./js/audio.js":"./js/audio.js?v=4233f7bf2b","./js/main.js":"./js/main.js?v=4233f7bf2b","./js/render.js":"./js/render.js?v=4233f7bf2b","./js/sim.js":"./js/sim.js?v=4233f7bf2b","./js/world.js":"./js/world.js?v=4233f7bf2b"}}</script>
-<link rel="stylesheet" href="style.css?v=4233f7bf2b">
-<script type="module" src="js/main.js?v=4233f7bf2b"></script>
+<script>window.BUILD = { v: '4b358fd402', rules: 3 };</script>
+<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=4b358fd402","../js/ai.js":"../js/ai.js?v=4b358fd402","../js/art.js":"../js/art.js?v=4b358fd402","../js/audio.js":"../js/audio.js?v=4b358fd402","../js/closet.js":"../js/closet.js?v=4b358fd402","../js/config.js":"../js/config.js?v=4b358fd402","../js/goods.js":"../js/goods.js?v=4b358fd402","../js/hub.js":"../js/hub.js?v=4b358fd402","../js/items.js":"../js/items.js?v=4b358fd402","../js/main.js":"../js/main.js?v=4b358fd402","../js/net.js":"../js/net.js?v=4b358fd402","../js/outfits.js":"../js/outfits.js?v=4b358fd402","../js/props.js":"../js/props.js?v=4b358fd402","../js/render.js":"../js/render.js?v=4b358fd402","../js/scenes.js":"../js/scenes.js?v=4b358fd402","../js/shop.js":"../js/shop.js?v=4b358fd402","../js/sim.js":"../js/sim.js?v=4b358fd402","../js/update.js":"../js/update.js?v=4b358fd402","../js/wardrobe.js":"../js/wardrobe.js?v=4b358fd402","./js/ai.js":"./js/ai.js?v=4b358fd402","./js/art.js":"./js/art.js?v=4b358fd402","./js/audio.js":"./js/audio.js?v=4b358fd402","./js/main.js":"./js/main.js?v=4b358fd402","./js/render.js":"./js/render.js?v=4b358fd402","./js/sim.js":"./js/sim.js?v=4b358fd402","./js/world.js":"./js/world.js?v=4b358fd402"}}</script>
+<link rel="stylesheet" href="style.css?v=4b358fd402">
+<script type="module" src="js/main.js?v=4b358fd402"></script>
 <!-- build:end -->
 </head>
 <body>
@@ -47,7 +47,7 @@
     <button class="btn pink" data-go="solo">혼자 하기<small>컴퓨터랑 한 판</small></button>
     <button class="btn mint" data-go="duo">둘이 하기<small>링크로 부르기</small></button>
     <div class="row">
-      <button class="btn mini" data-closet>옷장</button>
+      <button class="btn mini" data-shop="both">샵</button>
       <button class="btn mini" data-go="help">어떻게 해요?</button>
       <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
     </div>
@@ -61,27 +61,14 @@
       <button role="radio" data-role="man"><canvas></canvas><b>뽀글이</b><small>잔소리를 피해 달려요</small></button>
       <button role="radio" data-role="girl"><canvas></canvas><b>여자친구</b><small>"어디야?"를 보내요</small></button>
     </div>
+    <div class="fit"></div>
     <div class="seg" role="radiogroup" aria-label="컴퓨터 실력">
       <button role="radio" data-level="easy">순한맛</button>
       <button role="radio" data-level="normal">보통맛</button>
       <button role="radio" data-level="hard">매운맛</button>
     </div>
-    <button class="btn mini" data-closet>옷 갈아입기</button>
     <button class="btn pink" id="solo-start">시작!</button>
     <button class="link" data-go="title">뒤로</button>
-  </div>
-</section>
-
-<section id="closet" class="screen sheet" hidden>
-  <div class="card">
-    <div class="seg" role="radiogroup" aria-label="누구 옷">
-      <button role="radio" data-who="man">뽀글이 유니폼</button>
-      <button role="radio" data-who="girl">여자친구 옷</button>
-    </div>
-    <canvas id="fit-pic"></canvas>
-    <p id="fit-name" aria-live="polite"><span></span><small></small></p>
-    <div id="fits" role="radiogroup" aria-label="옷"></div>
-    <button class="btn pink" id="closet-ok">이걸로 입을래요</button>
   </div>
 </section>
 
@@ -105,13 +92,13 @@
       <div id="seat-man"><canvas></canvas><b>뽀글이</b><small></small></div>
       <div id="seat-girl"><canvas></canvas><b>여자친구</b><small></small></div>
     </div>
+    <div class="fit"></div>
     <p id="lobby-msg" aria-live="polite"></p>
     <button class="btn pink" id="lobby-refresh" hidden>새로고침하고 만나기</button>
     <button class="btn mint" id="invite">링크 보내기</button>
     <button class="btn pink" id="lobby-start" hidden>시작!</button>
     <div class="row">
       <button class="btn mini" id="lobby-swap">역할 바꾸기</button>
-      <button class="btn mini" data-closet>옷장</button>
       <button class="btn mini" id="lobby-leave">나가기</button>
     </div>
   </div>
@@ -127,7 +114,7 @@
     <button class="btn pink" id="again">한 판 더!</button>
     <div class="row">
       <button class="btn mini" id="res-swap">역할 바꾸기</button>
-      <button class="btn mini" data-closet>옷장</button>
+      <button class="btn mini" data-shop="me">차려입기</button>
       <button class="btn mini" id="res-home">처음으로</button>
     </div>
     <button class="link" id="res-log"></button>
@@ -154,7 +141,8 @@
       <li><b>여자친구</b> 뽀글이가 갈 줄을 톡 눌러 <em>"어디야?"</em>를 보내요. 맞으면 답장하느라 느려져요.</li>
       <li><b>대체 언제와?!</b> 세 줄을 한꺼번에 덮쳐요. 뽀글이는 폴짝 뛰어야 피해요.</li>
       <li><b>숨바꼭질</b> 지하철과 버스에서는 누구 뒤에 숨었는지 맞혀요. 들키면 3초를 잃어요.</li>
-      <li><b>유니폼과 옷</b> 입은 옷마다 힘이 달라요. 길에서 유니폼을 주우면 바로 갈아입어요.</li>
+      <li><b>차려입기</b> 옷과 소품을 예산 10 안에서 골라요. 저마다 힘이 달라요. 로그인하고 게임하면 쌓이는 포인트로 샵에서 더 살 수 있어요.</li>
+      <li><b>유니폼 줍기</b> 길에서 유니폼을 주우면 바로 갈아입고 그 힘이 더해져요.</li>
     </ul>
     <button class="btn pink" data-go="title">알겠어요</button>
   </div>

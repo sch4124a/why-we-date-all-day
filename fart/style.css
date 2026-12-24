@@ -94,11 +94,8 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 
 /* 옷과 음식 고르기 */
 a.btn { text-align: center; text-decoration: none; }
-.dress { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; margin: -4px 0 -8px; }
-#pick-pic { width: 100%; height: 122px; display: block; }
-.arrow { width: 46px; height: 46px; border: 3px solid var(--line); border-radius: 50%; background: #fff; box-shadow: 0 3px 0 var(--line); font-size: 17px; line-height: 1; }
-.arrow:active { transform: translateY(3px); box-shadow: none; }
-#wear-name { font-size: 16px; } #wear-name b, #food-tip b { font-weight: 400; background: #ffe27a; border-radius: 8px; padding: 1px 8px; margin-right: 5px; }
+#pick-pic { width: 100%; height: 108px; display: block; margin: -6px 0; }
+#food-tip b { font-weight: 400; background: #ffe27a; border-radius: 8px; padding: 1px 8px; margin-right: 5px; }
 #foods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 #foods button { position: relative; padding: 4px 0 3px; border: 3px solid var(--sand); border-radius: 18px; background: #fff; font-size: 14px; line-height: 1.25; display: grid; justify-items: center; letter-spacing: -.02em; }
 #foods canvas { width: 48px; height: 48px; display: block; }
@@ -119,12 +116,12 @@ a.btn { text-align: center; text-decoration: none; }
   #hud { width: 100%; padding: 0 20px; } #clock { position: absolute; left: 20px; top: 52px; } .round { grid-column: 3; }
 }
 @media (prefers-reduced-motion: reduce) { .card, #clock.hot, #skill.ready, #skill.full { animation: none; } }
-@media (max-height: 700px) { #pick .card { gap: 8px; padding: 12px 16px 12px; } #pick-pic { height: 92px; } #foods canvas { width: 40px; height: 40px; } #solo .card { gap: 10px; } }
+@media (max-height: 700px) { #pick .card { gap: 8px; padding: 12px 16px 12px; } #pick-pic { height: 70px; } #foods canvas { width: 40px; height: 40px; } #solo .card { gap: 10px; } }
 @media (max-width: 340px) { #foods { gap: 6px; } #foods button { font-size: 12.5px; } #pick .btn.mini { font-size: 15px; padding-inline: 6px; } }
 /* 가로 화면: 고르는 카드를 두 줄로 넓게 펴서 시작 버튼이 바로 보이게 */
 @media (orientation: landscape) and (max-height: 480px) {
   #solo .card, #pick .card { width: min(680px, 94vw); max-width: none; display: grid; grid-template-columns: 1fr 1.25fr; column-gap: 20px; align-items: center; }
   #solo .card > *, #pick .card > * { grid-column: 2; } #solo .card > h2, #pick .card > h2 { grid-column: 1 / -1; }
-  #solo .who { grid-column: 1; grid-row: 2 / span 4; } #pick .dress { grid-column: 1; grid-row: 2 / span 3; } #pick #wear-name { grid-column: 1; grid-row: 5; } #pick-pic { height: 130px; }
+  #solo .who { grid-column: 1; grid-row: 2 / span 4; } #pick #pick-pic { grid-column: 1; grid-row: 2 / span 3; height: 130px; } #pick .fit { grid-column: 1; grid-row: 5; }
   #help .card { width: min(620px, 94vw); max-width: none; }
 }

@@ -17,10 +17,10 @@
 <link rel="apple-touch-icon" href="../img/icon-180.png">
 <link rel="preload" href="../fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
 <!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
-<script>window.BUILD = { v: '4233f7bf2b', rules: 1 };</script>
-<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=4233f7bf2b","../js/ai.js":"../js/ai.js?v=4233f7bf2b","../js/art.js":"../js/art.js?v=4233f7bf2b","../js/audio.js":"../js/audio.js?v=4233f7bf2b","../js/closet.js":"../js/closet.js?v=4233f7bf2b","../js/config.js":"../js/config.js?v=4233f7bf2b","../js/goods.js":"../js/goods.js?v=4233f7bf2b","../js/hub.js":"../js/hub.js?v=4233f7bf2b","../js/items.js":"../js/items.js?v=4233f7bf2b","../js/main.js":"../js/main.js?v=4233f7bf2b","../js/net.js":"../js/net.js?v=4233f7bf2b","../js/outfits.js":"../js/outfits.js?v=4233f7bf2b","../js/props.js":"../js/props.js?v=4233f7bf2b","../js/render.js":"../js/render.js?v=4233f7bf2b","../js/scenes.js":"../js/scenes.js?v=4233f7bf2b","../js/shop.js":"../js/shop.js?v=4233f7bf2b","../js/sim.js":"../js/sim.js?v=4233f7bf2b","../js/update.js":"../js/update.js?v=4233f7bf2b","../js/wardrobe.js":"../js/wardrobe.js?v=4233f7bf2b","./js/ai.js":"./js/ai.js?v=4233f7bf2b","./js/chars.js":"./js/chars.js?v=4233f7bf2b","./js/data.js":"./js/data.js?v=4233f7bf2b","./js/food.js":"./js/food.js?v=4233f7bf2b","./js/main.js":"./js/main.js?v=4233f7bf2b","./js/sim.js":"./js/sim.js?v=4233f7bf2b","./js/sound.js":"./js/sound.js?v=4233f7bf2b","./js/view.js":"./js/view.js?v=4233f7bf2b"}}</script>
-<link rel="stylesheet" href="style.css?v=4233f7bf2b">
-<script type="module" src="js/main.js?v=4233f7bf2b"></script>
+<script>window.BUILD = { v: '4b358fd402', rules: 1 };</script>
+<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=4b358fd402","../js/ai.js":"../js/ai.js?v=4b358fd402","../js/art.js":"../js/art.js?v=4b358fd402","../js/audio.js":"../js/audio.js?v=4b358fd402","../js/closet.js":"../js/closet.js?v=4b358fd402","../js/config.js":"../js/config.js?v=4b358fd402","../js/goods.js":"../js/goods.js?v=4b358fd402","../js/hub.js":"../js/hub.js?v=4b358fd402","../js/items.js":"../js/items.js?v=4b358fd402","../js/main.js":"../js/main.js?v=4b358fd402","../js/net.js":"../js/net.js?v=4b358fd402","../js/outfits.js":"../js/outfits.js?v=4b358fd402","../js/props.js":"../js/props.js?v=4b358fd402","../js/render.js":"../js/render.js?v=4b358fd402","../js/scenes.js":"../js/scenes.js?v=4b358fd402","../js/shop.js":"../js/shop.js?v=4b358fd402","../js/sim.js":"../js/sim.js?v=4b358fd402","../js/update.js":"../js/update.js?v=4b358fd402","../js/wardrobe.js":"../js/wardrobe.js?v=4b358fd402","./js/ai.js":"./js/ai.js?v=4b358fd402","./js/chars.js":"./js/chars.js?v=4b358fd402","./js/data.js":"./js/data.js?v=4b358fd402","./js/food.js":"./js/food.js?v=4b358fd402","./js/main.js":"./js/main.js?v=4b358fd402","./js/sim.js":"./js/sim.js?v=4b358fd402","./js/sound.js":"./js/sound.js?v=4b358fd402","./js/view.js":"./js/view.js?v=4b358fd402"}}</script>
+<link rel="stylesheet" href="style.css?v=4b358fd402">
+<script type="module" src="js/main.js?v=4b358fd402"></script>
 <!-- build:end -->
 </head>
 <body>
@@ -70,12 +70,8 @@
 <section id="pick" class="screen sheet" hidden>
   <div class="card">
     <h2 id="pick-title"></h2>
-    <div class="dress">
-      <button class="arrow" id="wear-prev" aria-label="이전 옷">◀</button>
-      <canvas id="pick-pic" role="img" aria-label="내 캐릭터"></canvas>
-      <button class="arrow" id="wear-next" aria-label="다음 옷">▶</button>
-    </div>
-    <p id="wear-name" aria-live="polite"></p>
+    <canvas id="pick-pic" role="img" aria-label="내 캐릭터"></canvas>
+    <div class="fit"></div>
     <div id="foods" role="group" aria-label="음식 세 가지 고르기"></div>
     <p id="food-tip" aria-live="polite"></p>
     <button class="btn pink" id="eat"></button>
@@ -152,7 +148,7 @@
       <li><b>뀌기</b> 옆으로 움직이다가 <em>뿡!</em> 오래 참을수록 커져요. 45초 안에 3번 맞히면 이겨요.</li>
       <li><b>피하기</b> 화면을 끌어서 도망가요. 급할 땐 <em>흡!</em> 코를 막으면 잠깐 괜찮아요. 45초를 버티면 이겨요.</li>
       <li><b>아이템</b> 빨래집게는 냄새를 막고 선풍기는 방구를 싹 날려요. 군고구마는 왕방구, 고추는 가스가 부글부글!</li>
-      <li><b>옷</b> 옷마다 효과가 하나씩 있어요.</li>
+      <li><b>차려입기</b> 옷과 소품을 예산 10 안에서 골라요. 저마다 작은 효과가 있어요. 로그인하고 게임하면 쌓이는 포인트로 샵에서 더 살 수 있어요.</li>
     </ul>
     <button class="btn pink" data-go="title">알겠어요</button>
   </div>

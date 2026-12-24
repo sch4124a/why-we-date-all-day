@@ -188,14 +188,14 @@ export class View {
     g.save(); g.translate(c.x, c.y); g.scale(z, z);
     const blink = (t * 0.9 + (r === 'puff' ? 0 : 1.3)) % 3 < 0.12;
     if (r === 'puff') {
-      drawPuffer(g, { who: c.who, wear: c.wear, t, moving: v > 16, walk: c.walk, fx: c.fx, gas: s.phase === 'play' ? c.gas : s.phase === 'count' ? 0.5 : 0.1, kick: c.kick, mood: over ? (won ? 'win' : 'sad') : '', blink });
+      drawPuffer(g, { who: c.who, wear: c.wear, props: c.props, t, moving: v > 16, walk: c.walk, fx: c.fx, gas: s.phase === 'play' ? c.gas : s.phase === 'count' ? 0.5 : 0.1, kick: c.kick, mood: over ? (won ? 'win' : 'sad') : '', blink });
       if (c.chili > 0) for (const d of [-1, 0, 1]) { const q = (t * 2.4 + d * 0.3 + 1) % 1; g.globalAlpha = 1 - q; ell(g, d * 15, -92 - q * 16, 4 * (1 - q) + 1, 6 * (1 - q) + 1); fs(g, d ? '#ff9f43' : '#ff5f45', null); g.globalAlpha = 1; }
       if (c.jumbo > 0) pic(g, 'gogu', 27, -84 + Math.sin(t * 5) * 2, 0.62, t);
     } else {
       const near = s.farts.some((f) => !f.out && Math.hypot(f.x - c.x, f.y - bodyY(c)) < f.r + 62);
       const mood = over ? (won ? 'win' : 'sad') : c.inv > 1.15 && s.phase === 'play' && s.lives < 3 ? 'sick' : near && c.pin <= 0 ? 'scared' : v < 16 && s.phase === 'play' && c.pin > 0 ? 'happy' : '';
       if (c.inv > 0 && s.phase === 'play') g.globalAlpha = 0.62 + 0.38 * Math.sin(t * 22);
-      drawDodger(g, { who: c.who, wear: c.wear, t, moving: v > 16, walk: c.walk, fx: c.fx, hold: c.hold > 0, pin: c.pin > 0 && (c.pin > 0.8 || Math.sin(t * 24) > 0), mood, blink });
+      drawDodger(g, { who: c.who, wear: c.wear, props: c.props, t, moving: v > 16, walk: c.walk, fx: c.fx, hold: c.hold > 0, pin: c.pin > 0 && (c.pin > 0.8 || Math.sin(t * 24) > 0), mood, blink });
       g.globalAlpha = 1;
       if (mood === 'sick') { g.save(); g.translate(0, -90); dizzyStars(g, t, 23); g.restore(); }
       if (c.hold > 0) { ell(g, 0, -44, 38 + Math.sin(t * 18) * 1.5, 52); g.setLineDash([8, 7]); g.lineDashOffset = -t * 40; fs(g, 'rgba(190,240,255,.28)', '#6fc9e6', 2.6); g.setLineDash([]); }
@@ -252,7 +252,7 @@ export class View {
     for (const [i, r] of ['puff', 'dodge'].entries()) {
       const c = s[r], x = i ? 82 : -82, chew = ate > 0 && el < 2.25, late = el > 2.3;
       g.save(); g.translate(x + (late && !i ? Math.sin(t * 40) * 1.4 : 0), 46); g.scale(1.22, 1.22);
-      drawDodger(g, { who: c.who, wear: c.wear, t, fx: i ? -0.2 : 0.2, mood: chew ? 'chew' : late ? (i ? 'scared' : 'sad0') : 'happy', blink: false }); g.restore();
+      drawDodger(g, { who: c.who, wear: c.wear, props: c.props, t, fx: i ? -0.2 : 0.2, mood: chew ? 'chew' : late ? (i ? 'scared' : 'sad0') : 'happy', blink: false }); g.restore();
       if (late && !i) { g.save(); g.globalAlpha = a * clamp((el - 2.3) * 4, 0, 1); for (const d of [-1, 1]) for (const j of [0, 1]) { const e = Math.sin(t * 18 + j) * 1.5; ln(g, [x + d * (27 + j * 8), 6 + e, x + d * (33 + j * 8), 13, x + d * (27 + j * 8), 21 + e], 3, '#8fbf4d'); } g.restore(); }
       g.fillStyle = C.line; g.textAlign = 'center'; g.textBaseline = 'middle';
     }
@@ -280,11 +280,11 @@ export class View {
     g.save(); g.rotate(-0.05); g.fillStyle = C.line; g.fillRect(-vw, -bh / 2 - 4 * q, vw * 2, 6 * q); g.fillRect(-vw, bh / 2 - 2 * q, vw * 2, 6 * q); g.restore();
     const boom = k > 0.2, sick = k > 0.42;
     // 왼쪽: 뀌는 사람
-    g.save(); g.translate(-104 * q - (1 - inn) * w * 0.6, 88 * q); g.scale(1.85 * q, 1.85 * q); drawPuffer(g, { who: s.puff.who, wear: s.puff.wear, t, gas: boom ? 0 : 1, kick: boom ? clamp(1 - (k - 0.2) * 1.6, 0.4, 1) : 0, fx: 0.5, mood: sick ? 'win' : '' }); g.restore();
+    g.save(); g.translate(-104 * q - (1 - inn) * w * 0.6, 88 * q); g.scale(1.85 * q, 1.85 * q); drawPuffer(g, { who: s.puff.who, wear: s.puff.wear, props: s.puff.props, t, gas: boom ? 0 : 1, kick: boom ? clamp(1 - (k - 0.2) * 1.6, 0.4, 1) : 0, fx: 0.5, mood: sick ? 'win' : '' }); g.restore();
     // 오른쪽: 맞은 사람
     const R = 56 * q;
     g.save(); g.translate(92 * q + (1 - inn) * w * 0.6 + (sick ? Math.sin(t * 34) * 2 * q : 0), 26 * q); g.rotate(sick ? Math.sin(t * 7) * 0.07 : 0);
-    head(g, s.dodge.who, R, sick ? { eye: s.lives > 0 ? 'dizzy' : 'cry', mo: 'eek', sick: 1, t, wear: s.dodge.wear, puff: 0.4 } : boom ? { eye: 'scared', mo: 'o', t, wear: s.dodge.wear } : { eye: 'normal', mo: s.dodge.who === 'man' ? 'cat' : 'smile', t: 0, wear: s.dodge.wear }); g.restore();
+    head(g, s.dodge.who, R, sick ? { eye: s.lives > 0 ? 'dizzy' : 'cry', mo: 'eek', sick: 1, t, wear: s.dodge.wear, props: s.dodge.props, puff: 0.4 } : boom ? { eye: 'scared', mo: 'o', t, wear: s.dodge.wear, props: s.dodge.props } : { eye: 'normal', mo: s.dodge.who === 'man' ? 'cat' : 'smile', t: 0, wear: s.dodge.wear, props: s.dodge.props }); g.restore();
     if (boom) { // 구름이 얼굴로 뭉게뭉게
       const m = clamp((k - 0.2) / 0.24, 0, 1);
       const u = clamp((k - 0.4) / 0.12, 0, 1); // 얼굴에 닿으면 머리 둘레를 빙빙
@@ -339,7 +339,7 @@ export function resultPic(cv, s, t) {
   const q = fit(cv); if (!q) return; const { g, w, h } = q, k = h / Math.max(122, TALL[s.puff.wear] || 0, TALL[s.dodge.wear] || 0), pw = s.winner === 'puff';
   g.translate(w / 2, h - 9 * k); g.scale(k, k);
   if (!pw) for (let i = 0; i < 4; i++) { const u = (t * 0.45 + i / 4) % 1; g.globalAlpha = 1 - u; heart(g, 46 + [-34, 30, -24, 38][i], -62 - u * 34, 5); fs(g, '#ff8a98', null); } g.globalAlpha = 1;
-  for (const [r, x] of [['puff', -46], ['dodge', 46]]) { const c = s[r]; g.save(); g.translate(x, 0); shadow(g, 0, 0, 18); (r === 'puff' ? drawPuffer : drawDodger)(g, { who: c.who, wear: c.wear, t, gas: 0.2, fx: x < 0 ? 0.3 : -0.3, mood: s.winner === r ? 'win' : r === 'dodge' ? 'sick' : 'sad' }); g.restore(); }
+  for (const [r, x] of [['puff', -46], ['dodge', 46]]) { const c = s[r]; g.save(); g.translate(x, 0); shadow(g, 0, 0, 18); (r === 'puff' ? drawPuffer : drawDodger)(g, { who: c.who, wear: c.wear, props: c.props, t, gas: 0.2, fx: x < 0 ? 0.3 : -0.3, mood: s.winner === r ? 'win' : r === 'dodge' ? 'sick' : 'sad' }); g.restore(); }
   if (pw) for (let i = 0; i < 4; i++) puffy(g, 46 + Math.cos(t * 1.5 + i * 1.57) * 36, -92 + Math.sin(t * 1.5 + i * 1.57) * 10, 7 + (i % 2) * 3, GAS[s.puff.foods[i % 3]].c, t + i, 6, GAS[s.puff.foods[i % 3]].l, 1.5);
 }
 export { FOOD, pic, RUSH, YARD };

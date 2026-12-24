@@ -1,5 +1,6 @@
 // 게임 규칙. 화면이나 통신을 전혀 모르는 순수 로직이에요.
 // 메뉴는 세 가지 취향(매콤, 국물, 면)의 조합 8가지라서 번호 0~7의 각 비트가 취향 하나예요.
+import { check, POWER, side } from '../../js/goods.js';
 
 export const BLOCKS = 7; // 점심시간 동안 지나는 골목 수
 export const HEARTS = 3;
@@ -21,39 +22,6 @@ export const MENU_NAME = {
   bibimbap: '비빔밥', jeyuk: '제육덮밥', naengmyeon: '비빔냉면', jjolmyeon: '쫄면', kimchi: '김치찌개', sundubu: '순두부찌개', jjamppong: '짬뽕', ramyeon: '라면',
 };
 
-// 옷과 효과. k는 그림 이름과 같아요
-export const OUTFITS = {
-  man: [
-    { k: '', name: '과잠', tip: '효과 없는 기본 옷이에요' },
-    { k: 'red', name: '빨강 유니폼', tip: '가게로 끄는 첫 힘이 더 세요' },
-    { k: 'blue', name: '파랑 유니폼', tip: '힘이 천천히 빠져요' },
-    { k: 'yellow', name: '노랑 유니폼', tip: '사탕을 들고 시작해요' },
-    { k: 'lion', name: '사자 옷', tip: '끄는 힘이 세요' },
-    { k: 'bunny', name: '토끼 옷', tip: '표정 관리가 쉬워요' },
-    { k: 'bear', name: '곰 옷', tip: '재료 소진 팻말을 들고 시작해요' },
-    { k: 'bird', name: '파랑새 옷', tip: '변덕을 한 번 더 부려요' },
-    { k: 'leaf', name: '잎사귀 옷', tip: '첫 식은땀은 안 보여요' },
-  ],
-  crew: [
-    { k: '', name: '빨간 재킷', tip: '효과 없는 기본 옷이에요' },
-    { k: 'dress', name: '꽃무늬 원피스', tip: '남친 힘이 빨리 빠져요' },
-    { k: 'overall', name: '멜빵바지', tip: '힘이 천천히 빠져요' },
-    { k: 'cardi', name: '하트 카디건', tip: '변덕을 부리면 뭐가 바뀌었는지 보여요' },
-    { k: 'ruby', name: '빨간 원피스', tip: '사탕을 들고 시작해요' },
-    { k: 'bowler', name: '까만 모자', tip: '탐정처럼 거짓말을 잘 잡아요' },
-    { k: 'navy', name: '남색 제복', tip: '끄는 힘이 세요' },
-    { k: 'sky', name: '하늘색 제복', tip: '가게 앞에서 2초 더 있어요' },
-    { k: 'crop', name: '뱃살 크롭티', tip: '첫 꽝은 하트가 안 줄어요' },
-  ],
-};
-// 모든 게임이 같이 쓰는 소품. 옷보다 효과가 작아요
-export const PROPS = {
-  shoes: '끄는 힘이 조금 세져요',
-  battery: '힘이 조금 천천히 빠져요',
-  clover: '상대가 선물을 먼저 잡아도 가끔 나도 하나 받아요',
-  band: { man: '식은땀이 난 다음에는 표정 관리가 쉬워요', crew: '꽝을 겪은 다음 골목에서 힘이 나요' },
-  watch: { man: '가게 앞에 있는 시간이 조금 짧아져요', crew: '가게 앞에 조금 더 오래 있어요' },
-};
 export const ITEMS = {
   candy: { name: '막대사탕', tip: '이번 골목에서 끄는 힘이 세져요' },
   lens: { name: '돋보기', tip: '다음 대답이 진짜인지 보여요' },
@@ -62,13 +30,10 @@ export const ITEMS = {
   shut: { name: '재료 소진 팻말', tip: '지금 다가가는 가게가 문을 닫아요' },
 };
 const POOL = { man: ['shade', 'shut', 'candy'], crew: ['lens', 'snack', 'candy'] };
-const START = { yellow: 'candy', bear: 'shut', ruby: 'candy' };
+// 옷마다 나는 힘. 어느 옷에 어떤 힘이 있는지와 샵 설명은 js/goods.js의 POWER.lunch에 있어요
+const can = (s, who, k) => POWER.lunch[side(who)][s.wear[who]] === k;
+const first = (who, wear) => { const k = POWER.lunch[side(who)][wear]; return ITEMS[k] ? k : ''; }; // 아이템 이름과 같은 힘은 그 아이템을 들고 시작해요
 
-// 차림 { wear, props }을 받아서 모르는 것은 빼요
-export const cleanGear = (role, o) => ({
-  wear: OUTFITS[role].some((w) => w.k === o?.wear) ? o.wear : '',
-  props: Array.isArray(o?.props) ? Object.keys(PROPS).filter((k) => o.props.includes(k)) : [],
-});
 const has = (s, who, k) => s.prop[who].includes(k);
 export const match = (a, b) => 3 - ((((a ^ b) >> 2) & 1) + (((a ^ b) >> 1) & 1) + ((a ^ b) & 1));
 export const isYes = (code, q) => (code & TASTE[q].bit) > 0;
@@ -83,17 +48,18 @@ const pick = (s, a) => a[Math.floor(rnd(s) * a.length)];
 
 // gear: { man: { wear, props }, crew: { wear, props } }
 export function newGame(seed = (Math.random() * 1e9) | 0, gear = {}) {
-  const gm = cleanGear('man', gear.man), gc = cleanGear('crew', gear.crew), w = { man: gm.wear, crew: gc.wear };
+  const gm = check('man', gear.man), gc = check('crew', gear.crew), w = { man: gm.wear, crew: gc.wear };
   const s = {
     seed, phase: 'intro', pt: T.intro, pd: T.intro, time: 0, rev: 1, wear: w, prop: { man: gm.props, crew: gc.props },
     menus: [], truth: 0, blk: 0, pair: [0, 1], away: Array(8).fill(9),
-    hearts: HEARTS, tried: Array(8).fill(-1), safe: w.crew === 'crop', winner: null, how: '',
-    q: 0, log: [], streak: 0, hurt: 0, ease: 0, veil: w.man === 'leaf',
+    hearts: HEARTS, tried: Array(8).fill(-1), safe: false, winner: null, how: '',
+    q: 0, log: [], streak: 0, hurt: 0, ease: 0, veil: false,
     x: 0, pull: { man: 0, crew: 0 }, st: { man: 1, crew: 1 }, burst: 0, tugged: 0, door: 0, will: 0, dir: 0, pass: false,
-    whim: w.man === 'bird' ? 2 : 1, whims: 0, flip: -1,
-    item: { man: START[w.man] || '', crew: START[w.crew] || '' }, on: { candyM: 0, candyC: 0, shade: 0, lens: 0 }, grr: null, shut: 0, gift: null,
+    whim: 1, whims: 0, flip: -1,
+    item: { man: first('man', w.man), crew: first('crew', w.crew) }, on: { candyM: 0, candyC: 0, shade: 0, lens: 0 }, grr: null, shut: 0, gift: null,
     ev: [], evn: 0,
   };
+  s.safe = can(s, 'crew', 'save'); s.veil = can(s, 'man', 'veil'); if (can(s, 'man', 'whim')) s.whim = 2;
   s.menus = MENUS.map((m) => pick(s, m));
   s.truth = Math.floor(rnd(s) * 8);
   deal(s);
@@ -122,13 +88,14 @@ function deal(s) {
 
 // 표정 관리 바늘: 하트 칸의 폭(0~1)과 바늘 빠르기. 거짓말은 어렵고, 이어서 거짓말하면 더 어려워요
 export function poker(s, lie) {
-  const k = (s.wear.man === 'bunny' ? 1.45 : 1) * (s.wear.crew === 'bowler' ? 0.72 : 1) * (s.ease ? 1.3 : 1);
-  return lie ? { w: Math.max(0.1, 0.27 - s.streak * 0.045) * k, v: 0.95 + s.streak * 0.2 } : { w: Math.min(0.8, 0.46 * k), v: 0.8 };
+  const k = (can(s, 'man', 'calm') ? 1.45 : 1) * (can(s, 'crew', 'detect') ? 0.72 : 1) * (s.ease ? 1.3 : 1), n = s.streak * (can(s, 'man', 'smooth') ? 0.35 : 1);
+  return lie ? { w: Math.max(0.1, 0.27 - n * 0.045) * k, v: 0.95 + n * 0.2 } : { w: Math.min(0.8, 0.46 * k), v: 0.8 };
 }
-const power = (s, who) => (has(s, who, 'shoes') ? 1.04 : 1) * (who === 'man' ? 0.43 * (s.wear.man === 'lion' ? 1.1 : 1) * (s.on.candyM ? 1.3 : 1) * (s.burst > 0 && s.pull.man ? (s.wear.man === 'red' ? 2 : 1.55) : 1)
-  : 0.5 * (s.wear.crew === 'navy' ? 1.1 : 1) * (s.on.candyC ? 1.3 : 1) * (s.hurt === s.blk && s.blk ? 1.12 : 1) * (1 + Math.min(0.3, Math.max(0, s.will - 1.2) * 0.1))); // 한쪽으로 계속 끌면 확신이 생겨 세져요
-const hold = (s, who) => (has(s, who, 'battery') ? 1.08 : 1) * (who === 'man' ? 3.6 * (s.wear.man === 'blue' ? 1.22 : 1) * (s.wear.crew === 'dress' ? 0.76 : 1) : 6 * (s.wear.crew === 'overall' ? 1.3 : 1)); // 온 힘으로 끌 수 있는 시간
+const power = (s, who) => (has(s, who, 'shoes') ? 1.04 : 1) * (who === 'man' ? 0.43 * (can(s, 'man', 'strong') ? 1.1 : 1) * (s.on.candyM ? 1.3 : 1) * (s.burst > 0 && s.pull.man ? (can(s, 'man', 'start') ? 2 : 1.55) * (can(s, 'crew', 'firm') ? 0.72 : 1) : 1)
+  : 0.5 * (can(s, 'crew', 'strong') ? 1.1 : 1) * (s.on.candyC ? 1.3 : 1) * (s.hurt === s.blk && s.blk ? 1.12 : 1) * (1 + Math.min(0.3, Math.max(0, s.will - 1.2) * 0.1) * (can(s, 'crew', 'sure') ? 1.7 : 1))); // 한쪽으로 계속 끌면 확신이 생겨 세져요
+const hold = (s, who) => (has(s, who, 'battery') ? 1.08 : 1) * (who === 'man' ? 3.6 * (can(s, 'man', 'stamina') ? 1.22 : 1) * (can(s, 'crew', 'tire') ? 0.76 : 1) : 6 * (can(s, 'crew', 'stamina') ? 1.3 : 1)); // 온 힘으로 끌 수 있는 시간
 
+export const eased = (s) => (can(s, 'crew', 'detect') ? 1.3 : 1) * (can(s, 'man', 'calm') ? 0.6 : 1); // 컴퓨터 남친이 식은땀을 흘릴 확률에 곱해요
 export const canPass = (s) => s.phase === 'shop' && !s.pass && s.pd - s.pt > 2.2 && Math.abs(s.x) < 0.4;
 export const canWhim = (s) => s.whim > 0 && s.blk >= 1 && (s.phase === 'ask' || s.phase === 'walk');
 export const canUse = (s, who) => {
@@ -145,7 +112,7 @@ export function act(s, who, k, v) {
   if (k === 'grab') {
     if (!s.gift || s.gift.by) return false;
     s.gift.by = who; s.gift.t = 0.7; s.item[who] = pick(s, POOL[who].filter((i) => i !== s.item[who]));
-    const foe = who === 'man' ? 'crew' : 'man', two = has(s, foe, 'clover') && rnd(s) < 0.35;
+    const foe = who === 'man' ? 'crew' : 'man', luck = (has(s, foe, 'clover') ? 0.35 : 0) + (can(s, foe, 'gift') ? 0.6 : 0), two = luck > 0 && rnd(s) < luck;
     if (two) s.item[foe] = pick(s, POOL[foe]);
     emit(s, 'gift', { who, i: s.item[who], two: +two }); return true;
   }
@@ -165,7 +132,7 @@ export function act(s, who, k, v) {
   } else {
     if (k === 'ans' && s.phase === 'ans' && v) { answer(s, !!v.yes, !v.cool); return true; }
     if (k === 'whim' && canWhim(s) && match(v, s.truth) === 2) {
-      const q = TASTE.findIndex((t) => t.bit === (v ^ s.truth)), told = s.wear.crew === 'cardi';
+      const q = TASTE.findIndex((t) => t.bit === (v ^ s.truth)), told = can(s, 'crew', 'told');
       s.whim--; s.whims++; s.truth = v;
       s.log.forEach((l) => { if (!told || l.q === q) l.old = 1; });
       s.tried = s.tried.map((m) => (m >= 0 ? 9 : m)); // 꽝이었던 가게도 이제는 진짜일 수 있어요
@@ -234,7 +201,7 @@ export function step(s, dt) {
   if (s.phase === 'intro' || s.phase === 'walk') go(s, 'ask');
   else if (s.phase === 'ask') act(s, 'crew', 'ask', Math.floor(rnd(s) * 3));
   else if (s.phase === 'ans') answer(s, isYes(s.truth, s.q), false, true); // 멍하니 있으면 진심이 나와요
-  else if (s.phase === 'show') { go(s, 'shop'); s.burst = 0.8; s.tugged = 0; s.pt = s.pd = T.shop + (s.wear.crew === 'sky' ? 2 : 0) + (has(s, 'crew', 'watch') ? 0.7 : 0) - (has(s, 'man', 'watch') ? 0.7 : 0); }
+  else if (s.phase === 'show') { go(s, 'shop'); s.burst = 0.8; s.tugged = 0; s.pt = s.pd = T.shop + (can(s, 'crew', 'stay') ? 2 : 0) - (can(s, 'man', 'rush') ? 1.3 : 0) + (has(s, 'crew', 'watch') ? 0.7 : 0) - (has(s, 'man', 'watch') ? 0.7 : 0); }
   else if (s.phase === 'shop') { emit(s, 'by'); next(s); }
   else if (s.phase === 'enter') {
     if (s.how === 'hit') end(s, 'crew', 'hit');

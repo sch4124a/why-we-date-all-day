@@ -1,5 +1,7 @@
 // 게임 규칙. 화면이나 통신을 전혀 모르는 순수 로직이에요.
 // 길 위의 사람과 물건은 모두 '달린 거리'로만 정해져서, 두 휴대폰이 씨앗(seed)만 같으면 같은 길을 봐요.
+import { OUTFITS } from '../../js/wardrobe.js';
+import { check, POWER } from '../../js/goods.js';
 
 export const LIMIT = 58; // 약속 시간까지 (초)
 export const COUNT_TIME = 3;
@@ -11,9 +13,14 @@ export const MAX_CHARGE = 3;
 export const NAG_FROM = 430;
 export const DOOR = 44; // 문 앞이라고 봐주는 폭
 
-// 유니폼 = 능력. 색과 무늬는 창작이고 실제 구단과 관계없어요
-export const JERSEYS = ['red', 'blue', 'green', 'yellow', 'sky', 'purple'];
-export const DRESSES = ['dress', 'knit', 'denim', 'bear', 'hanbok', 'coat'];
+export const JERSEYS = ['red', 'blue', 'green', 'yellow', 'sky', 'purple']; // 길에서 줍는 유니폼
+// 옷마다 나는 힘(0~1). 어느 옷에 어떤 힘이 있는지는 js/goods.js의 POWER.where에 있어요. 힘이 두 가지인 옷은 하나하나가 조금 약해요
+//   뽀글이: fast 빠르기, jump 높이뛰기, tough 부딪힘 회복, coffee 커피 오래, shrug 잔소리 회복, magnet 아이템 끌기
+//   여자친구: charge 잔소리 충전, zip 잔소리 빠르기, long 잔소리 여운, wave 큰소리, gift 아이템 자주, hint 숨바꼭질 힌트
+const power = (who, wear, k) => { const p = POWER.where[who][wear]?.split(' ') || []; return p.includes(k) ? (p.length > 1 ? 0.6 : 1) : 0; };
+const can = (m, k) => Math.max(power('man', m.base, k), power('man', m.wear, k)); // 유니폼을 주워 입어도 처음 옷의 힘은 남아요
+const gcan = (g, k) => power('girl', g.wear, k);
+const mix = (a, b, q) => a + (b - a) * q;
 
 export const SEGS = [
   { k: 'run', place: 'town', len: 3000, end: 'train' },
@@ -135,14 +142,13 @@ export const laneOf = (e, off) => (e.drift ? e.lane + e.drift * smooth((250 - of
 
 // ───────────── 상태 ─────────────
 // 차림: { wear: 옷 id, props: [소품 id] }
-export const tidy = (g, who) => ({ wear: (who === 'man' ? JERSEYS : DRESSES).includes(g?.wear) ? g.wear : who === 'man' ? 'red' : 'dress', props: PROPS.filter((p) => g?.props?.includes?.(p)) });
 const has = (c, p) => c.props.includes(p);
 export function newGame(seed = 1 + ((Math.random() * 1e9) | 0), gearM = null, gearG = null) {
-  const M = tidy(gearM, 'man'), G = tidy(gearG, 'girl'), limit = LIMIT + (has(M, 'watch') ? 1 : 0) - (has(G, 'watch') ? 1 : 0);
+  const M = check('man', gearM), G = check('girl', gearG), limit = LIMIT + (has(M, 'watch') ? 1 : 0) - (has(G, 'watch') ? 1 : 0);
   return {
     seed, phase: 'count', pt: COUNT_TIME, time: limit, limit, winner: null, seg: 0, d: 0, got: [],
-    man: { lane: 1, y: 1, z: 0, vz: 0, spd: 0, stun: 0, reply: 0, boost: 0, mute: 0, inv: 0, jersey: M.wear, props: M.props },
-    girl: { charge: 1, wave: 5, mega: 0, calm: 0, dress: G.wear, props: G.props, gift: null, next: 6, gid: 1 },
+    man: { lane: 1, y: 1, z: 0, vz: 0, spd: 0, stun: 0, reply: 0, boost: 0, mute: 0, inv: 0, base: M.wear, wear: M.wear, props: M.props }, // base: 처음 옷, wear: 지금 보이는 옷
+    girl: { charge: 1, wave: 5, mega: 0, calm: 0, wear: G.wear, props: G.props, gift: null, next: 6, gid: 1 },
     nags: [], nid: 1, hide: null, rs: (seed ^ 0x5bd1e995) | 0,
     stat: { bump: 0, nag: 0, dodge: 0, caught: 0, item: 0, miss: 0 },
     ev: [], evn: 0,
@@ -152,13 +158,13 @@ function rnd(s) { const f = rng(s.rs); const v = f(); s.rs = (s.rs + 0x6d2b79f5)
 export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.ev.length > 14) s.ev.shift(); }
 
 export const canJump = (s) => s.man.z <= 0 && s.man.stun <= 0 && s.phase === 'run';
-const J = { v: 270, g: 900 }, JB = { v: 345, g: 800 }; // 보통 폴짝, 파랑 유니폼 폴짝
-export const grav = (m) => (m.jersey === 'blue' ? JB : J);
-export const waveCd = (g) => (g.dress === 'coat' ? 8 : 11);
-const chargeRate = (g) => (g.dress === 'dress' ? 1 / 1.75 : 1 / 2.3) * (has(g, 'battery') ? 1.1 : 1);
-const nagSpeed = (g) => (g.dress === 'denim' ? 440 : 365) * (has(g, 'shoes') ? 1.07 : 1);
-const perk = (m) => (m.jersey === 'yellow' ? 1.6 : 0) + (has(m, 'battery') ? 0.6 : 0); // 커피 힘이 더 가는 시간
-export const speedNow = (m) => SPEED * (m.jersey === 'red' ? 1.06 : 1) * (has(m, 'shoes') ? 1.02 : 1) * (m.boost > 0 ? 1.4 : 1) * (m.reply > 0 ? 0.3 : 1);
+const J = { v: 270, g: 900 }, JB = { v: 345, g: 800 }; // 보통 폴짝, 높이뛰기
+export const grav = (m) => (can(m, 'jump') ? JB : J);
+export const waveCd = (g) => mix(11, 8, gcan(g, 'wave'));
+const chargeRate = (g) => 1 / mix(2.3, 1.75, gcan(g, 'charge')) * (has(g, 'battery') ? 1.14 : 1);
+const nagSpeed = (g) => mix(365, 440, gcan(g, 'zip')) * (has(g, 'shoes') ? 1.07 : 1);
+const perk = (m) => 1.6 * can(m, 'coffee') + (has(m, 'battery') ? 0.6 : 0); // 커피 힘이 더 가는 시간
+export const speedNow = (m) => SPEED * (1 + 0.06 * can(m, 'fast')) * (has(m, 'shoes') ? 1.02 : 1) * (m.boost > 0 ? 1.4 : 1) * (m.reply > 0 ? 0.3 : 1);
 
 function nextSeg(s) {
   s.seg++; s.d = 0; s.got = []; s.nags = [];
@@ -219,7 +225,7 @@ export function step(s, inp, dt) {
   if (s.phase === 'hide') {
     const was = s.pt; s.pt -= dt;
     const h = s.hide;
-    if (g.dress === 'knit' && was > 1.7 && s.pt <= 1.7) { const o = [0, 1, 2].filter((i) => i !== h.m); h.x = o[(rnd(s) * o.length) | 0]; emit(s, 'hint', { l: h.x }); }
+    if (gcan(g, 'hint') && was > 1.7 && s.pt <= 1.7) { const o = [0, 1, 2].filter((i) => i !== h.m); h.x = o[(rnd(s) * o.length) | 0]; emit(s, 'hint', { l: h.x }); }
     if (s.pt <= 0) {
       if (h.m === null) h.m = (rnd(s) * 3) | 0;
       if (h.g === null) h.g = (rnd(s) * 3) | 0;
@@ -248,7 +254,7 @@ export function step(s, inp, dt) {
   if (g.calm > 0) g.calm = Math.max(0, g.calm - dt);
   else { g.charge = Math.min(MAX_CHARGE, g.charge + dt * chargeRate(g)); g.wave = Math.max(0, g.wave - dt); }
   if (g.gift) { g.gift.t -= dt; if (g.gift.t <= 0) g.gift = null; }
-  else if ((g.next -= dt) <= 0) { g.next = (g.dress === 'bear' ? 5 : 9) - (has(g, 'clover') ? 1.6 : 0) + rnd(s) * 3; g.gift = { id: g.gid++, k: ['boba', 'mega', 'dove'][(rnd(s) * 3) | 0], t: 4.5 }; emit(s, 'spawn'); }
+  else if ((g.next -= dt) <= 0) { g.next = mix(9, 5, gcan(g, 'gift')) - (has(g, 'clover') ? 2 : 0) + rnd(s) * 3; g.gift = { id: g.gid++, k: ['boba', 'mega', 'dove'][(rnd(s) * 3) | 0], t: 4.5 }; emit(s, 'spawn'); }
 
   // 달리기
   const door = doorOff(s), atDoor = door !== null && Math.abs(door) < DOOR && m.y < 0.45;
@@ -272,14 +278,14 @@ export function step(s, inp, dt) {
     if (off < -60 || s.got.includes(e.id)) continue;
     const lane = laneOf(e, off);
     if (e.item) {
-      const wide = m.jersey === 'purple' ? 1.7 : has(m, 'clover') ? 0.95 : 0.62;
-      if (Math.abs(off) < (m.jersey === 'purple' ? 34 : has(m, 'clover') ? 29 : 24) && Math.abs(m.y - lane) < wide) take(s, e);
+      const pull = can(m, 'magnet'), wide = Math.max(mix(0.62, 1.7, pull), has(m, 'clover') ? 0.95 : 0);
+      if (Math.abs(off) < Math.max(mix(24, 34, pull), has(m, 'clover') ? 29 : 0) && Math.abs(m.y - lane) < wide) take(s, e);
       continue;
     }
     const K = KINDS[e.k];
     if (m.inv > 0 || Math.abs(off) > K.hw + 7 || !overlap(m.y, lane, e.span) || m.z > K.h) continue;
     s.got.push(e.id); s.stat.bump++;
-    m.stun = K.stun * (m.jersey === 'green' ? 0.5 : 1) * (has(m, 'band') ? 0.85 : 1); m.inv = m.stun + 0.9; m.spd *= 0.2; m.reply = 0; m.boost = 0;
+    m.stun = K.stun * (1 - 0.5 * can(m, 'tough')) * (has(m, 'band') ? 0.9 : 1); m.inv = m.stun + 0.9; m.spd *= 0.2; m.reply = 0; m.boost = 0;
     emit(s, 'bump', { i: e.k, id: e.id });
   }
 
@@ -293,7 +299,7 @@ export function step(s, inp, dt) {
     if (q.off < -14 || m.inv > 0) continue;
     q.done = 1;
     if (m.mute > 0) { emit(s, 'mute'); continue; }
-    const long = (g.dress === 'hanbok' ? 1.4 : 1) * (m.jersey === 'sky' ? 0.5 : 1) * (has(m, 'band') ? 0.88 : 1);
+    const long = (1 + 0.4 * gcan(g, 'long')) * (1 - 0.5 * can(m, 'shrug')) * (has(m, 'band') ? 0.92 : 1);
     s.stat.nag++; m.boost = 0;
     if (q.k === 'msg') { m.reply = 1.5 * long; m.inv = m.reply * 0.5; emit(s, 'nag'); }
     else if (q.k === 'wave') { m.stun = 1.1 * long; m.inv = m.stun + 0.6; m.spd *= 0.2; emit(s, 'boom'); }
@@ -307,7 +313,7 @@ function take(s, e) {
   if (e.k === 'coffee') m.boost = Math.max(m.boost, 2.4 + perk(m));
   if (e.k === 'buds') m.mute = 4.5;
   if (e.k === 'flower') s.girl.calm = has(s.girl, 'band') ? 2.6 : 3.5;
-  if (e.k === 'jersey') { m.jersey = e.j; m.boost = Math.max(m.boost, 1.2); }
+  if (e.k === 'jersey') { m.wear = e.j; m.boost = Math.max(m.boost, 1.2); }
   emit(s, 'item', { i: e.k, j: e.j, l: e.lane });
 }
 
@@ -327,13 +333,14 @@ export function coast(s, dt) {
 }
 
 // ───────────── 통신용 압축 ─────────────
+const no = (who, k) => OUTFITS[who].findIndex((o) => o.k === k), kOf = (who, n) => OUTFITS[who][n]?.k || ''; // 옷은 번호로
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
 export function pack(s) {
   const m = s.man, g = s.girl, h = s.hide;
   return {
     p: s.phase, pt: r2(s.pt), t: r2(s.time), w: s.winner, sg: s.seg, d: r1(s.d), o: s.got.slice(-14),
-    m: [m.lane, r2(m.y), r1(m.z), r1(m.vz), r1(m.spd), r2(m.stun), r2(m.reply), r2(m.boost), r2(m.mute), r2(m.inv), JERSEYS.indexOf(m.jersey)],
-    g: [r2(g.charge), r2(g.wave), g.mega, r2(g.calm), DRESSES.indexOf(g.dress), r1(g.next), g.gid], q: g.gift ? [g.gift.id, g.gift.k, r1(g.gift.t)] : 0,
+    m: [m.lane, r2(m.y), r1(m.z), r1(m.vz), r1(m.spd), r2(m.stun), r2(m.reply), r2(m.boost), r2(m.mute), r2(m.inv), no('man', m.wear)],
+    g: [r2(g.charge), r2(g.wave), g.mega, r2(g.calm), no('crew', g.wear), r1(g.next), g.gid], q: g.gift ? [g.gift.id, g.gift.k, r1(g.gift.t)] : 0,
     n: s.nags.map((q) => [q.id, q.k, q.lane, q.span, r1(q.off), q.done || 0]), ni: s.nid, rs: s.rs,
     // 숨은 곳은 결과가 나온 뒤에만 알려 줘요
     h: h ? [h.hit === null ? null : h.m, h.g, h.hit, h.x] : 0,
@@ -345,10 +352,10 @@ export function apply(s, r) {
   s.phase = r.p; s.pt = r.pt; s.time = r.t; s.winner = r.w; s.seg = r.sg; s.got = r.o; s.rs = r.rs; s.nid = r.ni;
   if (jump || Math.abs(r.d - s.d) > 160) { s.d = r.d; s.lead = 0; } else s.lead = r.d - s.d;
   const m = s.man, v = r.m, y = m.y;
-  [m.lane, m.y, m.z, m.vz, m.spd, m.stun, m.reply, m.boost, m.mute, m.inv] = v; m.jersey = JERSEYS[v[10]] || 'red';
+  [m.lane, m.y, m.z, m.vz, m.spd, m.stun, m.reply, m.boost, m.mute, m.inv] = v; m.wear = kOf('man', v[10]);
   if (!jump && Math.abs(y - m.y) < 1.2) m.y = y + (m.y - y) * 0.5;
   const g = s.girl; let dr;
-  [g.charge, g.wave, g.mega, g.calm, dr, g.next, g.gid] = r.g; g.dress = DRESSES[dr] || 'dress';
+  [g.charge, g.wave, g.mega, g.calm, dr, g.next, g.gid] = r.g; g.wear = kOf('crew', dr);
   g.gift = r.q ? { id: r.q[0], k: r.q[1], t: r.q[2] } : null;
   s.nags = r.n.map(([id, k, lane, span, off, done]) => ({ id, k, lane, span, off, done }));
   s.hide = r.h ? { m: r.h[0], g: r.h[1], hit: r.h[2], x: r.h[3] } : null;

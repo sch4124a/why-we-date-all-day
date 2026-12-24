@@ -2,11 +2,12 @@ import * as Sim from './sim.js';
 import { AI } from './ai.js';
 import { View, portrait, resultPic, fit, pic } from './view.js';
 import * as Fx from './sound.js';
-import { NAME, ROLE, FOOD, SNACK, PERK, WEAR, wearOf, other } from './data.js';
+import { NAME, ROLE, FOOD, SNACK, perkOf, other } from './data.js';
 import { heart, C } from '../../js/art.js';
 import { Room, newCode } from '../../js/net.js';
 import * as Snd from '../../js/audio.js';
 import * as Account from '../../js/account.js';
+import * as Shop from '../../js/shop.js';
 import { watchUpdates, refresh } from '../../js/update.js';
 
 const ID = 'fart';
@@ -24,12 +25,12 @@ const view = new View($('#stage'));
 const input = { x: 0, y: 0, act: false };
 let screen = 'title', game = null, duo = null;
 // 내 선택. 다음에 와도 그대로 있어요
-const my = { role: store.get('role', 'dodge'), who: store.get('who', 'man'), level: store.get('level', 'normal'), look: store.get('look', { man: { wear: '', props: [] }, crew: { wear: '', props: [] } }), foods: store.get('foods', { puff: ['potato', 'beans', 'soda'], dodge: ['coffee', 'mochi', 'mint'] }) };
+const my = { role: store.get('role', 'dodge'), who: store.get('who', 'man'), level: store.get('level', 'normal'), foods: store.get('foods', { puff: ['potato', 'beans', 'soda'], dodge: ['coffee', 'mochi', 'mint'] }) };
 if (!ROLE[my.role]) my.role = 'dodge';
 if (!NAME[my.who]) my.who = 'man';
 for (const r of ['puff', 'dodge']) my.foods[r] = (my.foods[r] || []).filter((f) => MENU[r].includes(f)).slice(0, Sim.PICKS);
-// 차림: { wear: 옷 id, props: [소품 id] }. 고른 차림은 여기 한 곳에서만 읽어요
-const lookFor = (who) => ({ wear: '', props: [], ...my.look[who] });
+// 차림: { wear: 옷 id, props: [소품 id] }. 고르고 사는 것은 모두 샵(js/shop.js)이 맡아요
+const lookFor = (who) => Shop.kit(who);
 const save = () => { for (const k in my) store.set(k, my[k]); };
 
 // ───────────── 화면 전환 ─────────────
@@ -77,20 +78,19 @@ function toggle(f) {
   tipOf = f; save(); syncPick();
 }
 function syncPick() {
-  const { role, who } = cast(), L = my.foods[role], w = wearOf(who, lookFor(who).wear), left = Sim.PICKS - L.length;
+  const { role } = cast(), L = my.foods[role], left = Sim.PICKS - L.length;
   for (const b of $$('#foods button')) { const i = L.indexOf(b.dataset.food), tag = b.querySelector('i'); b.setAttribute('aria-pressed', i >= 0); tag.hidden = i < 0; tag.textContent = i + 1; }
   const say = (p, bold, txt) => { const b = document.createElement('b'); b.textContent = bold; p.replaceChildren(b, txt); };
-  say($('#wear-name'), w[1], PERK[w[2]]);
+  syncFit(); $('.fit button').disabled = !!duo?.ready;
   if (duo?.ready) $('#food-tip').textContent = '친구가 고르는 중이에요…';
   else if (tipOf) say($('#food-tip'), TEXT[role][tipOf][0], TEXT[role][tipOf][1]);
   else $('#food-tip').textContent = role === 'puff' ? '고른 순서대로 방구가 나와요' : '먹은 음식이 도와줘요';
   const b = $('#eat'); b.disabled = left > 0 || !!duo?.ready; b.textContent = duo?.ready ? '냠냠 준비 끝!' : left > 0 ? `${left}가지 더 골라 주세요` : '잘 먹겠습니다!';
-  $('#random').disabled = $('#wear-prev').disabled = $('#wear-next').disabled = !!duo?.ready;
+  $('#random').disabled = !!duo?.ready;
   $('#pick-back').textContent = duo ? '방으로' : '뒤로';
 }
-function turnWear(d) { const { who } = cast(), L = WEAR[who], i = L.findIndex((w) => w[0] === lookFor(who).wear); my.look[who] = { ...lookFor(who), wear: L[(Math.max(0, i) + d + L.length) % L.length][0] }; save(); syncPick(); }
-$('#wear-prev').onclick = () => turnWear(-1); $('#wear-next').onclick = () => turnWear(1);
-$('#random').onclick = () => { const { role, who } = cast(); my.foods[role] = shuffle(MENU[role]).slice(0, Sim.PICKS); my.look[who] = { ...lookFor(who), wear: shuffle(WEAR[who])[0][0] }; tipOf = null; munch = 0.7; Fx.nom(); save(); syncPick(); };
+const syncFit = Shop.mount($('.fit'), { game: ID, who: () => cast().who });
+$('#random').onclick = () => { const { role } = cast(); my.foods[role] = shuffle(MENU[role]).slice(0, Sim.PICKS); tipOf = null; munch = 0.7; Fx.nom(); save(); syncPick(); };
 $('#pick-back').onclick = () => { if (!duo) return show('solo'); if (duo.peer) duo.room.send({ t: 'back' }); openLobby(); };
 $('#eat').onclick = () => {
   if (!duo) return startSolo();
@@ -100,13 +100,13 @@ $('#eat').onclick = () => {
 const mine = () => { const { role, who } = cast(); return side(role, who, my.foods[role], lookFor(who)); };
 // 메뉴에 있는 것만 받아요. 친구가 보낸 값도 여기를 거쳐요
 function side(role, who, f, look) {
-  const foods = (Array.isArray(f) ? f : []).filter((x) => MENU[role].includes(x)).slice(0, Sim.PICKS), w = wearOf(who, String(look?.wear ?? ''));
+  const foods = (Array.isArray(f) ? f : []).filter((x) => MENU[role].includes(x)).slice(0, Sim.PICKS), k = Shop.check(who, look);
   while (foods.length < Sim.PICKS) foods.push(MENU[role][foods.length]);
-  return { who, foods, wear: w[0], props: (Array.isArray(look?.props) ? look.props : []).filter((x) => Sim.PROPS.includes(x)), perk: w[2] };
+  return { who, foods, ...k, perk: perkOf(who, k.wear) };
 }
 function startSolo() {
   const foe = other(my.role), who = other(my.who);
-  start('solo', my.role, { [my.role]: mine(), [foe]: side(foe, who, shuffle(MENU[foe]), { wear: shuffle(WEAR[who])[0][0] }) });
+  start('solo', my.role, { [my.role]: mine(), [foe]: side(foe, who, shuffle(MENU[foe]), Shop.randomKit(who)) });
 }
 
 // ───────────── 게임 시작과 진행 ─────────────
@@ -387,11 +387,11 @@ function drawJoy() {
   g.globalAlpha = 0.85; g.beginPath(); g.arc(joy.x, joy.y, 20, 0, 7); g.fillStyle = '#ffd873'; g.fill(); g.stroke(); g.globalAlpha = 1;
 }
 function cards(t) { // 카드 속 그림
-  const pose = (role, who, live, o = {}) => ({ who, wear: lookFor(who).wear, t: live ? t : t * 0.4, fx: Math.sin(t * 1.2) * 0.3, blink: t % 3 < 0.12, ...(role === 'puff' ? { gas: live ? (t * 0.45) % 1.1 : 0.1, kick: live && (t * 0.45) % 1.1 > 1 ? 1 : 0 } : { moving: live, walk: t * 10 }), ...o });
+  const pose = (role, who, live, o = {}) => ({ who, ...lookFor(who), t: live ? t : t * 0.4, fx: Math.sin(t * 1.2) * 0.3, blink: t % 3 < 0.12, ...(role === 'puff' ? { gas: live ? (t * 0.45) % 1.1 : 0.1, kick: live && (t * 0.45) % 1.1 > 1 ? 1 : 0 } : { moving: live, walk: t * 10 }), ...o });
   if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const r = b.dataset.role, on = r === my.role; portrait(b.firstElementChild, r, pose(r, on ? my.who : other(my.who), on)); }
-  if (screen === 'lobby' && duo) for (const r of ['puff', 'dodge']) { const me = r === duo.role; portrait($(`#seat-${r} canvas`), r, pose(r, me ? duo.who : other(duo.who), !!duo.peer, me ? {} : { wear: '' })); }
+  if (screen === 'lobby' && duo) for (const r of ['puff', 'dodge']) { const me = r === duo.role; portrait($(`#seat-${r} canvas`), r, pose(r, me ? duo.who : other(duo.who), !!duo.peer, me ? {} : { wear: '', props: [] })); }
   if (screen === 'pick') {
-    const { role, who } = cast(); portrait($('#pick-pic'), munch > 0 ? 'dodge' : role, munch > 0 ? { who, wear: lookFor(who).wear, t, mood: 'chew' } : pose(role, who, true));
+    const { role, who } = cast(); portrait($('#pick-pic'), munch > 0 ? 'dodge' : role, munch > 0 ? { who, ...lookFor(who), t, mood: 'chew' } : pose(role, who, true));
     for (const b of $$('#foods button')) { const q = fit(b.firstElementChild); if (q) pic(q.g, b.dataset.food, q.w / 2, q.h / 2 + 1, (q.w / 46) * (b.getAttribute('aria-pressed') === 'true' ? 1.04 + Math.sin(t * 5) * 0.04 : 0.96), t); }
   }
 }

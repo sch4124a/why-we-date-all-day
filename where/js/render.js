@@ -165,7 +165,7 @@ export class View {
       const x = mx + seg.len - s.d; if (x < W + 120) {
         L.push({ y: G - 5, f: () => arch(g, x + 62, G, t, 'back') }, { y: G + WALK_H + 5, f: () => arch(g, x + 62, G, t, 'front') });
         const win = s.phase === 'over' && s.winner === 'man', gy = this.ly(win ? s.man.y : 1);
-        L.push({ y: gy - 0.5, f: () => { shadow(g, x + 34, gy, 16); g.save(); g.translate(x + 34 - (win ? 4 : 0), gy); g.scale(CH, CH); girl(g, { t, dress: s.girl.dress, mood: win ? 'hug' : 'wait', fx: -0.8, blink: (t * 0.8) % 3 < 0.12 }); g.restore(); if (win) for (let i = 0; i < 4; i++) { const q = (t * 0.7 + i / 4) % 1; g.globalAlpha = 1 - q; heart(g, x + 18 + Math.sin(i * 2.1 + t) * 26, gy - 70 - q * 46, 6 + (i % 2) * 3); fs(g, '#ff8a98', C.line, 1.8); g.globalAlpha = 1; } } });
+        L.push({ y: gy - 0.5, f: () => { shadow(g, x + 34, gy, 16); g.save(); g.translate(x + 34 - (win ? 4 : 0), gy); g.scale(CH, CH); girl(g, { t, wear: s.girl.wear, props: s.girl.props, mood: win ? 'hug' : 'wait', fx: -0.8, blink: (t * 0.8) % 3 < 0.12 }); g.restore(); if (win) for (let i = 0; i < 4; i++) { const q = (t * 0.7 + i / 4) % 1; g.globalAlpha = 1 - q; heart(g, x + 18 + Math.sin(i * 2.1 + t) * 26, gy - 70 - q * 46, 6 + (i % 2) * 3); fs(g, '#ff8a98', C.line, 1.8); g.globalAlpha = 1; } } });
       }
     }
     L.push({ y: this.ly(m.y), f: () => this.man(s, o) });
@@ -183,7 +183,7 @@ export class View {
     g.save(); g.translate(mx + board * (s.nags ? 6 : 0), y - m.z - Math.sin(Math.min(1, board * 1.25) * Math.PI) * 34 - board * 26); const k = CH * (1 - board * 0.18); g.scale(k, k);
     if (m.inv > 0 && m.stun <= 0 && m.reply <= 0 && s.phase === 'run') g.globalAlpha = 0.6 + 0.4 * Math.sin(t * 26);
     const over = s.phase === 'over', run = over ? 0 : s.phase === 'wait' || s.phase === 'count' ? 0 : clamp(m.spd / 180, 0, 1);
-    runner(g, { t, walk: this.walkT, run, jersey: m.jersey, air: m.z > 1 || board, stun: m.stun, reply: m.reply, boost: m.boost, mute: m.mute, flower: s.girl.calm > 0 || (over && s.winner === 'man'), fx: 0.62, mood: over ? (s.winner === 'man' ? 'hug' : 'sad') : s.phase === 'wait' ? 'sad' : s.phase === 'count' ? 'hurry' : s.time < 12 ? 'hurry' : '', blink: (t * 0.9) % 3 < 0.12 });
+    runner(g, { t, walk: this.walkT, run, wear: m.wear, props: m.props, air: m.z > 1 || board, stun: m.stun, reply: m.reply, boost: m.boost, mute: m.mute, flower: s.girl.calm > 0 || (over && s.winner === 'man'), fx: 0.62, mood: over ? (s.winner === 'man' ? 'hug' : 'sad') : s.phase === 'wait' ? 'sad' : s.phase === 'count' ? 'hurry' : s.time < 12 ? 'hurry' : '', blink: (t * 0.9) % 3 < 0.12 });
     if (m.stun > 0) { g.globalAlpha = 1; g.translate(0, -90); dizzyStars(g, t, 24); }
     g.restore(); g.globalAlpha = 1;
     if (m.reply > 0) { g.save(); g.translate(mx + 40, y - 34); rr(g, -4, -9, 34, 18, 9); fs(g, '#fff', C.line, 1.8); for (let i = 0; i < 3; i++) { ell(g, 5 + i * 8, Math.sin(t * 10 - i) * 2, 2.2, 2.2); fs(g, '#ff7d8c', null); } g.restore(); }
@@ -224,7 +224,7 @@ export class View {
     // 여자친구
     const over = s.phase === 'over', gone = over && s.winner === 'man' || (SEGS[s.seg].end === 'goal' && SEGS[s.seg].len - s.d < this.W - this.mx);
     const mood = over ? 'sulk' : this.mood.t > 0 ? this.mood.k : s.phase === 'hide' || s.phase === 'reveal' ? 'hunt' : s.girl.calm > 0 ? 'happy' : s.time < 14 ? 'angry' : 'wait';
-    if (!gone) { shadow(g, gx, by + 1, 17 * sc); g.save(); g.translate(gx, by + 1); g.scale(sc, sc); girl(g, { t, dress: s.girl.dress, mood, fx: mood === 'happy' ? 0 : 0.35, fy: mood === 'wait' ? 0.5 : 0, blink: ((t + 1.2) * 0.8) % 3 < 0.12 }); g.restore(); }
+    if (!gone) { shadow(g, gx, by + 1, 17 * sc); g.save(); g.translate(gx, by + 1); g.scale(sc, sc); girl(g, { t, wear: s.girl.wear, props: s.girl.props, mood, fx: mood === 'happy' ? 0 : 0.35, fy: mood === 'wait' ? 0.5 : 0, blink: ((t + 1.2) * 0.8) % 3 < 0.12 }); g.restore(); }
     else { rr(g, gx - 32, by - 52 * sc, 64, 24, 8); fs(g, '#fff8ec', C.line, 2); text(g, '마중 나감!', gx, by - 52 * sc + 12.5, 12.5); }
     if (me && s.phase === 'count') this.marker(gx + 1, by - 92 * sc);
     // 선물
@@ -280,7 +280,7 @@ export class View {
       shadow(g, x, S.fy, 27 * S.k * 0.8);
       if (here) { // 뒤에 숨은 뽀글이
         const out = shown ? Math.min(1, (q - 0.34) / 0.12) : 0, caught = rev && h.hit && shown; const side = i === 2 ? -1 : 1; g.save(); g.translate(x + side * (15 + out * 13) * S.k, S.fy - 4 - Math.abs(jig) * (rev ? 0 : 1) - (caught ? Math.abs(Math.sin(t * 14)) * 8 : 0)); g.scale(S.k * 0.86, S.k * 0.86);
-        runner(g, { t, run: 0, jersey: s.man.jersey, walk: 0, stun: caught ? 1 : 0, fx: 0.4 * side, mood: shown ? 'relief' : 'hurry', blink: t % 2 < 0.1 }); g.restore();
+        runner(g, { t, run: 0, wear: s.man.wear, props: s.man.props, walk: 0, stun: caught ? 1 : 0, fx: 0.4 * side, mood: shown ? 'relief' : 'hurry', blink: t % 2 < 0.1 }); g.restore();
       }
       this.passenger(kinds[i], hold[i], x, S.fy + 3, S.k, i, t, veh);
       if (h.x === i && me === 'girl' && !rev) { g.strokeStyle = '#ff5f74'; g.lineWidth = 7; g.beginPath(); g.moveTo(x - 24, S.fy - 90); g.lineTo(x + 24, S.fy - 42); g.moveTo(x + 24, S.fy - 90); g.lineTo(x - 24, S.fy - 42); g.stroke(); text(g, '여긴 아냐!', x, S.fy - 110, 15, '#d8455d'); }
@@ -341,9 +341,9 @@ export class View {
     const x = vw / 2 - Math.min(vw * 0.18, 84 * s);
     // 전화기 속 여자친구
     const px = vw / 2 + Math.min(vw * 0.24, 92 * s), py = y - 54 * s, sh = Math.sin(t * 30) * (Math.sin(t * 2.2) > 0.2 ? 1.6 : 0);
-    g.save(); g.translate(px + sh, py); g.rotate(0.09); rr(g, -45 * s, -66 * s, 90 * s, 134 * s, 15 * s); fs(g, '#4a3a4c', C.line, 3); rr(g, -39 * s, -56 * s, 78 * s, 112 * s, 8 * s); g.save(); g.clip(); g.fillStyle = '#ffd9df'; g.fillRect(-60 * s, -80 * s, 130 * s, 160 * s); for (let i = 0; i < 6; i++) { heart(g, (-32 + (i % 3) * 32) * s, (-38 + ((i / 3) | 0) * 50) * s, 6 * s); fs(g, '#ffc4cc', null); } g.translate(0, 80 * s); g.scale(1.2 * s, 1.2 * s); girl(g, { t, dress: fit.girl, mood: Math.sin(t * 2.2) > 0.2 ? 'shout' : 'angry', fx: -0.6 }); g.restore(); rr(g, -39 * s, -56 * s, 78 * s, 112 * s, 8 * s); fs(g, null, C.line, 2.4); g.restore();
+    g.save(); g.translate(px + sh, py); g.rotate(0.09); rr(g, -45 * s, -66 * s, 90 * s, 134 * s, 15 * s); fs(g, '#4a3a4c', C.line, 3); rr(g, -39 * s, -56 * s, 78 * s, 112 * s, 8 * s); g.save(); g.clip(); g.fillStyle = '#ffd9df'; g.fillRect(-60 * s, -80 * s, 130 * s, 160 * s); for (let i = 0; i < 6; i++) { heart(g, (-32 + (i % 3) * 32) * s, (-38 + ((i / 3) | 0) * 50) * s, 6 * s); fs(g, '#ffc4cc', null); } g.translate(0, 80 * s); g.scale(1.2 * s, 1.2 * s); girl(g, { t, ...fit.girl, mood: Math.sin(t * 2.2) > 0.2 ? 'shout' : 'angry', fx: -0.6 }); g.restore(); rr(g, -39 * s, -56 * s, 78 * s, 112 * s, 8 * s); fs(g, null, C.line, 2.4); g.restore();
     // 달리는 뽀글이
-    const hop = Math.max(0, Math.sin(t * 1.6) - 0.72) * 90; shadow(g, x, y + 10, 24 * s); g.save(); g.translate(x, y + 10 - hop); g.scale(1.32 * s, 1.32 * s); runner(g, { t, walk: this.walkT, run: 1, air: hop > 2, jersey: fit.man, fx: 0.62, mood: 'hurry', blink: t % 3 < 0.1 }); g.restore();
+    const hop = Math.max(0, Math.sin(t * 1.6) - 0.72) * 90; shadow(g, x, y + 10, 24 * s); g.save(); g.translate(x, y + 10 - hop); g.scale(1.32 * s, 1.32 * s); runner(g, { t, walk: this.walkT, run: 1, air: hop > 2, ...fit.man, fx: 0.62, mood: 'hurry', blink: t % 3 < 0.1 }); g.restore();
     { const c = (t * 0.55) % 1, n = Math.floor(t * 0.55) % 3, pop = Math.min(1, c / 0.08, (1 - c) / 0.08); g.save(); g.translate(px - 22 * s, py - 72 * s); g.rotate(-0.06); g.scale(Math.max(0.01, pop), Math.max(0.01, pop)); speech(g, ['어디야?', '대체 언제와?', '또 늦어?'][n], 0, 0, 15.5 * s, { fill: '#ff7d8c', col: '#fff', tx: 14 * s, ty: 24 * s }); g.restore(); }
     if (!logo) return;
     const cx = vw / 2;
@@ -357,14 +357,14 @@ export function portrait(cv, who, t, o = {}) {
   const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2.5); if (!r.width) return;
   const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.scale(dpr, dpr); g.lineJoin = 'round'; g.lineCap = 'round';
-  const s = r.height / 112, blink = t % 3 < 0.12;
+  const s = r.height / 124, blink = t % 3 < 0.12;
   if (who === 'both') { // 결과 화면
     const win = o.win === 'man'; g.translate(r.width / 2, r.height - 9 * s);
-    g.save(); g.translate((win ? -24 : -40) * s, 0); g.scale(s, s); shadow(g, 0, 0, 17); runner(g, { t, run: 0, jersey: o.man, fx: 0.5, mood: win ? 'hug' : 'sad', flower: win, blink }); g.restore();
-    g.save(); g.translate((win ? 25 : 40) * s, 0); g.scale(s, s); shadow(g, 0, 0, 17); girl(g, { t, dress: o.girl, fx: win ? -0.5 : 0.7, mood: win ? 'happy' : 'sulk', blink }); g.restore();
+    g.save(); g.translate((win ? -24 : -40) * s, 0); g.scale(s, s); shadow(g, 0, 0, 17); runner(g, { t, run: 0, ...o.man, fx: 0.5, mood: win ? 'hug' : 'sad', flower: win, blink }); g.restore();
+    g.save(); g.translate((win ? 25 : 40) * s, 0); g.scale(s, s); shadow(g, 0, 0, 17); girl(g, { t, ...o.girl, fx: win ? -0.5 : 0.7, mood: win ? 'happy' : 'sulk', blink }); g.restore();
     for (let i = 0; i < 4; i++) { const q = (t * 0.45 + i / 4) % 1; g.globalAlpha = 1 - q; if (win) { heart(g, Math.sin(i * 2.1) * 40 * s, (-82 - q * 24) * s, 5 * s); fs(g, '#ff8a98', C.line, 1.3); } else if (i < 2) { ell(g, (62 + i * 8 + q * 6) * s, (-78 - q * 18) * s, (3 + q * 4) * s, (3 + q * 4) * s); fs(g, '#fff', C.line, 1.3); } }
     g.globalAlpha = 1; return;
   }
   g.translate(r.width / 2, r.height - 9 * s); g.scale(s, s); shadow(g, 0, 0, 17);
-  if (who === 'man') runner(g, { t, walk: t * 10, run: o.on ? 1 : 0, jersey: o.fit, fx: 0.55, mood: o.on ? 'hurry' : 'idle', blink }); else girl(g, { t, dress: o.fit, mood: o.on ? (Math.sin(t * 1.6) > 0.3 ? 'angry' : 'wait') : 'wait', fx: Math.sin(t * 1.2) * 0.35, blink });
+  if (who === 'man') runner(g, { t, walk: t * 10, run: o.on ? 1 : 0, ...o.fit, fx: 0.55, mood: o.on ? 'hurry' : 'idle', blink }); else girl(g, { t, ...o.fit, mood: o.on ? (Math.sin(t * 1.6) > 0.3 ? 'angry' : 'wait') : 'wait', fx: Math.sin(t * 1.2) * 0.35, blink });
 }

@@ -1,12 +1,14 @@
 // 이 게임에만 나오는 그림: 유니폼 입은 뽀글이, 사복 입은 여자친구, 길 위의 동물 친구들, 탈것과 아이템.
 // 캐릭터 좌표계는 js/art.js와 같아요. 원점은 발밑, 위쪽이 -y.
-import { C, rr, heart, manHead, drawPet, PET_KINDS, ell, fs, line, star, eyes, mouth, blushMark } from '../../js/art.js';
+import { C, rr, heart, manHead, crewHead, drawPet, PET_KINDS, ell, fs, line, star, eyes, mouth, blushMark, varsity, redJacket } from '../../js/art.js';
+import { manSuit, crewSuit } from '../../js/outfits.js';
+import { onFoot, onWrist, onHip, onHead } from '../../js/props.js';
 
 const TAU = Math.PI * 2;
 const FONT = 'Jua, "Apple SD Gothic Neo", sans-serif';
 export const text = (g, s, x, y, size, col = C.line, align = 'center') => { g.font = `${size}px ${FONT}`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); };
 
-// ───────────────────────── 옷장 ─────────────────────────
+// ───────────────────────── 유니폼 ─────────────────────────
 export const JERSEY = {
   red: { name: '빨강', eff: '발이 조금 더 빨라요', c: '#e5484d', d: '#c23338', a: '#ffffff', shorts: '#ffffff' },
   blue: { name: '파랑', eff: '높이 뛰어서 사람도 넘어요', c: '#3f7be0', d: '#2f62bd', a: '#ffd84d', shorts: '#2f4f95', stripe: 'v' },
@@ -15,14 +17,8 @@ export const JERSEY = {
   sky: { name: '하늘', eff: '잔소리를 들어도 금방 털어요', c: '#8fd0f5', d: '#6bb5e0', a: '#ffffff', shorts: '#3d3a4c', stripe: 'w' },
   purple: { name: '보라', eff: '옆줄 아이템도 끌어와요', c: '#8a63d2', d: '#6d48b3', a: '#ffc2dd', shorts: '#4a3780', stripe: 'half' },
 };
-export const DRESS = {
-  dress: { name: '분홍 원피스', eff: '잔소리가 빨리 충전돼요' },
-  knit: { name: '니트와 베레모', eff: '숨바꼭질 때 한 곳을 지워 줘요' },
-  denim: { name: '멜빵바지', eff: '잔소리가 빨리 날아가요' },
-  bear: { name: '곰돌이 후드', eff: '아이템이 자주 와요' },
-  hanbok: { name: '한복', eff: '잔소리 여운이 길어요' },
-  coat: { name: '겨울 코트', eff: '큰소리를 자주 쳐요' },
-};
+// 여자친구가 이 게임에서 풀어 내린 머리로 입는 옷. 나머지 승무원 옷은 공용 그림을 입어요
+const DRESSES = ['dress', 'knit', 'denim', 'bear', 'hanbok', 'coat'];
 
 // 유니폼 무늬를 몸통 모양 안에 채워요
 export function jerseyBody(g, id, path) {
@@ -82,9 +78,10 @@ function headphones(g, R) {
   for (const s of [-1, 1]) { rr(g, s * R * 1.02 - R * 0.15, -R * 0.12, R * 0.3, R * 0.5, R * 0.14); fs(g, '#59c3b5', C.line, R * 0.085); }
 }
 
-// p: {t, walk, run, jersey, air, stun, reply, boost, mute, flower, mood, fx, blink}
+// p: {t, walk, run, wear, props, air, stun, reply, boost, mute, flower, mood, fx, blink}
+const JACKET = { sleeve: C.cream, hand: C.skin, leg: '#4b5a7a', shoe: '#fff', body: varsity }; // 과잠
 export function runner(g, p) {
-  const t = p.t, J = JERSEY[p.jersey] || JERSEY.red, w = p.walk || 0, run = p.run ?? 1, air = p.air, fx = p.fx ?? 0.75;
+  const t = p.t, J = JERSEY[p.wear], S = J ? null : manSuit(p.wear) || JACKET, has = (k) => p.props?.includes(k), w = p.walk || 0, run = p.run ?? 1, air = p.air, fx = p.fx ?? 0.75;
   const down = p.stun > 0, typing = p.reply > 0 && !down, m = p.mood;
   const amp = down || !run ? 0 : air ? 1 : 0.35 + 0.65 * Math.min(1, run);
   const hop = air || down ? 0 : Math.abs(Math.sin(w)) * 3.4 * amp + (run ? 0 : (Math.sin(t * 3) + 1) * 0.4);
@@ -95,8 +92,8 @@ export function runner(g, p) {
     const a = air ? (k ? 1.0 : -0.75) : Math.sin(w + (k ? 0 : Math.PI)) * 0.95 * amp;
     const b = air ? (k ? 0.1 : -1.5) : a - Math.max(0, Math.cos(w + (k ? 0 : Math.PI))) * 1.25 * amp;
     const d = run || air ? (fx < 0 ? -1 : 1) : 1;
-    const [ex, ey] = limb(g, s, -16, a * d, 6.2, b * d, 6.6, 6.4, C.skin, 5.6, J.a === '#ffffff' ? '#fff' : J.a);
-    g.save(); g.translate(ex, Math.min(ey, -2.4 + hop)); g.rotate(-b * 0.55 * d); ell(g, 2 * d, 0.4, 6.2, 3.7); fs(g, p.boost > 0 ? '#ffb347' : '#fff', C.line, 1.8); line(g, [0.5 * d, -1.6, 3.4 * d, -1], 1.3, J.c); g.restore();
+    const [ex, ey] = limb(g, s, -16, a * d, 6.2, b * d, 6.6, 6.4, J ? C.skin : S.leg, 5.6, J ? (J.a === '#ffffff' ? '#fff' : J.a) : S.leg);
+    g.save(); g.translate(ex, Math.min(ey, -2.4 + hop)); g.rotate(-b * 0.55 * d); if (has('shoes')) onFoot(g, d, 0.4, d); else { ell(g, 2 * d, 0.4, 6.2, 3.7); fs(g, p.boost > 0 ? '#ffb347' : J ? '#fff' : S.shoe, C.line, 1.8); if (J) line(g, [0.5 * d, -1.6, 3.4 * d, -1], 1.3, J.c); } g.restore();
   };
   const arm = (k) => { // 짧은 소매 + 맨팔
     const s = k ? 1 : -1;
@@ -107,25 +104,30 @@ export function runner(g, p) {
     else if (air) { a = s * 2.2; b = s * 2.5; }
     else if (run) { a = Math.sin(w + (k ? Math.PI : 0)) * 1.05 * amp; b = a + 1.35 * amp; if (fx < 0) { a = -a; b = -b; } }
     else { a = s * 0.35; b = s * 0.2; }
-    const [ex, ey] = limb(g, s * 11, -31, a, len, b, len2, 8, J.stripe === 'half' && k ? J.a : J.c, 5.4, C.skin);
-    ell(g, ex, ey, 3.7, 3.7); fs(g, C.skin, C.line, 1.6);
+    S?.wing?.(g, s * 11, -31, -a, 10);
+    const [ex, ey] = J ? limb(g, s * 11, -31, a, len, b, len2, 8, J.stripe === 'half' && k ? J.a : J.c, 5.4, C.skin) : limb(g, s * 11, -31, a, len, b, len2, 7.8, S.sleeve, 7.4, S.sleeve);
+    ell(g, ex, ey, 3.7, 3.7); fs(g, J ? C.skin : S.hand, C.line, 1.6);
+    if (k && has('watch')) { g.save(); g.translate(ex, ey); g.rotate(-b); onWrist(g, -4); g.restore(); }
     return [ex, ey];
   };
   leg(0, -4.5);
   const back = arm(0); if (p.flower) bouquet(g, back[0], back[1] - 4, m === 'hug' ? 0.3 : -0.35);
   leg(1, 4.5);
-  // 반바지
+  if (!J) S.body(g, t, run ? Math.sin(w * 2) : fx); else { // 반바지와 유니폼
   g.beginPath(); g.moveTo(-11.5, -20); g.lineTo(-12.4, -11.5); g.quadraticCurveTo(-6, -9.6, -0.8, -11.8); g.quadraticCurveTo(6, -9.6, 12.4, -11.5); g.lineTo(11.5, -20); g.closePath(); fs(g, J.shorts, C.line, 2);
-  jerseyBody(g, p.jersey || 'red', () => { g.beginPath(); g.moveTo(-11.5, -36.5); g.quadraticCurveTo(-14.5, -25, -13, -16.5); g.quadraticCurveTo(0, -13.4, 13, -16.5); g.quadraticCurveTo(14.5, -25, 11.5, -36.5); g.closePath(); });
+  jerseyBody(g, p.wear, () => { g.beginPath(); g.moveTo(-11.5, -36.5); g.quadraticCurveTo(-14.5, -25, -13, -16.5); g.quadraticCurveTo(0, -13.4, 13, -16.5); g.quadraticCurveTo(14.5, -25, 11.5, -36.5); g.closePath(); });
   line(g, [-5 + fx * 2, -36, fx * 2, -31.6, 5 + fx * 2, -36], 2.4, J.a);
   numberSeven(g, -Math.sign(fx) * 3.2, -24.5, J);
+  }
+  if (has('battery')) onHip(g);
   const front = arm(1);
   if (typing) phone(g, front[0] + 2, front[1] - 4, 0.25);
   // 얼굴
   const face = down ? { eye: 'dizzy', mo: 'eek' } : typing ? { eye: 'scared', mo: 'eek' } : m === 'win' || m === 'hug' ? { eye: 'happy', mo: 'smile' } : m === 'sad' ? { eye: 'cry', mo: 'sad' }
     : m === 'relief' ? { eye: 'happy', mo: 'o' } : p.mute > 0 ? { eye: 'happy', mo: 'cat' } : p.boost > 0 ? { eye: 'sparkle', mo: 'open' } : air ? { eye: 'sparkle', mo: 'o' } : m === 'hurry' ? { eye: 'scared', mo: 'open' } : { eye: 'normal', mo: m === 'idle' ? 'cat' : 'o' };
   g.translate(fx * 2.4, -56); g.rotate(-lean * 0.7 + (amp && !air ? Math.sin(w * 2) * 0.03 : 0));
-  manHead(g, 23, { ...face, fx, fy: typing ? 0.9 : 0, blink: p.blink, t: amp ? t : t * 0.3 });
+  manHead(g, 23, { ...face, fx, fy: typing ? 0.9 : 0, blink: p.blink, t: amp ? t : t * 0.3, wear: J ? '' : p.wear });
+  if (p.props?.length) onHead(g, 23, p.props, 'man', fx);
   if (p.mute > 0) headphones(g, 23);
   if (!down && (m === 'hurry' || typing || (run > 0.5 && !m))) { // 땀방울
     g.fillStyle = '#8fd3f5';
@@ -206,28 +208,37 @@ function bow(g, x, y, s, col, lw, a = 0) {
   ell(g, 0, 0, s * 0.22, s * 0.22); fs(g, col, C.line, lw * 0.8); g.restore();
 }
 
+// 승무원 옷일 때 얼굴: 공용 얼굴에 화난 눈썹과 빨개진 볼만 더해요
+function crewFace(g, R, o) {
+  crewHead(g, R, o);
+  const X = o.fx * R * 0.18;
+  if (o.red > 0) { const gr = g.createRadialGradient(X, R * 0.4, R * 0.1, X, R * 0.35, R * 0.85); gr.addColorStop(0, `rgba(255,90,90,${0.4 * o.red})`); gr.addColorStop(1, 'rgba(255,90,90,0)'); ell(g, X, R * 0.32, R * 0.88, R * 0.54); fs(g, gr, null); }
+  if (o.brow) for (const s of [-1, 1]) line(g, [X + s * R * 0.6, -R * (0.13 + o.brow * 0.1), X + s * R * 0.25, -R * (0.13 - o.brow * 0.06)], R * 0.095, C.hairW);
+}
+const UNIFORM = { sleeve: C.red, hand: C.skin, leg: '#f6cdb6', shoe: C.red, body: redJacket }; // 빨간 재킷
 const SLEEVE = { dress: '#ff9fb2', knit: '#fff0d6', denim: '#ffe27a', bear: '#b98563', hanbok: '#fff3c9', coat: '#7fcfc0' };
-// p: {t, dress, mood: wait|bored|angry|shout|call|happy|hug|sulk|hunt, fx, walk, moving}
+// p: {t, wear, props, mood: wait|bored|angry|shout|call|happy|hug|sulk|hunt, fx, walk, moving}
 export function girl(g, p) {
-  const t = p.t, d = p.dress || 'dress', m = p.mood || 'wait', fx = p.fx ?? 0.2, mv = p.moving, w = p.walk || 0;
+  const t = p.t, d = p.wear || '', S = DRESSES.includes(d) ? null : crewSuit(d) || UNIFORM, has = (k) => p.props?.includes(k), m = p.mood || 'wait', fx = p.fx ?? 0.2, mv = p.moving, w = p.walk || 0;
   const mad = m === 'angry' || m === 'shout' || m === 'sulk' || m === 'hunt';
   const hop = m === 'happy' || m === 'hug' ? Math.abs(Math.sin(t * 7)) * 4 : m === 'shout' ? Math.abs(Math.sin(t * 16)) * 2 : mv ? Math.abs(Math.sin(w)) * 3 : Math.sin(t * 2.4) * 0.6 + 0.6;
   const tap = (m === 'bored' || m === 'angry') ? Math.max(0, Math.sin(t * 9)) * 4 : 0; // 발 톡톡
   g.save(); g.lineJoin = 'round';
   // 다리와 신발
-  const sock = d === 'knit' ? '#c65b4e' : d === 'denim' ? '#6f9bd8' : d === 'coat' ? '#6a4a40' : d === 'bear' ? '#5b6f8f' : '#f6cdb6';
-  const shoe = { dress: '#ff5f74', knit: '#8a5a44', denim: '#fff', bear: '#fff', hanbok: '#ff5f74', coat: '#a56a4b' }[d];
+  const sock = S ? S.leg : d === 'knit' ? '#c65b4e' : d === 'denim' ? '#6f9bd8' : d === 'coat' ? '#6a4a40' : d === 'bear' ? '#5b6f8f' : '#f6cdb6';
+  const shoe = S ? S.shoe : { dress: '#ff5f74', knit: '#8a5a44', denim: '#fff', bear: '#fff', hanbok: '#ff5f74', coat: '#a56a4b' }[d];
   for (const s of [-1, 1]) {
     const lift = mv ? Math.max(0, s * Math.sin(w)) * 6 : s > 0 ? tap : 0, x = s * 5.6;
     line(g, [x, -14, x, -3 - lift * 0.5], 9.2); line(g, [x, -14, x, -3 - lift * 0.5], 6.2, sock);
-    ell(g, x + s, -2.6 - lift * 0.6, 6, 4); fs(g, shoe, C.line, 1.8);
+    if (has('shoes')) onFoot(g, x, -2.6 - lift * 0.6, s); else { ell(g, x + s, -2.6 - lift * 0.6, 6, 4); fs(g, shoe, C.line, 1.8); }
   }
   g.translate(0, -hop);
-  g.save(); g.translate(fx * 1.5, -54); hairBack(g, 23, d, t); g.restore();
-  const arm = (s, a, b, l2 = 7) => { const [x, y] = limb(g, s * 10.5, -30, a, 5.8, b, l2, 7.6, SLEEVE[d], d === 'dress' || d === 'denim' ? 5.2 : 7.2, d === 'dress' || d === 'denim' ? C.skin : SLEEVE[d]); ell(g, x, y, 3.7, 3.7); fs(g, C.skin, C.line, 1.6); return [x, y]; };
+  if (!S) { g.save(); g.translate(fx * 1.5, -54); hairBack(g, 23, d, t); g.restore(); }
+  const bare = d === 'dress' || d === 'denim', sleeve = S ? S.sleeve : SLEEVE[d];
+  const arm = (s, a, b, l2 = 7) => { const [x, y] = limb(g, s * 10.5, -30, a, 5.8, b, l2, 7.6, sleeve, bare ? 5.2 : 7.2, bare ? C.skin : sleeve); ell(g, x, y, 3.7, 3.7); fs(g, S ? S.hand : C.skin, C.line, 1.6); if (s > 0 && has('watch')) { g.save(); g.translate(x, y); g.rotate(-b); onWrist(g, -4); g.restore(); } return [x, y]; };
   const armsUp = m === 'happy' || m === 'hug';
   if (!armsUp && m !== 'call' && m !== 'shout' && !mad) { arm(-1, -0.3, -0.1); }
-  dressBody(g, d);
+  S ? S.body(g, t, 0) : dressBody(g, d); if (has('battery')) onHip(g);
   if (armsUp) { if (m === 'hug') { arm(-1, -1.3, -1.6, 9); arm(1, -0.6, -1.5, 9); } else { arm(-1, -2.4, -2.8); arm(1, 2.4, 2.8); } }
   else if (m === 'shout') { const [x, y] = arm(1, 1.2, 2.5, 8); phone(g, x + 1, y - 4, 0.2, 1.05, '#ffd9df'); arm(-1, -1.0, 0.6); }
   else if (m === 'hunt') { const [x, y] = arm(1, 1.3, 2.0, 8); phone(g, x + 1, y - 4, 0.5, 1.05); arm(-1, -1.0, 0.6); }
@@ -236,7 +247,8 @@ export function girl(g, p) {
   const face = m === 'shout' ? { eye: 'squeeze', mo: 'open', brow: 1, puff: 0.5, red: 0.8 } : m === 'angry' ? { eye: 'normal', mo: 'sad', brow: 1, puff: 1, red: 0.7 } : m === 'hunt' ? { eye: 'normal', mo: 'cat', brow: 0.8, puff: 0.4 }
     : m === 'sulk' ? { eye: 'closed', mo: 'sad', brow: 0.7, puff: 1.2, red: 0.4 } : m === 'happy' || m === 'hug' ? { eye: 'happy', mo: 'smile', puff: 0.4 } : m === 'bored' ? { eye: 'normal', mo: 'chew', brow: 0.4, puff: 0.7 } : { eye: 'normal', mo: 'smile' };
   g.translate(fx * 1.5, -54); if (m === 'shout') g.rotate(Math.sin(t * 34) * 0.03);
-  girlHead(g, 23, { ...face, hair: false, dress: d, fx, fy: p.fy || 0, t, blink: p.blink });
+  S ? crewFace(g, 23, { ...face, wear: d, fx, fy: p.fy || 0, t: t * 0.3, blink: p.blink }) : girlHead(g, 23, { ...face, hair: false, dress: d, fx, fy: p.fy || 0, t, blink: p.blink });
+  if (p.props?.length) onHead(g, 23, p.props, 'girl', fx);
   if (m === 'angry' || m === 'shout') { // 화났다는 표시와 콧김
     g.save(); g.translate(17, -21); const q = 1 + Math.sin(t * 12) * 0.12; g.scale(q, q); g.strokeStyle = '#e5484d'; g.lineWidth = 2.6; g.lineCap = 'round';
     for (let i = 0; i < 4; i++) { g.rotate(TAU / 4); g.beginPath(); g.moveTo(1.8, 6); g.quadraticCurveTo(1.8, 1.8, 6, 1.8); g.stroke(); } g.restore();

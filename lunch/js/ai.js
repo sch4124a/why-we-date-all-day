@@ -1,5 +1,5 @@
 // 혼자 놀 때 상대해 주는 컴퓨터. 여자친구는 확률로 추리하고, 남자친구는 거짓말과 밀당을 섞어요.
-import { act, canPass, canUse, canWhim, isYes, match, tally, TASTE, BLOCKS } from './sim.js';
+import { act, canPass, canUse, canWhim, isYes, match, tally, TASTE, BLOCKS, eased } from './sim.js';
 
 const LV = {
   // mind: 대답을 얼마나 잘 새겨듣나 / thr: 하트 1, 2, 3개일 때 들어갈 확신 / late: 반응 시간 / feel: 밀당 눈치
@@ -115,7 +115,7 @@ export class AI {
       if (this.t < this.wait + 0.7) return;
       const k = Math.max(0.12, Math.min(0.85, p.lie + right(s.q) * 0.1 - s.streak * 0.13)), lie = some(k);
       if (lie && s.item.man === 'shade') act(s, 'man', 'item');
-      const hard = (s.wear.crew === 'bowler' ? 1.3 : 1) * (s.wear.man === 'bunny' ? 0.6 : 1);
+      const hard = eased(s);
       act(s, 'man', 'ans', { yes: isYes(s.truth, s.q) !== lie, cool: !some((lie ? p.sl + s.streak * 0.1 : p.st) * hard) });
       return;
     }
