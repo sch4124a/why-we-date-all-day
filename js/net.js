@@ -1,6 +1,7 @@
 // 두 사람 연결. Supabase Realtime 채널에서 만나고, 되면 휴대폰끼리 직접(WebRTC) 이어요.
 // 직접 연결이 안 되는 통신망에서는 Supabase 채널로 계속 주고받아요.
 import * as CFG from './config.js';
+import { BUILD } from './update.js';
 
 const q = new URLSearchParams(location.search);
 // 개발용: ?rt=http://localhost:포트 로 가짜 서버에 붙고, ?nop2p 로 직접 연결을 끌 수 있어요. localhost에서만 동작해요.
@@ -80,11 +81,13 @@ export class Room {
     this.join();
   }
 
-  hello() { this.relay({ t: 'hi', t0: this.t0, pref: this.pref, seen: this.peer?.id || null }); }
+  // p: 규칙 번호. 번호가 다르면 서로 다른 게임이라 짝을 짓지 않고 새로고침을 안내해요
+  hello() { this.relay({ t: 'hi', p: BUILD.rules, t0: this.t0, pref: this.pref, seen: this.peer?.id || null }); }
 
   beat() {
     this.tick = now();
     if (this.peer && now() - this.last > 5000) this.drop('timeout');
+    if (this.odd && now() - this.odd > 5000) { this.odd = 0; this.set('online'); }
     if (!this.peer) { if (this.joined && now() - this.sent > 1400) this.hello(); }
     else if (now() - this.sent > 900) this.send({ t: 'ping' });
   }
@@ -115,6 +118,9 @@ export class Room {
       }
       if (!this.peer) {
         if (m.seen && m.seen !== this.id) return; // 이미 다른 사람과 짝인 방
+        const p = m.p || 1;
+        if (p !== BUILD.rules) { this.odd = now(); this.set(p > BUILD.rules ? 'older' : 'newer'); return; }
+        if (this.odd) { this.odd = 0; this.set('online'); }
         this.peer = { id: m.f, t0: m.t0, pref: m.pref };
         this.last = now(); this.full = false;
         this.hello();

@@ -4,6 +4,7 @@ import { View, portrait } from './render.js';
 import { Room, newCode } from './net.js';
 import * as Snd from './audio.js';
 import { drawMochi } from './art.js';
+import { watchUpdates, refresh } from './update.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const { sfx } = Snd;
@@ -24,6 +25,7 @@ let solo = { role: store.get('role', 'crew'), level: store.get('level', 'normal'
 // ───────────── 화면 전환 ─────────────
 function show(id) {
   screen = id;
+  document.body.dataset.screen = id;
   for (const s of $$('.screen')) s.hidden = s.id !== id;
   const playing = id === 'play' || id === 'menu' || id === 'result';
   $('#hud').hidden = !playing || id === 'result';
@@ -244,13 +246,17 @@ function syncLobby() {
     el.querySelector('small').textContent = mine ? '나' : duo.peer ? '친구' : '기다리는 중';
   }
   const p = !!duo.peer;
-  $('#lobby-start').hidden = !p; $('#invite').hidden = p;
+  const odd = !p && (duo.status === 'older' || duo.status === 'newer'); // 친구와 게임 버전이 달라요
+  $('#lobby-start').hidden = !p; $('#invite').hidden = p || odd; $('#lobby-refresh').hidden = !odd || duo.status !== 'older';
   $('#lobby-msg').textContent = p ? '둘 다 모였어요!'
+    : duo.status === 'older' ? '친구는 새 버전이에요. 새로고침하면 바로 만나요.'
+    : duo.status === 'newer' ? '친구가 예전 버전이에요. 친구 화면에서 새로고침을 누르면 바로 만나요.'
     : duo.status === 'full' ? '이미 두 명이 놀고 있는 방이에요.'
     : duo.status !== 'online' ? '연결하는 중이에요…'
     : duo.guest ? '친구를 기다려요. 친구가 게임 화면을 열면 바로 만나요.' : '링크를 받은 친구가 열면 바로 만나요.';
 }
 $('#lobby-start').onclick = go;
+$('#lobby-refresh').onclick = refresh;
 $('#lobby-swap').onclick = swap;
 $('#lobby-leave').onclick = goHome;
 $('#invite').onclick = async () => {
@@ -366,5 +372,6 @@ function frame(now) {
 }
 document.fonts?.load('20px Jua', '볼깨물기').catch(() => {});
 requestAnimationFrame(frame);
+watchUpdates(() => { if (screen === 'play') toast('새 버전이 나왔어요. 이 판이 끝나면 새로고침해 주세요', 3500); });
 fromHash();
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__t = { get game() { return game; }, get duo() { return duo; }, view, input }; // 개발용

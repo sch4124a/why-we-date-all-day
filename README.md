@@ -31,6 +31,7 @@
 | `js/render.js` | 화면 그리기와 말풍선 문구 |
 | `js/net.js` | 2명 접속 |
 | `js/audio.js` | 효과음과 음악 (전부 코드로 만듦) |
+| `js/update.js` | 새 버전 안내 (플레이 중에는 끊지 않음) |
 | `js/config.js` | Supabase 연결 정보 |
 
 ### 2명 접속
@@ -44,6 +45,7 @@ Supabase 프로젝트는 다른 앱과 같이 쓰고 있어서, 게임은 `cheek
 ```
 node dev/serve.mjs     # http://localhost:8123, 가짜 Realtime 서버 포함
 node dev/balance.mjs   # 컴퓨터끼리 붙여 난이도 균형 확인
+node dev/release.mjs   # 올리기 직전에 실행: 버전 갱신 (자세한 규칙은 CLAUDE.md)
 ```
 
 `http://localhost:8123/?rt=http://localhost:8124`로 창 두 개를 열면 인터넷 없이 2명 접속을 시험할 수 있어요.

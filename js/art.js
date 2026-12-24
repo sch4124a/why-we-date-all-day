@@ -9,6 +9,7 @@ export const C = {
   skinShade: '#fbcdb4',
   blush: '#ff9d9b',
   hairM: '#4a2f2a',
+  hairMSide: '#6a4a40',
   hairMLight: '#7a5145',
   hairW: '#3d2b33',
   hairWLight: '#6b4f5c',
@@ -194,12 +195,10 @@ function blushMark(g, x, y, s, a = 0.75) {
 
 // 뽀글머리 덩어리 배치 (머리 반지름 1 기준)
 const CURLS = [
-  [-0.98, 0.18, 0.3], [0.98, 0.18, 0.3], [-1.1, -0.18, 0.36], [1.1, -0.18, 0.36],
-  [-0.98, -0.58, 0.4], [0.98, -0.58, 0.4], [-0.62, -0.95, 0.42], [0.62, -0.95, 0.42],
-  [-0.2, -1.14, 0.42], [0.24, -1.16, 0.42],
+  [-0.76, -0.62, 0.27], [0.76, -0.62, 0.27], [-0.56, -0.86, 0.32], [0.56, -0.86, 0.32], [-0.2, -1.0, 0.33], [0.2, -1.01, 0.33],
 ];
 const BANGS = [
-  [-0.74, -0.44, 0.3], [-0.38, -0.6, 0.33], [0.02, -0.66, 0.34], [0.42, -0.6, 0.33], [0.76, -0.42, 0.29],
+  [-0.7, -0.5, 0.24], [-0.37, -0.6, 0.28], [0.02, -0.65, 0.29], [0.4, -0.6, 0.28], [0.71, -0.49, 0.24],
 ];
 
 function curl(g, x, y, r, a) {
@@ -234,7 +233,8 @@ export function manHead(g, R, o = {}) {
   const lw = R * 0.085;
   const bob = (i) => Math.sin(t * 9 + i * 1.7) * R * 0.022;
   g.lineJoin = 'round';
-  // 뒷머리
+  // 옆머리는 짧게 밀고 윗머리만 뽀글뽀글
+  ell(g, -fx * R * 0.04, -R * 0.34, R * 0.97, R * 0.62); fs(g, C.hairMSide, C.line, lw);
   for (const pass of [0, 1]) {
     CURLS.forEach(([x, y, r], i) => {
       ell(g, x * R - fx * R * 0.08, y * R + bob(i), r * R + (pass ? 0 : lw), r * R + (pass ? 0 : lw));
@@ -242,7 +242,7 @@ export function manHead(g, R, o = {}) {
       g.fill();
     });
   }
-  ell(g, -fx * R * 0.05, -R * 0.5, R * 0.95, R * 0.72); fs(g, C.hairM, null);
+  ell(g, -fx * R * 0.05, -R * 0.72, R * 0.74, R * 0.4); fs(g, C.hairM, null);
   CURLS.forEach(([x, y, r], i) => curl(g, x * R - fx * R * 0.08, y * R + bob(i), r * R, i * 1.3));
   // 귀
   for (const s of [-1, 1]) { ell(g, s * R * 0.95 - fx * R * 0.1, R * 0.12, R * 0.17, R * 0.2); fs(g, C.skin, C.line, lw); }
@@ -283,10 +283,10 @@ export function manHead(g, R, o = {}) {
       g.fill();
     });
   }
-  ell(g, fx * R * 0.03, -R * 0.82, R * 0.72, R * 0.3); fs(g, C.hairM, null);
+  ell(g, fx * R * 0.03, -R * 0.8, R * 0.66, R * 0.24); fs(g, C.hairM, null);
   BANGS.forEach(([x, y, r], i) => curl(g, x * R + fx * R * 0.05, y * R + bob(i + 5), r * R, 2 + i * 1.1));
-  curl(g, -R * 0.25, -R * 0.98, R * 0.3, 1);
-  curl(g, R * 0.3, -R * 0.96, R * 0.28, 3);
+  curl(g, -R * 0.24, -R * 0.94, R * 0.27, 1);
+  curl(g, R * 0.27, -R * 0.92, R * 0.26, 3);
 }
 
 // ───────────────────────── 승무원 ─────────────────────────

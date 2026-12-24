@@ -22,8 +22,12 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="js/main.js"></script>
+<!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
+<script>window.BUILD = { v: 'e88d3fb665', rules: 1 };</script>
+<script type="importmap">{"imports":{"./js/ai.js":"./js/ai.js?v=e88d3fb665","./js/art.js":"./js/art.js?v=e88d3fb665","./js/audio.js":"./js/audio.js?v=e88d3fb665","./js/config.js":"./js/config.js?v=e88d3fb665","./js/main.js":"./js/main.js?v=e88d3fb665","./js/net.js":"./js/net.js?v=e88d3fb665","./js/render.js":"./js/render.js?v=e88d3fb665","./js/sim.js":"./js/sim.js?v=e88d3fb665","./js/update.js":"./js/update.js?v=e88d3fb665"}}</script>
+<link rel="stylesheet" href="style.css?v=e88d3fb665">
+<script type="module" src="js/main.js?v=e88d3fb665"></script>
+<!-- build:end -->
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -85,6 +89,7 @@
       <div id="seat-crew"><canvas></canvas><b>승무원</b><small></small></div>
     </div>
     <p id="lobby-msg" aria-live="polite"></p>
+    <button class="btn pink" id="lobby-refresh" hidden>새로고침하고 만나기</button>
     <button class="btn mint" id="invite">친구에게 링크 보내기</button>
     <button class="btn pink" id="lobby-start" hidden>시작!</button>
     <div class="row">
@@ -133,6 +138,7 @@
   </div>
 </section>
 
+<div id="update" role="status"><span>새 버전이 나왔어요!</span><button>새로고침</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>이 게임은 자바스크립트가 필요해요.</noscript>
 </body>
