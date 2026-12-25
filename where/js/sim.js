@@ -1,7 +1,7 @@
 // 게임 규칙. 화면이나 통신을 전혀 모르는 순수 로직이에요.
 // 길 위의 사람과 물건은 모두 '달린 거리'로만 정해져서, 두 휴대폰이 씨앗(seed)만 같으면 같은 길을 봐요.
 import { OUTFITS } from '../../js/wardrobe.js';
-import { check, POWER } from '../../js/goods.js';
+import { ACE, check, hasPower, POWER } from '../../js/goods.js';
 
 export const LIMIT = 58; // 약속 시간까지 (초)
 export const COUNT_TIME = 3;
@@ -13,11 +13,11 @@ export const MAX_CHARGE = 3;
 export const NAG_FROM = 430;
 export const DOOR = 44; // 문 앞이라고 봐주는 폭
 
-export const JERSEYS = ['red', 'blue', 'green', 'yellow', 'sky', 'purple']; // 길에서 줍는 유니폼
-// 옷마다 나는 힘(0~1). 어느 옷에 어떤 힘이 있는지는 js/goods.js의 POWER.where에 있어요. 힘이 두 가지인 옷은 하나하나가 조금 약해요
+export const JERSEYS = ['red', 'blue', 'green', 'yellow', 'purple']; // 길에서 줍는 유니폼. 하늘 유니폼은 샵에서 산 사람만 입어요
+// 옷마다 나는 힘(0~1). 어느 옷에 어떤 힘이 있는지는 js/goods.js의 POWER.where에 있어요. 힘이 두 가지인 옷은 하나하나가 조금 약하고, 가장 센 옷(ACE)은 다 온전해요
 //   뽀글이: fast 빠르기, jump 높이뛰기, tough 부딪힘 회복, coffee 커피 오래, shrug 잔소리 회복, magnet 아이템 끌기
 //   여자친구: charge 잔소리 충전, zip 잔소리 빠르기, long 잔소리 여운, wave 큰소리, gift 아이템 자주, hint 숨바꼭질 힌트
-const power = (who, wear, k) => { const p = POWER.where[who][wear]?.split(' ') || []; return p.includes(k) ? (p.length > 1 ? 0.6 : 1) : 0; };
+const power = (who, wear, k) => { const p = POWER.where[who][wear]; return hasPower(p, k) ? (p.includes(' ') && wear !== ACE[who] ? 0.6 : 1) : 0; };
 const can = (m, k) => Math.max(power('man', m.base, k), power('man', m.wear, k)); // 유니폼을 주워 입어도 처음 옷의 힘은 남아요
 const gcan = (g, k) => power('girl', g.wear, k);
 const mix = (a, b, q) => a + (b - a) * q;

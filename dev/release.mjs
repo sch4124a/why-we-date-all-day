@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { gaps } from '../js/goods.js';
+import { cheapAce, gaps } from '../js/goods.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -23,6 +23,7 @@ const pages = ['', ...games].map((id) => ({ id, dir: id ? id + '/' : '', html: r
 // 샵의 모든 옷과 소품은 모든 게임에서 효과가 있어야 해요 (사용자 결정)
 const miss = gaps(pages.map((p) => p.id || 'bite'));
 if (miss.length) { console.error(`효과가 빠진 물건이 있어서 올릴 수 없어요. js/goods.js의 POWER, SAY, TIPS를 채우고 게임 규칙에도 넣어 주세요.\n  ${miss.join('\n  ')}`); process.exit(1); }
+if (cheapAce().length) { console.error(`${cheapAce().join(', ')}은 자기 옷장에서 가장 비싸야 해요 (사용자 결정). js/wardrobe.js의 가격을 확인해 주세요.`); process.exit(1); }
 if (!MARK.test(pages[0].html)) throw new Error('index.html에 build:start ~ build:end 표시가 없어요');
 let old = {};
 try { old = JSON.parse(rd('version.json')); } catch { /* 처음이거나 충돌 표시가 남은 경우 */ }

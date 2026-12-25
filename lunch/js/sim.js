@@ -1,6 +1,6 @@
 // 게임 규칙. 화면이나 통신을 전혀 모르는 순수 로직이에요.
 // 메뉴는 세 가지 취향(매콤, 국물, 면)의 조합 8가지라서 번호 0~7의 각 비트가 취향 하나예요.
-import { check, POWER, side } from '../../js/goods.js';
+import { check, hasPower, POWER, side } from '../../js/goods.js';
 
 export const BLOCKS = 7; // 점심시간 동안 지나는 골목 수
 export const HEARTS = 3;
@@ -31,8 +31,8 @@ export const ITEMS = {
 };
 const POOL = { man: ['shade', 'shut', 'candy'], crew: ['lens', 'snack', 'candy'] };
 // 옷마다 나는 힘. 어느 옷에 어떤 힘이 있는지와 샵 설명은 js/goods.js의 POWER.lunch에 있어요
-const can = (s, who, k) => POWER.lunch[side(who)][s.wear[who]] === k;
-const first = (who, wear) => { const k = POWER.lunch[side(who)][wear]; return ITEMS[k] ? k : ''; }; // 아이템 이름과 같은 힘은 그 아이템을 들고 시작해요
+const can = (s, who, k) => hasPower(POWER.lunch[side(who)][s.wear[who]], k);
+const first = (who, wear) => (POWER.lunch[side(who)][wear] || '').split(' ').find((k) => ITEMS[k]) || ''; // 아이템 이름과 같은 힘은 그 아이템을 들고 시작해요
 
 const has = (s, who, k) => s.prop[who].includes(k);
 export const match = (a, b) => 3 - ((((a ^ b) >> 2) & 1) + (((a ^ b) >> 1) & 1) + ((a ^ b) & 1));

@@ -2,6 +2,8 @@
 // 위쪽 무대에서 한 명이 옆으로 움직이며 방구를 뀌고, 아래쪽 마루에서 한 명이 피해요.
 // 심판은 언제나 '피하는 쪽' 휴대폰이 맡아요. 그래야 눈앞에서 피한 방구에 맞는 일이 없어요.
 
+import { hasPower } from '../../js/goods.js';
+
 export const W = 400, H = 540;
 export const BAND = { x0: 46, x1: 354, y: 142 }; // 뀌는 사람이 다니는 줄
 export const YARD = { x0: 28, x1: 372, y0: 238, y1: 520 }; // 피하는 사람이 다니는 마루
@@ -55,8 +57,10 @@ export function newGame(seed, cfg) {
   };
   const { puff, dodge } = s;
   if (has(dodge, 'mochi')) dodge.shield++;
-  if (dodge.perk === 'gift') dodge.shield++;
-  if (puff.perk === 'gift') puff.jumbo = 2;
+  if (hasPower(dodge.perk, 'gift')) dodge.shield++;
+  if (hasPower(puff.perk, 'gift')) puff.jumbo = 2;
+  if (hasPower(dodge.perk, 'gifts')) dodge.shield += 2;
+  if (hasPower(puff.perk, 'gifts')) puff.jumbo = 4;
   s.time = s.round = ROUND + (prop(puff, 'watch') ? 2 : 0) - (prop(dodge, 'watch') ? 2 : 0);
   return s;
 }
@@ -73,14 +77,14 @@ export function emit(s, k, d = {}) {
 }
 
 // ───────────── 움직이기 ─────────────
-export const speedOf = (c, role) => (role === 'puff' ? 185 : 158) * (c.boost > 0 ? 1.3 : 1) * (c.perk === 'fast' ? 1.09 : 1) * (prop(c, 'shoes') ? 1.05 : 1)
+export const speedOf = (c, role) => (role === 'puff' ? 185 : 158) * (c.boost > 0 ? 1.3 : 1) * (hasPower(c.perk, 'fast') ? 1.09 : 1) * (prop(c, 'shoes') ? 1.05 : 1)
   * (role === 'dodge' && has(c, 'coffee') ? 1.12 : 1) * (c.hold > 0 ? 0.6 : 1);
 export const bodyR = (c) => (has(c, 'salad') ? 10 : 14); // 맞는 크기
 export const bodyY = (c) => c.y - 28; // 맞는 자리는 발이 아니라 몸 가운데
 export const nextFood = (c) => c.foods[c.shot % c.foods.length];
 export const canPuff = (c) => c.gas >= GAS_MIN;
 export const canHold = (c) => c.cd <= 0 && c.hold <= 0;
-export const holdCd = (c) => HOLD_CD * (has(c, 'mint') ? 0.55 : 1) * (c.perk === 'quick' ? 0.85 : 1) * (prop(c, 'battery') ? 0.92 : 1);
+export const holdCd = (c) => HOLD_CD * (has(c, 'mint') ? 0.55 : 1) * (hasPower(c.perk, 'quick') ? 0.85 : 1) * (prop(c, 'battery') ? 0.92 : 1);
 
 // inp: {x, y, act, mul}
 export function stepChar(s, role, inp, dt) {
@@ -90,7 +94,7 @@ export function stepChar(s, role, inp, dt) {
   if (mag > 1) { ix /= mag; iy /= mag; }
   c.cd = Math.max(0, c.cd - dt); c.hold = Math.max(0, c.hold - dt); c.kick = Math.max(0, c.kick - dt * 3);
   if (role === 'puff') {
-    if (live) c.gas = Math.min(1, c.gas + (dt / GAS_TIME) * (c.chili > 0 ? 2.1 : 1) * (s.time <= RUSH ? 1.3 : 1) * (c.perk === 'quick' ? 1.14 : 1) * (prop(c, 'battery') ? 1.07 : 1));
+    if (live) c.gas = Math.min(1, c.gas + (dt / GAS_TIME) * (c.chili > 0 ? 2.1 : 1) * (s.time <= RUSH ? 1.3 : 1) * (hasPower(c.perk, 'quick') ? 1.14 : 1) * (prop(c, 'battery') ? 1.07 : 1));
     if (inp.act && live && canPuff(c)) puff(s);
   } else if (inp.act && live && canHold(c)) {
     c.hold = HOLD * (has(c, 'yogurt') ? 1.7 : 1); c.cd = holdCd(c) + c.hold;
@@ -162,7 +166,7 @@ export function stepFarts(s, dt, onGone) {
 // ───────────── 심판 ─────────────
 const rest = (c) => (prop(c, 'band') ? 0.4 : 0); // 쉬고 나서 남아 있는 가스
 function dec(o, k, dt) { o[k] = Math.max(0, o[k] - dt); }
-const stretch = (c) => (c.perk === 'long' ? 1.4 : 1) * (has(c, 'bungeo') ? 1.6 : 1);
+const stretch = (c) => (hasPower(c.perk, 'long') ? 1.4 : 1) * (has(c, 'bungeo') ? 1.6 : 1);
 
 export function stepRules(s, dt) {
   const { puff: P, dodge: D } = s;
@@ -200,7 +204,7 @@ export function stepRules(s, dt) {
   }
   for (const it of s.items) {
     const c = s[it.z], dx = c.x - it.x, dy = c.y - 8 - it.y, d = Math.hypot(dx, dy);
-    if ((c.perk === 'magnet' || (it.z === 'dodge' && has(c, 'cotton'))) && d < 130 && d > 1) { const v = Math.min(d, 210 * dt); it.x += (dx / d) * v; it.y += (dy / d) * v; }
+    if ((hasPower(c.perk, 'magnet') || (it.z === 'dodge' && has(c, 'cotton'))) && d < 130 && d > 1) { const v = Math.min(d, 210 * dt); it.x += (dx / d) * v; it.y += (dy / d) * v; }
     if (d > 27) continue;
     it.t = -1; s.got += it.z === 'dodge';
     use(s, it.z, it.k);
@@ -227,7 +231,7 @@ export function use(s, role, k) {
   if (k === 'mochi') c.shield = Math.min(2, c.shield + 1);
   if (k === 'pin') c.pin = 3.2 * m;
   if (k === 'fan') sweep(s);
-  if (k === 'gogu') { c.gas = 1; c.jumbo = c.perk === 'long' ? 3 : 2; }
+  if (k === 'gogu') { c.gas = 1; c.jumbo = hasPower(c.perk, 'long') ? 3 : 2; }
   if (k === 'chili') c.chili = 4 * m;
 }
 export function sweep(s) { for (const f of s.farts) if (!f.out) f.out = 0.01; }

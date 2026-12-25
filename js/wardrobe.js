@@ -14,14 +14,14 @@ export const OUTFITS = {
     { k: 'blue', name: '파랑 유니폼', fx: '', price: 60, cost: 2 },
     { k: 'green', name: '초록 유니폼', fx: '', price: 60, cost: 2 },
     { k: 'yellow', name: '노랑 유니폼', fx: '', price: 60, cost: 2 },
-    { k: 'sky', name: '하늘 유니폼', fx: '', price: 80, cost: 2 },
+    { k: 'sky', name: '하늘 유니폼', fx: 'ace', tip: '빠르고, 돌진이 길고, 안 미끄러져요', price: 300, cost: 7 }, // 뽀글이 옷 중 가장 세고 비싸요 (사용자 결정)
     { k: 'purple', name: '보라 유니폼', fx: '', price: 80, cost: 2 },
   ],
   crew: [
     { k: '', name: '빨간 재킷', fx: '', price: 0, cost: 0 },
     { k: 'ruby', name: '빨간 원피스', fx: 'dash', tip: '쏙! 피하기가 길어져요', price: 150, cost: 5 },
     { k: 'bowler', name: '까만 모자', fx: 'fast', tip: '또각또각 빨라져요', price: 0, cost: 5 },
-    { k: 'navy', name: '남색 제복', fx: 'tough', tip: '안 미끄러지고 안 갇혀요', price: 120, cost: 4 },
+    { k: 'navy', name: '남색 제복', fx: 'ace', tip: '빠르고, 피하기가 길고, 안 미끄러져요', price: 300, cost: 7 }, // 여자친구 옷 중 가장 세고 비싸요 (사용자 결정)
     { k: 'sky', name: '하늘색 제복', fx: 'fly', tip: '훨훨 날아서 넘어가요', price: 200, cost: 6 },
     { k: 'crop', name: '뱃살 크롭티', fx: 'belly', tip: '볼록 배로 통! 튕겨내요', price: 200, cost: 6 },
     { k: 'dress', name: '분홍 원피스', fx: '', price: 0, cost: 2 },

@@ -1,4 +1,4 @@
-import { W, H, FLOOR, MAPS, BITE_TIME, COUNT_TIME, SKILL, LAST, OUTFITS, power, perk, tramX, TRAM } from './sim.js';
+import { W, H, FLOOR, MAPS, BITE_TIME, COUNT_TIME, SKILL, HOLD, LAST, OUTFITS, power, can, perk, tramX, TRAM } from './sim.js';
 import { C, ell, rr, cloud, shadow, heart, drawMan, drawCrew, dizzyStars, drawMochi, drawBiteScene } from './art.js';
 import { SCENES, petsOf, prop, drawTram } from './scenes.js';
 import { drawItem } from './items.js';
@@ -136,7 +136,7 @@ export class View {
       else if (d > 230 && Math.random() < 0.5) this.say('crew', pick(LINES.taunt), 1.3);
     }
     for (const c of [man, crew]) {
-      if ((c.boost > 0 || power(c) === 'fast') && Math.random() < dt * 14) this.parts.push({ x: c.x, y: c.y - 4, vx: 0, vy: -10, k: 'dust', col: '#fff', t: 0, d: 0.4, s: 4 });
+      if ((c.boost > 0 || can(c, 'fast')) && Math.random() < dt * 14) this.parts.push({ x: c.x, y: c.y - 4, vx: 0, vy: -10, k: 'dust', col: '#fff', t: 0, d: 0.4, s: 4 });
       if (c.zip > 0 && Math.random() < dt * 10) this.parts.push({ x: c.x + (Math.random() - 0.5) * 40, y: c.y - 20 - Math.random() * 50, vx: 0, vy: -30, k: 'star', col: '#ffd84d', t: 0, d: 0.5, s: 3 });
       if (power(c) === 'hide' && Math.hypot(c.vx, c.vy) > 40 && Math.random() < dt * 5) this.parts.push({ x: c.x, y: c.y - 10, vx: (Math.random() - 0.5) * 40, vy: -40, k: 'leaf', col: '#5cbf5f', t: 0, d: 0.7, s: 4 });
     }
@@ -216,7 +216,7 @@ export class View {
   place(c, r) {
     const { g, t } = this, size = this.size[c.who], up = this.lift[c.who], bob = up > 1 ? Math.sin(t * 5) * 3 : 0;
     if (c.wt > 0) {
-      const q = Math.min(1, c.wt / (LAST[c.who].wear * perk(c, 'clover')));
+      const q = Math.min(1, c.wt / (power(c) === 'ace' ? HOLD[c.who].ace : LAST[c.who].wear * perk(c, 'clover')));
       g.lineWidth = 3.4; g.strokeStyle = 'rgba(255,255,255,.75)'; ell(g, c.x, c.y, 22, 9.5); g.stroke();
       g.strokeStyle = c.who === 'man' ? '#ff7d8c' : '#3fb3a4'; g.beginPath(); g.ellipse(c.x, c.y, 22, 9.5, 0, -Math.PI / 2, -Math.PI / 2 + q * TAU); g.stroke();
     }

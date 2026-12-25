@@ -80,7 +80,7 @@ const CHANCE = [['box', 0.3], ['mochi', 0.2], ['coffee', 0.1], ['tart', 0.1], ['
 // 효과가 이어지는 시간(초). 쫓는 쪽이 유리해지지 않게 뽀글이는 조금 짧아요
 // 샵 옷은 시계가 WAKE초를 지날 때마다 힘이 나요. 이어지는 시간은 옷마다 달라요 (컴퓨터끼리 붙여 맞춘 값)
 export const WAKE = [45, 15];
-export const HOLD = { man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2 }, crew: { dash: 9, fast: 9, tough: 9, fly: 5, belly: 6 } };
+export const HOLD = { man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 8 }, crew: { dash: 9, fast: 9, tough: 9, fly: 5, belly: 6, ace: 14 } };
 export const LAST = { man: { coffee: 2.2, tart: 4, candy: 5, wear: 6 }, crew: { coffee: 3.4, tart: 6, candy: 7, wear: 8 } };
 // 샵에서 가져온 소품의 힘 (goods.js의 PROPS). 옷보다 작게, 처음부터 끝까지
 export const PERK = { shoes: 1.04, battery: 1.15, clover: 1.4, band: 1.6, watch: 3 };
@@ -89,6 +89,9 @@ const DAZE = ['stun', 'bub', 'slip']; // 반창고를 붙이면 빨리 지나가
 const fade = (c, k, dt) => { c[k] = Math.max(0, c[k] - dt * (DAZE.includes(k) ? perk(c, 'band') : 1)); };
 // 지금 입은 옷의 힘. 힘이 나는 시간이 아니면 ''
 export const power = (c) => (c.wt > 0 ? OUTFITS[c.who][c.wear]?.fx || '' : '');
+// 하늘 유니폼과 남색 제복(ace)은 세 가지 힘이 한꺼번에 나요
+const ACE = ['fast', 'dash', 'tough'];
+export const can = (c, k) => { const p = power(c); return p === k || (p === 'ace' && ACE.includes(k)); };
 
 export const SKILL = {
   man: { speed: 140, dash: 0.26, dashSpeed: 350, cd: 2.6 },
@@ -122,7 +125,7 @@ export function newGame(seed = (Math.random() * 1e9) | 0, map = 'plane', kits = 
   return s;
 }
 // 축구 유니폼과 외출복은 힘 대신 작은 도움: 뽀글이는 출발할 때 쌩, 승무원은 물린 뒤에 더 오래 숨기
-const plain = (c) => c.base > 0 && !OUTFITS[c.who][c.base].fx;
+const plain = (c) => c.base > 0 && ['', 'ace'].includes(OUTFITS[c.who][c.base].fx);
 // 입고 온 옷의 힘 켜기
 function wake(s) {
   for (const who of ['man', 'crew']) {
@@ -184,7 +187,7 @@ export function stepChar(s, who, inp, dt) {
   if (mag > 1) { ix /= mag; iy /= mag; }
   if (c.stun > 0 || c.bonk > 0 || c.bub > 0 || c.slip > 0) { ix = 0; iy = 0; }
   if (c.bub > 0 || c.slip > 0) c.dash = 0;
-  const on = live && s.turb.on > 0 && pw !== 'tough' && pw !== 'fly' ? MAPS[s.map].ev.k : '';
+  const on = live && s.turb.on > 0 && !can(c, 'tough') && pw !== 'fly' ? MAPS[s.map].ev.k : '';
 
   if (inp.act && live && canDash(c)) {
     let dx = ix, dy = iy;
@@ -192,7 +195,7 @@ export function stepChar(s, who, inp, dt) {
     const d = Math.hypot(dx, dy) || 1;
     c.dx = dx / d; c.dy = dy / d;
     if (!c.dx && !c.dy) c.dx = 1;
-    c.dash = K.dash * (pw === 'dash' ? 1.5 : 1); c.cd = K.cd;
+    c.dash = K.dash * (can(c, 'dash') ? 1.5 : 1); c.cd = K.cd;
     emit(s, 'dash', { who });
   }
   inp.act = false;
@@ -202,7 +205,7 @@ export function stepChar(s, who, inp, dt) {
     c.vx = c.dx * K.dashSpeed; c.vy = c.dy * K.dashSpeed;
     if (c.dash === 0) { c.vx *= 0.3; c.vy *= 0.3; if (who === 'man') c.tired = 0.3; }
   } else {
-    const sp = K.speed * (inp.mul || 1) * perk(c, 'shoes') * (c.boost > 0 ? 1.35 : pw === 'fast' ? (who === 'man' ? 1.2 : 1.25) : 1) * (c.tired > 0 ? 0.55 : 1);
+    const sp = K.speed * (inp.mul || 1) * perk(c, 'shoes') * (c.boost > 0 ? 1.35 : can(c, 'fast') ? (who === 'man' ? 1.2 : 1.25) : 1) * (c.tired > 0 ? 0.55 : 1);
     // 눈길에서는 천천히 방향이 바뀌고, 껍질을 밟으면 가던 쪽으로 주르륵
     const k = 1 - Math.exp(-dt * (c.slip > 0 ? 0.8 : on === 'snow' && c.bub <= 0 ? 4 : 14));
     c.vx += (ix * sp - c.vx) * k;
@@ -227,7 +230,7 @@ export function stepChar(s, who, inp, dt) {
     const push = Math.hypot(c.x - px, c.y - py);
     if (push > K.dashSpeed * dt * 0.75) {
       c.dash = 0;
-      if (who === 'man' && pw !== 'tough') { c.bonk = 0.65; emit(s, 'bonk'); }
+      if (who === 'man' && !can(c, 'tough')) { c.bonk = 0.65; emit(s, 'bonk'); }
       c.vx = -c.dx * 60; c.vy = -c.dy * 60;
     }
   }
@@ -291,7 +294,7 @@ export function stepRules(s, dt) {
   for (const who of ['man', 'crew']) {
     const c = s[who], me = who === 'man' ? 1 : 2, foe = who === 'man' ? crew : man;
     // 상대가 남긴 껍질 밟기 (돌진 중이거나 방금 물렸으면 괜찮아요)
-    const peel = c.dash <= 0 && c.inv <= 0 && c.bub <= 0 && power(c) !== 'tough' && power(c) !== 'fly' && s.items.find((i) => i.k === 'peel' && i.o !== me && dist(i, c) < 17);
+    const peel = c.dash <= 0 && c.inv <= 0 && c.bub <= 0 && !can(c, 'tough') && power(c) !== 'fly' && s.items.find((i) => i.k === 'peel' && i.o !== me && dist(i, c) < 17);
     if (peel) {
       s.items = s.items.filter((i) => i !== peel);
       c.slip = who === 'man' ? 1.1 : 0.7;
@@ -304,10 +307,10 @@ export function stepRules(s, dt) {
     if (got.k === 'coffee') c.boost = LAST[who].coffee * long;
     else if (got.k === 'tart') c.zip = LAST[who].tart * long;
     else if (got.k === 'candy') c.mag = LAST[who].candy * long;
-    else if (got.k === 'bubble') { if (power(foe) !== 'tough') foe.bub = who === 'man' ? 1.1 : 1.8; }
+    else if (got.k === 'bubble') { if (!can(foe, 'tough')) foe.bub = who === 'man' ? 1.1 : 1.8; }
     else if (got.k === 'banana') s.items.push({ id: s.itemId++, k: 'peel', x: got.x, y: got.y, t: 14, o: me });
     else if (got.k === 'box') {
-      const list = OUTFITS[who].map((o, i) => i).filter((i) => OUTFITS[who][i].fx && i !== c.wear); // 방금 입은 옷은 빼고
+      const list = OUTFITS[who].map((o, i) => i).filter((i) => OUTFITS[who][i].fx && OUTFITS[who][i].fx !== 'ace' && i !== c.wear); // 방금 입은 옷은 빼고. 가장 센 옷은 샵에서 산 사람만 입어요
       c.wear = list[Math.floor(rnd(s) * list.length)];
       c.wt = LAST[who].wear * long;
     } else if (who === 'crew') c.shield = 1;

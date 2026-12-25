@@ -4,7 +4,7 @@
 // 시간이 끝났을 때 남은 개수가 목표보다 많으면 뽀글이, 목표 이하이면 여자친구가 이겨요. 딱 목표만큼이면 여자친구 승!
 // 심판은 언제나 여자친구 쪽 휴대폰이 맡아요. 뽀글이 쪽은 자기 움직임과 던지기만 바로 보여 주고 나머지는 심판을 따라가요.
 
-import { POWER } from '../../js/goods.js';
+import { POWER, hasPower } from '../../js/goods.js';
 
 export const W = 400, H = 560;
 export const ROUND = 45, COUNT_TIME = 3.4, RUSH = 10;
@@ -71,15 +71,15 @@ export function rnd(s) { // 작은 난수 생성기 (mulberry32)
 export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.ev.length > 18) s.ev.shift(); }
 
 // ───────────── 차림이 바꾸는 숫자 ─────────────
-const stunK = (c) => (c.perk === 'tough' ? 0.4 : c.perk === 'calm' ? 0.7 : 1) * (prop(c, 'band') ? 0.8 : 1);
-const longK = (c) => (c.perk === 'long' ? 1.5 : 1);
+const stunK = (c) => (hasPower(c.perk, 'tough') ? 0.4 : hasPower(c.perk, 'calm') ? 0.7 : 1) * (prop(c, 'band') ? 0.8 : 1);
+const longK = (c) => (hasPower(c.perk, 'long') ? 1.5 : 1);
 const cdK = (c) => (prop(c, 'battery') ? 0.88 : 1);
-const handK = (s, c) => (c.hot > 0 ? 0.5 : 1) * (c.perk === 'quick' ? 0.76 : 1) * (c.perk === 'early' && s.time > ROUND - 10 ? 0.66 : 1) * (c.perk === 'late' && s.time <= RUSH ? (c.role === 'man' ? 0.78 : 0.5) : 1);
+const handK = (s, c) => (c.hot > 0 ? 0.5 : 1) * (hasPower(c.perk, 'quick') ? 0.76 : 1) * (hasPower(c.perk, 'early') && s.time > ROUND - 10 ? 0.66 : 1) * (hasPower(c.perk, 'late') && s.time <= RUSH ? (c.role === 'man' ? 0.78 : 0.5) : 1);
 export const skillCd = (s, role) => (role === 'girl' ? NAG.cd : SHAKE.cd) * cdK(s[role]);
-export const ammoMax = (c) => AMMO + (c.perk === 'more' ? 1 : 0);
-export const cap = (s, role) => (role === 'girl' ? BAG[s.map] + (s.girl.perk === 'more' ? 1 : 0) : LOAD + (s.man.perk === 'more' ? 1 : 0));
-export const nagR = (s) => NAG.r * (s.girl.perk === 'loud' ? 1.25 : 1) * (s.man.perk === 'hide' ? 0.74 : 1);
-export const speedOf = (s, c) => 166 * (c.boost > 0 ? 1.32 : 1) * (c.perk === 'fast' ? 1.1 : c.perk === 'fly' ? 1.03 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (inRack(s, c) && c.perk !== 'fly' ? 0.6 : 1);
+export const ammoMax = (c) => AMMO + (hasPower(c.perk, 'more') ? 1 : 0);
+export const cap = (s, role) => (role === 'girl' ? BAG[s.map] + (hasPower(s.girl.perk, 'more') ? 1 : 0) : LOAD + (hasPower(s.man.perk, 'more') ? 1 : 0));
+export const nagR = (s) => NAG.r * (hasPower(s.girl.perk, 'loud') ? 1.25 : 1) * (hasPower(s.man.perk, 'hide') ? 0.74 : 1);
+export const speedOf = (s, c) => 166 * (c.boost > 0 ? 1.32 : 1) * (hasPower(c.perk, 'fast') ? 1.1 : hasPower(c.perk, 'fly') ? 1.03 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (inRack(s, c) && !hasPower(c.perk, 'fly') ? 0.6 : 1);
 const inRack = (s, c) => s.map === 'living' && RACKS.some((r) => c.x > r.x - 4 && c.x < r.x + r.w + 4 && Math.abs(c.y - r.y) < 9); // 빨래 사이를 지날 때는 느릿느릿
 
 // ───────────── 움직이기 ─────────────
@@ -124,7 +124,7 @@ export function stepChar(s, role, inp, dt) {
 }
 function keepIn(s, c) {
   c.x = clamp(c.x, FLOOR.x0, FLOOR.x1); c.y = clamp(c.y, FLOOR.y0, FLOOR.y1);
-  if (c.perk !== 'fly') { [c.x, c.y] = pushOut(s, c.x, c.y, 10); c.x = clamp(c.x, FLOOR.x0, FLOOR.x1); }
+  if (!hasPower(c.perk, 'fly')) { [c.x, c.y] = pushOut(s, c.x, c.y, 10); c.x = clamp(c.x, FLOOR.x0, FLOOR.x1); }
 }
 export function animate(c, dt) {
   const v = Math.hypot(c.vx, c.vy);
@@ -186,7 +186,7 @@ export function stepRules(s, dt) {
     let h = 0;
     if (mega || near) h = M.buds > 0 ? 2 : stun(s, M, NAG.stun) ? 1 : 0;
     emit(s, 'nag', { h, m: mega ? 1 : 0, x: r1(G.x), y: r1(G.y), r: Math.round(nagR(s)) });
-    if (h === 1 && M.perk === 'roar' && stun(s, G, 0.8)) emit(s, 'roar', { x: r1(M.x), y: r1(M.y) });
+    if (h === 1 && hasPower(M.perk, 'roar') && stun(s, G, 0.8)) emit(s, 'roar', { x: r1(M.x), y: r1(M.y) });
   }
   if (M.sk > s.seen.man) {
     s.seen.man = M.sk;
@@ -199,7 +199,7 @@ export function stepRules(s, dt) {
 function splash(s, t) {
   const { man: M, girl: G } = s;
   if (G.inv > 0) return;
-  if (G.perk === 'belly') { G.inv = 2; const h = stun(s, M, 0.45); emit(s, 'belly', { h: h ? 1 : 0, x: r1(G.x), y: r1(G.y) }); return; }
+  if (hasPower(G.perk, 'belly')) { G.inv = 2; const h = stun(s, M, 0.45); emit(s, 'belly', { h: h ? 1 : 0, x: r1(G.x), y: r1(G.y) }); return; }
   if (stun(s, G, t)) emit(s, 'wet', { x: r1(G.x), y: r1(G.y) });
 }
 
@@ -212,7 +212,7 @@ function stepRoom(s, dt) {
     if (best) { s.trash.splice(s.trash.indexOf(best), 1); G.n++; G.hand = PICK_T * handK(s, G); s.done++; emit(s, 'pick', { x: best.x, y: best.y, i: best.k, f: G.n >= C ? 1 : 0 }); }
   }
   const B = MAPS.room.bin;
-  if (G.n > 0 && Math.hypot(B.x - G.x, B.y - G.y) < (G.perk === 'reach' ? 70 : 40)) { emit(s, 'dump', { c: G.n }); G.n = 0; }
+  if (G.n > 0 && Math.hypot(B.x - G.x, B.y - G.y) < (hasPower(G.perk, 'reach') ? 70 : 40)) { emit(s, 'dump', { c: G.n }); G.n = 0; }
   if (s.robot) { // 로봇청소기가 가까운 쓰레기로 슝
     const R = s.robot; R.t -= dt;
     let best = null, bd = 1e9; for (const q of s.trash) { const d = Math.hypot(q.x - R.x, q.y - R.y); if (q.age >= FLY && d < bd) { bd = d; best = q; } }
@@ -242,7 +242,7 @@ function stepLiving(s, dt) {
     const i = nearPeg(s, G, REACH, (p) => p && p.wet <= 0);
     if (i >= 0) { const k = s.pegs[i].k; s.pegs[i] = null; G.n++; G.hand = FOLD_T * handK(s, G); s.done++; emit(s, 'fold', { x: pegX(i), y: pegY(i), i: k, f: G.n >= cap(s, 'girl') ? 1 : 0 }); }
   }
-  if (G.n > 0 && Math.hypot(G.x - L.drawer.x, (G.y - L.drawer.y) * 1.1) < (G.perk === 'reach' ? 82 : 48)) { emit(s, 'store', { c: G.n }); G.n = 0; }
+  if (G.n > 0 && Math.hypot(G.x - L.drawer.x, (G.y - L.drawer.y) * 1.1) < (hasPower(G.perk, 'reach') ? 82 : 48)) { emit(s, 'store', { c: G.n }); G.n = 0; }
 }
 
 // 가운데쯤 고양이가 휴지를 풀고, 강아지가 빨래를 물고 가요
@@ -272,7 +272,7 @@ function stepItems(s, dt) {
   }
   for (const it of s.items) {
     const c = s[it.z], dx = c.x - it.x, dy = c.y - 6 - it.y, d = Math.hypot(dx, dy);
-    if (c.perk === 'magnet' && d < 150 && d > 1) { const v = Math.min(d, 220 * dt); it.x += (dx / d) * v; it.y += (dy / d) * v; }
+    if (hasPower(c.perk, 'magnet') && d < 150 && d > 1) { const v = Math.min(d, 220 * dt); it.x += (dx / d) * v; it.y += (dy / d) * v; }
     if (d > 28) continue;
     it.t = -1; use(s, it.z, it.k); emit(s, 'item', { r: it.z, i: it.k, x: r1(it.x), y: r1(it.y) });
   }
@@ -285,7 +285,7 @@ function use(s, role, k) {
   if (k === 'pile') { c.n = cap(s, 'man') + 1; c.hot = 4 * m; }
   if (k === 'sun') c.hot = 4 * m;
   if (k === 'robot') s.robot = { x: c.x, y: c.y, t: 5.5 * m, a: 0 };
-  if (k === 'party') { const n = c.perk === 'long' ? 6 : 4; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + rnd(s), d = 45 + rnd(s) * 65; addTrash(s, (rnd(s) * TRASH_KINDS) | 0, ...place(s, c.x + Math.cos(a) * d, c.y + Math.sin(a) * d), Math.round(c.x), Math.round(c.y)); } s.made += n; }
+  if (k === 'party') { const n = hasPower(c.perk, 'long') ? 6 : 4; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + rnd(s), d = 45 + rnd(s) * 65; addTrash(s, (rnd(s) * TRASH_KINDS) | 0, ...place(s, c.x + Math.cos(a) * d, c.y + Math.sin(a) * d), Math.round(c.x), Math.round(c.y)); } s.made += n; }
 }
 function finish(s) { s.phase = 'over'; s.pt = 0; s.winner = leader(s); emit(s, 'over', { w: s.winner }); }
 
