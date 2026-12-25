@@ -36,9 +36,9 @@ export const POWER = {
     man: { red: 'fast', blue: 'jump', green: 'tough', yellow: 'coffee', sky: 'fast shrug coffee', purple: 'magnet', lion: 'fast tough', bunny: 'jump magnet', bear: 'tough shrug', bird: 'fast jump', leaf: 'magnet shrug' },
     girl: { dress: 'charge', knit: 'hint', denim: 'zip', bear: 'gift', hanbok: 'long', coat: 'wave', ruby: 'charge zip', bowler: 'hint gift', navy: 'charge zip wave long', sky: 'zip gift', crop: 'charge long' },
   },
-  lunch: { // 아이템 이름과 같은 힘(candy, shut, shade)은 그 아이템을 들고 시작해요
-    man: { red: 'start', blue: 'stamina', green: 'rush', yellow: 'candy', sky: 'strong whim shut', purple: 'smooth', lion: 'strong', bunny: 'calm', bear: 'shut', bird: 'whim', leaf: 'veil' },
-    girl: { dress: 'tire', denim: 'stamina', knit: 'told', coat: 'gift', bear: 'sure', hanbok: 'firm', ruby: 'candy', bowler: 'detect', navy: 'strong told save', sky: 'stay', crop: 'save' },
+  lunch: {
+    man: { red: 'start', blue: 'stamina', green: 'rush', yellow: 'rush', sky: 'strong calm whim', purple: 'calm', lion: 'strong', bunny: 'start', bear: 'stamina', bird: 'whim', leaf: 'calm' },
+    girl: { dress: 'tire', denim: 'stamina', knit: 'detect', coat: 'stay', bear: 'firm', hanbok: 'firm', ruby: 'strong', bowler: 'detect', navy: 'strong detect save', sky: 'stay', crop: 'save' },
   },
   clean: {
     man: { lion: 'roar', bunny: 'fast', bear: 'tough', bird: 'fly', leaf: 'hide', red: 'early', blue: 'more', green: 'calm', yellow: 'long', sky: 'fast more late', purple: 'magnet' },
@@ -59,9 +59,9 @@ const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
     'fast shrug coffee': '발이 빠르고, 잔소리를 금방 털고, 커피 힘도 오래가요', 'charge zip wave long': '잔소리가 빨리 차고, 빠르게 날아가고, 큰소리도 자주 차고, 답장도 길어져요',
   },
   lunch: {
-    start: '가게로 끄는 첫 힘이 더 세요', stamina: '힘이 천천히 빠져요', rush: '가게 앞에 있는 시간이 짧아져요', candy: '사탕을 들고 시작해요', shade: '선글라스를 들고 시작해요', smooth: '거짓말을 이어서 해도 덜 떨려요', strong: '끄는 힘이 세요', calm: '표정 관리가 쉬워요', shut: '재료 소진 팻말을 들고 시작해요', whim: '변덕을 한 번 더 부려요', veil: '첫 식은땀은 안 보여요',
-    tire: '남친 힘이 빨리 빠져요', told: '변덕을 부리면 뭐가 바뀌었는지 보여요', gift: '남친이 선물을 잡아도 자주 나도 받아요', sure: '한쪽으로 계속 끌면 더 세져요', firm: '남친이 처음 확 끄는 힘을 버텨요', detect: '탐정처럼 거짓말을 잘 잡아요', stay: '가게 앞에서 2초 더 있어요', save: '첫 꽝은 하트가 안 줄어요',
-    'strong whim shut': '끄는 힘이 세고, 변덕을 한 번 더 부리고, 재료 소진 팻말도 들고 시작해요', 'strong told save': '끄는 힘이 세고, 변덕을 부리면 뭐가 바뀌었는지 보이고, 첫 꽝은 하트가 안 줄어요',
+    start: '처음에 확 끌어요', stamina: '힘이 천천히 빠져요', rush: '가게 앞에 짧게 있어요', calm: '거짓말해도 땀이 덜 나요', strong: '끄는 힘이 세요', whim: '변덕을 한 번 더 부려요',
+    tire: '남친 힘이 빨리 빠져요', firm: '남친이 확 끌어도 버텨요', detect: '남친이 거짓말하면 땀이 더 나요', stay: '가게 앞에 오래 있어요', save: '첫 꽝은 하트가 안 줄어요',
+    'strong calm whim': '힘이 세고, 땀이 덜 나고, 변덕도 두 번 부려요', 'strong detect save': '힘이 세고, 남친이 땀을 더 흘리고, 첫 꽝은 괜찮아요',
   },
   clean: {
     roar: '"치웠어?"에 걸리면 어흥! 되받아쳐요', fast: '발이 빨라요', tough: '깜짝 놀라도 금방 정신 차려요', fly: '가구와 빨래 위를 훨훨 넘어가요', hide: '"치웠어?"가 가까이 와야만 들켜요', early: '처음 10초 동안 손이 빨라요', more: '한 번에 하나 더 들어요', calm: '놀라도 조금 빨리 정신 차려요', long: '아이템 효과가 오래가요', late: '마지막 10초에 손이 빨라져요', magnet: '내 아이템을 끌어와요',
@@ -101,10 +101,10 @@ export const TIPS = {
   },
   lunch: {
     name: '점심 메뉴 맞히기',
-    note: '옷마다 힘이 하나씩 있고, 가장 센 옷은 세 가지예요.',
+    note: '',
     ...lay('lunch'),
-    shoes: '끄는 힘이 조금 세져요', battery: '힘이 조금 천천히 빠져요', clover: '상대가 선물을 먼저 잡아도 가끔 나도 하나 받아요',
-    'man-band': '식은땀이 난 다음에는 표정 관리가 쉬워요', 'girl-band': '꽝을 겪은 다음 골목에서 힘이 나요', 'man-watch': '가게 앞에 있는 시간이 조금 짧아져요', 'girl-watch': '가게 앞에 조금 더 오래 있어요',
+    shoes: '끄는 힘이 조금 세요', battery: '힘이 조금 천천히 빠져요', 'man-clover': '거짓말해도 땀이 조금 덜 나요', 'girl-clover': '남친이 땀을 조금 더 흘려요',
+    band: '꽝 다음 골목에서 힘이 나요', 'man-watch': '가게 앞에 조금 짧게 있어요', 'girl-watch': '가게 앞에 조금 더 오래 있어요',
   },
   clean: {
     name: '치웠어? 안치웠어?',

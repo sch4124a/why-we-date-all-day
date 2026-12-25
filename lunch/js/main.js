@@ -1,6 +1,8 @@
 import * as S from './sim.js';
 import { AI } from './ai.js';
-import { View, portrait, ending, still, drawFood, drawItem, heart, fs, C, TCOL } from './view.js';
+import { View, portrait, ending, still, drawFood, drawWhim, heart, fs, C } from './view.js';
+import { person, couple } from './people.js';
+import { how, finger, button, bubble, word } from '../../js/how.js';
 import { Room, newCode } from '../../js/net.js';
 import * as Snd from '../../js/audio.js';
 import * as Account from '../../js/account.js';
@@ -37,7 +39,6 @@ function show(id) {
   $('#hud').hidden = !on; $('#panel').hidden = !(on || id === 'result');
   if (!on) stopPull();
   layout();
-  if (id === 'help') drawHelp();
 }
 function layout() { view.resize($('#panel').hidden ? null : $('#panel').getBoundingClientRect()); }
 let toastT = 0;
@@ -48,7 +49,7 @@ function syncMute() { for (const b of $$('.mute')) { b.textContent = Snd.isMuted
 for (const b of $$('.mute')) b.onclick = () => { Snd.setMuted(!Snd.isMuted()); syncMute(); };
 syncMute();
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, Snd.unlock, { passive: true });
-document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.classList.contains('pull') && b.id !== 'tap') sfx.tap(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.classList.contains('pull') && !b.closest('#acts')) sfx.tap(); });
 for (const b of $$('[data-go]')) b.onclick = () => show(b.dataset.go);
 
 // ───────────── 고르기 ─────────────
@@ -68,19 +69,21 @@ Shop.watch(() => sendGear());
 syncSolo();
 $('#solo-start').onclick = () => start('solo', solo.role);
 
-let helped = false;
-function drawHelp() {
-  if (helped) return; helped = true;
-  for (const [k, i] of Object.entries(S.ITEMS)) {
-    const li = el('li'), cv = el('canvas'), sp = el('span'); sp.append(el('b', '', i.name), ' ' + i.tip); li.append(cv, sp); $('.items').append(li); still(cv, (g) => drawItem(g, k, 20, 0.5));
-  }
-}
+// 그림으로 보는 게임 방법
+const food = (g, k, x, y, r, t, mood) => { g.save(); g.translate(x, y); drawFood(g, k, r, { t, mood }); g.restore(); };
+const who = (g, w, x, y, z, p) => { g.save(); g.translate(x, y); g.scale(z, z); person(g, w, { la: 0.35, ra: -0.35, ...p }); g.restore(); };
+how($('#help .bd'), [
+  ['남친이 진짜 먹고\n싶은 메뉴를 맞혀요', (g, t) => { who(g, 'man', 58, 122, 1, { t, fx: 0.4, eye: 'normal', mo: 'cat' }); for (const [x, y, r] of [[92, 66, 3], [101, 57, 5]]) { g.beginPath(); g.arc(x, y, r, 0, 7); fs(g, '#fff', C.line, 2); } g.beginPath(); g.ellipse(142, 46, 42, 34, 0, 0, 7); fs(g, '#fff', C.line, 2.6); food(g, ['ramyeon', 'omurice', 'jjajang'][Math.floor(t * 1.4) % 3], 142, 46, 25, t, 'happy'); }],
+  ['물어보면 남친이\n좋아! 싫어~', (g, t) => { const q = (t * 0.5) % 1, yes = Math.floor(t * 0.5) % 2; who(g, 'crew', 58, 124, 0.9, { t, fx: 0.4, eye: 'sparkle', mo: 'o' }); who(g, 'man', 142, 124, 0.9, { t, fx: -0.4, eye: q > 0.4 && yes ? 'happy' : 'normal', mo: q > 0.4 ? 'smile' : 'o' }); bubble(g, '라면 먹을래?', 60, 20, 16, '#fff4f5'); if (q > 0.4) bubble(g, yes ? '좋아!' : '싫어~', 150, 20, 17, '#fff'); }],
+  ['땀이 나면\n거짓말이에요!', (g, t) => { who(g, 'man', 100, 122, 1.05, { t, fx: Math.sin(t * 2) * 0.8, eye: 'scared', mo: 'eek', sweat: 1 }); bubble(g, '조, 좋아!', 46, 24, 17, '#fff'); word(g, '땀!', 158, 40, 26, '#58b7ea'); }],
+  ['가고 싶은 가게로\n꾹 눌러 끌어요', (g, t) => { const x = Math.sin(t * 1.5) * 14; food(g, 'kimbap', 26, 40, 17, t); food(g, 'ramyeon', 174, 40, 17, t, 'happy'); g.save(); g.translate(100 + x, 88); g.scale(0.72, 0.72); couple(g, { link: true, man: { t, x: -27, lean: -0.2, la: 1.7, eye: 'sparkle', mo: 'open', fx: -0.7 }, crew: { t, x: 27, lean: 0.24, ra: -1.7, eye: 'squeeze', mo: 'eek', fx: 0.7, puff: 0.4 } }); g.restore(); const p = t % 1 < 0.5 ? 1 : 0; button(g, 46, 110, '◀', '#ffb8c0', 15, 0); button(g, 154, 110, '▶', '#ff7d8c', 15, p); finger(g, 160, 118, 0.7, 0); }],
+]);
 
 // ───────────── 게임 시작과 진행 ─────────────
 function start(mode, me, seed, g = { ...gear(), ...(mode === 'solo' && { [other(me)]: Shop.randomKit(other(me)) }) }) {
   const s = S.newGame(seed, g);
   game = { s, mode, me, mid: seed ?? 0, ai: mode === 'solo' ? new AI(other(me), solo.level) : null, lastEv: 0, sendT: 0, sentRev: -1, fullT: 0, acts: [], an: 0, ack: 0, seen: 0, paused: false, done: 0, tickSec: 0 };
-  view.reset(); ui = { key: '', phase: '' }; marks = new Set(); pulls.clear();
+  view.reset(); ui = { key: '', phase: '' }; pulls.clear();
   buildPanel(); $('#res-score').hidden = true;
   Snd.music(true, false, 'plane'); keepAwake(); show('play');
 }
@@ -96,12 +99,10 @@ function act(k, v) {
 function onEvent(e) {
   const { s, me } = game; view.event(e, s);
   if (e.k === 'ask') sfx.tap();
-  if (e.k === 'ans') { (e.sweat ? sfx.squeak : e.proof ? sfx.ding : sfx.pop)(); if (e.sweat && me === 'man') Snd.buzz(60); if (e.veiled && me === 'man') toast('잎사귀가 식은땀을 가려 줬어요!'); }
+  if (e.k === 'ans') { (e.sweat ? sfx.squeak : sfx.pop)(); if (e.sweat && me === 'man') Snd.buzz(60); }
   if (e.k === 'drag') { sfx.dashM(); if (me === 'crew') Snd.buzz(40); }
   if (e.k === 'pass') sfx.dashC();
-  if (e.k === 'whim') { sfx.shrink(); setTimeout(sfx.dress, 260); if (me === 'crew') toast('변덕이다! 진짜 메뉴에서 취향 하나가 바뀌었어요', 3200); marks.clear(); }
-  if (e.k === 'gift') { sfx.item(); const mine = e.who === me || e.two; if (mine && s.item[me]) { const i = S.ITEMS[s.item[me]]; toast(`${i.name}! ${i.tip}`, 3200); Snd.buzz(30); } }
-  if (e.k === 'use') (e.i === 'shut' ? sfx.bonk : e.i === 'candy' ? sfx.grow : sfx.dress)();
+  if (e.k === 'whim') { sfx.shrink(); setTimeout(sfx.dress, 260); toast(me === 'crew' ? '변덕이다! 진짜 메뉴가 바뀌었어요' : `이제 진짜는 ${S.MENU_NAME[s.menus[s.truth]]}!`, 2800); }
   if (e.k === 'hit' || e.k === 'miss') {
     const at = (ms, f) => setTimeout(() => { if (game?.s === s) f(); }, ms);
     sfx.go(); at(700, sfx.chomp); at(1050, sfx.chomp); at(1560, e.k === 'hit' ? sfx.win : () => { sfx.pop(); sfx.lose(); Snd.buzz([50, 60, 90]); });
@@ -137,12 +138,12 @@ function net(G) {
 
 function result() {
   const { s, me } = game, won = s.winner === me, girl = me === 'crew', n = s.blk + 1, truth = S.MENU_NAME[s.menus[s.truth]];
-  $('#res-title').textContent = s.how === 'hit' ? (girl ? '진짜 메뉴 찾기 성공!' : '들켰다! 여친의 승리') : s.how === 'hearts' ? '변덕쟁이의 승리!' : '점심시간 끝! 삼각김밥 당첨';
+  $('#res-title').textContent = s.how === 'hit' ? (girl ? '진짜 메뉴 찾기 성공!' : '들켰다! 여친의 승리') : s.how === 'hearts' ? '변덕쟁이의 승리!' : '오늘 점심은 삼각김밥!';
   $('#res-sub').textContent = s.how === 'hit'
     ? (girl ? `${n}번째 골목에서 ${truth}! 남친 마음을 다 알아요.` : `${n}번째 골목에서 ${truth}! 그래도 맛있으니까 좋아요.`)
     : `진짜는 ${truth}였어요. ${won ? '끝까지 안 들켰어요!' : s.how === 'hearts' ? '배만 부르고 못 찾았어요.' : '다음엔 꼭 찾아요!'}`.replace('면였', '면이었').replace(/([가-힣])였어요/, (_, c) => c + ((c.charCodeAt(0) - 44032) % 28 ? '이었어요' : '였어요'));
   const L = $('#res-list'); L.replaceChildren();
-  for (const l of s.log) { const li = el('li', l.lie ? 'lie' : ''); li.append(`${S.TASTE[l.q].yes}? ${l.yes ? '응' : '아니'}`, el('b', '', l.lie ? '거짓말' : '참말')); L.append(li); }
+  for (const l of s.log) { const li = el('li', l.lie ? 'lie' : ''); li.append(`${S.MENU_NAME[s.menus[l.c]]} ${l.yes ? '좋아' : '싫어'}`, el('b', '', l.lie ? '거짓말' : '참말')); L.append(li); }
   if (s.whims) L.append(el('li', 'note', `변덕 ${s.whims}번`));
   if (duo) { $('#res-score').hidden = false; $('#res-score').textContent = `나 ${duo.score.me} : ${duo.score.you} 상대`; }
   $('#again').disabled = false; $('#res-log').disabled = !!duo;
@@ -171,102 +172,64 @@ $('#quit').onclick = goHome;
 document.addEventListener('visibilitychange', () => { if (document.hidden && screen === 'play' && game.mode === 'solo' && !game.done) $('#btn-menu').onclick(); });
 
 // ───────────── 조작판 ─────────────
-let ui = { key: '', phase: '' }, marks = new Set();
-const bit = (q, y) => TCOL[q][y];
-for (const [q, T] of S.TASTE.entries()) {
-  const d = el('div', 'taste');
-  for (const y of [0, 1]) { const sp = el('span', '', y ? T.yes : T.no); sp.style.background = bit(q, y); sp.append(el('div', 'dots')); d.append(sp); }
-  $('#tastes').append(d);
-  const b = el('button', 'btn'); b.append(['매콤한 거?', '국물 있는 거?', '면 먹을까?'][q]); b.style.background = bit(q, 1); b.onclick = () => { if (!ui.sent) { ui.sent = 1; act('ask', q); } }; $('[data-act=ask]').append(b);
-}
+// 큰 버튼 두 개가 늘 같은 자리에 있어요. 왼쪽 버튼은 왼쪽 가게, 오른쪽 버튼은 오른쪽 가게 (남자친구가 대답할 때만 좋아!와 싫어~)
+let ui = { key: '', phase: '' };
+const [actL, actR] = $$('#acts .btn'), ACTS = [actL, actR];
 function buildPanel() { // 판마다 달라지는 그림
   const { s, me } = game, box = $('#cands'); box.replaceChildren();
   $('#panel').hidden = false;
-  s.menus.forEach((id, c) => {
-    const b = el('button'), cv = el('canvas'); b.append(cv, el('span', '', S.MENU_NAME[id])); b.setAttribute('aria-label', S.MENU_NAME[id]);
-    b.onclick = () => { if (me !== 'crew') return; marks.has(c) ? marks.delete(c) : marks.add(c); ui.key = ''; };
-    box.append(b); still(cv, (g) => drawFood(g, id, 23, { t: 0.3 }));
-  });
-  $('#mine').hidden = me !== 'man'; $('#pass').hidden = me !== 'crew';
+  s.menus.forEach((id) => { const d = el('div'), cv = el('canvas'); d.append(cv, el('span', '', S.MENU_NAME[id]), el('b')); box.append(d); still(cv, (g) => drawFood(g, id, 23, { t: 0.3 })); });
+  $('#whim').hidden = me !== 'man'; if (me === 'man') still($('#whim canvas'), (g) => drawWhim(g, 20, 0.5));
 }
 const GUIDE = {
-  crew: { intro: '남친이 진짜 먹고 싶은 메뉴를 맞혀요', walk: '이번 골목에는 뭐가 있을까요?', ask: '남친에게 뭘 물어볼까요?', ans: '대답을 기다려요. 표정을 잘 봐요!', shop: '진짜 같은 가게 쪽을 꾹 눌러 끌고 가요', enter: '두근두근, 이 메뉴가 맞을까요?', over: '' },
-  man: { intro: '진짜 메뉴를 들키지 마세요', walk: '다음 골목으로 가는 중이에요', ask: '여친이 물어볼 말을 고르고 있어요', ans: '참말로 할까요, 거짓말로 할까요?', shop: '엉뚱한 가게로 끌거나, 진짜 가게를 모른 척해요', enter: '과연 진짜 메뉴였을까요?', over: '' },
+  crew: { intro: '남친이 진짜 먹고 싶은 메뉴는 뭘까요?', walk: '다음 골목으로 총총!', ask: '한 곳을 골라 물어보세요', ans: '남친이 뭐라고 할까요?', shop: '가고 싶은 쪽을 꾹! 아니면 그냥 지나가요', enter: '두근두근, 이 메뉴가 맞을까요?', over: '' },
+  man: { intro: '진짜 메뉴를 들키지 마세요!', walk: '다음 골목으로 총총!', ask: '여친이 고르고 있어요', ans: '거짓말하면 땀이 날 수도 있어요', enter: '두근두근, 들켰을까요?', over: '' },
 };
 function panel() {
-  const { s, me } = game, man = me === 'man', ph = s.phase;
-  const pk = ph + s.blk; if (pk !== ui.phase) ui = { key: '', phase: pk, open: ph === 'ask' && ui.open }; // 단계가 바뀌면 고르던 것을 비워요
-  const mid = ph === 'shop' && S.canPass(s), near = ph === 'shop' && s.shut, sec = view.secret(s); // sec: 아직 정답을 보여 주기 전
-  const key = [pk, s.rev, ui.sent, ui.yes, ui.open, mid, near, marks.size, [...marks].join(), S.canUse(s, me), !sec, screen].join('|');
+  const { s, me } = game, man = me === 'man', ph = s.phase, pk = ph + s.blk;
+  if (pk !== ui.phase) ui = { key: '', phase: pk }; // 단계가 바뀌면 누른 것을 잊어요
+  const sec = view.secret(s), key = [pk, s.rev, ui.sent, !sec, screen].join('|'); // sec: 아직 정답을 보여 주기 전
   if (key === ui.key) return; ui.key = key;
-  const last = s.log[s.log.length - 1];
-  // 들은 말 모음
-  $$('#tastes .taste').forEach((d, q) => d.querySelectorAll('.dots').forEach((box, y) => {
-    box.replaceChildren(...s.log.filter((l) => l.q === q && (l.proof && l.lie ? 1 - l.yes : l.yes) === y).slice(-5).map((l) => el('i', [l.sweat && !l.proof && 'sweat', l.proof && 'proof', l.old && 'old', man && l.lie && 'fib'].filter(Boolean).join(' '))));
-  }));
-  const tl = S.tally(s), known = tl.some(([a, b]) => a !== b);
-  [...$('#cands').children].forEach((b, c) => {
-    const fit = known && tl.every(([n, y], q) => n === y || (y > n) === S.isYes(c, q)), out = marks.has(c) || (s.tried[c] >= 0 && s.tried[c] < 9 && sec?.c !== c);
-    b.className = [fit && !out && 'fit', s.pair.includes(c) && !['walk', 'over'].includes(ph) && 'here', out && 'x', man && c === s.truth && 'real'].filter(Boolean).join(' ');
+  const last = s.log[s.log.length - 1], names = s.pair.map((c) => S.MENU_NAME[s.menus[c]]), can = !ui.sent && ((ph === 'ask' && !man) || (ph === 'ans' && man) || ph === 'shop'), ans = ph === 'ans' && man;
+  // 메뉴 여섯 장과 들은 말
+  [...$('#cands').children].forEach((d, c) => {
+    const l = S.heard(s, c), out = s.tried[c] && sec?.c !== c;
+    d.className = [s.pair.includes(c) && !['walk', 'over'].includes(ph) && 'here', out && 'x', man && c === s.truth && 'real'].filter(Boolean).join(' ');
+    d.lastChild.className = out ? 'no' : l ? (l.sweat ? 'sweat' : l.yes ? 'yes' : 'no') : ''; d.lastChild.textContent = out ? '꽝' : l ? (man && l.sweat ? '들킴' : S.gist(l)) : '';
   });
-  let g = GUIDE[me][ph] ?? '', a = 'wait';
-  if (ph === 'ask' && !man) a = ui.sent ? 'wait' : 'ask';
-  if (man && ui.open && S.canWhim(s)) a = 'whim';
-  if (ph === 'ans' && man) { a = ui.sent ? 'wait' : ui.yes == null ? 'ans' : 'poker'; if (a === 'poker') g = '하트 칸에서 톡! 놓치면 식은땀이 나요'; if (a === 'wait') g = ''; }
-  if (ph === 'show' && last) g = man ? (last.sweat ? '앗, 식은땀을 들켰어요!' : last.proof ? '돋보기에 다 보였어요!' : '표정 관리 성공!') : last.proof ? (last.lie ? '돋보기로 보니 거짓말이에요!' : '돋보기로 보니 진심이에요!') : last.sweat ? '식은땀이 났어요. 거짓말일지도 몰라요!' : '진심일까요, 시치미일까요?';
-  if (ph === 'shop') a = 'tug';
-  if (a === 'whim') g = '뭐가 갑자기 먹고 싶어졌어요?';
-  if (ph === 'enter' && !sec && view.scene) { const { hit, m, free } = view.scene; g = hit ? (man ? '들켰다! 그래도 너무 맛있어요' : '정답! 남친 마음을 읽었어요') : man ? (free ? '하트가 안 줄었어요. 조심해요!' : '좋아요, 아직 안 들켰어요!') : `이 가게와 진짜 메뉴는 ${m ? `맛이 ${m}가지 같아요` : '맛이 모두 반대예요'}`; }
-  if (s.pass) g = man ? '그냥 지나가요. 지금이라도 끌어 볼까요?' : '지나가는 중이에요. 끌려가지 마세요!';
-  $('#guide').textContent = g; $('#panel').classList.toggle('idle', a === 'wait' && !(man && S.canWhim(s)));
-  for (const d of $$('#acts > div')) d.hidden = d.dataset.act !== a;
-  // 변덕
-  const wb = $('#whim'), can = man && S.canWhim(s); wb.hidden = !can || a !== 'wait'; if (can) wb.lastChild.textContent = `진짜 메뉴 바꾸기, ${s.whim}번 남음`;
-  if (a === 'whim' && ui.drawn !== s.truth) {
-    ui.drawn = s.truth; const box = $('[data-act=whim]'); box.replaceChildren();
-    for (const T of S.TASTE) { const c = s.truth ^ T.bit, b = el('button', 'btn'), cv = el('canvas'); b.append(cv, S.MENU_NAME[s.menus[c]]); b.onclick = () => { ui.open = 0; act('whim', c); ui.key = ''; }; box.append(b); requestAnimationFrame(() => still(cv, (x) => drawFood(x, s.menus[c], 23, { t: 0.3 }))); }
-    const x = el('button', 'btn mini', '취소'); x.style.fontSize = '14px'; x.onclick = () => { ui.open = 0; ui.key = ''; }; box.append(x);
-  }
-  if (a === 'ans') for (const b of $$('[data-act=ans] button')) { const lie = !!+b.dataset.yes !== S.isYes(s.truth, s.q); b.lastChild.textContent = lie ? (s.streak ? `거짓말 (연속 ${s.streak + 1}번째)` : '거짓말') : '참말'; }
-  if (a === 'tug') {
-    $$('.pull').forEach((b, i) => { b.lastChild.textContent = S.MENU_NAME[s.menus[s.pair[i]]]; b.classList.toggle('shut', s.shut === (i ? 1 : -1)); });
-    $('#pass').disabled = !mid;
-    if (man && ui.mine !== s.truth) { ui.mine = s.truth; still($('#mine canvas'), (x) => drawFood(x, s.menus[s.truth], 24, { t: 0.3, mood: 'happy' })); }
-  }
-  // 아이템
-  const it = s.item[me], ib = $('#item'); ib.hidden = !it || screen === 'result';
-  if (it) { const use = S.canUse(s, me); ib.disabled = !use; ib.classList.toggle('ready', use); ib.lastChild.textContent = { shut: '팻말', snack: '꼬치', candy: '사탕' }[it] || S.ITEMS[it].name; if (ib.dataset.k !== it) { ib.dataset.k = it; still(ib.firstChild, (x) => drawItem(x, it, 18.5, 0.5)); } ib.setAttribute('aria-label', `${S.ITEMS[it].name} 쓰기: ${S.ITEMS[it].tip}`); }
-  else ib.dataset.k = '';
+  let g = GUIDE[me][ph] ?? '';
+  if (ph === 'show' && last) g = man ? (last.sweat ? '앗, 땀이 났어요!' : '표정 관리 성공!') : last.sweat ? (last.yes ? '땀이 났어요! 사실은 싫대요' : '땀이 났어요! 사실은 이게 진짜예요') : '진짜일까요, 거짓말일까요?';
+  if (ph === 'shop' && man) { const i = s.pair.indexOf(s.truth); g = i < 0 ? '여긴 진짜가 없어요. 아무 데나 꾹!' : `진짜는 ${i ? '오른쪽' : '왼쪽'}! ${i ? '왼쪽' : '오른쪽'}으로 꾹!`; }
+  if (ph === 'enter' && !sec && view.scene) { const { hit, free } = view.scene; g = hit ? (man ? '들켰다! 그래도 맛있어요' : '정답! 남친 마음을 읽었어요') : free ? '이번 꽝은 괜찮아요!' : man ? '좋아요, 아직 안 들켰어요!' : '이게 아니에요. 하트가 줄었어요'; }
+  $('#guide').textContent = g;
+  ACTS.forEach((b, i) => {
+    const [cv, tx, sm] = b.children; b.className = ['btn', ans && 'say', ans ? (i ? 'pink' : 'mint') : 'pink', !can && 'off', ph === 'shop' && 'pull'].filter(Boolean).join(' '); b.disabled = !can;
+    cv.hidden = ans; tx.textContent = ans ? (i ? '싫어~' : '좋아!') : ph === 'shop' ? (i ? `${names[i]} ▶` : `◀ ${names[i]}`) : ph === 'ask' && !man ? `${names[i]}?` : names[i];
+    sm.textContent = ans ? ((s.q === s.truth) === !i ? '참말' : '거짓말') : ''; sm.hidden = !ans; b.classList.toggle('long', tx.textContent.length > 6);
+    const k = s.menus[s.pair[i]]; if (!ans && cv.dataset.k !== k) { cv.dataset.k = k; still(cv, (x) => drawFood(x, k, 23, { t: 0.3 })); }
+  });
+  const wb = $('#whim'); wb.disabled = !S.canWhim(s); wb.lastChild.textContent = s.whim ? `변덕 ${s.whim}` : '변덕 끝';
 }
-$('#whim').onclick = () => { ui.open = 1; ui.key = ''; };
-$('#item').onclick = () => act('item');
-$('#pass').onclick = () => act('pass');
-for (const b of $$('[data-act=ans] button')) b.onclick = () => {
-  if (ui.yes != null || !game) return;
-  const yes = !!+b.dataset.yes, z = S.poker(game.s, yes !== S.isYes(game.s.truth, game.s.q));
-  Object.assign(ui, { yes, w: z.w, v: z.v, c: z.w / 2 + 0.06 + Math.random() * (0.88 - z.w), t0: performance.now() + 250, key: '' });
-  const n = $('#needle b'); n.style.left = (ui.c - z.w / 2) * 100 + '%'; n.style.width = z.w * 100 + '%';
-};
-const needle = () => { const q = Math.max(0, performance.now() - ui.t0) / 1000 * ui.v; return 1 - Math.abs((q % 2) - 1); };
-function hitPoker(e) {
-  e?.preventDefault(); if (ui.yes == null || ui.sent || !game) return;
-  const cool = Math.abs(needle() - ui.c) <= ui.w / 2 + 0.012 && performance.now() > ui.t0;
-  ui.sent = 1; (cool ? sfx.pop : sfx.bonk)(); act('ans', { yes: ui.yes, cool });
+$('#whim').onclick = () => act('whim');
+function choose(i) { // 물어보기와 대답하기
+  if (!game || ui.sent || screen !== 'play') return;
+  const ph = game.s.phase, man = game.me === 'man';
+  if (ph === 'ask' && !man) { ui.sent = 1; act('ask', i); } else if (ph === 'ans' && man) { ui.sent = 1; act('ans', !i); }
 }
-$('#tap').addEventListener('pointerdown', hitPoker); $('#needle').addEventListener('pointerdown', hitPoker);
+ACTS.forEach((b, i) => { b.onclick = () => choose(i); });
 
 // 끌기: 버튼이나 화면 양쪽을 누르고 있는 동안
 const pulls = new Map();
 const grip = (n, e) => { try { n.setPointerCapture(e.pointerId); } catch { /* 이미 뗀 손가락 */ } };
 const pullDir = () => { let d = 0; for (const v of pulls.values()) d = v; return d; };
-function stopPull() { pulls.clear(); for (const b of $$('.pull')) b.classList.remove('on'); }
-function setPull(id, d) { d ? pulls.set(id, d) : pulls.delete(id); const n = pullDir(); for (const b of $$('.pull')) b.classList.toggle('on', +b.dataset.dir === n); }
-for (const b of $$('.pull')) { b.addEventListener('pointerdown', (e) => { e.preventDefault(); setPull(e.pointerId, +b.dataset.dir); grip(b, e); }); }
+function stopPull() { pulls.clear(); for (const b of ACTS) b.classList.remove('on'); }
+function setPull(id, d) { d ? pulls.set(id, d) : pulls.delete(id); const n = pullDir(); ACTS.forEach((b, i) => b.classList.toggle('on', n === (i ? 1 : -1))); }
+ACTS.forEach((b, i) => b.addEventListener('pointerdown', (e) => { if (game?.s.phase !== 'shop') return; e.preventDefault(); setPull(e.pointerId, i ? 1 : -1); grip(b, e); }));
 const cv = $('#stage');
 cv.addEventListener('pointerdown', (e) => {
   if (screen !== 'play' || !game) return; e.preventDefault();
-  if (view.hitGift(game.s, e.clientX, e.clientY)) return act('grab');
-  if (game.s.phase === 'shop') { setPull(e.pointerId, e.clientX < view.sw / 2 ? -1 : 1); grip(cv, e); }
+  const i = e.clientX < view.sw / 2 ? 0 : 1;
+  if (game.s.phase === 'shop') { setPull(e.pointerId, i ? 1 : -1); grip(cv, e); } else if (game.s.phase === 'ask' && e.clientY < view.sh) choose(i); // 가게를 바로 눌러도 돼요
 });
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(ev, (e) => setPull(e.pointerId, 0));
 addEventListener('contextmenu', (e) => { if (e.target.id !== 'code') e.preventDefault(); });
@@ -275,10 +238,9 @@ document.addEventListener('touchmove', (e) => { if (screen === 'play') e.prevent
 const KEY = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
 addEventListener('keydown', (e) => {
   if (screen !== 'play' || !game) return;
-  if (KEY[e.code]) { setPull(e.code, KEY[e.code]); e.preventDefault(); }
-  if (e.code === 'Space' && !e.repeat) { e.preventDefault(); game.s.phase === 'shop' ? act('pass') : hitPoker(); }
-  if (/^Digit[1-3]$/.test(e.code)) $$('#acts > div:not([hidden]) button:not([hidden])')[+e.code[5] - 1]?.click();
-  if (e.code === 'KeyG') act('grab');
+  if (KEY[e.code]) { e.preventDefault(); game.s.phase === 'shop' ? setPull(e.code, KEY[e.code]) : e.repeat || choose(KEY[e.code] > 0 ? 1 : 0); }
+  if (e.code === 'Digit1' || e.code === 'Digit2') choose(+e.code[5] - 1);
+  if (e.code === 'Space' && !e.repeat) { e.preventDefault(); if (game.me === 'man') act('whim'); }
   if (e.code === 'Escape') $('#btn-menu').onclick();
 });
 addEventListener('keyup', (e) => setPull(e.code, 0));
@@ -337,7 +299,7 @@ function go() {
   } else { $('#again').disabled = true; setTimeout(() => { $('#again').disabled = false; }, 1500); duo.room.send({ t: 'go' }); }
 }
 const busy = () => game && game.mode !== 'solo' && !game.done;
-const okState = (d) => d && Array.isArray(d.menus) && d.menus.length === 8 && Array.isArray(d.pair) && Array.isArray(d.log) && Array.isArray(d.ev) && d.pull && d.st && d.item && d.on && d.wear && d.prop && Number.isFinite(d.x + d.pt + d.blk + d.truth + d.rev);
+const okState = (d) => d && Array.isArray(d.menus) && d.menus.length === S.SIZE && Array.isArray(d.tried) && Array.isArray(d.pair) && Array.isArray(d.log) && Array.isArray(d.ev) && d.pull && d.st && d.wear && d.prop && Number.isFinite(d.x + d.pt + d.blk + d.truth + d.rev);
 function onMsg(m) {
   const lead = duo.room.lead, role = (r) => (r === 'man' ? 'man' : 'crew');
   const setRole = (r) => { const ch = duo.role !== r; duo.role = r; syncLobby(); if (ch && screen === 'result') toast(`이번에는 내가 ${NAME[r]}!`); };
@@ -403,7 +365,6 @@ function hud(t) {
   const clock = `${min >= 60 ? '1' : '12'}:${String(min % 60).padStart(2, '0')}`, k = clock + s.blk + s.hearts;
   if (k !== hudKey) { hudKey = k; $('#clock b').textContent = clock; $('#clock small').textContent = `골목 ${s.blk + 1}/${S.BLOCKS}`; $('#clock').classList.toggle('hot', s.blk === S.BLOCKS - 1); c.setAttribute('aria-label', `남은 하트 ${s.hearts}개`); }
   $('#bar i').style.transform = `scaleX(${['ask', 'ans', 'shop'].includes(s.phase) ? Math.max(0, s.pt / s.pd) : 0})`;
-  if (ui.yes != null && !ui.sent) { $('#needle i').style.left = needle() * 100 + '%'; if (performance.now() - ui.t0 > 3600) hitPoker(); }
 }
 let last = performance.now(), acc = 0;
 function frame(now) {

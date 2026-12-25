@@ -1,7 +1,7 @@
 // 골목 풍경, 말풍선, 정답 공개 장면. 규칙(sim)은 읽기만 해요.
 // 골목 좌표: 가로 390이 가게 두 개, 세로 440. GY가 가게 바닥선, FOOT이 두 사람 발밑.
-import { BLOCKS, HEARTS, MENU_NAME, TASTE, isYes } from './sim.js';
-import { drawFood, drawItem, face } from './food.js';
+import { BLOCKS, HEARTS, MENU_NAME, heard, gist } from './sim.js';
+import { drawFood, drawWhim, face } from './food.js';
 import { couple, person, ell, fs, line, star, heart, rr, C } from './people.js';
 import { cloud, shadow, drawPet, PET_KINDS } from '../../js/art.js';
 
@@ -10,14 +10,14 @@ const FONT = 'Jua, "Apple SD Gothic Neo", sans-serif';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (q) => 1 - Math.pow(1 - clamp(q, 0, 1), 3);
 const pick = (a) => a[(Math.random() * a.length) | 0];
-export const TCOL = [['#ffe08f', '#ff9c8a'], ['#ecd9c0', '#9ad4f3'], ['#bfe3a4', '#d9bff2']]; // 취향 색: [아니 쪽, 응 쪽]
+
 
 const SAY = {
   drag: ['저기도 맛있어 보이는데~', '우와, 저기 봐!', '냄새 대박인데?', '저기 줄 선 거 봐!', '한 번만 가 보자~', '저기 어때? 응?'],
   no: ['거긴 좀…', '갑자기 배 안 고파', '다른 데 가자~', '아냐 아냐!'],
   stop: ['안 돼~!', '또 변덕이야?', '거기 아니잖아!', '정신 차려~!'],
   lead: ['여기다!', '너 이거 먹고 싶지?', '이거 맞지?', '따라와 봐!'],
-  yes: ['응! 그거!', '응, 완전!', '당연하지~'], nope: ['아니~', '에이, 아니야', '그건 별로~'],
+  yes: ['좋아!', '좋지~', '완전 좋아!'], nope: ['싫어~', '별로야~', '싫어, 싫어~'],
   idle: ['배고프다~', '다 맛있겠다…', '뭐 먹지?', '꼬르륵…'],
   next: ['다음 골목 가자!', '여긴 아닌 것 같아', '더 가 보자~'], aw: ['앗, 저기도…', '맛있어 보였는데', '진짜 안 가?'],
   sweat: ['어? 땀 나는데?', '왜 눈을 피해?', '수상한데…'], calm: ['흠… 진짜지?', '그렇구나~', '믿어도 돼?'],
@@ -55,21 +55,15 @@ export class View {
   at(who) { return W / 2 + this.hx * 84 + this.off[who]; }
 
   event(e, s) {
-    if (e.k === 'ask') { this.say('crew', TASTE[e.q].ask[(s.log.filter((l) => l.q === e.q).length) % 3], 9); this.say('man', '음…', 9); }
+    if (e.k === 'ask') { this.say('crew', `${MENU_NAME[s.menus[e.c]]} 먹을래?`, 9); this.say('man', '음…', 9); }
     if (e.k === 'ans') {
-      this.say('man', e.dazed ? (e.yes ? '…응? 아, 응' : '…응? 아, 아니') : pick(e.yes ? SAY.yes : SAY.nope), 2.4);
-      this.say('crew', e.proof ? (e.lie ? '거짓말이네!' : '진심이구나!') : e.shade ? '눈이 안 보여…' : pick(e.sweat ? SAY.sweat : SAY.calm), 2.2);
-      if (e.proof) this.burst(this.at('crew'), FOOT - 90, 'star', 9, '#ffd84d');
+      this.say('man', e.dazed ? (e.yes ? '…응? 아, 좋아' : '…응? 아, 싫어') : pick(e.yes ? SAY.yes : SAY.nope), 2.4);
+      this.say('crew', pick(e.sweat ? SAY.sweat : SAY.calm), 2.2);
     }
     if (e.k === 'drag') this.say('man', pick(SAY.drag), 1.9);
     if (e.k === 'pass') { this.say('crew', pick(SAY.next), 1.4); this.say('man', pick(SAY.aw), 1.4); }
-    if (e.k === 'whim') { this.say('man', '갑자기 다른 게 당겨!', 2.2); this.say('crew', e.q >= 0 ? `${['맵기가', '국물이', '면이냐 밥이'][e.q]} 바뀌었네!` : '또 변덕이야?!', 2.2); this.spin = 1.6; this.burst(this.at('man'), FOOT - 100, 'star', 10, '#c9a7ee'); }
-    if (e.k === 'gift') { this.say(e.who, '선물이다!', 1.2); this.burst(this.at(e.who), FOOT - 60, 'heart', 9, '#ffb3bd'); if (e.two) this.say(e.who === 'man' ? 'crew' : 'man', '클로버 덕에 나도!', 1.6); }
-    if (e.k === 'use') {
-      this.say(e.who, { candy: '힘이 난다!', lens: '이번 대답은 못 속여!', snack: '하나만 먹어 봐~', shade: '후후, 안 보이지?', shut: '어? 문 닫았네~' }[e.i], 1.7);
-      this.burst(this.at(e.who), FOOT - 70, 'star', 8, '#ffd84d'); if (e.i === 'shut') this.shake = 0.3;
-    }
-    if (e.k === 'miss' || e.k === 'hit') { this.bubs = {}; this.scene = { hit: e.k === 'hit', m: e.m, c: e.c, free: e.free, by: e.by }; }
+    if (e.k === 'whim') { this.say('man', '갑자기 다른 게 당겨!', 2.2); this.say('crew', '또 변덕이야?!', 2.2); this.spin = 1.6; this.burst(this.at('man'), FOOT - 100, 'star', 10, '#c9a7ee'); }
+    if (e.k === 'miss' || e.k === 'hit') { this.bubs = {}; this.scene = { hit: e.k === 'hit', c: e.c, free: e.free }; }
   }
 
   step(dt, s) {
@@ -147,18 +141,16 @@ export class View {
   }
   shop(x, code, i, s, me) {
     const { g, t } = this, id = s ? s.menus[code] : this.menus?.[code] || 'kimbap', [wall, col] = SHOP[id], side = i ? 1 : -1;
-    const near = s && s.phase === 'shop' ? clamp(s.x * side * 1.25, 0, 1) : s?.phase === 'enter' && s.door === i ? 1 : 0, shut = s && s.shut === side;
+    const near = s && s.phase === 'shop' ? clamp(s.x * side * 1.25, 0, 1) : s?.phase === 'enter' && s.door === i ? 1 : 0;
     g.lineJoin = 'round';
     // 벽과 간판
     rr(g, x - 88, GY - 150, 176, 152, 8); fs(g, wall, C.line, 2.8);
     // 문
     rr(g, x - 27, GY - 88, 54, 88, 7); fs(g, '#fff1c9', C.line, 2.4);
-    if (!shut) {
-      g.save(); rr(g, x - 26, GY - 87, 52, 87, 6); g.clip();
-      g.globalAlpha = 0.35 + near * 0.5; const gl = g.createRadialGradient(x, GY - 44, 4, x, GY - 44, 52); gl.addColorStop(0, '#ffcf5c'); gl.addColorStop(1, 'rgba(255,207,92,0)'); g.fillStyle = gl; g.fillRect(x - 30, GY - 90, 60, 90); g.globalAlpha = 1;
-      for (const d of [-1, 1]) { const dx = d * near * 20; rr(g, x + (d < 0 ? -26 : 0) + dx, GY - 87, 26, 88, 2); fs(g, '#cfe9f2', C.line, 2); line(g, [x + d * 13 - 5 + dx, GY - 50, x + d * 13 + 5 + dx, GY - 66], 2, '#fff'); ell(g, x + d * 5 + dx, GY - 40, 1.8, 1.8); fs(g, C.line, null); }
-      g.restore();
-    } else { g.fillStyle = '#b9a79d'; for (let y = GY - 86; y < GY - 2; y += 11) { rr(g, x - 26, y, 52, 9.6, 2); g.fill(); } }
+    g.save(); rr(g, x - 26, GY - 87, 52, 87, 6); g.clip();
+    g.globalAlpha = 0.35 + near * 0.5; const gl = g.createRadialGradient(x, GY - 44, 4, x, GY - 44, 52); gl.addColorStop(0, '#ffcf5c'); gl.addColorStop(1, 'rgba(255,207,92,0)'); g.fillStyle = gl; g.fillRect(x - 30, GY - 90, 60, 90); g.globalAlpha = 1;
+    for (const d of [-1, 1]) { const dx = d * near * 20; rr(g, x + (d < 0 ? -26 : 0) + dx, GY - 87, 26, 88, 2); fs(g, '#cfe9f2', C.line, 2); line(g, [x + d * 13 - 5 + dx, GY - 50, x + d * 13 + 5 + dx, GY - 66], 2, '#fff'); ell(g, x + d * 5 + dx, GY - 40, 1.8, 1.8); fs(g, C.line, null); }
+    g.restore();
     // 창문 속 손님
     const px = x + side * 57; rr(g, px - 22, GY - 82, 44, 46, 8); fs(g, '#ffe9b8', C.line, 2.4);
     g.save(); rr(g, px - 21, GY - 81, 42, 44, 7); g.clip(); g.translate(px, GY - 46 + Math.max(0, Math.sin(t * 3 + code * 2)) * -2.4); drawPet(g, PET_KINDS[(code * 3 + 1) % PET_KINDS.length], 13.5, { eye: near > 0.3 ? 'wow' : 'dot', t: t + code }); g.restore();
@@ -168,29 +160,22 @@ export class View {
     // 차양
     const aw = 184, n = 8, top = GY - 152; g.save();
     for (let j = 0; j < n; j++) { const a = x - aw / 2 + (j * aw) / n, w = aw / n; g.beginPath(); g.moveTo(a, top); g.lineTo(a + w, top); g.lineTo(a + w, top + 17); g.arc(a + w / 2, top + 17, w / 2, 0, Math.PI); g.closePath(); fs(g, j % 2 ? '#fffaf0' : col, C.line, 2); } g.restore();
-    // 취향 깃발 세 개
-    TASTE.forEach((T, q) => {
-      const y = isYes(code, q), a = x + (q - 1) * 56, sw = calm ? 0 : Math.sin(t * 2 + q + code) * 0.03, fw = q === 1 && !y ? 60 : 48;
-      g.save(); g.translate(a + (q === 1 ? 0 : (q - 1) * (isYes(code, 1) ? -2 : 4)), top + 31); g.rotate(sw); rr(g, -fw / 2, 0, fw, 21, 7); fs(g, TCOL[q][+y], C.line, 1.9);
-      g.fillStyle = C.line; g.font = `14px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(y ? T.yes : T.no, 0, 11.4); g.restore();
-    });
+    // 문 위에 달린 팻말: 남친에게는 진짜 표시, 여친에게는 아까 들은 대답
+    const l = s && heard(s, code), tag = s?.tried[code] ? null : me === 'man' ? (s && code === s.truth ? ['진짜!', '#ffe27a'] : null) : l ? [gist(l), l.sweat ? '#a9dcf7' : l.yes ? '#ffc4cc' : '#e4dcd6'] : null;
+    if (tag) { g.save(); g.translate(x, top + 27); g.rotate(calm ? 0 : Math.sin(t * 2.2 + code) * 0.05); for (const d of [-17, 17]) line(g, [d, 0, d, 9], 2); rr(g, -29, 7, 58, 27, 10); fs(g, tag[1], C.line, 2.2); g.fillStyle = C.line; g.font = `19px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tag[0], 0, 21.5); g.restore(); }
     // 이름 간판
     rr(g, x - 76, GY - 194, 152, 40, 13); fs(g, '#fffaf0', C.line, 3); rr(g, x - 71.5, GY - 189.5, 143, 31, 9); g.strokeStyle = col; g.lineWidth = 2.4; g.stroke();
     g.fillStyle = C.line; g.font = `24px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(MENU_NAME[id], x, GY - 172.6);
     // 지붕 위 음식
     const b = calm ? 0 : Math.sin(t * 2.6 + code) * 2; g.save(); g.translate(x, GY - 222 + b); ell(g, 0, 2, 40, 33); g.fillStyle = 'rgba(255,255,255,.72)'; g.fill(); drawFood(g, id, 31, { t: t + code, mood: near > 0.35 ? 'happy' : '' }); g.restore();
-    if (shut) { g.save(); g.translate(x, GY - 50); drawItem(g, 'shut', 27); g.restore(); }
-    if (s && s.tried[code] >= 0 && s.tried[code] < 9) { g.save(); g.translate(x + 60, GY - 198); g.rotate(0.2); ell(g, 0, 0, 19, 19); fs(g, '#fff', '#d8455d', 3); g.fillStyle = '#d8455d'; g.font = `20px ${FONT}`; g.fillText('꽝', 0, 1); g.restore(); }
-    if (s?.grr) { // 시식 꼬치: 배가 솔직하게
-      const y = s.grr[i], p = 1 + Math.sin(t * 12) * (y ? 0.05 : 0); g.save(); g.translate(x, GY - 104); g.scale(p, p); rr(g, -47, -15, 94, 30, 15); fs(g, y ? '#ffe27a' : '#efe7df', C.line, 2.4); g.fillStyle = C.line; g.font = `18px ${FONT}`; g.fillText(y ? '꼬르르륵!' : '조용…', 0, 1); g.restore();
-    }
+    if (s?.tried[code]) { g.save(); g.translate(x + 60, GY - 198); g.rotate(0.2); ell(g, 0, 0, 19, 19); fs(g, '#fff', '#d8455d', 3); g.fillStyle = '#d8455d'; g.font = `20px ${FONT}`; g.fillText('꽝', 0, 1); g.restore(); }
   }
 
   // ───────── 두 사람 ─────────
   pose(s) {
     const t = this.t, ph = s.phase, m = ph === 'shop' ? s.pull.man : 0, c = ph === 'shop' ? s.pull.crew : 0, walk = ph === 'walk', last = s.log[s.log.length - 1];
     const blink = (o) => ((t + o) * 0.85) % 3 < 0.12, lk = this.off.crew > this.off.man ? 1 : -1;
-    const man = { t, wear: s.wear.man, props: s.prop.man, moving: walk, walk: this.walk, x: this.off.man, lean: this.lean.man, la: 0.35, ra: -0.35, fx: 0.35 * lk, eye: 'normal', mo: 'cat', blink: blink(0), shade: s.on.shade > 0 };
+    const man = { t, wear: s.wear.man, props: s.prop.man, moving: walk, walk: this.walk, x: this.off.man, lean: this.lean.man, la: 0.35, ra: -0.35, fx: 0.35 * lk, eye: 'normal', mo: 'cat', blink: blink(0) };
     const crew = { t, wear: s.wear.crew, props: s.prop.crew, moving: walk, walk: this.walk + 1, x: this.off.crew, lean: this.lean.crew, la: 0.4, ra: -0.4, fx: -0.35 * lk, eye: 'normal', mo: 'smile', blink: blink(1.3), puff: 0.15 };
     const reach = (p, d) => { if (d > 0) p.ra = -1.75 + Math.sin(t * 13) * 0.14; else p.la = 1.75 + Math.sin(t * 13) * 0.14; p.fx = d * 0.9; };
     if (walk) { man.fx = 0.7; crew.fx = 0.7; man.mo = 'smile'; }
@@ -213,14 +198,12 @@ export class View {
     const sh = this.shake > 0 && !calm ? this.shake * 12 : 0;
     g.translate(this.ox + Math.sin(t * 71) * sh, this.oy); g.scale(k, k);
     this.street(s, o.me);
-    // 선물 상자
-    if (s.gift && !s.gift.by) { const p = this.giftAt(s); g.save(); g.translate(p.x, p.y); g.scale(1.25, 1.25); shadow(g, 0, 17, 14); drawItem(g, 'gift', 20, t); g.restore(); }
     // 두 사람
     const into = s.phase === 'enter' ? clamp((s.pd - s.pt) / 0.55, 0, 1) : 0;
     if (into < 1) {
       g.save(); g.translate(W / 2 + this.hx * 84 + (into ? (s.x * 98 - this.hx * 84) * into : 0), FOOT - into * 78); const z = 1.22 * (1 - into * 0.45); g.scale(z, z); g.globalAlpha = 1 - into * into;
       couple(g, this.pose(s)); g.restore(); g.globalAlpha = 1;
-      if (this.spin > 0) { g.save(); g.translate(this.at('man'), FOOT - 122); g.globalAlpha = Math.min(1, this.spin * 2); drawItem(g, 'whim', 17, t * 2); g.restore(); }
+      if (this.spin > 0) { g.save(); g.translate(this.at('man'), FOOT - 122); g.globalAlpha = Math.min(1, this.spin * 2); drawWhim(g, 17, t * 2); g.restore(); }
       if (s.phase === 'shop') this.stamina(s, o.me);
       if (this.mind) this.thought(s);
     }
@@ -238,8 +221,6 @@ export class View {
   }
   // 한 입 먹는 동안(정답을 보여 주기 전)이면 그 장면, 아니면 null
   secret(s) { return s.phase === 'enter' && this.scene && s.pd - s.pt < 0.5 + (s.pd - 0.5) * 0.42 ? this.scene : null; }
-  giftAt(s) { const q = clamp((3 - s.gift.t) / 3, 0, 1); return { x: W + 40 - q * (W + 90), y: FOOT + 4 - Math.abs(Math.sin(q * 15)) * 26 - s.gift.y * 6 }; }
-  hitGift(s, px, py) { if (!s.gift || s.gift.by) return false; const p = this.giftAt(s), x = (px - this.ox) / this.k, y = (py - this.oy) / this.k; return Math.hypot(x - p.x, y - p.y) < 52; }
   stamina(s, me) {
     const { g } = this;
     for (const who of ['man', 'crew']) {
@@ -273,7 +254,7 @@ export class View {
     g.save(); g.translate(W / 2, GY - 118); g.scale(z, z); rr(g, -148, -92, 296, 184, 28); fs(g, '#fff8ec', C.line, 4); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = C.line;
     g.font = `21px ${FONT}`; g.fillText(man ? '오늘 내가 진짜 먹고 싶은 건' : '남친이 진짜 먹고 싶은 메뉴는?', 0, -64);
     if (man) { g.save(); g.translate(0, -8); drawFood(g, s.menus[s.truth], 38, { t, mood: 'happy' }); g.restore(); g.font = `28px ${FONT}`; g.fillStyle = '#d8455d'; g.fillText(MENU_NAME[s.menus[s.truth]], 0, 48); g.font = `15px ${FONT}`; g.fillStyle = C.line; g.fillText('여친한테 들키면 안 돼요!', 0, 75); }
-    else { const i = Math.floor(t * 5) % 8; g.save(); g.translate(0, -8); drawFood(g, s.menus[i], 38, { t }); g.restore(); g.font = `42px ${FONT}`; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 10; g.strokeText('?', 47, -26); g.fillStyle = '#ff5f74'; g.fillText('?', 47, -26); g.font = `18px ${FONT}`; g.fillStyle = C.line; g.fillText('물어보고, 눈치 보고,', 0, 46); g.fillText('진짜 가게로 끌고 가요!', 0, 69); }
+    else { const i = Math.floor(t * 5) % s.menus.length; g.save(); g.translate(0, -8); drawFood(g, s.menus[i], 38, { t }); g.restore(); g.font = `42px ${FONT}`; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 10; g.strokeText('?', 47, -26); g.fillStyle = '#ff5f74'; g.fillText('?', 47, -26); g.font = `18px ${FONT}`; g.fillStyle = C.line; g.fillText('물어보고, 눈치 보고,', 0, 46); g.fillText('그 가게로 끌고 가요!', 0, 69); }
     g.restore();
   }
 
@@ -295,10 +276,7 @@ export class View {
     g.save(); g.translate(0, 54); drawFood(g, id, 44, { t, mood: show ? (S.hit ? 'happy' : 'sad') : '' }); g.restore(); g.restore();
     rr(g, -w / 2, -h / 2, w, h, 30); g.strokeStyle = C.line; g.lineWidth = 4.4; g.stroke();
     const pop = show ? ease((q - 0.42) / 0.08) : 1;
-    g.save(); g.translate(0, -h / 2 + (show ? 36 : 26)); g.scale(pop, pop); g.rotate(show ? -0.04 : 0); this.outlined(show ? (S.hit ? '딱 이거야!' : S.free ? '배가 든든해서 괜찮아!' : '이게 아닌데~') : '냠…', 0, 0, show ? (S.free && !S.hit ? 27 : 38) : 30, show && !S.hit ? '#9a7bd0' : '#ff5f74'); g.restore();
-    if (show && !S.hit) { // 솔직한 힌트
-      g.save(); g.translate(0, h / 2 - 24); g.scale(pop, pop); g.font = `18px ${FONT}`; const tx = S.m === 0 ? '하나도 안 비슷해' : `${S.m}가지는 비슷해!`; g.textAlign = 'left'; const pw = g.measureText(tx).width + 94; rr(g, -pw / 2, -20, pw, 40, 20); fs(g, '#fff', C.line, 2.6); for (let i = 0; i < 3; i++) { heart(g, -pw / 2 + 21 + i * 19, 0, 7); fs(g, i < S.m ? '#ff7d8c' : '#eadfd6', C.line, 1.6); } g.fillStyle = C.line; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(tx, -pw / 2 + 75, 1.4); g.restore();
-    }
+    g.save(); g.translate(0, -h / 2 + (show ? 36 : 26)); g.scale(pop, pop); g.rotate(show ? -0.04 : 0); this.outlined(show ? (S.hit ? '딱 이거야!' : S.free ? '이번 꽝은 괜찮아!' : '이게 아닌데~') : '냠…', 0, 0, show ? (S.free && !S.hit ? 27 : 38) : 30, show && !S.hit ? '#9a7bd0' : '#ff5f74'); g.restore();
     if (show && S.hit) for (let i = 0; i < 9; i++) { const p = (t * 0.6 + i / 9) % 1; g.globalAlpha = 1 - p; heart(g, Math.sin(i * 2.3) * 130, 60 - p * 170, 8 + (i % 3) * 2); fs(g, i % 2 ? '#ff8a98' : '#ffd84d', C.line, 1.6); g.globalAlpha = 1; }
     g.restore();
   }
@@ -350,4 +328,4 @@ export function ending(cv, s, t) {
 export function still(cv, fn, r = 26) { // 버튼 속 그림 (한 번만)
   const dpr = Math.min(devicePixelRatio || 1, 2.5), w = Math.round((cv.clientWidth || 44) * dpr); cv.width = cv.height = w; const g = cv.getContext('2d'); g.scale(w / (2 * r), w / (2 * r)); g.translate(r, r); fn(g);
 }
-export { drawFood, drawItem, heart, fs, C, HEARTS };
+export { drawFood, drawWhim, heart, fs, C, HEARTS };

@@ -2,11 +2,10 @@
 import { C, ell, fs, rr, line, heart, star, legs, arm, varsity, redJacket, manHead, crewHead, shadow } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
 import { onHip, onHead } from '../../js/props.js';
-import { drawItem } from './food.js';
 
 const suitOf = (who, k) => (who === 'man' ? manSuit : crewSuit)(k);
 
-// p: { t, wear, props, walk, moving, lean, la, ra(null이면 안 그려요), up, eye, mo, chew, drool, fx, fy, blink, puff, sweat, shade, flush }
+// p: { t, wear, props, walk, moving, lean, la, ra(null이면 안 그려요), up, eye, mo, chew, drool, fx, fy, blink, puff, sweat }
 export function person(g, who, p) {
   const man = who === 'man', t = p.t || 0, w = p.walk || 0, suit = suitOf(who, p.wear || ''), has = (k) => !!p.props?.includes(k);
   const hop = p.moving ? Math.abs(Math.sin(w)) * 3 : Math.sin(t * 3 + (man ? 0 : 1)) * 0.8;
@@ -25,7 +24,6 @@ export function person(g, who, p) {
   const o = { eye: p.eye || 'normal', mo: p.mo || (man ? 'cat' : 'smile'), fx: p.fx || 0, fy: p.fy || 0, blink: p.blink, t: p.moving ? t : t * 0.3, chew: p.chew, drool: p.drool, puff: p.puff || 0, wear: p.wear };
   (man ? manHead : crewHead)(g, 23, o);
   if (p.props?.length) onHead(g, 23, p.props, who, p.fx || 0);
-  if (p.shade) { g.save(); g.translate((p.fx || 0) * 4.6, 3.2); drawItem(g, 'shade', 18.6); g.restore(); }
   if (p.sweat) { // 식은땀 뻘뻘
     for (let i = 0; i < 4; i++) {
       const q = (t * 1.1 + i * 0.27) % 1, s = i % 2 ? 1 : -1;

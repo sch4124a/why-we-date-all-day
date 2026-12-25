@@ -182,42 +182,8 @@ export function drawFood(g, kind, R = 24, o = {}) {
   g.restore();
 }
 
-// ───────── 아이템 ─────────
-const ITEM = {
-  candy(g, t) {
-    g.beginPath(); g.moveTo(2, 4); g.lineTo(9, 20); g.strokeStyle = C.line; g.lineWidth = 5; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2.2; g.stroke();
-    ell(g, -2, -4, 14, 14); fs(g, '#ff8fa3', C.line, 2.2);
-    g.beginPath(); for (let i = 0; i < 26; i++) { const a = i * 0.5 + t, r = i * 0.47; g[i ? 'lineTo' : 'moveTo'](-2 + Math.cos(a) * r, -4 + Math.sin(a) * r); } g.strokeStyle = '#fff'; g.lineWidth = 2.8; g.stroke();
-  },
-  lens(g) {
-    g.beginPath(); g.moveTo(6, 6); g.lineTo(16, 17); g.strokeStyle = C.line; g.lineWidth = 9; g.stroke(); g.strokeStyle = '#e0a45c'; g.lineWidth = 5; g.stroke();
-    ell(g, -3, -4, 13, 13); fs(g, '#d8f2fb', C.line, 4.6); ell(g, -3, -4, 13, 13); g.strokeStyle = '#ffd84d'; g.lineWidth = 1.8; g.stroke();
-    face(g, -3, -4, 1);
-  },
-  snack(g) {
-    g.beginPath(); g.moveTo(-16, 17); g.lineTo(15, -17); g.strokeStyle = C.line; g.lineWidth = 4.4; g.stroke(); g.strokeStyle = '#e9c48f'; g.lineWidth = 2; g.stroke();
-    for (const [x, y, c] of [[-9, 9.5, '#e8744a'], [0, 0, '#ffd65c'], [9, -9.5, '#e8744a']]) { ell(g, x, y, 7.6, 6.6, -0.8); fs(g, c, C.line, 2); }
-    face(g, 0, 0, 0.72);
-  },
-  shade(g) {
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 1.5, -6); g.lineTo(s * 20, -7.5); g.quadraticCurveTo(s * 21, 9, s * 11, 9); g.quadraticCurveTo(s * 2.4, 8, s * 1.5, -6); g.closePath(); fs(g, '#3a3340', C.line, 2.2); curve(g, [s * 11 - 5, 3, s * 11 - 4, -2, s * 11 + 1, -4], 2, 'rgba(255,255,255,.7)'); }
-    curve(g, [-3, -5, 0, -8, 3, -5], 3, C.line);
-  },
-  shut(g) {
-    curve(g, [-12, -6, 0, -26, 12, -6], 2, C.line); g.save(); g.rotate(-0.06); rr(g, -20, -7, 40, 22, 5); fs(g, '#fff8ec', C.line, 2.4);
-    g.fillStyle = '#d8455d'; g.font = '9.5px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('재료 소진', 0, 4.6); g.restore();
-  },
-  gift(g, t) {
-    const w = Math.sin(t * 7) * 0.06; g.save(); g.rotate(w);
-    rr(g, -15, -4, 30, 20, 4); fs(g, '#ff9db0', C.line, 2.2); rr(g, -17, -10, 34, 9, 4); fs(g, '#ffb9c6', C.line, 2.2); g.fillStyle = '#fff3c9'; g.fillRect(-3, -9, 6, 24);
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, -10); g.quadraticCurveTo(s * 6, -22, s * 13, -17); g.quadraticCurveTo(s * 14, -10, 0, -10); fs(g, '#fff3c9', C.line, 2); }
-    face(g, 0, 5, 1.05); g.restore();
-  },
-  whim(g, t) { // 변덕 회오리
-    ell(g, 0, 0, 18, 18); fs(g, '#d9c2f2', C.line, 2.4);
-    g.beginPath(); for (let i = 0; i < 34; i++) { const a = i * 0.42 + t * 3, r = i * 0.46; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.strokeStyle = '#8b62bd'; g.lineWidth = 3; g.stroke();
-  },
-};
-export function drawItem(g, kind, R = 20, t = 0) {
-  g.save(); g.scale(R / 20, R / 20); g.lineJoin = 'round'; g.lineCap = 'round'; ITEM[kind]?.(g, t); g.restore();
+// 변덕 회오리
+export function drawWhim(g, R = 20, t = 0) {
+  g.save(); g.scale(R / 20, R / 20); g.lineJoin = 'round'; g.lineCap = 'round'; ell(g, 0, 0, 18, 18); fs(g, '#d9c2f2', C.line, 2.4);
+  g.beginPath(); for (let i = 0; i < 34; i++) { const a = i * 0.42 + t * 3, r = i * 0.46; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.strokeStyle = '#8b62bd'; g.lineWidth = 3; g.stroke(); g.restore();
 }

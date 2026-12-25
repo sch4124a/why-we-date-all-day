@@ -19,10 +19,10 @@
 <link rel="apple-touch-icon" href="../img/icon-180.png">
 <link rel="preload" href="../fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
 <!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
-<script>window.BUILD = { v: '6673caec97', rules: 3 };</script>
-<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=6673caec97","../js/ai.js":"../js/ai.js?v=6673caec97","../js/art.js":"../js/art.js?v=6673caec97","../js/audio.js":"../js/audio.js?v=6673caec97","../js/closet.js":"../js/closet.js?v=6673caec97","../js/config.js":"../js/config.js?v=6673caec97","../js/gift.js":"../js/gift.js?v=6673caec97","../js/goods.js":"../js/goods.js?v=6673caec97","../js/how.js":"../js/how.js?v=6673caec97","../js/hub.js":"../js/hub.js?v=6673caec97","../js/items.js":"../js/items.js?v=6673caec97","../js/main.js":"../js/main.js?v=6673caec97","../js/net.js":"../js/net.js?v=6673caec97","../js/outfits.js":"../js/outfits.js?v=6673caec97","../js/props.js":"../js/props.js?v=6673caec97","../js/rank.js":"../js/rank.js?v=6673caec97","../js/render.js":"../js/render.js?v=6673caec97","../js/scenes.js":"../js/scenes.js?v=6673caec97","../js/shop.js":"../js/shop.js?v=6673caec97","../js/sim.js":"../js/sim.js?v=6673caec97","../js/update.js":"../js/update.js?v=6673caec97","../js/wardrobe.js":"../js/wardrobe.js?v=6673caec97","../js/win.js":"../js/win.js?v=6673caec97","./js/ai.js":"./js/ai.js?v=6673caec97","./js/food.js":"./js/food.js?v=6673caec97","./js/main.js":"./js/main.js?v=6673caec97","./js/people.js":"./js/people.js?v=6673caec97","./js/sim.js":"./js/sim.js?v=6673caec97","./js/view.js":"./js/view.js?v=6673caec97"}}</script>
-<link rel="stylesheet" href="style.css?v=6673caec97">
-<script type="module" src="js/main.js?v=6673caec97"></script>
+<script>window.BUILD = { v: '0edd99402e', rules: 4 };</script>
+<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=0edd99402e","../js/ai.js":"../js/ai.js?v=0edd99402e","../js/art.js":"../js/art.js?v=0edd99402e","../js/audio.js":"../js/audio.js?v=0edd99402e","../js/closet.js":"../js/closet.js?v=0edd99402e","../js/config.js":"../js/config.js?v=0edd99402e","../js/gift.js":"../js/gift.js?v=0edd99402e","../js/goods.js":"../js/goods.js?v=0edd99402e","../js/how.js":"../js/how.js?v=0edd99402e","../js/hub.js":"../js/hub.js?v=0edd99402e","../js/items.js":"../js/items.js?v=0edd99402e","../js/main.js":"../js/main.js?v=0edd99402e","../js/net.js":"../js/net.js?v=0edd99402e","../js/outfits.js":"../js/outfits.js?v=0edd99402e","../js/props.js":"../js/props.js?v=0edd99402e","../js/rank.js":"../js/rank.js?v=0edd99402e","../js/render.js":"../js/render.js?v=0edd99402e","../js/scenes.js":"../js/scenes.js?v=0edd99402e","../js/shop.js":"../js/shop.js?v=0edd99402e","../js/sim.js":"../js/sim.js?v=0edd99402e","../js/update.js":"../js/update.js?v=0edd99402e","../js/wardrobe.js":"../js/wardrobe.js?v=0edd99402e","../js/win.js":"../js/win.js?v=0edd99402e","./js/ai.js":"./js/ai.js?v=0edd99402e","./js/food.js":"./js/food.js?v=0edd99402e","./js/main.js":"./js/main.js?v=0edd99402e","./js/people.js":"./js/people.js?v=0edd99402e","./js/sim.js":"./js/sim.js?v=0edd99402e","./js/view.js":"./js/view.js?v=0edd99402e"}}</script>
+<link rel="stylesheet" href="style.css?v=0edd99402e">
+<script type="module" src="js/main.js?v=0edd99402e"></script>
 <!-- build:end -->
 </head>
 <body>
@@ -35,22 +35,13 @@
 </header>
 
 <section id="panel" hidden>
-  <button id="item" hidden><canvas></canvas><span></span></button>
+  <button id="whim" hidden aria-label="변덕 부리기: 진짜 메뉴를 바꿔요"><canvas></canvas><span></span></button>
   <div id="bar" aria-hidden="true"><i></i></div>
-  <div id="tastes" aria-label="남친이 한 말"></div>
-  <div id="cands" aria-label="오늘의 메뉴 여덟 가지"></div>
+  <div id="cands" aria-label="오늘의 메뉴 여섯 가지"></div>
   <p id="guide" aria-live="polite"></p>
   <div id="acts">
-    <div class="tri" data-act="ask"></div>
-    <div data-act="wait"><button class="btn lilac" id="whim">변덕 부리기<small></small></button></div>
-    <div class="tri" data-act="whim"></div>
-    <div class="two" data-act="ans"><button class="btn mint" data-yes="1"><span>응!</span><small></small></button><button class="btn pink" data-yes="0"><span>아니~</span><small></small></button></div>
-    <div data-act="poker"><div id="needle" aria-hidden="true"><b></b><i></i></div><button class="btn pink" id="tap">톡!</button></div>
-    <div data-act="tug" class="tug">
-      <button class="btn pull" data-dir="-1"><i>◀</i><span></span></button>
-      <button class="btn mini" id="pass">지나<br>가자</button><div id="mine"><canvas></canvas><small>진짜</small></div>
-      <button class="btn pull" data-dir="1"><i>▶</i><span></span></button>
-    </div>
+    <button class="btn pink"><canvas></canvas><span></span><small></small></button>
+    <button class="btn pink"><canvas></canvas><span></span><small></small></button>
   </div>
 </section>
 
@@ -73,7 +64,7 @@
     <div class="bd">
       <div class="who" role="radiogroup" aria-label="캐릭터">
         <button role="radio" data-role="crew"><canvas></canvas><b>여자친구</b><small>진짜 메뉴를 맞혀요</small></button>
-        <button role="radio" data-role="man"><canvas></canvas><b>남자친구</b><small>변덕으로 헷갈리게 해요</small></button>
+        <button role="radio" data-role="man"><canvas></canvas><b>남자친구</b><small>안 들키게 숨겨요</small></button>
       </div>
       <div class="fit"></div>
       <div class="seg" role="radiogroup" aria-label="컴퓨터 실력">
@@ -162,21 +153,7 @@
 <section id="help" class="screen sheet" hidden>
   <div class="card win">
     <header><h2>이렇게 놀아요</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
-    <div class="bd">
-      <ul class="how">
-        <li>골목마다 가게가 두 곳 나와요. 남친이 <b>진짜 먹고 싶은 메뉴</b>는 여덟 가지 중 하나예요.</li>
-        <li><b>여자친구</b> 하나씩 물어보고, 진짜 같은 가게 쪽 버튼을 <em>꾹</em> 눌러 끌고 가요. 꽝이면 하트가 줄고, 대신 얼마나 비슷한지 알려 줘요.</li>
-        <li><b>남자친구</b> 참말이나 거짓말로 대답하고, 바늘이 하트 칸에 올 때 <em>톡!</em> 놓치면 식은땀이 나요. 엉뚱한 가게로 끌고 가도 돼요.</li>
-        <li><b>변덕</b> 남친은 한 판에 한 번 진짜 메뉴를 바꿀 수 있어요. 매콤, 국물, 면 중에 하나만 바뀌어요.</li>
-        <li>일곱 골목 안에 못 찾거나 하트를 다 쓰면 남친이 이겨요.</li>
-      </ul>
-      <h3>선물 상자에서 나오는 아이템</h3>
-      <ul class="how items"></ul>
-      <h3>차려입기</h3>
-      <ul class="how">
-        <li>옷과 소품을 예산 10 안에서 골라 입고 시작해요. 저마다 힘이 달라요. 로그인하고 게임하면 쌓이는 포인트로 샵에서 더 살 수 있어요.</li>
-      </ul>
-    </div>
+    <div class="bd"></div>
     <footer>
       <button class="btn pink" data-go="title">알겠어요</button>
     </footer>
