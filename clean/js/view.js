@@ -219,13 +219,13 @@ export class View {
     if (r === 'girl' && over && !won) p.mood = 'cover';
     if (r === 'man') {
       if (!over && c.stun > 0) { p.mood = 'sad'; p.la = 2.6; p.ra = -2.6; }
-      else if (!over && c.kick > 0.3) { p.la = 2.4; p.ra = -2.4; p.mood = 'chew'; }
+      else if (!over && c.kick > 0.3) { p.la = 1.75; p.ra = -1.75; p.mood = 'chew'; }
       else if (!over && lift) { p.la = 0.95; p.ra = -0.95; }
-      else if (!over && s.map === 'room') { p.mood = c.stun > 0 ? 'sad' : 'chew'; p.la = 0.9; p.ra = -1.9 + Math.sin(t * 9) * 0.35; }
-      drawMan(g, p);
+      else if (!over && s.map === 'room') { p.mood = 'chew'; p.la = 0.9; p.ra = -1.1 + Math.sin(t * 9) * 0.25; }
       const hop = mv ? Math.abs(Math.sin(c.walk)) * 3 : 0;
-      if (lift && !over) { g.save(); g.translate(0, -24 - hop); heap(g, c.n, t); g.restore(); }
-      if (!over && s.map === 'room') { for (let i = 0; i < Math.floor(c.ammo); i++) { const a = t * 2.2 + (i / ammoMax(c)) * TAU; g.save(); g.translate(Math.cos(a) * 29, -50 + Math.sin(a) * 9 - hop); trash(g, (c.shot + i * 3) % 8, 0.46); g.restore(); } }
+      const spare = (front) => { if (!over && s.map === 'room') for (let i = 0; i < Math.floor(c.ammo); i++) { const a = t * 2.2 + (i / ammoMax(c)) * TAU; if (Math.sin(a) > 0 !== front) continue; g.save(); g.translate(Math.cos(a) * 29, -17 + Math.sin(a) * 8 - hop); trash(g, (c.shot + i * 3) % 8, 0.46); g.restore(); } }; // 얼굴을 가리지 않게 허리 둘레로
+      spare(false); drawMan(g, p); spare(true);
+      if (lift && !over) { g.save(); g.translate(0, -21 - hop); heap(g, c.n, t); g.restore(); }
       if (c.buds > 0 && !over) { const q = (t * 1.2) % 1; g.globalAlpha = 1 - q; g.font = `16px ${FONT}`; g.fillStyle = '#ff7d8c'; g.textAlign = 'center'; g.fillText('♪', 30 + Math.sin(t * 5) * 4, -78 - q * 18); g.fillText('♫', -30, -72 - ((q + 0.5) % 1) * 18); g.globalAlpha = 1; }
     } else {
       if (!over && c.stun > 0) p.mood = 'ouch';
@@ -234,7 +234,7 @@ export class View {
       const hop = mv ? Math.abs(Math.sin(c.walk)) * 3 : 0;
       drawCrew(g, p.mood === 'scared' && !mv ? { ...p, mood: '' } : p);
       if (!over && s.map === 'room') { g.save(); g.translate(20, -3 - hop); bag(g, c.n / cap(s, 'girl'), t); g.restore(); }
-      if (!over && lift) { g.save(); g.translate(0, -15 - hop); stack(g, c.n, t); g.restore(); }
+      if (!over && lift) { g.save(); g.translate(0, -13 - hop); stack(g, c.n, t); g.restore(); }
       if (c.mega > 0 && !over) { g.save(); g.translate(28, -88 + Math.sin(t * 5) * 2); item(g, 'mega', t, 0.7); g.restore(); }
     }
     if (c.stun > 0 && !over) { g.save(); g.translate(0, -90); if (r === 'man') { for (const d of [-1, 0, 1]) line(g, [d * 13, -7, d * 19, -17], 4.6, '#ff5f74'); } else dizzyStars(g, t, 22); g.restore(); }
@@ -304,12 +304,12 @@ export class View {
     const { g, vh, t } = this; this.backdrop('room');
     const vw = this.wide ? this.vw * 0.55 : this.vw, s = Math.min(vw / 390, vh / (this.wide ? 420 : 760), 1.5), y = vh * (this.wide ? 0.88 : 0.6), cx = vw / 2;
     ell(g, cx, y + 4 * s, 182 * s, 38 * s); fs(g, '#ffe7ea', C.line, 3 * s); ell(g, cx, y + 3 * s, 164 * s, 29 * s); g.setLineDash([9 * s, 8 * s]); fs(g, null, '#ffb3bd', 2.4 * s); g.setLineDash([]);
-    const c = (t % 2.4) / 2.4;
+    const c = (t % 2.4) / 2.4, toss = (n) => ((Math.floor(t / 2.4) + n) * 3) % 8;
     for (const [i, x, yy] of [[0, -150, 6], [7, -118, 20], [3, 14, 24], [6, -20, 30], [4, 140, 18], [2, 162, 0], [1, 100, 28]]) { shadow(g, cx + x * s, y + (yy + 8) * s, 13 * s); g.save(); g.translate(cx + x * s, y + yy * s); g.rotate(i * 0.13 - 0.3); trash(g, i, 1.12 * s); g.restore(); }
     shadow(g, cx - 72 * s, y, 32 * s); shadow(g, cx + 74 * s, y, 30 * s);
-    g.save(); g.translate(cx - 72 * s, y); g.scale(1.72 * s, 1.72 * s); drawMan(g, { t, mood: 'chew', fx: 0.4, la: 0.9, ra: c < 0.3 ? -2.4 : -1.9 + Math.sin(t * 9) * 0.3 }); g.restore();
+    g.save(); g.translate(cx - 72 * s, y); g.scale(1.72 * s, 1.72 * s); drawMan(g, { t, fx: 0.4, blink: (t + 1) % 3.1 < 0.12, la: 0.9, ra: c < 0.12 ? -1.7 : c > 0.62 ? -1.2 : -1.1 + Math.sin(t * 9) * 0.2 }); if (c > 0.62) { const z = Math.min(1, (c - 0.62) * 9); g.translate(33, -29); g.scale(z, z); trash(g, toss(1), 0.62); } g.restore();
     g.save(); g.translate(cx + 74 * s, y); g.scale(1.72 * s, 1.72 * s); drawCrew(g, { t, fx: -0.4, mood: c > 0.55 ? 'taunt' : '', puff: 0.8, la: 0.5, ra: -0.5 }); g.translate(20, -3); bag(g, 0.6, t); g.restore();
-    if (c < 0.42) { const f = c / 0.42; g.save(); g.translate(cx + (-46 + f * 96) * s, y - (70 + Math.sin(f * Math.PI) * 74 - f * 56) * s); g.rotate(f * 6); trash(g, (Math.floor(t / 2.4) * 3) % 8, 1.05 * s); g.restore(); }
+    if (c < 0.42) { const f = c / 0.42; g.save(); g.translate(cx + (-14 + f * 52) * s, y - (54 + Math.sin(f * Math.PI) * 66 - f * 58) * s); g.rotate(f * 6); trash(g, toss(0), 1.05 * s); g.restore(); } // 얼굴 옆이 아니라 손끝에서 휙
     if (!logo) return;
     const top = Math.max(vh * 0.12, 66 * s), sz = 58 * s, rows = [['치웠어?', ['#59c3b5', '#59c3b5', '#59c3b5', '#ffb347'], -28], ['안치웠어?', ['#ff7d8c', '#ff7d8c', '#ff7d8c', '#ff7d8c', '#ffb347'], 26]];
     const put = []; rows.forEach(([w, col, dx], r) => { const L = [...w], ww = 57 * s; L.forEach((ch, i) => put.push([ch, cx + dx * s + (i - (L.length - 1) / 2) * ww, top + r * 74 * s + Math.sin(t * 2.4 + i * 0.7 + r) * 4 * s, [-0.08, 0.05, -0.04, 0.07, 0.1][i], col[i]])); });
@@ -331,8 +331,8 @@ export function portrait(cv, role, kit, map, t, live) {
   const q = fit(cv); if (!q) return; const { g, w, h } = q, s = h / (kit.wear === 'bunny' ? 132 : 118); if (!live) t *= 0.3;
   g.translate(w / 2, h - 9 * s); g.scale(s, s); shadow(g, 0, 0, 17);
   const p = { t, wear: kit.wear, props: kit.props, fx: Math.sin(t * 1.2) * 0.3, blink: t % 3 < 0.12, puff: 0.4 };
-  if (role === 'man') { drawMan(g, map === 'room' ? { ...p, mood: 'chew', la: 0.9, ra: -1.9 + Math.sin(t * 9) * 0.3 } : { ...p, la: 0.95, ra: -0.95 }); if (map === 'room') { g.translate(-34, -7); trash(g, Math.floor(t / 1.5) % 8, 0.8); } else { g.translate(0, -24); heap(g, 4, t); } }
-  else { drawCrew(g, map === 'room' ? p : { ...p, mood: 'happy', la: 0.95, ra: -0.95 }); if (map === 'room') { g.translate(21, -3); bag(g, 0.55, t); } else { g.translate(0, -15); stack(g, 4, t); } }
+  if (role === 'man') { drawMan(g, map === 'room' ? { ...p, la: 0.9, ra: -1.1 + Math.sin(t * 9) * 0.25 } : { ...p, la: 0.95, ra: -0.95 }); if (map === 'room') { g.translate(-34, -7); trash(g, Math.floor(t / 1.5) % 8, 0.8); } else { g.translate(0, -21); heap(g, 4, t); } }
+  else { drawCrew(g, map === 'room' ? p : { ...p, mood: 'happy', la: 0.95, ra: -0.95 }); if (map === 'room') { g.translate(21, -3); bag(g, 0.55, t); } else { g.translate(0, -13); stack(g, 4, t); } }
 }
 export function thumb(cv, map, t) {
   const q = fit(cv); if (!q) return; const { g, w, h } = q, s = h / 78; g.fillStyle = map === 'room' ? '#cfe6f7' : '#ffe9c9'; g.fillRect(0, 0, w, h); g.fillStyle = map === 'room' ? '#f4d9b4' : '#ecd3b8'; g.fillRect(0, h * 0.42, w, h); g.fillStyle = C.line; g.globalAlpha = 0.5; g.fillRect(0, h * 0.42, w, 1.6); g.globalAlpha = 1;

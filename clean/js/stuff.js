@@ -67,11 +67,12 @@ export function cloth(g, k, t = 0, wet = 0) {
 export function drop(g, x, y, s, a = 1) { g.save(); g.globalAlpha *= a; g.beginPath(); g.moveTo(x, y - s * 1.7); g.quadraticCurveTo(x + s * 1.3, y, x, y + s * 0.6); g.quadraticCurveTo(x - s * 1.3, y, x, y - s * 1.7); fs(g, '#8fd3f5', C.line, s * 0.28); g.restore(); }
 // 차곡차곡 갠 빨래 (아래 가운데가 원점)
 export function stack(g, n, t = 0) {
-  for (let i = 0; i < n; i++) { const x = Math.sin(t * 3 + i * 0.5) * i * 0.22; rr(g, -12 + x, -6 - i * 5.4, 24, 6.4, 2.8); fs(g, CLOTH[(i * 3) % 8], C.line, 1.6); line(g, [2 + x, -3 - i * 5.4, 9 + x, -3 - i * 5.4], 1, 'rgba(90,52,54,.4)'); }
+  const two = n > 3, w = two ? 17 : 24; // 많으면 두 줄로 나눠서 얼굴을 가리지 않아요
+  for (let i = 0; i < n; i++) { const j = two ? i >> 1 : i, x = (two ? (i % 2 ? 9 : -9) : 0) + Math.sin(t * 3 + j * 0.5) * j * 0.22, y = -6 - j * 5; rr(g, x - w / 2, y, w, 6.2, 2.8); fs(g, CLOTH[(i * 3) % 8], C.line, 1.6); line(g, [x + 1, y + 3, x + w / 2 - 3, y + 3], 1, 'rgba(90,52,54,.4)'); }
 }
 // 한 아름 젖은 빨래
 export function heap(g, n, t = 0) {
-  const P = [[-7, 0], [7, 0], [0, -6], [-9, -7], [9, -7], [0, -13], [-5, -18]];
+  const P = [[-7, 0], [7, 0], [0, -5], [-12, -5], [12, -5], [-5, -10], [6, -10]];
   for (let i = 0; i < Math.min(n, P.length); i++) { const [x, y] = P[i]; ell(g, x, y, 8, 6.4, i * 0.7); fs(g, CLOTH[(i * 5 + 1) % 8], C.line, 1.7); line(g, [x - 4, y + 1, x, y - 2, x + 4, y + 1], 1.1, 'rgba(90,52,54,.45)'); }
   if (n > 0) for (let i = 0; i < 2; i++) { const q = (t * 1.3 + i * 0.5) % 1; drop(g, i ? 8 : -8, 8 + q * 14, 2.4, 1 - q); }
 }

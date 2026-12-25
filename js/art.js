@@ -252,6 +252,9 @@ export function manHead(g, R, o = {}) {
   CURLS.forEach(([x, y, r], i) => curl(g, x * R - fx * R * 0.08, y * R + bob(i), r * R, i * 1.3));
   // 귀
   for (const s of [-1, 1]) { ell(g, s * R * 0.95 - fx * R * 0.1, R * 0.12, R * 0.17, R * 0.2); fs(g, C.skin, C.line, lw); }
+  // 볼 가득 우물우물: 양 볼이 번갈아 볼록해져요. 선은 얼굴 뒤에만 그려서 얼굴 윤곽과 하나로 이어져요
+  const puffs = (st) => { for (const k of [-1, 1]) { const r = R * (0.3 + 0.035 * Math.sin(t * 14 + k * 1.57)); ell(g, k * R * 0.66 + fx * R * 0.04, R * 0.38, r, r * 0.95); fs(g, C.skin, st, lw); } };
+  if (chew) puffs(C.line);
   // 얼굴
   g.beginPath();
   g.moveTo(-R * 0.93, -R * 0.12);
@@ -260,14 +263,10 @@ export function manHead(g, R, o = {}) {
   g.bezierCurveTo(R * 0.9, -R * 0.85, -R * 0.9, -R * 0.85, -R * 0.93, -R * 0.12);
   g.closePath();
   fs(g, C.skin, C.line, lw);
+  if (chew) puffs(null);
   const X = fx * R * 0.2, Y = fy * R * 0.07;
   blushMark(g, X - R * 0.58, Y + R * 0.42, R * 0.16);
   blushMark(g, X + R * 0.58, Y + R * 0.42, R * 0.16);
-  // 볼 가득 우물우물
-  if (chew) {
-    ell(g, X + R * 0.6, Y + R * 0.58, R * (0.28 + 0.05 * Math.sin(t * 14)), R * 0.23);
-    fs(g, '#ffd3bf', C.line, lw * 0.8);
-  }
   eyes(g, eye, X, Y + R * 0.12, R * 0.42, R * 0.175, blink, fx * R * 0.05);
   // 눈썹
   if (eye !== 'dizzy') {
