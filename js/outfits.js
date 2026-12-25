@@ -32,8 +32,44 @@ const SUITS = {
 };
 const LEAVES = ['#3fa65a', '#5cbf5f', '#2f8c50'];
 
+// 북부대공 롱코트: 밤하늘색 코트, 눈처럼 하얀 털 깃, 은 장식과 얼음 보석
+const DUKE = { coat: '#39406b', dark: '#2a2f52', in: '#8c3350', fur: '#eef1f8', tuft: '#b9c5dc', silver: '#e3eaf6', ice: '#8fe3ff' };
+function fur(g, tufts, lw) { // 북슬북슬 털 깃. [x, y, 길이, 방향(라디안, 0은 아래)]
+  const one = (x, y, r, a, col, grow) => {
+    g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-r * 0.62 - grow, -r * 0.3); g.quadraticCurveTo(-r * 0.7 - grow, r * 0.5, r * 0.06, r + grow * 1.5); g.quadraticCurveTo(r * 0.7 + grow, r * 0.4, r * 0.62 + grow, -r * 0.3); g.quadraticCurveTo(0, -r * 0.9 - grow, -r * 0.62 - grow, -r * 0.3); g.closePath(); g.fillStyle = col; g.fill(); g.restore();
+  };
+  for (const pass of [0, 1]) for (const [x, y, r, a] of tufts) one(x, y, r, a, pass ? DUKE.fur : C.line, pass ? 0 : lw);
+  for (const [x, y, r, a] of tufts) { g.save(); g.translate(x, y); g.rotate(a); line(g, [-r * 0.26, r * 0.05, -r * 0.06, r * 0.62], r * 0.17, DUKE.tuft); line(g, [r * 0.24, -r * 0.1, r * 0.2, r * 0.36], r * 0.14, DUKE.tuft); g.restore(); }
+}
+function gem(g, x, y, r) { // 얼음 보석
+  g.beginPath(); g.moveTo(x, y - r * 1.3); g.lineTo(x + r, y); g.lineTo(x, y + r * 1.3); g.lineTo(x - r, y); g.closePath(); fs(g, DUKE.ice, C.line, r * 0.5);
+  line(g, [x - r * 0.35, y - r * 0.2, x, y - r * 0.7], r * 0.32, '#fff');
+}
+const duke = {
+  boots: true, leg: '#33324a', shoe: '#33324a', sleeve: DUKE.coat, hand: DUKE.silver,
+  body(g, t, fx) {
+    const w = Math.sin(t * 4.2) * 1.3, k = fx * 1.6; // 자락이 살랑살랑
+    const coat = () => { g.beginPath(); g.moveTo(-11.5, -36); g.bezierCurveTo(-16, -28, -11.5, -22, -13, -17); g.quadraticCurveTo(-18, -11, -18.6 - k + w, -4.6); g.quadraticCurveTo(-9, -1.8 - w * 0.4, 0, -4.4); g.quadraticCurveTo(9, -1.8 + w * 0.4, 18.6 - k + w, -4.6); g.quadraticCurveTo(18, -11, 13, -17); g.bezierCurveTo(11.5, -22, 16, -28, 11.5, -36); g.closePath(); };
+    g.save(); coat(); g.fillStyle = DUKE.coat; g.fill(); g.clip();
+    g.beginPath(); g.moveTo(0, -18); g.lineTo(-6.5 + w, 0); g.lineTo(6.5 + w, 0); g.closePath(); g.fillStyle = DUKE.in; g.fill(); // 와인색 안감
+    for (const s of [-1, 1]) line(g, [s * 0.6, -18, s * 6.6 + w, 0], 1.6, DUKE.silver);
+    line(g, [-22 - k + w, -8.2, -9, -5.4 - w * 0.4, -5, -6], 1.5, DUKE.silver); line(g, [22 - k + w, -8.2, 9, -5.4 + w * 0.4, 5, -6], 1.5, DUKE.silver); // 은빛 밑단
+    g.restore(); coat(); fs(g, null, C.line, 2.2);
+    line(g, [-12.4, -18.2, 0, -15.8, 12.4, -18.2], 3.8, DUKE.dark); rr(g, -2.7, -19.6, 5.4, 5, 1.4); fs(g, DUKE.silver, C.line, 1.2); // 허리띠
+    for (const s of [-1, 1]) ell(g, s * 5, -22.4, 1.35, 1.35), fs(g, DUKE.silver, C.line, 0.8);
+    line(g, [-10.5, -29, -6.5, -22, 0.4, -26.5], 1.3, DUKE.silver); line(g, [-11.4, -27.5, -8, -19.6, 0.4, -25], 1, DUKE.silver); // 은 사슬
+    g.beginPath(); g.moveTo(-6, -37); g.lineTo(0, -25.6); g.lineTo(6, -37); g.closePath(); fs(g, '#fff', C.line, 1.4); // 하얀 셔츠와 보석 브로치
+    fur(g, [[-14.4, -33.6, 5, 0.75], [-10.2, -32.6, 5.6, 0.4], [14.4, -33.6, 5, -0.75], [10.2, -32.6, 5.6, -0.4]], 1.8);
+    gem(g, 0, -29.6, 3);
+  },
+};
+
 // 얼굴 뒤로 보이는 모자 안쪽과 귀
 export function hoodBack(g, R, kind, fx, t) {
+  if (kind === 'duke') { // 어깨에서 턱 옆까지 올라오는 털 깃. 턱 밑은 열려 있어요
+    for (const s of [-1, 1]) fur(g, [[0.94, 0.24, 0.36, 1.75], [0.95, 0.48, 0.42, 1.35], [0.84, 0.72, 0.44, 0.95], [0.62, 0.9, 0.42, 0.5]].map(([x, y, r, a], i) => [(s * x - fx * 0.06) * R, (y + Math.sin(t * 4 + i) * 0.012) * R, r * R, -s * (a + Math.sin(t * 3.4 + i * 0.9) * 0.05)]), R * 0.085);
+    return;
+  }
   const S = SUITS[kind], lw = R * 0.085, x0 = -fx * R * 0.08;
   if (!S) return;
   const flop = Math.sin(t * 9) * 0.06;
@@ -88,6 +124,7 @@ export function hoodFront(g, R, kind, fx, t) {
 }
 
 export function manSuit(kind) {
+  if (kind === 'duke') return duke;
   const S = SUITS[kind];
   if (!S) return kitOf(kind);
   return {
@@ -194,7 +231,7 @@ export function crewSuit(kind) {
     rr(g, -2.4, -19.4, 4.8, 4.4, 1.2); fs(g, null, '#fff', 1.3);
     line(g, [4, -25.4, 6.4, -24.4, 8.8, -25.6], 1.2, GOLD);
   } };
-  if (kind === 'crop') return { sleeve: '#ffb7c5', hand: C.skin, shoe: '#fff', leg: '#f6cdb6', short: true, body(g, t, jig) {
+  if (kind === 'crop') return { sleeve: '#ffa3b8', hand: C.skin, shoe: '#fff', leg: '#f6cdb6', short: true, body(g, t, jig) {
     // 청바지
     g.beginPath(); g.moveTo(-11.5, -17); g.quadraticCurveTo(-15, -11, -13.4, -7); g.lineTo(-1.6, -6.2); g.lineTo(0, -9.4); g.lineTo(1.6, -6.2); g.lineTo(13.4, -7); g.quadraticCurveTo(15, -11, 11.5, -17); g.closePath(); fs(g, '#6f97c9', C.line, 2.1);
     line(g, [-13.2, -8.8, -2.2, -8], 1.1, '#b7cfeb'); line(g, [2.2, -8, 13.2, -8.8], 1.1, '#b7cfeb');
@@ -204,10 +241,13 @@ export function crewSuit(kind) {
     ell(g, -8, -22, 2.8, 1.6, -0.6); fs(g, 'rgba(255,255,255,.8)', null);
     for (const s of [-1, 1]) { ell(g, s * 8.4, -16.4, 2.7, 1.6); fs(g, 'rgba(255,157,155,.6)', null); }
     line(g, [-1.4, -17.6, 0, -15, 1.4, -17.6], 1.6); // 배꼽
+    line(g, [-13.4, -18.4, 0, -10.6 + b, 13.4, -18.4], 1.1, GOLD); heart(g, 0, -12.6 + b, 1.9); fs(g, '#ff7d8c', C.line, 0.9); // 금 배 사슬과 하트 보석
     // 크롭티
-    g.beginPath(); g.moveTo(-10, -35.6); g.quadraticCurveTo(-13.6, -30, -12.6, -26.6); g.quadraticCurveTo(0, -24 + b, 12.6, -26.6); g.quadraticCurveTo(13.6, -30, 10, -35.6); g.closePath(); fs(g, '#ffb7c5', C.line, 2.1);
+    g.beginPath(); g.moveTo(-10, -35.6); g.quadraticCurveTo(-13.6, -30, -12.6, -26.6); g.quadraticCurveTo(0, -24 + b, 12.6, -26.6); g.quadraticCurveTo(13.6, -30, 10, -35.6); g.closePath(); fs(g, '#ffa3b8', C.line, 2.1);
+    line(g, [-12, -27.7, 0, -25.4 + b, 12, -27.7], 1.5, GOLD); // 금빛 밑단
+    for (const [x, y, q] of [[-8.6, -31.4, 0], [8.8, -30.4, 1], [-6, -28.6, 2], [6.6, -33.6, 3]]) { const r = 0.7 + 0.7 * Math.abs(Math.sin(t * 2.4 + q * 1.6)); line(g, [x - r, y, x + r, y], 0.8, '#fff'); line(g, [x, y - r, x, y + r], 0.8, '#fff'); } // 반짝이
     g.beginPath(); g.moveTo(-5, -36.4); g.quadraticCurveTo(0, -33, 5, -36.4); g.closePath(); fs(g, C.skin, C.line, 1.2);
-    heart(g, 0, -29, 2.5); fs(g, '#fff', null);
+    heart(g, 0, -30, 3); fs(g, GOLD, C.line, 1.1); ell(g, -1, -30.8, 0.7, 0.5); fs(g, '#fff', null);
   } };
   return dayOf(kind);
 }

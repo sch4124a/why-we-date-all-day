@@ -113,7 +113,7 @@ export class View {
   // 자는 뽀글이와 이불
   sleeper(s, t) {
     const { g } = this, M = s.man, G = s.girl, len = QUILT.len, hot = M.giggle > 0 && s.phase === 'play', over = s.phase === 'over', woke = over && s.winner === 'girl';
-    const suit = manSuit(M.wear), animal = suit && !suit.short, sleeve = suit?.sleeve || C.cream, hand = suit?.hand || C.skin, short = suit?.short, leg = suit?.leg || '#4b5a7a', hem = M.y - len / 2;
+    const suit = manSuit(M.wear), animal = suit && !suit.short && !suit.boots, sleeve = suit?.sleeve || C.cream, hand = suit?.hand || C.skin, short = suit?.short, leg = suit?.leg || '#4b5a7a', hem = M.y - len / 2;
     const jig = hot && !calm ? Math.sin(t * 34) * 2.6 : 0;
     g.save(); g.translate(jig, 0);
     // 다리와 발바닥

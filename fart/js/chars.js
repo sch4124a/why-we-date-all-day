@@ -26,11 +26,12 @@ const LOOK = {
     bird: suit('#4fbcc4', '#f4fffd', 'feather', '#79d3d6'), leaf: suit('#a9d24f', '#e7f5bd', 'leaf', '#3fa65a'),
     red: kit('#e5484d', '#ffffff', '', '#c23238'), blue: kit('#3f7be0', '#ffd84d', 'stripe', '#2f62bd'), green: kit('#35a667', '#ffffff', 'band', '#27834f'),
     yellow: kit('#ffd23f', '#2f8f5b', '', '#e8b321', '#2f8f5b'), sky: kit('#8fd0f5', '#ffffff', 'stripe', '#ffffff'), purple: kit('#8a63d2', '#ffffff', 'half', '#ffc2dd'),
+    duke: { kind: 'duke', top: '#39406b', arm: '#39406b', bot: '#39406b', leg: '#33324a', shoe: '#33324a', trim: '#e3eaf6' },
   },
   crew: {
     '': uni(C.red, C.redDark, C.jade, '#ffd66b'), ruby: uni('#ea3b3d', '#ea3b3d', '#fff', C.redDark, { one: 1 }),
     bowler: uni('#f04b38', '#f04b38', '#ffd24d', '#3b3240'), navy: uni('#33456e', '#2b3a5e', '#fff', '#ffd66b'), sky: uni('#86b0d3', '#86b0d3', '#fff', '#5d8cb5', { one: 1 }),
-    crop: { kind: 'crop', top: '#ffb7c5', arm: '#ffb7c5', bot: '#6f97c9', leg: '#6f97c9', shoe: '#fff', trim: '#fff' },
+    crop: { kind: 'crop', top: '#ffa3b8', arm: '#ffa3b8', bot: '#6f97c9', leg: '#6f97c9', shoe: '#fff', trim: '#fff' },
     dress: { kind: 'dress', top: '#ff9fb2', arm: '#ffd3dc', bot: '#ff9fb2', leg: '#f6cdb6', shoe: '#ff5f74', trim: '#fff' },
     knit: { kind: 'knit', top: '#fff0d6', arm: '#fff0d6', bot: '#c65b4e', leg: '#6b5160', shoe: '#8a4a3c', trim: '#e9d3ac' },
     denim: { kind: 'denim', top: '#fff', arm: '#ffe27a', bot: '#6f9bd8', leg: '#6f9bd8', shoe: '#fff', trim: '#ffe27a' },
@@ -142,8 +143,10 @@ function bum(g, L, t, sq) {
     if (k === 'dress') for (const [x, y] of [[-14, 0], [-7, 9], [0, 1], [8, 9], [14, 0], [-16, 11], [17, 11], [0, 13]]) { ell(g, x, y, 1.6, 1.6); fs(g, '#fff', null); }
     if (k === 'hanbok') for (const x of [-13, -4.5, 4.5, 13]) ln(g, [x * 0.7, -12, x, 16], 1.4, '#ffb0b8');
     if (k === 'coat') { g.fillStyle = '#fff'; g.fillRect(-30, 9, 60, 12); }
+    if (k === 'duke') { ln(g, [-26, 8, 0, 13, 26, 8], 1.8, L.trim); g.beginPath(); g.moveTo(0, 0); g.lineTo(-5, 20); g.lineTo(5, 20); g.closePath(); fs(g, '#8c3350', L.trim, 1.6); }
     g.restore(); bell(); fs(g, null, C.line, 2.3);
     ell(g, -11, -5, 5, 2.6, -0.6); fs(g, 'rgba(255,255,255,.28)', null);
+    if (k === 'duke') { ln(g, [-14, -14, 0, -11.6, 14, -14], 4, '#2a2f52'); for (const s of [-1, 1]) { ell(g, s * 5, -12.4, 1.7, 1.7); fs(g, L.trim, C.line, 1); } } // 은 단추 달린 허리띠
     if (k === 'uni') { ln(g, [0, 8, 0, 15.5], 1.6); ln(g, [-14, -14.6, 0, -12.4, 14, -14.6], 2.6, L.trim); }
     if (k === 'dress' || k === 'hanbok' || k === 'coat') { for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, -11); g.quadraticCurveTo(s * 9, -19, s * 12, -11); g.quadraticCurveTo(s * 9, -4, 0, -11); fs(g, k === 'dress' ? '#ff5f74' : L.trim, C.line, 1.5); } ell(g, 0, -11, 2.6, 2.6); fs(g, k === 'dress' ? '#ff5f74' : L.trim, C.line, 1.4); }
   }

@@ -80,7 +80,7 @@ const CHANCE = [['box', 0.2], ['mochi', 0.3], ['coffee', 0.1], ['tart', 0.1], ['
 // 효과가 이어지는 시간(초). 쫓는 쪽이 유리해지지 않게 뽀글이는 조금 짧아요
 // 샵 옷은 시계가 WAKE초를 지날 때마다 힘이 나요. 이어지는 시간은 옷마다 달라요 (컴퓨터끼리 붙여 맞춘 값)
 export const WAKE = [45, 15];
-export const HOLD = { man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7 }, crew: { dash: 9, fast: 9, tough: 9, fly: 5, belly: 6, ace: 14 } };
+export const HOLD = { man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7, duke: 7 }, crew: { dash: 9, fast: 9, tough: 9, fly: 5, belly: 6, ace: 14 } };
 export const LAST = { man: { coffee: 2.2, tart: 4, candy: 5, wear: 6 }, crew: { coffee: 3.4, tart: 6, candy: 7, wear: 8 } };
 // 샵에서 가져온 소품의 힘 (goods.js의 PROPS). 옷보다 작게, 처음부터 끝까지
 export const PERK = { shoes: 1.04, battery: 1.15, clover: 1.4, band: 1.6, watch: 3 };
@@ -89,15 +89,16 @@ const DAZE = ['stun', 'bub', 'slip']; // 반창고를 붙이면 빨리 지나가
 const fade = (c, k, dt) => { c[k] = Math.max(0, c[k] - dt * (DAZE.includes(k) ? perk(c, 'band') : 1)); };
 // 지금 입은 옷의 힘. 힘이 나는 시간이 아니면 ''
 export const power = (c) => (c.wt > 0 ? OUTFITS[c.who][c.wear]?.fx || '' : '');
-// 하늘 유니폼과 남색 제복(ace)은 세 가지 힘이 한꺼번에 나요
-const ACE = ['fast', 'dash', 'tough'];
-export const can = (c, k) => { const p = power(c); return p === k || (p === 'ace' && ACE.includes(k)); };
+// 비싼 옷은 여러 힘이 한꺼번에 나요. ace는 하늘 유니폼과 남색 제복, duke는 북부대공 롱코트, belly는 뱃살 크롭티(배로 튕기기는 따로)
+const MIX = { ace: ['fast', 'dash', 'tough'], duke: ['fast', 'dash'], belly: ['fast'] };
+export const can = (c, k) => { const p = power(c); return p === k || !!MIX[p]?.includes(k); };
 
 export const SKILL = {
   man: { speed: 140, dash: 0.26, dashSpeed: 350, cd: 2.6 },
   crew: { speed: 150, dash: 0.24, dashSpeed: 360, cd: 2.8 },
 };
 
+const SHOP = ['ace', 'duke']; // 옷 상자에서 안 나오고 샵에서만 얻는 옷
 const newChar = (who, x, y, fx) => ({
   who, x, y, vx: 0, vy: 0, fx, fy: 0, walk: 0,
   dash: 0, dx: fx, dy: 0, cd: 0, tired: 0, bonk: 0, // 조종하는 쪽이 관리
@@ -127,11 +128,11 @@ export function newGame(seed = (Math.random() * 1e9) | 0, map = 'plane', kits = 
 // 축구 유니폼과 외출복은 힘 대신 작은 도움: 뽀글이는 출발할 때 쌩, 승무원은 물린 뒤에 더 오래 숨기
 const plain = (c) => c.base > 0 && ['', 'ace'].includes(OUTFITS[c.who][c.base].fx);
 // 입고 온 옷의 힘 켜기
-function wake(s, aces = false) { // aces: 가장 센 옷만
+function wake(s, start = false) { // start: 시작할 때. 샵에서만 얻는 옷만
   for (const who of ['man', 'crew']) {
     const c = s[who];
     const fx = OUTFITS[who][c.base].fx;
-    if (!fx || c.wt > 0 || (aces && fx !== 'ace')) continue;
+    if (!fx || c.wt > 0 || (start && !SHOP.includes(fx))) continue;
     c.wear = c.base; c.wt = HOLD[who][fx];
     emit(s, 'kit', { who, o: c.base });
   }
@@ -310,7 +311,7 @@ export function stepRules(s, dt) {
     else if (got.k === 'bubble') { if (!can(foe, 'tough')) foe.bub = who === 'man' ? 1.1 : 1.8; }
     else if (got.k === 'banana') s.items.push({ id: s.itemId++, k: 'peel', x: got.x, y: got.y, t: 14, o: me });
     else if (got.k === 'box') {
-      const list = OUTFITS[who].map((o, i) => i).filter((i) => OUTFITS[who][i].fx && OUTFITS[who][i].fx !== 'ace' && i !== c.wear); // 방금 입은 옷은 빼고. 가장 센 옷은 샵에서 산 사람만 입어요
+      const list = OUTFITS[who].map((o, i) => i).filter((i) => OUTFITS[who][i].fx && !SHOP.includes(OUTFITS[who][i].fx) && i !== c.wear); // 방금 입은 옷은 빼고. 가장 센 옷은 샵에서 산 사람만 입어요
       c.wear = list[Math.floor(rnd(s) * list.length)];
       c.wt = LAST[who].wear * long;
     } else if (who === 'crew') c.shield = 1;

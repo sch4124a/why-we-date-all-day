@@ -3,7 +3,7 @@
 // 새 옷은 wardrobe.js에, 새 소품은 아래 PROPS에 한 줄 더하면 샵에 나와요. 서버(SQL)는 고칠 것이 없어요.
 import { OUTFITS } from './wardrobe.js';
 
-export const BUDGET = 10; // 모두 같아요. 오래 한 사람이 무조건 이기지 않게
+export const BUDGET = 13; // 모두 같아요. 13이 끝이에요. 더 늘리면 아이템이 승부를 정하는 게임이 돼요 (사용자 결정)
 // 포인트가 쌓이는 규칙. 실제로 쌓는 것은 서버(supabase/playroom-shop.sql)라서, 여기는 설명표에 보이는 숫자예요. 서버를 바꾸면 같이 바꿔요
 export const EARN = { gift: 100, play: 10, win: 10, duo: 10, day: 300 };
 // 친구에게 선물하기. 막는 것은 서버(supabase/playroom-gift.sql)이고, 여기는 화면에 보이는 숫자예요
@@ -29,48 +29,53 @@ export const hasPower = (list, k) => !!list && list.split(' ').includes(k);
 // POWER: 옷마다 나는 힘의 이름. 게임 규칙(sim.js)과 샵 설명이 이 표 하나를 같이 봐요. 예산을 많이 쓰는 옷은 힘이 두 가지예요 (볼깨물기의 힘은 wardrobe.js의 fx)
 export const POWER = {
   fart: {
-    man: { '': 'fast', lion: 'quick', bunny: 'fast', bear: 'long', bird: 'magnet', leaf: 'gift', red: 'fast', blue: 'quick', green: 'long', yellow: 'gift', sky: 'fast quick gifts long magnet', purple: 'quick' },
-    girl: { '': 'quick', ruby: 'fast', bowler: 'gift', navy: 'fast quick gifts long magnet', sky: 'fast', crop: 'magnet', dress: 'magnet', knit: 'long', denim: 'fast', bear: 'gift', hanbok: 'quick', coat: 'long' },
+    man: { '': 'fast', lion: 'quick', bunny: 'fast', bear: 'long', bird: 'magnet', leaf: 'gift', red: 'fast', blue: 'quick', green: 'long', yellow: 'gift', sky: 'fast quick gifts long magnet', purple: 'quick', duke: 'fast gifts long' },
+    girl: { '': 'quick', ruby: 'fast', bowler: 'gift', navy: 'fast quick gifts long magnet', sky: 'fast', crop: 'quick gift magnet', dress: 'magnet', knit: 'long', denim: 'fast', bear: 'gift', hanbok: 'quick', coat: 'long' },
   },
   where: {
-    man: { red: 'fast', blue: 'jump', green: 'tough', yellow: 'coffee', sky: 'fast shrug coffee', purple: 'magnet', lion: 'fast tough', bunny: 'jump magnet', bear: 'tough shrug', bird: 'fast jump', leaf: 'magnet shrug' },
-    girl: { dress: 'charge', knit: 'hint', denim: 'zip', bear: 'gift', hanbok: 'long', coat: 'wave', ruby: 'charge zip', bowler: 'hint gift', navy: 'charge zip wave long', sky: 'zip gift', crop: 'charge long' },
+    man: { red: 'fast', blue: 'jump', green: 'tough', yellow: 'coffee', sky: 'fast shrug coffee', purple: 'magnet', lion: 'fast tough', bunny: 'jump magnet', bear: 'tough shrug', bird: 'fast jump', leaf: 'magnet shrug', duke: 'fast tough shrug' },
+    girl: { dress: 'charge', knit: 'hint', denim: 'zip', bear: 'gift', hanbok: 'long', coat: 'wave', ruby: 'charge zip', bowler: 'hint gift', navy: 'charge zip wave long', sky: 'zip gift', crop: 'charge long gift' },
   },
   lunch: {
-    man: { red: 'start', blue: 'stamina', green: 'rush', yellow: 'rush', sky: 'strong calm whim', purple: 'calm', lion: 'strong', bunny: 'start', bear: 'stamina', bird: 'whim', leaf: 'calm' },
-    girl: { dress: 'tire', denim: 'stamina', knit: 'detect', coat: 'stay', bear: 'firm', hanbok: 'firm', ruby: 'strong', bowler: 'detect', navy: 'strong detect save', sky: 'stay', crop: 'save' },
+    man: { red: 'start', blue: 'stamina', green: 'rush', yellow: 'rush', sky: 'strong calm whim', purple: 'calm', lion: 'strong', bunny: 'start', bear: 'stamina', bird: 'whim', leaf: 'calm', duke: 'strong whim' },
+    girl: { dress: 'tire', denim: 'stamina', knit: 'detect', coat: 'stay', bear: 'firm', hanbok: 'firm', ruby: 'strong', bowler: 'detect', navy: 'strong detect save', sky: 'stay', crop: 'save strong' },
   },
   clean: {
-    man: { lion: 'roar', bunny: 'fast', bear: 'tough', bird: 'fly', leaf: 'hide', red: 'early', blue: 'more', green: 'calm', yellow: 'long', sky: 'fast more late', purple: 'magnet' },
-    girl: { ruby: 'loud', bowler: 'fast', navy: 'fast more quick', sky: 'fly', crop: 'belly', dress: 'more', denim: 'quick', knit: 'reach', coat: 'long', bear: 'magnet', hanbok: 'late' },
+    man: { lion: 'roar', bunny: 'fast', bear: 'tough', bird: 'fly', leaf: 'hide', red: 'early', blue: 'more', green: 'calm', yellow: 'long', sky: 'fast more late', purple: 'magnet', duke: 'fast tough late' },
+    girl: { ruby: 'loud', bowler: 'fast', navy: 'fast more quick', sky: 'fly', crop: 'belly fast late', dress: 'more', denim: 'quick', knit: 'reach', coat: 'long', bear: 'magnet', hanbok: 'late' },
   },
   wake: {
-    man: { lion: 'fast', bunny: 'fast', bear: 'deep', bird: 'fast', leaf: 'thick', red: 'fast', blue: 'thick', green: 'deep', yellow: 'short', sky: 'fast deep thick', purple: 'thick' },
-    girl: { ruby: 'tickle', bowler: 'quick', navy: 'tickle quick early', sky: 'heavy', crop: 'tickle', dress: 'tickle', denim: 'quick', knit: 'early', coat: 'heavy', bear: 'hold', hanbok: 'more' },
+    man: { lion: 'fast', bunny: 'fast', bear: 'deep', bird: 'fast', leaf: 'thick', red: 'fast', blue: 'thick', green: 'deep', yellow: 'short', sky: 'fast deep thick', purple: 'thick', duke: 'deep thick' },
+    girl: { ruby: 'tickle', bowler: 'quick', navy: 'tickle quick early', sky: 'heavy', crop: 'quick more', dress: 'tickle', denim: 'quick', knit: 'early', coat: 'heavy', bear: 'hold', hanbok: 'more' },
   },
 };
 const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
-  fart: { fast: '발이 빨라요', quick: '버튼이 빨리 차요', long: '아이템이 오래가요', magnet: '아이템을 끌어와요', gift: '선물을 들고 시작해요', 'fast quick gifts long magnet': '다섯 가지 힘이 다 나요 (빠른 발과 버튼, 시작 선물 두 배, 자석, 오래가기)' },
+  fart: { fast: '발이 빨라요', quick: '버튼이 빨리 차요', long: '아이템이 오래가요', magnet: '아이템을 끌어와요', gift: '선물을 들고 시작해요', 'fast quick gifts long magnet': '다섯 가지 힘이 다 나요 (빠른 발과 버튼, 시작 선물 두 배, 자석, 오래가기)',
+    'fast gifts long': '발이 빠르고, 선물을 두 배로 들고 시작하고, 아이템도 오래가요', 'quick gift magnet': '버튼이 빨리 차고, 선물을 들고 시작하고, 아이템도 끌어와요' },
   where: {
     fast: '발이 조금 더 빨라요', jump: '높이 뛰어서 사람도 넘어요', tough: '부딪혀도 금방 일어나요', coffee: '커피 힘이 오래가요', shrug: '잔소리를 들어도 금방 털어요', magnet: '옆줄 아이템도 끌어와요',
     charge: '잔소리가 빨리 충전돼요', zip: '잔소리가 빠르게 날아가요', long: '잔소리를 맞으면 답장이 길어져요', wave: '대체 언제와?!가 자주 차요', gift: '길에 아이템이 자주 떠요', hint: '숨바꼭질에서 한 곳을 지워 줘요',
     'fast tough': '발이 빠르고 금방 일어나요', 'jump magnet': '높이 뛰고 옆줄 아이템도 끌어와요', 'tough shrug': '부딪혀도 잔소리에도 금방 일어나요', 'fast jump': '발이 빠르고 높이 뛰어요', 'magnet shrug': '아이템을 끌어오고 잔소리도 금방 털어요',
     'charge zip': '잔소리가 빨리 차고 빠르게 날아가요', 'hint gift': '한 곳을 지워 주고 아이템도 자주 떠요', 'wave long': '큰소리가 자주 차고 답장도 길어져요', 'zip gift': '잔소리가 빠르고 아이템도 자주 떠요', 'charge long': '잔소리가 빨리 차고 답장도 길어져요',
+    'fast tough shrug': '발이 빠르고, 부딪혀도 잔소리에도 금방 일어나요', 'charge long gift': '잔소리가 빨리 차고, 답장이 길어지고, 아이템도 자주 떠요',
     'fast shrug coffee': '발이 빠르고, 잔소리를 금방 털고, 커피 힘도 오래가요', 'charge zip wave long': '잔소리가 빨리 차고, 빠르게 날아가고, 큰소리도 자주 차고, 답장도 길어져요',
   },
   lunch: {
     start: '처음에 확 끌어요', stamina: '힘이 천천히 빠져요', rush: '가게 앞에 짧게 있어요', calm: '거짓말해도 땀이 덜 나요', strong: '끄는 힘이 세요', whim: '변덕을 한 번 더 부려요',
     tire: '남친 힘이 빨리 빠져요', firm: '남친이 확 끌어도 버텨요', detect: '남친이 거짓말하면 땀이 더 나요', stay: '가게 앞에 오래 있어요', save: '첫 꽝은 하트가 안 줄어요',
+    'strong whim': '힘이 세고, 변덕도 두 번 부려요', 'save strong': '힘이 세고, 첫 꽝은 하트가 안 줄어요',
     'strong calm whim': '힘이 세고, 땀이 덜 나고, 변덕도 두 번 부려요', 'strong detect save': '힘이 세고, 남친이 땀을 더 흘리고, 첫 꽝은 괜찮아요',
   },
   clean: {
     roar: '"치웠어?"에 걸리면 어흥! 되받아쳐요', fast: '발이 빨라요', tough: '깜짝 놀라도 금방 정신 차려요', fly: '가구와 빨래 위를 훨훨 넘어가요', hide: '"치웠어?"가 가까이 와야만 들켜요', early: '처음 10초 동안 손이 빨라요', more: '한 번에 하나 더 들어요', calm: '놀라도 조금 빨리 정신 차려요', long: '아이템 효과가 오래가요', late: '마지막 10초에 손이 빨라져요', magnet: '내 아이템을 끌어와요',
     loud: '"치웠어?"가 더 멀리 들려요', belly: '날아온 것을 배로 통! 튕겨요', quick: '줍고 개는 손이 빨라요', reach: '쓰레기통과 서랍에 멀리서도 넣어요',
+    'fast tough late': '발이 빠르고, 놀라도 금방 정신 차리고, 마지막 10초에 손도 빨라져요', 'belly fast late': '날아온 것을 배로 통! 튕기고, 발이 빠르고, 마지막 10초에 손도 빨라져요',
     'fast more late': '발이 빠르고, 한 번에 하나 더 들고, 마지막 10초에 손도 빨라져요', 'fast more quick': '발도 손도 빠르고, 한 번에 하나 더 들어요',
   },
   wake: {
     fast: '이불을 빨리 끌어요', deep: '금방 다시 잠들어요', thick: '간지럼을 덜 타요', short: '조금만 막으면 돼요',
     tickle: '간지럼이 더 세요', quick: '간지럼이 금방 세져요', early: '남친이 조금 깬 채로 시작해요', heavy: '남친 이불이 느려져요', hold: '남친이 다시 잠들기 어려워요', more: '간지럽힐 시간이 더 길어요',
+    'deep thick': '금방 다시 잠들고, 간지럼도 덜 타요', 'quick more': '간지럼이 금방 세지고, 간지럽힐 시간도 더 길어요',
     'fast deep thick': '이불이 빠르고, 금방 다시 잠들고, 간지럼도 덜 타요', 'tickle quick early': '간지럼이 세고, 금방 세지고, 남친이 조금 깬 채로 시작해요',
   },
 };
@@ -80,7 +85,7 @@ const biteTips = (who, plain) => Object.fromEntries(OUTFITS[who === 'man' ? 'man
 export const TIPS = {
   bite: {
     name: '볼깨물기',
-    note: '동물 옷과 승무원 옷, 하늘 유니폼은 45초와 15초가 남았을 때 잠깐 힘이 나요.',
+    note: '동물 옷과 승무원 옷, 하늘 유니폼, 북부대공 롱코트는 45초와 15초가 남았을 때 잠깐 힘이 나요.',
     ...biteTips('man', '시작하자마자 쌩 달려요'), ...biteTips('girl', '물린 뒤에 조금 더 오래 안 물려요'),
     'man-sky': '빠르고, 돌진이 길고, 안 미끄러져요. 시작할 때도 힘이 나고 가장 오래가요', 'girl-navy': '빠르고, 피하기가 길고, 안 미끄러져요. 시작할 때도 힘이 나고 가장 오래가요',
     shoes: '걸음이 조금 빨라져요', battery: '앙!과 쏙!이 조금 빨리 차요', clover: '주운 아이템 효과가 오래가요', band: '어질어질, 미끌에서 빨리 일어나요',

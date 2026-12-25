@@ -36,8 +36,8 @@ const goodsOf = (who) => [
   ...wears(who).map((o) => ({ ...o, id: wearId(who, o.k), type: 'wear' })),
   ...PROPS.map((p) => ({ ...p, id: p.k, type: 'prop' })),
 ];
-const priceOf = Object.fromEntries(['man', 'girl'].flatMap(goodsOf).map((x) => [x.id, x.price]));
-const own = (id) => !priceOf[id] || (wallet?.owned?.[id] || 0) >= priceOf[id]; // 가격표보다 덜 낸 영수증은 치지 않아요
+const priceOf = Object.fromEntries(['man', 'girl'].flatMap(goodsOf).map((x) => [x.id, x.was ?? x.price]));
+const own = (id) => !priceOf[id] || (wallet?.owned?.[id] || 0) >= priceOf[id]; // 가격표보다 덜 낸 영수증은 치지 않아요. 값이 오른 옷은 예전 값(was)만 냈어도 가진 거예요
 
 const FIRST = { man: { wear: 'bunny', props: ['clover', 'band'] }, girl: { wear: 'bowler', props: ['clover', 'band'] } };
 let kits = { ...FIRST, ...ls.get('kit') }, sendT = 0;
