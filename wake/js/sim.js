@@ -1,6 +1,6 @@
 // '일어나 이 뙈지야!' 규칙. 화면이나 통신을 전혀 모르는 순수 로직이에요.
 // 뽀글이가 "7분 14초만~" 하고 이상한 시간을 말해요. 7분 14초는 434초, 그래서 진짜로는 43초 동안 간지럼을 막아야 해요 (사용자 결정).
-//   여자친구: 이불 밖으로 나온 볼, 배, 발을 문질러서 간지럽혀요.  뽀글이: 짧은 이불을 위아래로 끌어서 막아요.
+//   여자친구: 이불 밖으로 나온 머리카락, 볼, 배, 발을 문질러서 간지럽혀요.  뽀글이: 짧은 이불을 위아래로 끌어서 막아요.
 // 간지럼을 타면 점점 깨고, 막으면 다시 스르르 잠들어요. 다 깨면 벌떡! 여자친구 승. 시간이 끝날 때까지 막으면 뽀글이 승.
 // 심판은 언제나 여자친구 쪽 휴대폰이 맡아요. 뽀글이 쪽은 자기 이불만 바로 보여 주고 나머지는 심판을 따라가요.
 // 할 일은 끌기 하나예요. 카드, 버튼, 아이템을 더하지 않아요 (사용자 요청: 쉽고 간단하게).
@@ -11,11 +11,12 @@ export const W = 400, H = 470;
 export const COUNT_TIME = 4, LAST = 10, FAST = 10; // FAST: 뽀글이가 말한 시간은 진짜보다 열 배 빨리 흘러요
 export const ROLES = ['man', 'girl'];
 
-// 침대에 누운 뽀글이. 이불은 짧아서 세 곳을 한 번에 다 못 덮어요
+// 침대에 누운 뽀글이. 이불은 짧아서 네 곳을 한 번에 다 못 덮어요. 나란한 머리와 볼, 볼과 배는 같이 덮이고, 배와 발은 같이 못 덮어요. k: 간지러운 정도 (머리카락은 조금 덜 간지러워요)
 export const BX = 162; // 침대 가운데
-export const SPOTS = { face: { x: BX, y: 194, rx: 58, ry: 34 }, belly: { x: BX, y: 268, rx: 62, ry: 34 }, feet: { x: BX, y: 388, rx: 58, ry: 38 } };
+export const SPOTS = { hair: { x: BX, y: 136, rx: 56, ry: 28, k: 0.85 }, face: { x: BX, y: 194, rx: 58, ry: 34 }, belly: { x: BX, y: 268, rx: 62, ry: 34 }, feet: { x: BX, y: 392, rx: 58, ry: 38 } };
 export const SPOT_KEYS = Object.keys(SPOTS);
-export const QUILT = { len: 124, min: 176, max: 392, from: 282, sp: 150 };
+const HEAD = ['hair', 'face'];
+export const QUILT = { len: 132, min: 176, max: 390, from: 282, sp: 150 };
 export const REST = { x: 312, y: 300 }; // 여자친구 손이 쉬는 자리
 
 export const FULL = 100, RUB = 8.2, CALM = 1.4; // 다 깨는 눈금, 제대로 간지럽힐 때 1초에 깨는 정도, 막고 있을 때 1초에 다시 잠드는 정도
@@ -79,7 +80,7 @@ export function stepChar(s, role, inp, dt) {
     return;
   }
   let tx = REST.x, ty = REST.y + clamp(c.y - REST.y, -60, 90), v = 620;
-  if (live && inp.on) { tx = clamp(inp.x, 24, W - 24); ty = clamp(inp.y, 118, H - 16); v = 1000 * (inp.mul || 1); }
+  if (live && inp.on) { tx = clamp(inp.x, 24, W - 24); ty = clamp(inp.y, 114, H - 16); v = 1000 * (inp.mul || 1); }
   const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy), m = Math.min(d, v * dt), k = d > 0.01 ? m / d : 0;
   c.vx = (dx * k) / dt; c.vy = (dy * k) / dt; c.x += dx * k; c.y += dy * k; c.on = !!inp.on;
   c.rub += (Math.min(1, Math.hypot(c.vx, c.vy) / 150) - c.rub) * (1 - Math.exp(-dt * 7)); // 문지르는 정도
@@ -96,10 +97,10 @@ export function stepRules(s, dt) {
   s.time = Math.max(0, s.time - dt); dec(M, 'giggle', dt);
   if (was > LAST && s.time <= LAST) emit(s, 'last');
   const k = G.on ? spotAt(G.x, G.y) : '';
-  if (k !== G.spot) { G.spot = k; G.heat = 0; }
+  if (k !== G.spot) { if (!HEAD.includes(k) || !HEAD.includes(G.spot)) G.heat = 0; G.spot = k; } // 머리카락과 볼은 붙어 있어서 오가며 문질러도 간지럼이 이어져요
   if (k && !covered(s, k)) {
     G.heat = Math.min(1, G.heat + dt / heatT(s));
-    s.wake = Math.min(FULL, s.wake + rubK(s) * (0.35 + 0.65 * G.heat) * (0.4 + 0.6 * G.rub) * dt); M.giggle = 0.25;
+    s.wake = Math.min(FULL, s.wake + rubK(s) * (SPOTS[k].k || 1) * (0.35 + 0.65 * G.heat) * (0.4 + 0.6 * G.rub) * dt); M.giggle = 0.25;
   } else {
     if (k && G.heat > 0.25) emit(s, 'block', { i: k });
     G.heat = 0; s.wake = Math.max(0, s.wake - calmK(s) * dt);

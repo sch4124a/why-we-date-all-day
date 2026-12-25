@@ -32,7 +32,7 @@ export class AI {
     if (!G.on) { if (this.rand() < 0.3) o.y = QUILT.from + (this.rand() - 0.5) * 60; return; }
     // 손이 가는 곳을 덮어요. 손이 이미 덮인 곳에 있으면 그대로
     let k = SPOT_KEYS.reduce((a, b) => (Math.abs(SPOTS[b].y - G.y) < Math.abs(SPOTS[a].y - G.y) ? b : a));
-    if (this.rand() < this.L.slip) k = SPOT_KEYS[(this.rand() * 3) | 0];
+    if (this.rand() < this.L.slip) k = SPOT_KEYS[(this.rand() * SPOT_KEYS.length) | 0];
     const half = QUILT.len / 2 - 12, y = SPOTS[k].y; o.y = Math.abs(y - M.y) < half ? M.y : y + (M.y > y ? half : -half);
   }
   girl(s, look) {

@@ -13,6 +13,7 @@ const SAY = {
   man: ['이불이 날 안 놔줘~', '쿨쿨… 꿀꿀…', '꿈에서 치킨 먹는 중…', '눈은 떴어… 마음으로'],
   girl: ['일어나 이 뙈지야!', '해가 벌써 중천이야!', '밥 다 식는다~', '간질간질~', '뙈지야~ 꿀꿀아~'],
   tickle: ['푸흡!', '아하하!', '거긴 안 돼~', '간지러!', '으히히!'],
+  hair: ['내 뽀글머리~', '머리는 반칙이야~', '헝클어져~!', '으히히!'],
   block: ['막았다!', '어림없지~', '쏙!'],
 };
 
@@ -80,7 +81,7 @@ export class View {
     if (!hot && (this.zt -= dt) <= 0) { this.zt = 0.75; this.parts.push({ x: BX + 42, y: 140, vx: 16 + Math.random() * 10, vy: -20, k: 'z', col: '#8d9ae0', t: 0, d: 1.7, s: 12 + Math.random() * 7 }); }
     if ((this.talk -= dt) <= 0) {
       this.talk = 2.2 + Math.random() * 1.6;
-      if (hot) this.say('man', pick(SAY.tickle), 1.1); else if (Math.random() < 0.6) this.say('man', Math.random() < 0.7 ? `${span(s.time * FAST)}만~` : pick(SAY.man), 1.8); else this.say('girl', pick(SAY.girl), 1.7); // 남은 시간을 잠꼬대로 알려 줘요
+      if (hot) this.say('man', pick(G.spot === 'hair' ? SAY.hair : SAY.tickle), 1.1); else if (Math.random() < 0.6) this.say('man', Math.random() < 0.7 ? `${span(s.time * FAST)}만~` : pick(SAY.man), 1.8); else this.say('girl', pick(SAY.girl), 1.7); // 남은 시간을 잠꼬대로 알려 줘요
     }
   }
 
@@ -143,14 +144,14 @@ export class View {
     const wob = this.wob > 0 ? this.wob * 1.4 : hot ? 0.5 : 0;
     if (woke) quiltBall(g, 60, 424, t, 1.05);
     else quilt(g, M.y, len, t, wob, hand);
-    if (hot && G.spot) for (const d of [-1, 1]) { const p = SPOTS[G.spot]; g.save(); g.translate(p.x + d * 72, p.y - 8); g.rotate(d * 0.2 + Math.sin(t * 20) * 0.1); this.outlined(d < 0 ? '간질' : '간질', 0, 0, 13 + G.heat * 7, G.heat > 0.8 ? '#ff5f74' : '#ffb347'); g.restore(); }
+    if (hot && G.spot) for (const d of [-1, 1]) { const p = SPOTS[G.spot], up = G.spot === 'hair'; g.save(); g.translate(p.x + d * (up ? 84 : 72), p.y + (up ? 20 : -8)); g.rotate(d * 0.2 + Math.sin(t * 20) * 0.1); this.outlined(d < 0 ? '간질' : '간질', 0, 0, 13 + G.heat * 7, G.heat > 0.8 ? '#ff5f74' : '#ffb347'); g.restore(); }
   }
   // 이불 밖으로 나온 곳을 알려 줘요
   spots(s, me) {
     if (s.phase === 'over') return; const { g, t } = this;
     for (const k in SPOTS) {
       if (covered(s, k)) continue; const p = SPOTS[k], on = s.girl.spot === k && s.man.giggle > 0;
-      g.globalAlpha = on ? 0.8 : 0.42 + Math.sin(t * 5) * 0.12; ell(g, p.x, p.y, p.rx + 36, p.ry + 6); fs(g, me === 'girl' ? '#ffe27a' : '#ffc2cb', null); g.globalAlpha = 1;
+      g.globalAlpha = on ? 0.8 : 0.42 + Math.sin(t * 5) * 0.12; ell(g, p.x, p.y, p.rx + (k === 'hair' ? 18 : 36), p.ry + 6); fs(g, me === 'girl' ? '#ffe27a' : '#ffc2cb', null); g.globalAlpha = 1;
     }
   }
 

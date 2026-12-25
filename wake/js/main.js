@@ -276,7 +276,7 @@ document.addEventListener('touchmove', (e) => { if (screen === 'play') e.prevent
 const DIR = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 };
 addEventListener('keydown', (e) => {
   if (screen !== 'play' || !game) return; const d = DIR[e.code];
-  if (d) { if (game.role === 'man') kb.dy = d; else if (!e.repeat) kb.i = kb.i < 0 ? (d > 0 ? 0 : 2) : Math.min(2, Math.max(0, kb.i + d)); e.preventDefault(); }
+  if (d) { if (game.role === 'man') kb.dy = d; else if (!e.repeat) kb.i = kb.i < 0 ? (d > 0 ? 0 : Sim.SPOT_KEYS.length - 1) : Math.min(Sim.SPOT_KEYS.length - 1, Math.max(0, kb.i + d)); e.preventDefault(); }
   if (e.code === 'ArrowRight' || e.code === 'KeyD') { kb.i = -1; input.on = false; }
   if (e.code === 'Escape') $('#btn-menu').onclick();
 });
