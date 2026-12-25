@@ -10,7 +10,6 @@ const MID = (LANES - 1) / 2;
 export const COUNT_TIME = 3;
 export const SPEED = 205;
 export const HIDE_TIME = 4, REVEAL_TIME = 2.1, BOARD_TIME = 0.75, WAIT_TIME = 3.6;
-export const PROPS = ['shoes', 'battery', 'clover', 'band', 'watch']; // 공통 소품. 옷 효과보다 작게
 export const CAUGHT = 3; // 숨바꼭질에서 들키면 줄어드는 시간
 export const LATE = 12; // 막판에 힘이 나는 옷은 이만큼 남았을 때부터
 export const MAX_CHARGE = 3;
@@ -147,8 +146,8 @@ export function newGame(seed = 1 + ((Math.random() * 1e9) | 0), gearM = null, ge
   const M = check('man', gearM), G = check('girl', gearG), limit = LIMIT + (has(M, 'watch') ? 1 : 0) - (has(G, 'watch') ? 1 : 0);
   return {
     seed, phase: 'count', pt: COUNT_TIME, time: limit, limit, winner: null, seg: 0, d: 0, got: [],
-    man: { lane: MID, y: MID, z: 0, vz: 0, spd: 0, stun: 0, reply: 0, boost: 0, inv: 0, cover: 0, wish: 0, wear: M.wear, props: M.props },
-    girl: { charge: 1, wave: 5, wear: G.wear, props: G.props },
+    man: { lane: MID, y: MID, z: 0, vz: 0, spd: 0, stun: 0, reply: 0, boost: 0, inv: 0, cover: 0, wish: 0, luck: has(M, 'bag') ? 2 : 0, wear: M.wear, props: M.props },
+    girl: { charge: has(G, 'bag') ? MAX_CHARGE : 1, wave: has(G, 'bag') ? 0 : 5, wear: G.wear, props: G.props },
     nags: [], nid: 1, hide: null, rs: (seed ^ 0x5bd1e995) | 0,
     stat: { bump: 0, nag: 0, dodge: 0, caught: 0, miss: 0 },
     ev: [], evn: 0,
@@ -161,9 +160,9 @@ export const canJump = (s) => s.man.z <= 0 && s.man.stun <= 0 && s.phase === 'ru
 const J = { v: 250, g: 960 }, JB = { v: 345, g: 800 }; // 보통 폴짝, 높이뛰기
 export const grav = (m) => { const q = can(m, 'jump'); return { v: mix(J.v, JB.v, q), g: mix(J.g, JB.g, q) }; };
 export const waveCd = (g) => mix(10, 7.4, gcan(g, 'wave')) - (has(g, 'band') ? 1 : 0);
-const chargeRate = (s) => 1 / mix(2, 1.55, gcan(s.girl, 'charge')) * (has(s.girl, 'battery') ? 1.14 : 1) * (s.time <= LATE ? 1 + 0.8 * gcan(s.girl, 'last') : 1);
+const chargeRate = (s) => 1 / mix(2, 1.55, gcan(s.girl, 'charge')) * (has(s.girl, 'battery') ? 1.14 : 1) * (has(s.girl, 'pill') ? 0.95 : 1) * (s.time <= LATE ? (1 + 0.8 * gcan(s.girl, 'last')) * (has(s.girl, 'hotpack') ? 1.5 : 1) : 1);
 const nagSpeed = (g) => mix(365, 440, gcan(g, 'zip')) * (has(g, 'shoes') ? 1.07 : 1);
-export const speedNow = (s) => { const m = s.man; return SPEED * (1 + 0.06 * can(m, 'fast')) * (s.time <= LATE ? 1 + 0.12 * can(m, 'late') : 1) * (has(m, 'shoes') ? 1.02 : 1) * (m.boost > 0 ? 1.4 : 1) * (m.reply > 0 ? 0.3 : 1); };
+export const speedNow = (s) => { const m = s.man; return SPEED * (1 + 0.06 * can(m, 'fast')) * (s.time <= LATE ? (1 + 0.12 * can(m, 'late')) * (has(m, 'hotpack') ? 1.08 : 1) : 1) * (has(m, 'shoes') ? 1.02 : 1) * (has(m, 'pill') ? 0.99 : 1) * (m.boost > 0 ? 1.4 : 1) * (m.reply > 0 ? 0.3 : 1); };
 
 function nextSeg(s) {
   s.seg++; s.d = 0; s.got = []; s.nags = [];
@@ -268,10 +267,12 @@ export function step(s, inp, dt) {
     if (off > 60 + (e.rug ? 40 : 0)) { if (e.x - s.d > 160) break; continue; }
     if (off < -60 - (e.rug ? 40 : 0) || s.got.includes(e.id)) continue;
     const lane = laneOf(e, off);
-    if (e.rug) { if (Math.abs(e.x - s.d) < RUG && Math.abs(m.y - e.lane) < 0.6) { if (m.cover <= 0) emit(s, 'cover'); m.cover = 0.35 + 1.5 * can(m, 'cover'); } continue; }
+    if (e.rug) { if (Math.abs(e.x - s.d) < RUG && Math.abs(m.y - e.lane) < 0.6) { if (m.cover <= 0) emit(s, 'cover'); m.cover = 0.35 + 1.5 * can(m, 'cover') + (has(m, 'sun') ? 0.7 : 0); } continue; }
     const K = KINDS[e.k];
     if (m.inv > 0 || Math.abs(off) > K.hw + 7 || !overlap(m.y, lane, e.span) || m.z > K.h) continue;
-    s.got.push(e.id); s.stat.bump++;
+    s.got.push(e.id);
+    if (m.luck > 0) { m.luck--; m.inv = 0.9; emit(s, 'block'); continue; } // 보부상 가방이 대신 부딪혀 줘요
+    s.stat.bump++;
     m.stun = K.stun * (1 - 0.5 * can(m, 'tough')) * (has(m, 'band') ? 0.9 : 1); m.inv = m.stun + 0.9; m.spd *= 0.2; m.reply = 0; m.boost = 0;
     emit(s, 'bump', { i: e.k, id: e.id });
   }
@@ -286,7 +287,7 @@ export function step(s, inp, dt) {
     if (q.off < -14 || m.inv > 0) continue;
     q.done = 1;
     if (m.cover > 0) { s.stat.dodge++; emit(s, 'block'); continue; }
-    const long = (1 + 0.4 * gcan(g, 'long')) * (1 - 0.5 * can(m, 'shrug')) * (has(m, 'band') ? 0.92 : 1);
+    const long = (1 + 0.4 * gcan(g, 'long')) * (1 - 0.5 * can(m, 'shrug')) * (has(m, 'band') ? 0.92 : 1) * (has(g, 'sun') ? 1.1 : 1);
     s.stat.nag++; m.boost = 0;
     if (q.k === 'msg') { m.reply = 1.5 * long; m.inv = m.reply * 0.5; emit(s, 'nag'); }
     else { m.stun = 1.1 * long; m.inv = m.stun + 0.6; m.spd *= 0.2; emit(s, 'boom'); }

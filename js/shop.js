@@ -140,7 +140,7 @@ const CSS = `
 #sh .g .sel { box-shadow: 0 0 0 3px #59c3b5; }
 #sh .g em { display: none; font-style: normal; font-size: 14.5px; line-height: 1.25; color: #8a4a50; }
 #sh .in .g { grid-template-columns: 1fr; gap: 6px; } #sh .in .g button { grid-template-columns: 46px 1fr auto; align-items: center; justify-items: start; gap: 9px; min-height: 58px; padding: 3px 9px 3px 6px; text-align: left; font-size: 16.5px; } /* 게임 안에서는 효과가 늘 보이게 한 줄에 하나씩 */
-#sh .in .g canvas { width: 46px; height: 50px; } #sh .in .p canvas { height: 40px; } #sh .in .g em { display: block; } #sh .in .g small { font-size: 14px; } #sh .in h3 small { display: block; margin: 0; } #sh .in .to small { display: inline; margin-left: 4px; }
+#sh .in .g canvas { width: 46px; height: 50px; } #sh .in .p canvas { height: 40px; } #sh .in .g em { display: block; } #sh .in .g small { font-size: 14px; } #sh .in .g:not(.h) .on small { margin-right: 9px; } #sh .in h3 small { display: block; margin: 0; } #sh .in .to small { display: inline; margin-left: 4px; }
 #sh .list .hair { background: #ffe3e6; margin-bottom: 10px; } #sh .hair .h { grid-template-columns: repeat(3, 1fr); } #sh .hair .h button { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 1px; padding: 3px 2px 6px; text-align: center; font-size: 15px; } #sh .hair .h canvas { width: 100%; height: 74px; }
 #sh .in .hair h3 small { display: inline; margin-left: 4px; }
 #sh .info p:empty { display: none; }
@@ -244,24 +244,30 @@ const effect = (x) => tipOf(game, who, x.id) || (x.k ? '모양만 바뀌어요' 
 const wearing = (x, k = kit(who, game)) => (x.type === 'wear' ? k.wear === x.k : k.props.includes(x.k));
 const put = (x, k = kit(who, game)) => (x.type === 'wear' ? { ...k, wear: x.k } : { ...k, props: k.props.includes(x.k) ? k.props.filter((p) => p !== x.k) : [...k.props, x.k] });
 function choose(x) { pick = x; trying = !game ? { ...kit(who, ''), ...(x.type === 'wear' ? { wear: x.k } : { props: [x.k, kits.hair] }) } : wearing(x) ? null : put(x); } // 첫 화면에서는 입어 본 모습만 보여 줘요
+const PILL = PROPS.find((p) => p.cost < 0); // 감기약
 const show = (x) => requestAnimationFrame(() => box.querySelector(`[data-id="${x.id}"]`)?.scrollIntoView({ block: 'nearest' })); // 설명이 길어지거나 자리를 옮겨도 고른 것이 보이게
 function tap(x) {
   choose(x); show(x);
   if (game && own(x.id)) {
     const next = x.type === 'wear' && wearing(x) ? put(goodsOf(who)[0]) : put(x); // 입은 옷을 다시 누르면 벗어요
-    if (costOf(who, next) <= BUDGET) { setKit(who, next, game); trying = null; }
+    if (costOf(who, next) <= BUDGET) { setKit(who, next, game); trying = null; } else trying = next; // 감기약은 빼면 오히려 모자랄 수 있어요
   }
   paint();
 }
 function tips(x) { // 아래 칸의 글. 게임 안에서는 효과가 물건마다 이미 보이니 짧게
   if (!x && !Account.signedIn()) return `가입하면 ${EARN.gift}포인트를 선물로 드려요. 게임할 때마다 더 쌓여요.`;
-  if (game) return x && !own(x.id) ? '' : '여기서 고른 차림은 이 게임에서만 입어요.';
+  const pill = x?.k === PILL.k ? `먹으면 예산이 ${-PILL.cost} 늘어요. 대신 조금 졸려요.` : '';
+  if (game) return pill || (x && !own(x.id)) ? pill : '여기서 고른 차림은 이 게임에서만 입어요.';
   if (!x) return '눌러 보면 게임마다 어떤 힘이 나는지 보여요.';
   const L = Object.keys(TIPS).map((g) => [TIPS[g].name, tipOf(g, who, x.id)]).filter(([, t]) => t);
-  return L.length ? L.map(([n, t]) => `${n}: ${t}`).join('\n') : '기본 옷이에요';
+  return L.length ? (pill && `${pill}\n`) + L.map(([n, t]) => `${n}: ${t}`).join('\n') : '기본 옷이에요';
+}
+function short(x, n) { // 예산이 모자랄 때의 말. 딱 감기약만큼 모자라면 알려 줘요
+  if (x.k === PILL.k) return `${PILL.name}을 빼면 예산이 ${n} 모자라요. 다른 것을 먼저 눌러서 빼 주세요.`;
+  return `예산이 ${n} 모자라요. ${n <= -PILL.cost && !trying.props.includes(PILL.k) ? `${PILL.name}을 ${own(PILL.k) ? '먹으면' : '사서 먹으면'} 낄 수 있어요.` : '다른 것을 눌러서 빼 주세요.'}`;
 }
 function paint() {
-  const k = kit(who, game), used = costOf(who, k), want = trying ? costOf(who, trying) : used, inn = Account.signedIn(), open_ = !inn || !!wallet; // 서버에 샵이 아직 없으면 wallet이 비어요
+  const k = kit(who, game), used = Math.max(0, costOf(who, k)), want = trying ? costOf(who, trying) : used, inn = Account.signedIn(), open_ = !inn || !!wallet; // 서버에 샵이 아직 없으면 wallet이 비어요
   $('.pt').hidden = !wallet; $('.pt b').textContent = `${wallet?.points}${giving() ? 'P' : '포인트'}`; $('.pt span').hidden = $('.pt').disabled = !giving(); $('.pt').setAttribute('aria-label', `${wallet?.points}포인트${giving() ? '. 친구에게 선물하기' : ''}`);
   $('.bud b').textContent = game ? `예산 ${BUDGET} 중 ${used} 썼어요` : '구경하고 사는 곳이에요';
   [...$('.pips').children].forEach((i, n) => { i.className = n < used ? 'on' : n < want ? 'try' : ''; });
@@ -275,9 +281,9 @@ function paint() {
     b.setAttribute('aria-pressed', game ? wearing(x, k) : pick?.id === x.id); b.lastChild.textContent = !has ? `${x.price}P` : game ? `예산 ${x.cost}` : '내 것';
   }
   const b = $('.info .b'), x = pick; b.classList.remove('go'); b.disabled = busy; $('.how').hidden = !!x;
-  const named = x && (!game || !own(x.id)); $('.info b').hidden = !named; $('.info b').textContent = named ? `${x.name} (예산 ${x.cost})` : ''; $('.info p').textContent = tips(x); $('.info p').className = 'def';
+  const named = x && (!game || !own(x.id)); $('.info b').hidden = !named; $('.info b').textContent = named ? `${x.name} (예산 ${x.cost})` : ''; $('.info p').textContent = tips(x); $('.info p').className = x?.k === PILL.k ? '' : 'def';
   if (!x || own(x.id)) {
-    if (game && x && trying && want > BUDGET) { $('.info p').className = ''; $('.info p').textContent = `예산이 ${want - BUDGET} 모자라요. 다른 것을 눌러서 빼 주세요.`; }
+    if (game && x && trying && want > BUDGET) { $('.info p').className = ''; $('.info p').textContent = short(x, want - BUDGET); }
     b.textContent = game ? '다 골랐어요' : '다 봤어요'; b.classList.add('go'); b.onclick = close;
   } else {
     b.onclick = act;
@@ -296,7 +302,7 @@ async function act() {
     take(await Account.call('playroom_buy', { item: x.id, price: x.price })); ls.set('got', [...(ls.get('got') || []).filter((k) => k !== x.id), x.id]);
     const next = put(x), over = costOf(who, next) - BUDGET; // 게임 안에서 샀고 예산이 되면 바로 입어요
     if (game && !wearing(x) && over <= 0) { setKit(who, next, game); trying = null; }
-    msg = !game ? `${x.name} 샀어요! 게임 시작 전에 입을 수 있어요.` : over > 0 ? `${x.name} 샀어요! 내 옷장에 넣었어요. 입으려면 예산이 ${over} 모자라니 다른 것을 눌러서 빼 주세요.` : `${x.name} 샀어요! 내 옷장에 넣고 바로 입었어요.`; bought = true;
+    msg = !game ? `${x.name} 샀어요! 게임 시작 전에 입을 수 있어요.` : over > 0 ? `${x.name} 샀어요! 내 옷장에 넣었어요. 쓰려면 예산이 ${over} 모자라니 다른 것을 눌러서 빼 주세요.` : `${x.name} 샀어요! 내 옷장에 넣고 바로 ${x.type === 'wear' ? '입었어요' : '챙겼어요'}.`; bought = true;
   } catch (e) { msg = e.message === 'login' ? '다시 로그인해 주세요.' : e.message === 'not enough points' ? '포인트가 모자라요.' : e.message === 'load' ? '인터넷이 있을 때 살 수 있어요.' : '잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'; }
   busy = false; changed(); $('.info p').className = ''; $('.info p').textContent = msg;
   if (bought) { box.querySelector(`[data-id="${x.id}"]`)?.classList.add('new'); show(x); }

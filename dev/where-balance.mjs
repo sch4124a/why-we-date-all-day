@@ -2,7 +2,7 @@
 import * as S from '../where/js/sim.js';
 import { AI } from '../where/js/ai.js';
 import { OUTFITS } from '../js/wardrobe.js';
-import { randomKit } from '../js/goods.js';
+import { PROPS, randomKit } from '../js/goods.js';
 
 const N = +process.argv[2] || 60;
 const play = (a, b, i, jersey = 'red', dress = 'dress', pm = [], pg = []) => {
@@ -20,7 +20,7 @@ for (const a of ['easy', 'normal', 'hard']) for (const b of ['easy', 'normal', '
 if (process.argv[3]) {
   for (const o of OUTFITS.man) row(`남 옷 ${o.name}`, Array.from({ length: N }, (_, i) => play('normal', 'normal', i, o.k)));
   for (const o of OUTFITS.crew) row(`여 옷 ${o.name}`, Array.from({ length: N }, (_, i) => play('normal', 'normal', i, 'red', o.k)));
-  for (const p of S.PROPS) { row(`남 소품 ${p}`, Array.from({ length: N }, (_, i) => play('normal', 'normal', i, 'red', 'dress', [p]))); row(`여 소품 ${p}`, Array.from({ length: N }, (_, i) => play('normal', 'normal', i, 'red', 'dress', [], [p]))); }
+  for (const p of PROPS.map((x) => x.k)) { row(`남 소품 ${p}`, Array.from({ length: N }, (_, i) => play('normal', 'normal', i, 'red', 'dress', [p]))); row(`여 소품 ${p}`, Array.from({ length: N }, (_, i) => play('normal', 'normal', i, 'red', 'dress', [], [p]))); }
   row('둘 다 예산을 채운 아무 차림', Array.from({ length: N * 4 }, (_, i) => kits(i, randomKit('man'), randomKit('girl'))));
   row('둘 다 로그인 없이 입는 차림', Array.from({ length: N * 2 }, (_, i) => kits(i, { wear: 'red', props: ['clover', 'band'] }, { wear: 'dress', props: ['clover', 'band'] })));
 }

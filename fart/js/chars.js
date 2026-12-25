@@ -3,7 +3,7 @@
 import { C, rr, heart, manHead, crewHead } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
 import { FADE, fade, SNUG, LADY, sandal } from '../../js/closet.js';
-import { onFoot, onWrist, onHip, onHead } from '../../js/props.js';
+import { onFoot, onWrist, onBody, onHead } from '../../js/props.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -183,7 +183,7 @@ export function drawDodger(g, p) {
   const la = hold ? 0.5 : up ? 2.05 + Math.sin(t * 20) * 0.3 : mv ? Math.sin(w) * 0.7 + 0.35 : 0.35;
   const ra = hold ? -1.9 + Math.sin(t * 22) * 0.4 : up ? -2.05 - Math.sin(t * 20 + 1.3) * 0.3 : mv ? Math.sin(w) * 0.7 - 0.35 : -0.35;
   if (!up) { arm(g, -12, -31, la, 9, L); if (!hold) arm(g, 12, -31, ra, 9, L, has('watch')); }
-  front(g, L, t, p.fx || 0, mv ? Math.sin(w * 2) : 0); if (has('battery')) onHip(g);
+  front(g, L, t, p.fx || 0, mv ? Math.sin(w * 2) : 0); onBody(g, p.props);
   if (up) { arm(g, -12, -30, la, 13, L); arm(g, 12, -30, ra, 13, L, has('watch')); } else if (hold) arm(g, 12, -30, ra, 13, L, has('watch'));
   const face = hold ? { eye: 'squeeze', mo: 'o', cheeks: 1 }
     : m === 'win' ? { eye: 'happy', mo: man ? 'open' : 'tongue' } : m === 'sick' ? { eye: 'dizzy', mo: 'eek', sick: 1 } : m === 'sad' ? { eye: 'cry', mo: 'sad', sick: 0.5 }

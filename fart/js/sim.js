@@ -37,8 +37,7 @@ export const SNACKS = ['coffee', 'mochi', 'mint', 'yogurt', 'salad', 'plum', 'co
 // 판 중에 떨어지는 아이템은 없어요 (사용자 결정). 도움은 시작 전에 고른 음식, 옷, 소품에서만 나요.
 // 옷 효과는 어느 역할이든 같은 뜻이에요: fast 빠른 발, quick 빠른 버튼, size 방구는 크게 몸은 작게, late 막판에 빠른 발, gift와 gifts 시작할 때 왕방구나 떡
 export const PERKS = ['fast', 'quick', 'size', 'late', 'gift', 'gifts'];
-// 공통 소품은 옷보다 작게 도와줘요: 운동화(빠르기), 보조배터리(버튼), 클로버(시작할 때 운), 반창고(맞은 뒤 회복), 시계(시간)
-export const PROPS = ['shoes', 'battery', 'clover', 'band', 'watch'];
+// 공통 소품은 옷보다 작게 도와줘요: 운동화(빠르기), 보조배터리(버튼), 클로버(시작할 때 운), 반창고(맞은 뒤 회복), 시계(시간), 선크림(크기), 핫팩(막판 빠르기), 보부상 가방(왕방구나 떡). 감기약은 조금 느려져요
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const has = (c, f) => c.foods.includes(f), prop = (c, k) => c.props.includes(k);
@@ -65,6 +64,8 @@ export function newGame(seed, cfg) {
   if (hasPower(dodge.perk, 'gifts')) dodge.shield += 2;
   if (hasPower(puff.perk, 'gifts')) puff.jumbo = 4;
   if (prop(puff, 'clover')) puff.jumbo++;
+  if (prop(puff, 'bag')) puff.jumbo += 2;
+  if (prop(dodge, 'bag')) dodge.shield++;
   s.time = s.round = ROUND + (prop(puff, 'watch') ? 2 : 0) - (prop(dodge, 'watch') ? 2 : 0);
   return s;
 }
@@ -83,10 +84,10 @@ export function emit(s, k, d = {}) {
 // ───────────── 움직이기 ─────────────
 export function speedOf(s, role) {
   const c = s[role], late = s.time <= RUSH;
-  return (role === 'puff' ? 185 : 158) * (hasPower(c.perk, 'fast') ? 1.09 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (late && hasPower(c.perk, 'late') ? 1.15 : 1)
+  return (role === 'puff' ? 185 : 158) * (hasPower(c.perk, 'fast') ? 1.09 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (prop(c, 'pill') ? 0.98 : 1) * (late && hasPower(c.perk, 'late') ? 1.15 : 1) * (late && prop(c, 'hotpack') ? 1.07 : 1)
     * (has(c, 'coffee') ? 1.12 : 1) * (late && has(c, 'bungeo') ? 1.25 : 1) * (c.hold > 0 ? 0.6 : 1);
 }
-export const bodyR = (c) => (has(c, 'salad') ? 10 : 14) * (hasPower(c.perk, 'size') ? 0.88 : 1); // 맞는 크기
+export const bodyR = (c) => (has(c, 'salad') ? 10 : 14) * (hasPower(c.perk, 'size') ? 0.88 : 1) * (prop(c, 'sun') ? 0.95 : 1); // 맞는 크기
 export const bodyY = (c) => c.y - 28; // 맞는 자리는 발이 아니라 몸 가운데
 export const fartV = (s) => 1 - (LIVES - s.lives) * EASE; // 지금 뀌면 나가는 빠르기
 export const nextFood = (c) => c.foods[c.shot % c.foods.length];
@@ -137,7 +138,7 @@ export function addShot(s, m) {
   s.shots.push(m);
   if (s.shots.length > 5) s.shots.shift();
   s.puff.kick = 1; s.puff.gas = 0;
-  const r = K.r * (0.82 + 0.42 * m.p) * (m.b ? 1.3 : 1) * (hasPower(s.puff.perk, 'size') ? 1.08 : 1), y = BAND.y + 14;
+  const r = K.r * (0.82 + 0.42 * m.p) * (m.b ? 1.3 : 1) * (hasPower(s.puff.perk, 'size') ? 1.08 : 1) * (prop(s.puff, 'sun') ? 1.03 : 1), y = BAND.y + 14;
   const mk = (i, o = {}) => s.farts.push({ id: m.n * 10 + i, k: m.k, x: m.x, y, x0: m.x, vx: m.dx, vy: K.v, v: clamp(+m.v || 1, 0.5, 1), r, age: 0, on: 0, out: 0, ty: m.ty, ...o });
   if (m.k === 'beans') [-1, 0, 1].forEach((d, i) => mk(i, { vx: m.dx * 0.5 + d * 72, y: y - Math.abs(d) * 8 }));
   else if (m.k === 'milk') mk(0, { vx: (m.dx < 0 ? -1 : 1) * 270 });

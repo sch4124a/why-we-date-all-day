@@ -3,7 +3,7 @@
 
 import { hoodBack, hoodFront, manSuit, crewHat, hasHat, crewSuit } from './outfits.js';
 import { dayHat, sandal } from './closet.js';
-import { onFoot, onWrist, onHip, onHead } from './props.js';
+import { onFoot, onWrist, onBody, onHead } from './props.js';
 import { hairBehind, permFront, hairPin } from './hair.js';
 import { hairOf } from './goods.js';
 
@@ -481,7 +481,7 @@ export function drawMan(g, p) {
   const arms = () => { for (const [x, a] of [[-13, la], [13, ra]]) { suit?.wing?.(g, x, up ? -30 : -31, a, up ? 13 : 9); arm(g, x, up ? -30 : -31, a, up ? 13 : 9, sleeve, hand, x > 0 && has('watch'), suit?.short); } };
   if (!up) arms();
   if (suit) suit.body(g, t, p.fx || 0); else varsity(g);
-  if (has('battery')) onHip(g);
+  onBody(g, p.props);
   if (up) arms();
   // 머리
   const m = p.mood;
@@ -548,7 +548,7 @@ export function drawCrew(g, p) {
   const up = flail || m === 'win' || p.la !== undefined || p.ra !== undefined;
   if (!up && !cover) { arm(g, -11.5, -30, la, 8, sleeve, hand, false, suit?.short); arm(g, 11.5, -30, ra, 8, sleeve, hand, has('watch'), suit?.short); }
   if (suit) suit.body(g, t, p.belly ? Math.sin(p.belly * 40) * 3.2 * p.belly * 2 : mv ? Math.sin(w * 2) : 0); else redJacket(g);
-  if (has('battery')) onHip(g);
+  onBody(g, p.props);
   if (up) { arm(g, -11.5, -29, la, 13, sleeve, hand, false, suit?.short); arm(g, 11.5, -29, ra, m === 'win' ? 8 : 13, sleeve, hand, has('watch'), suit?.short); }
   const face = m === 'scared' ? { eye: 'scared', mo: 'eek' }
     : m === 'ouch' ? { eye: 'squeeze', mo: 'eek' }

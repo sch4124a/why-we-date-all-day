@@ -29,7 +29,7 @@ export const other = (who) => (who === 'man' ? 'crew' : 'man');
 
 // 옷과 소품의 힘은 세 가지뿐이에요 (사용자 결정): heart 틀려도 되는 하트, look 외우는 시간, pick 고르는 시간.
 // 옷의 힘과 샵 설명은 js/goods.js의 POWER.lunch, 소품은 아래 표. 바꾸면 goods.js의 TIPS.lunch도 같이 바꿔요
-const PROP = { shoes: 'heart1', battery: 'pick2', clover: 'look1', band: 'pick1', watch: 'look1' };
+const PROP = { shoes: 'heart1', battery: 'pick2', clover: 'look1', band: 'pick1', watch: 'look1', pill: 'pick-1', sun: 'pick1', hotpack: 'pick2', bag: 'look1 pick2' }; // 감기약은 졸려서 고를 시간이 줄어요
 export const more = (s, who, k) => [POWER.lunch[side(who)][s.wear[who]], ...s.prop[who].map((p) => PROP[p])].join(' ').split(' ').reduce((n, e) => n + (e.startsWith(k) ? +e.slice(k.length) : 0), 0);
 
 export function rnd(s) { // 작은 난수 생성기 (mulberry32)

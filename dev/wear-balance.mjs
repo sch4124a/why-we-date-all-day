@@ -63,7 +63,7 @@ const GAMES = {
 };
 function fill(who, wear, rand, bare) { // 그 옷에 남은 예산만큼 소품
   const kit = { wear, props: [] };
-  if (!bare) for (const [, p] of G.PROPS.map((x) => [rand(), x]).sort((a, b) => a[0] - b[0])) if (G.costOf(who, kit) + p.cost <= G.BUDGET) kit.props.push(p.k);
+  if (!bare) for (const [, p] of G.PROPS.filter((x) => x.cost > 0).map((x) => [rand(), x]).sort((a, b) => a[0] - b[0])) if (G.costOf(who, kit) + p.cost <= G.BUDGET) kit.props.push(p.k);
   return kit;
 }
 if (isMainThread) {

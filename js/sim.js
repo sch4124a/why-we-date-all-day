@@ -65,7 +65,7 @@ export function tramX(s) {
 export const WAKE = [45, 15];
 export const HOLD = { man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7, duke: 7, comfy: 4 }, crew: { dash: 9, fast: 9, tough: 9, fly: 5, belly: 8, ace: 14, lady: 6 } };
 // 샵에서 가져온 소품의 힘 (goods.js의 PROPS). 옷보다 작게, 처음부터 끝까지
-export const PERK = { shoes: 1.04, battery: 1.15, band: 1.6, watch: 3 };
+export const PERK = { shoes: 1.04, battery: 1.15, band: 1.6, watch: 3, pill: 0.99, hotpack: 1.08, bag: 1.15 }; // 핫팩은 막판 15초, 가방은 돌진과 쏙!의 길이
 export const perk = (c, k) => (c.props.includes(k) ? PERK[k] : 1);
 const DAZE = ['stun', 'slip']; // 반창고를 붙이면 빨리 지나가는 것
 const fade = (c, k, dt) => { c[k] = Math.max(0, c[k] - dt * (DAZE.includes(k) ? perk(c, 'band') : 1)); };
@@ -169,7 +169,7 @@ export function stepChar(s, who, inp, dt) {
   if (mag > 1) { ix /= mag; iy /= mag; }
   if (c.stun > 0 || c.bonk > 0 || c.slip > 0) { ix = 0; iy = 0; }
   if (c.slip > 0) c.dash = 0;
-  const on = live && s.turb.on > 0 && !can(c, 'tough') && pw !== 'fly' ? MAPS[s.map].ev.k : '';
+  const on = live && s.turb.on > 0 && !can(c, 'tough') && pw !== 'fly' && !c.props.includes('sun') ? MAPS[s.map].ev.k : '';
 
   if (inp.act && live && canDash(c)) {
     let dx = ix, dy = iy;
@@ -177,7 +177,7 @@ export function stepChar(s, who, inp, dt) {
     const d = Math.hypot(dx, dy) || 1;
     c.dx = dx / d; c.dy = dy / d;
     if (!c.dx && !c.dy) c.dx = 1;
-    c.dash = K.dash * (can(c, 'dash') ? 1.5 : 1); c.cd = K.cd;
+    c.dash = K.dash * (can(c, 'dash') ? 1.5 : 1) * perk(c, 'bag'); c.cd = K.cd;
     emit(s, 'dash', { who });
   }
   inp.act = false;
@@ -187,7 +187,7 @@ export function stepChar(s, who, inp, dt) {
     c.vx = c.dx * K.dashSpeed; c.vy = c.dy * K.dashSpeed;
     if (c.dash === 0) { c.vx *= 0.3; c.vy *= 0.3; if (who === 'man' && !c.props.includes('clover')) c.tired = 0.3; } // 네잎클로버: 돌진해도 안 지쳐요
   } else {
-    const sp = K.speed * (inp.mul || 1) * perk(c, 'shoes') * (c.boost > 0 ? 1.35 : can(c, 'fast') ? (who === 'man' ? 1.2 : 1.25) : 1) * (c.tired > 0 ? 0.55 : 1);
+    const sp = K.speed * (inp.mul || 1) * perk(c, 'shoes') * perk(c, 'pill') * (s.time <= WAKE[1] ? perk(c, 'hotpack') : 1) * (c.boost > 0 ? 1.35 : can(c, 'fast') ? (who === 'man' ? 1.2 : 1.25) : 1) * (c.tired > 0 ? 0.55 : 1);
     // 눈길에서는 천천히 방향이 바뀌고, 볼록 배에 튕기면 뒤로 주르륵
     const k = 1 - Math.exp(-dt * (c.slip > 0 ? 0.8 : on === 'snow' ? 4 : 14));
     c.vx += (ix * sp - c.vx) * k;

@@ -3,7 +3,7 @@
 import { C, rr, heart, manHead, crewHead, drawPet, PET_KINDS, ell, fs, line, star, varsity, redJacket } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
 import { FADE, fade, sandal } from '../../js/closet.js';
-import { onFoot, onWrist, onHip, onHead } from '../../js/props.js';
+import { onFoot, onWrist, onBody, onHead } from '../../js/props.js';
 
 const TAU = Math.PI * 2;
 const FONT = 'Jua, "Apple SD Gothic Neo", sans-serif';
@@ -106,7 +106,7 @@ export function runner(g, p) {
   line(g, [-5 + fx * 2, -36, fx * 2, -31.6, 5 + fx * 2, -36], 2.4, J.a);
   numberSeven(g, -Math.sign(fx) * 3.2, -24.5, J);
   }
-  if (has('battery')) onHip(g);
+  onBody(g, p.props);
   const front = arm(1);
   if (typing) phone(g, front[0] + 2, front[1] - 4, 0.25);
   // 얼굴
@@ -153,7 +153,7 @@ export function girl(g, p) {
   const arm = (s, a, b, l2 = 7) => { const [x, y] = limb(g, s * 10.5, -30, a, 5.8, b, l2, 7.6, sleeve, bare ? 5.2 : 7.2, bare ? C.skin : sleeve); ell(g, x, y, 3.7, 3.7); fs(g, S ? S.hand : C.skin, C.line, 1.6); if (s > 0 && has('watch')) { g.save(); g.translate(x, y); g.rotate(-b); onWrist(g, -4); g.restore(); } return [x, y]; };
   const armsUp = m === 'happy' || m === 'hug';
   if (!armsUp && m !== 'call' && m !== 'shout' && !mad) { arm(-1, -0.3, -0.1); }
-  S ? S.body(g, t, 0) : dressBody(g, d); if (has('battery')) onHip(g);
+  S ? S.body(g, t, 0) : dressBody(g, d); onBody(g, p.props);
   if (armsUp) { if (m === 'hug') { arm(-1, -1.3, -1.6, 9); arm(1, -0.6, -1.5, 9); } else { arm(-1, -2.4, -2.8); arm(1, 2.4, 2.8); } }
   else if (m === 'shout') { const [x, y] = arm(1, 1.2, 2.5, 8); phone(g, x + 1, y - 4, 0.2, 1.05, '#ffd9df'); arm(-1, -1.0, 0.6); }
   else if (m === 'hunt') { const [x, y] = arm(1, 1.3, 2.0, 8); phone(g, x + 1, y - 4, 0.5, 1.05); arm(-1, -1.0, 0.6); }

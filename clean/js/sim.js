@@ -49,15 +49,15 @@ const newChar = (role, o, [x, y]) => ({
 
 // cfg: { man: {wear, props}, girl: {wear, props} }
 export function newGame(seed, map, cfg = {}) {
-  const M = MAPS[map], man = newChar('man', cfg.man, M.from.man), girl = newChar('girl', cfg.girl, M.from.girl);
+  const M = MAPS[map], man = newChar('man', cfg.man, M.from.man), girl = newChar('girl', cfg.girl, M.from.girl), first = M.start + (prop(man, 'bag') ? (map === 'room' ? 3 : 2) : 0); // 보부상 가방에서 몇 개 더 나와요
   const s = {
     map, phase: 'count', pt: COUNT_TIME, time: ROUND, winner: null, seed: seed | 0, man, girl,
     goal: M.goal - (prop(man, 'watch') ? 1 : 0) + (prop(girl, 'watch') ? 1 : 0),
     trash: [], pegs: Array(PEGS).fill(null), tid: 0,
     pet: -1, petN: 0, made: 0, done: 0, shots: [], sn: 0, seen: { man: 0, girl: 0 }, ev: [], evn: 0,
   };
-  if (map === 'room') for (let i = 0; i < M.start; i++) { let x, y, n = 0; do { [x, y] = place(s, 40 + rnd(s) * 320, 185 + rnd(s) * 340); } while (++n < 20 && s.trash.some((q) => Math.hypot(q.x - x, q.y - y) < 46)); addTrash(s, (rnd(s) * TRASH_KINDS) | 0, x, y, x, y, FLY + 1); }
-  else for (let i = 0; i < M.start; i++) { let p, n = 0; do { p = (rnd(s) * PEGS) | 0; } while (s.pegs[p] && ++n < 60); s.pegs[p] = { k: (rnd(s) * CLOTH_KINDS) | 0, wet: 0 }; }
+  if (map === 'room') for (let i = 0; i < first; i++) { let x, y, n = 0; do { [x, y] = place(s, 40 + rnd(s) * 320, 185 + rnd(s) * 340); } while (++n < 20 && s.trash.some((q) => Math.hypot(q.x - x, q.y - y) < 46)); addTrash(s, (rnd(s) * TRASH_KINDS) | 0, x, y, x, y, FLY + 1); }
+  else for (let i = 0; i < first; i++) { let p, n = 0; do { p = (rnd(s) * PEGS) | 0; } while (s.pegs[p] && ++n < 60); s.pegs[p] = { k: (rnd(s) * CLOTH_KINDS) | 0, wet: 0 }; }
   return s;
 }
 export const count = (s) => (s.map === 'room' ? s.trash.length : s.pegs.reduce((n, p) => n + !!p, 0));
@@ -78,12 +78,12 @@ export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.e
 // ───────────── 차림이 바꾸는 숫자 ─────────────
 const stunK = (c) => (hasPower(c.perk, 'tough') ? 0.55 : hasPower(c.perk, 'calm') ? 0.7 : 1) * (prop(c, 'band') ? 0.8 : 1);
 const cdK = (c) => (prop(c, 'battery') ? 0.88 : 1);
-const handK = (s, c) => (1 - lag(s, c.role) * (c.role === 'man' ? 0.45 : 0.5)) * (hasPower(c.perk, 'quick') ? 0.7 : 1) * (hasPower(c.perk, 'early') && s.time > ROUND - 10 ? 0.66 : 1) * (hasPower(c.perk, 'late') && s.time <= RUSH ? (c.role === 'man' ? 0.7 : 0.66) : 1);
+const handK = (s, c) => (1 - lag(s, c.role) * (c.role === 'man' ? 0.45 : 0.5)) * (hasPower(c.perk, 'quick') ? 0.7 : 1) * (hasPower(c.perk, 'early') && s.time > ROUND - 10 ? 0.66 : 1) * (hasPower(c.perk, 'late') && s.time <= RUSH ? (c.role === 'man' ? 0.7 : 0.66) : 1) * (prop(c, 'hotpack') ? 0.9 : 1);
 export const skillCd = (s, role) => (role === 'girl' ? NAG.cd : SHAKE.cd) * cdK(s[role]);
 export const ammoMax = (c) => AMMO + (hasPower(c.perk, 'more') ? 1 : 0);
-export const cap = (s, role) => (role === 'girl' ? BAG[s.map] + (hasPower(s.girl.perk, 'more') ? 1 : 0) : LOAD + (hasPower(s.man.perk, 'more') ? 1 : 0));
+export const cap = (s, role) => (role === 'girl' ? BAG[s.map] + (hasPower(s.girl.perk, 'more') ? 1 : 0) + (prop(s.girl, 'bag') ? 1 : 0) : LOAD + (hasPower(s.man.perk, 'more') ? 1 : 0));
 export const nagR = (s) => NAG.r * (hasPower(s.girl.perk, 'loud') ? 1.25 : 1) * (hasPower(s.man.perk, 'hide') ? 0.74 : 1);
-export const speedOf = (s, c) => 166 * (c.role === 'girl' ? 1 + Math.max(0, lag(s, 'girl')) * EVEN[s.map].foot : 1) * (hasPower(c.perk, 'fast') ? 1.1 : hasPower(c.perk, 'fly') ? 1.03 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (inRack(s, c) && !hasPower(c.perk, 'fly') ? 0.6 : 1);
+export const speedOf = (s, c) => 166 * (c.role === 'girl' ? 1 + Math.max(0, lag(s, 'girl')) * EVEN[s.map].foot : 1) * (hasPower(c.perk, 'fast') ? 1.1 : hasPower(c.perk, 'fly') ? 1.03 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (prop(c, 'pill') ? 0.98 : 1) * (inRack(s, c) && !hasPower(c.perk, 'fly') ? 0.6 : 1);
 const inRack = (s, c) => s.map === 'living' && RACKS.some((r) => c.x > r.x - 4 && c.x < r.x + r.w + 4 && Math.abs(c.y - r.y) < 9); // 빨래 사이를 지날 때는 느릿느릿
 
 // ───────────── 움직이기 ─────────────
@@ -170,7 +170,7 @@ export function petAt(map, q) {
 export function stun(s, c, t) {
   if (c.inv > 0) return false;
   if (c.luck > 0) { c.luck--; c.inv = 1.6; emit(s, 'luck', { r: c.role, x: r1(c.x), y: r1(c.y) }); return false; } // 네잎클로버: 처음 한 번은 괜찮아요
-  const k = t * stunK(c); c.stun = k; c.inv = k + 1.6 + (hasPower(c.perk, 'brave') ? 2 : 0); c.vx = c.vy = 0;
+  const k = t * stunK(c); c.stun = k; c.inv = k + 1.6 + (hasPower(c.perk, 'brave') ? 2 : 0) + (prop(c, 'sun') ? 1 : 0); c.vx = c.vy = 0;
   if (c.role === 'man') c.ammo = 0;
   return true;
 }

@@ -16,6 +16,10 @@ export const PROPS = [
   { k: 'clover', name: '네잎클로버', price: 0, cost: 3 },
   { k: 'band', name: '반창고', price: 0, cost: 2 },
   { k: 'watch', name: '커플 시계', price: 80, cost: 3 },
+  { k: 'pill', name: '감기약', price: 40, cost: -1 }, // 먹으면 예산이 1 늘고 대신 조금 졸려요. 예산이 딱 1 모자랄 때 쓰는 물건이에요 (사용자 요청)
+  { k: 'sun', name: '선크림', price: 60, cost: 2 },
+  { k: 'hotpack', name: '핫팩', price: 80, cost: 3 },
+  { k: 'bag', name: '보부상 가방', price: 120, cost: 4 },
 ];
 
 // 여자친구 머리 모양 (사용자 요청). 값도 예산도 힘도 없는 꾸미기예요. 차림의 props에 같이 담겨서 모든 게임과 친구 화면에 그대로 전해져요
@@ -99,6 +103,7 @@ export const TIPS = {
     ...biteTips,
     shoes: '발이 4% 빨라요', battery: '버튼이 0.3초 빨리 차요', 'man-clover': '돌진한 뒤에 안 지쳐요', 'girl-clover': '물린 뒤 0.5초 더 안전해요', 'man-band': '깨문 뒤 0.5초 빨리 움직여요', 'girl-band': '물린 뒤 0.8초 더 빨리 달려요',
     'man-watch': '깨물 시간이 3초 늘어요', 'girl-watch': '버틸 시간이 3초 줄어요',
+    pill: '졸려서 발이 1% 느려요', sun: '난기류, 눈길, 트램에 안 밀려요', hotpack: '막판 15초에 발이 8% 빨라요', 'man-bag': '돌진이 15% 길어요', 'girl-bag': '쏙!이 15% 길어요',
   },
   where: {
     name: '어디야? 대체 언제와?',
@@ -106,24 +111,29 @@ export const TIPS = {
     ...lay('where'),
     'man-shoes': '발이 2% 빨라요', 'girl-shoes': '잔소리가 7% 빨리 날아요', 'man-battery': '숨기에 성공하면 1초 더 쌩!', 'girl-battery': '잔소리가 14% 빨리 차요',
     'man-clover': '들켜도 1초 덜 줄어요', 'girl-clover': '찾으면 1초 더 줄여요', 'man-band': '멈추는 시간이 10% 짧아요', 'girl-band': '큰소리가 1초 빨리 차요', 'man-watch': '약속 시간이 1초 늘어요', 'girl-watch': '약속 시간이 1초 줄어요',
+    'man-pill': '졸려서 발이 1% 느려요', 'girl-pill': '졸려서 잔소리가 5% 늦게 차요', 'man-sun': '우산이 0.7초 더 막아 줘요', 'girl-sun': '답장이 10% 길어져요',
+    'man-hotpack': '막판 12초에 발이 8% 빨라요', 'girl-hotpack': '막판 12초에 잔소리가 50% 빨리 차요', 'man-bag': '두 번은 부딪혀도 괜찮아요', 'girl-bag': '잔소리 3개와 큰소리를 들고 시작해요',
   },
   fart: {
     name: '방구 피하기',
     note: '',
     ...lay('fart'),
     shoes: '발이 5% 빨라요', battery: '버튼이 7% 빨리 차요', clover: '왕방구 1번이나 3초 안전', band: '한 번 맞은 뒤에 조금 유리해요', watch: '시간이 2초 내 편이에요',
+    pill: '졸려서 발이 2% 느려요', sun: '방구는 3% 크게, 몸은 5% 작게', hotpack: '막판 12초에 발이 7% 빨라요', bag: '왕방구 2번이나 떡 1개로 시작',
   },
   lunch: {
     name: '점심 메뉴 맞히기',
     note: '',
     ...lay('lunch'),
     shoes: '틀려도 되는 하트 1개 더', battery: '고를 시간 2초 더', clover: '외울 시간 1초 더', band: '고를 시간 1초 더', watch: '외울 시간 1초 더',
+    pill: '졸려서 고를 시간 1초 덜', sun: '고를 시간 1초 더', hotpack: '고를 시간 2초 더', bag: '외울 시간 1초, 고를 시간 2초 더',
   },
   clean: {
     name: '치웠어? 안치웠어?',
     note: '',
     ...lay('clean'),
     shoes: '발이 5% 빨라요', battery: '버튼이 조금 빨리 차요', clover: '처음 한 번은 안 놀라요', band: '놀란 시간이 20% 짧아요', 'man-watch': '목표가 1개 줄어요', 'girl-watch': '목표가 1개 늘어요',
+    pill: '졸려서 발이 2% 느려요', sun: '놀란 뒤 1초 더 안 놀라요', hotpack: '손이 10% 빨라요', 'man-bag': '방은 3개, 거실은 2개 더 어지르고 시작해요', 'girl-bag': '한 번에 하나 더 들어요',
   },
   wake: {
     name: '일어나 이 뙈지야!',
@@ -131,6 +141,8 @@ export const TIPS = {
     ...lay('wake'),
     'man-shoes': '이불이 7% 빨라요', 'girl-shoes': '간지럼이 10% 빨리 세져요', 'man-battery': '15% 빨리 다시 잠들어요', 'girl-battery': '남친이 15% 늦게 잠들어요', 'man-clover': '간지럼이 10% 늦게 세져요', 'girl-clover': '간지럼이 5% 세요',
     'man-band': '간지럼을 5% 덜 타요', 'girl-band': '6% 깬 채로 시작해요', 'man-watch': '1.5초 덜 막아도 돼요', 'girl-watch': '1.5초 더 간지럽혀요',
+    'man-pill': '졸려서 이불이 3% 느려요', 'girl-pill': '졸려서 간지럼이 2% 약해요', 'man-sun': '간지럼이 8% 늦게 세져요', 'girl-sun': '남친 이불이 4% 느려요',
+    'man-hotpack': '막판 10초에 간지럼을 7% 덜 타요', 'girl-hotpack': '막판 10초에 간지럼이 7% 세요', 'man-bag': '2초 덜 막아도 돼요', 'girl-bag': '2초 더 간지럽혀요',
   },
 };
 // 효과가 빠진 물건 찾기. games: 확인할 게임 id들. 처음부터 입는 옷('')은 없어도 돼요
@@ -155,14 +167,16 @@ export const costOf = (who, kit) => wearOf(who, kit.wear).cost + kit.props.reduc
 // 저장했거나 상대가 보낸 차림을 규칙에 맞게 고쳐요: 모르는 것과 예산을 넘는 것은 빼요. own(물건 id)을 주면 가진 것만 남겨요
 export function check(who, kit, own = () => true) {
   const w = wearOf(who, String(kit?.wear || '')), out = { wear: own(wearId(who, w.k)) ? w.k : '', props: [] };
-  for (const p of PROPS) if (Array.isArray(kit?.props) && kit.props.includes(p.k) && own(p.k) && costOf(who, out) + p.cost <= BUDGET) out.props.push(p.k);
+  for (const p of [...PROPS.filter((x) => x.cost < 0), ...PROPS.filter((x) => x.cost >= 0)]) if (Array.isArray(kit?.props) && kit.props.includes(p.k) && own(p.k) && costOf(who, out) + p.cost <= BUDGET) out.props.push(p.k); // 예산을 늘려 주는 감기약부터 담아야 나머지가 안 빠져요
   const hair = side(who) === 'girl' && Array.isArray(kit?.props) && hairOf(kit.props); if (hair) out.props.push(hair);
   return out;
 }
 // 컴퓨터 상대의 차림. 힘이 나는 옷이면 fx로 골라 낼 수 있어요
 export function randomKit(who, rand = Math.random, ok = () => true) {
   const list = wears(who).filter((o) => o.k && ok(o)), kit = { wear: list[(rand() * list.length) | 0]?.k || '', props: [] };
-  for (const p of [...PROPS].map((x) => [rand(), x]).sort((a, b) => a[0] - b[0])) if (costOf(who, kit) + p[1].cost <= BUDGET) kit.props.push(p[1].k);
+  const some = PROPS.filter((x) => x.cost > 0).map((x) => [rand(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), pill = PROPS.find((x) => x.cost < 0);
+  for (const p of some) if (costOf(who, kit) + p.cost <= BUDGET) kit.props.push(p.k);
+  const more = some.find((p) => !kit.props.includes(p.k) && costOf(who, kit) + p.cost + pill.cost <= BUDGET); if (more && rand() < 0.4) kit.props.push(pill.k, more.k); // 감기약은 하나 더 들 수 있을 때만 가끔 먹어요
   kit.props.push(HAIRS[(rand() * HAIRS.length) | 0].k); // 컴퓨터 여자친구는 머리도 그때그때 달라요 (check가 뽀글이 것은 빼요)
   return check(who, kit);
 }

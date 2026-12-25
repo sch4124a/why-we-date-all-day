@@ -1,7 +1,7 @@
 // 손잡고 다니는 두 사람. 얼굴과 옷은 공용 그림을 쓰고, 자세와 표정은 여기서 자유롭게 정해요.
 import { C, ell, fs, rr, line, heart, star, legs, arm, varsity, redJacket, manHead, crewHead, shadow } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
-import { onHip, onHead } from '../../js/props.js';
+import { onBody, onHead } from '../../js/props.js';
 
 const suitOf = (who, k) => (who === 'man' ? manSuit : crewSuit)(k);
 
@@ -17,7 +17,7 @@ export function person(g, who, p) {
   const arms = () => { for (const [s, a] of [[-1, p.la], [1, p.ra]]) if (a != null) { suit?.wing?.(g, s * x, -30, a, p.up ? 13 : 9); arm(g, s * x, -30, a, p.up ? 13 : 9, sleeve, hand, has('watch') && s === (p.ra == null ? -1 : 1), suit?.short); } };
   if (!p.up) arms();
   if (suit) suit.body(g, t, p.moving ? Math.sin(w * 2) : p.fx || 0); else (man ? varsity : redJacket)(g);
-  if (has('battery')) onHip(g);
+  onBody(g, p.props);
   if (p.up) arms();
   g.translate((p.fx || 0) * 1.5, man ? -56 : -54);
   g.rotate(-(p.lean || 0) * 0.55);
