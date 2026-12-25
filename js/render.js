@@ -7,18 +7,21 @@ const CHAR = 0.86;
 const FONT = 'Jua, "Apple SD Gothic Neo", sans-serif';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// 말풍선. 역할(man 깨무는 쪽, crew 피하는 쪽) 안에서 캐릭터(man 뽀글이, crew 승무원)마다 말투가 달라요
 const LINES = {
-  man: ['볼 한 입만~', '거기 서요~!', '말랑말랑…', '찹쌀떡 볼!', '앙 할 거야~'],
-  crew: ['안 돼요~!', '꺄아~!', '볼은 안 돼요!'],
-  plane: { man: ['비행기가 흔들려도 앙!'], crew: ['손님, 앉아 주세요!', '좌석벨트 매세요!', '기내에서 뛰지 마세요!'] },
-  campus: { man: ['여긴 내가 잘 알지!', '수업보다 볼!', '잔디밭 돌진~'], crew: ['수업 가셔야죠!', '도서관에선 조용히!', '잔디 밟지 마세요~'] },
-  market: { man: ['에그타르트보다 볼!', '딤섬보다 말랑해!'], crew: ['여긴 제 구역이에요!', '밀크티 쏟아져요~!', '줄 서세요~!'] },
+  man: { man: ['볼 한 입만~', '거기 서요~!', '말랑말랑…', '찹쌀떡 볼!', '앙 할 거야~'], crew: ['손님, 볼 한 입만요!', '볼 검사할게요~', '말랑말랑…', '간식은 뽀글이 볼!', '앙 할 거예요~'] },
+  crew: { crew: ['안 돼요~!', '꺄아~!', '볼은 안 돼요!'], man: ['살려 줘~!', '으아아~!', '내 볼은 안 돼!'] },
+  plane: { man: { man: ['비행기가 흔들려도 앙!'], crew: ['착륙 전에 앙!', '기내식보다 볼!'] }, crew: { crew: ['손님, 앉아 주세요!', '좌석벨트 매세요!', '기내에서 뛰지 마세요!'], man: ['여기서 내릴래요~!', '화장실로 도망!'] } },
+  campus: { man: { man: ['여긴 내가 잘 알지!', '수업보다 볼!', '잔디밭 돌진~'], crew: ['볼 맛집이 여기네요!', '수업 끝나고 앙!'] }, crew: { crew: ['수업 가셔야죠!', '도서관에선 조용히!', '잔디 밟지 마세요~'], man: ['나 수업 있어!', '도서관으로 도망!'] } },
+  market: { man: { man: ['에그타르트보다 볼!', '딤섬보다 말랑해!'], crew: ['여긴 제 구역이에요!', '밀크티보다 볼!'] }, crew: { crew: ['여긴 제 구역이에요!', '밀크티 쏟아져요~!', '줄 서세요~!'], man: ['길을 모르겠어~!', '딤섬 사 줄게!'] } },
   taunt: ['메롱~', '못 잡겠죠?', '여기예요~'],
-  bitten: ['내 볼…!', '힝…', '볼 늘어나요!'],
+  bitten: ['내 볼…!', '힝…', '볼 늘어나!'],
   yum: ['말랑해!', '꿀맛!', '냠냠'],
   bonk: ['쿵!', '아야야…'],
   boing: ['통!', '배가 말랑해…'],
 };
+const draw = (g, who, p) => (who === 'man' ? drawMan : drawCrew)(g, p);
+const YUM = { man: 'win', crew: 'feast' }, SAFE = { man: 'yay', crew: 'win' }; // 다 깨물었을 때와 끝까지 지켰을 때의 표정 이름 (art.js)
 const EV = {
   turb: ['난기류예요! 꽉 잡아요~', '좌석벨트 매세요!'],
   snow: ['첫눈이에요! 미끌미끌~', '와, 눈이다!'],
@@ -82,9 +85,9 @@ export class View {
     if (e.k === 'bonk') { this.burst(man.x, man.y - 50, 'star', 6, '#ffd84d'); this.say('man', pick(LINES.bonk), 1); this.shake = 0.25; }
     if (e.k === 'bump') { const c = s[e.who]; this.burst(c.x, c.y - 20, 'star', 5, '#ffd84d'); this.say(e.who, '으쌰!', 0.7); }
     if (e.k === 'bite') { this.bubs = {}; this.notes = []; this.shake = 0.3; this.pets.forEach((p) => { p.wow = 3; p.hop = Math.random() * 0.4 + 0.3; }); }
-    if (e.k === 'kit') { const c = s[e.who], O = OUTFITS[e.who][e.o]; this.burst(c.x, c.y - 40, 'star', 12, '#fff'); if (O) this.note(c.x, c.y - 30, O.name + '!', O.tip); }
+    if (e.k === 'kit') { const c = s[e.who], O = OUTFITS[c.who][e.o]; this.burst(c.x, c.y - 40, 'star', 12, '#fff'); if (O) this.note(c.x, c.y - 30, O.name + '!', O.tip); }
     if (e.k === 'boing') { this.burst(e.x, e.y - 24, 'heart', 12, '#ffb7c5'); this.say('crew', '애교뱃살 공격!', 1.2); this.say('man', pick(LINES.boing), 1.2); this.shake = 0.2; this.belly = 0.5; }
-    if (e.k === 'turb') this.say('crew', EV[e.m]?.[1] || '', 1.6);
+    if (e.k === 'turb') this.say(man.who === 'crew' ? 'man' : 'crew', EV[e.m]?.[1] || '', 1.6); // 안내는 승무원이 해요
     if (e.k === 'afterbite') { this.say('crew', pick(LINES.bitten), 1.5); this.say('man', pick(LINES.yum), 1.3); }
   }
   note(x, y, text, sub) { this.notes.push({ x, y, text, sub, t: 0 }); if (this.notes.length > 3) this.notes.shift(); }
@@ -114,7 +117,7 @@ export class View {
     this.talk -= dt;
     if (this.talk <= 0) {
       this.talk = 3.5 + Math.random() * 3;
-      if (d < 130) { const w = Math.random() < 0.5 ? 'man' : 'crew'; this.say(w, pick(Math.random() < 0.5 ? LINES[w] : LINES[this.map][w])); }
+      if (d < 130) { const w = Math.random() < 0.5 ? 'man' : 'crew'; this.say(w, pick((Math.random() < 0.5 ? LINES : LINES[this.map])[w][s[w].who])); }
       else if (d > 230 && Math.random() < 0.5) this.say('crew', pick(LINES.taunt), 1.3);
     }
     for (const c of [man, crew]) {
@@ -124,7 +127,7 @@ export class View {
     for (const p of this.pets) if (Math.hypot(p.x - crew.x, p.y + 11 - crew.y) < 50 && p.hop <= 0 && Math.random() < dt * 2) { p.hop = 0.35; p.wow = 0.9; }
   }
 
-  // o: {me:'man'|'crew'|null, taunt:bool}
+  // o: {me: 내 역할, taunt:bool}
   game(s, o) {
     const { g, dpr, k } = this, t = this.t;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -144,7 +147,7 @@ export class View {
     if (tx !== null) list.push({ y: TRAM.y1, f: () => drawTram(g, tx, s.turb.dx, t) });
     // 날아다닐 때는 가구 위로 보여요
     const at = (c) => c.y + (power(c) === 'fly' ? 60 : 0);
-    list.push({ y: at(man), f: () => this.man(s, man, d, o) }, { y: at(crew), f: () => this.crew(s, crew, d, o) });
+    list.push({ y: at(man), f: () => this.eater(s, man, d, o) }, { y: at(crew), f: () => this.prey(s, crew, d, o) });
     list.sort((a, b) => a.y - b.y).forEach((e) => e.f());
     if (this.snow > 0.02) this.drawSnowfall();
 
@@ -175,53 +178,59 @@ export class View {
       g.save(); g.translate(0, cy - ch / 2);
       const w = Math.min(this.vw, 900);
       g.translate((this.vw - w) / 2, 0);
-      drawBiteScene(g, w, ch, q, t, 3 - s.lives, s.lives <= 0, { man: this.wearOf(man), crew: this.wearOf(crew), props: crew.props });
+      drawBiteScene(g, w, ch, q, t, 3 - s.lives, s.lives <= 0, { eater: this.look(man), prey: this.look(crew) });
       g.restore();
     }
   }
-  wearOf(c) { return OUTFITS[c.who][c.base]?.k || ''; }
+  look(c) { return { who: c.who, wear: OUTFITS[c.who][c.base]?.k || '', props: c.props }; }
   // 발밑 고리(옷의 힘이 얼마나 남았는지), 그림자, 뜨기, 미끄러지며 돌기까지 하고 그릴 준비를 해요
   place(c, r) {
-    const { g, t } = this, up = this.lift[c.who], bob = up > 1 ? Math.sin(t * 5) * 3 : 0;
+    const { g, t } = this, up = this.lift[c.role], bob = up > 1 ? Math.sin(t * 5) * 3 : 0;
     if (c.wt > 0) {
-      const q = Math.min(1, c.wt / HOLD[c.who][power(c)]);
+      const q = Math.min(1, c.wt / HOLD[c.role][power(c)]);
       g.lineWidth = 3.4; g.strokeStyle = 'rgba(255,255,255,.75)'; ell(g, c.x, c.y, 22, 9.5); g.stroke();
-      g.strokeStyle = c.who === 'man' ? '#ff7d8c' : '#3fb3a4'; g.beginPath(); g.ellipse(c.x, c.y, 22, 9.5, 0, -Math.PI / 2, -Math.PI / 2 + q * TAU); g.stroke();
+      g.strokeStyle = c.role === 'man' ? '#ff7d8c' : '#3fb3a4'; g.beginPath(); g.ellipse(c.x, c.y, 22, 9.5, 0, -Math.PI / 2, -Math.PI / 2 + q * TAU); g.stroke();
     }
     shadow(g, c.x, c.y, r * (1 - up * 0.012));
     g.save(); g.translate(c.x, c.y - up - bob); g.scale(CHAR, CHAR);
     if (c.slip > 0) { g.translate(0, -38); g.rotate(Math.sin(c.slip * 11) * 0.55); g.translate(0, 38); }
   }
-  man(s, c, d, o) {
-    const { g, t } = this, v = Math.hypot(c.vx, c.vy), wear = this.wearOf(c);
-    if (power(c) === 'hide' && s.phase === 'play') g.globalAlpha = o.me === 'man' ? 0.6 : c.dash > 0 || d < 60 ? 0.55 : 0.13;
-    this.place(c, 16);
-    const dizzy = (c.stun > 0 || c.slip > 0) && !(c.stun > 0.75 && s.crew.inv > 1.4);
-    const mood = s.phase === 'over' ? (s.winner === 'man' ? 'win' : 'sad') : c.stun > 0.75 && s.crew.inv > 1.4 ? 'chew' : d < 130 && s.crew.inv <= 0.4 ? 'hunt' : '';
-    const fly = power(c) === 'fly';
-    drawMan(g, { t, wear, props: c.props, moving: v > 16 || fly, walk: fly ? t * 14 : c.walk, fx: c.fx, fy: c.fy, dash: c.dash > 0, stun: dizzy || c.bonk > 0, mood: fly && !mood ? 'win' : mood, blink: (t * 0.9) % 3 < 0.12 });
-    if (dizzy || c.bonk > 0) { g.save(); g.translate(0, wear ? -100 : -92); dizzyStars(g, t, 24); g.restore(); }
-    g.restore(); g.globalAlpha = 1;
-  }
-  crew(s, c, d, o) {
-    const { g, t } = this, v = Math.hypot(c.vx, c.vy), wear = this.wearOf(c), pw = power(c);
-    this.place(c, 15);
-    const mood = s.phase === 'over' ? (s.winner === 'crew' ? 'win' : 'cover') : pw === 'belly' ? 'taunt' : c.inv > 1.2 && s.phase === 'play' ? 'cover' : d < 120 ? 'scared' : o.taunt || this.bubs.crew?.text === '메롱~' ? 'taunt' : v < 16 ? 'happy' : '';
-    if (c.inv > 0 && s.phase === 'play') g.globalAlpha = 0.62 + 0.38 * Math.sin(t * 22);
-    const fly = pw === 'fly';
-    if (fly) for (const k of [-1, 1]) { // 등에 달린 작은 날개
+  // 잎사귀 옷으로 숨었을 때: 나에게는 보이고, 상대에게는 가까이 와야 보여요
+  hidden(s, c, d, o) { return power(c) !== 'hide' || s.phase !== 'play' ? 1 : o.me === c.role ? 0.6 : c.dash > 0 || d < 60 ? 0.55 : 0.13; }
+  wings(c) { // 하늘색 제복으로 날 때 등에 달린 작은 날개. 파랑새 옷은 옷에 날개가 있어요
+    if (power(c) !== 'fly' || c.who === 'man') return;
+    const { g, t } = this;
+    for (const k of [-1, 1]) {
       g.save(); g.translate(k * 9, -30); g.scale(k, 1); g.rotate(-0.25 + Math.sin(t * 18) * 0.35);
       for (const [x, y, r] of [[17, 5, 7], [14, 0, 8], [10, -5, 8]]) { ell(g, x, y, r + 4, r * 0.55, -0.2); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = C.line; g.lineWidth = 1.7; g.stroke(); }
       g.restore();
     }
-    drawCrew(g, { t, wear, props: c.props, belly: this.belly, moving: v > 16 || fly, walk: fly ? t * 14 : c.walk, fx: c.fx, fy: c.fy, dash: c.dash > 0, mood, bitten: 3 - s.lives, puff: 0.15 + (3 - s.lives) * 0.3, blink: ((t + 1.2) * 0.8) % 3 < 0.12 });
-    g.globalAlpha = 1;
+  }
+  eater(s, c, d, o) { // 깨무는 쪽
+    const { g, t } = this, v = Math.hypot(c.vx, c.vy), look = this.look(c);
+    g.globalAlpha = this.hidden(s, c, d, o);
+    this.place(c, 16);
+    const yum = c.stun > 0.75 && s.crew.inv > 1.4, dizzy = (c.stun > 0 || c.slip > 0) && !yum;
+    const mood = s.phase === 'over' ? (s.winner === 'man' ? YUM[c.who] : 'sad') : yum ? 'chew' : d < 130 && s.crew.inv <= 0.4 ? 'hunt' : '';
+    const fly = power(c) === 'fly';
+    this.wings(c);
+    draw(g, c.who, { t, ...look, moving: v > 16 || fly, walk: fly ? t * 14 : c.walk, fx: c.fx, fy: c.fy, dash: c.dash > 0, stun: dizzy || c.bonk > 0, mood: c.dash > 0 || (fly && !mood) ? 'hunt' : mood, puff: 0.3, blink: (t * 0.9) % 3 < 0.12 });
+    if (dizzy || c.bonk > 0) { g.save(); g.translate(0, look.wear ? -100 : -92); dizzyStars(g, t, 24); g.restore(); }
+    g.restore(); g.globalAlpha = 1;
+  }
+  prey(s, c, d, o) { // 피하는 쪽
+    const { g, t } = this, v = Math.hypot(c.vx, c.vy), pw = power(c);
+    this.place(c, 15);
+    const mood = s.phase === 'over' ? (s.winner === 'crew' ? SAFE[c.who] : 'cover') : pw === 'belly' ? 'taunt' : c.inv > 1.2 && s.phase === 'play' ? 'cover' : d < 120 ? 'scared' : o.taunt || this.bubs.crew?.text === '메롱~' ? 'taunt' : v < 16 ? 'happy' : '';
+    g.globalAlpha = this.hidden(s, c, d, o) * (c.inv > 0 && s.phase === 'play' ? 0.62 + 0.38 * Math.sin(t * 22) : 1);
+    const fly = pw === 'fly';
+    this.wings(c);
+    draw(g, c.who, { t, ...this.look(c), belly: this.belly, moving: v > 16 || fly, walk: fly ? t * 14 : c.walk, fx: c.fx, fy: c.fy, dash: c.dash > 0, mood, bitten: 3 - s.lives, puff: 0.15 + (3 - s.lives) * 0.3, blink: ((t + 1.2) * 0.8) % 3 < 0.12 });
     if (mood === 'scared') { // 땀방울
-      g.fillStyle = '#8fd3f5';
-      for (const i of [0, 1]) { const q = (t * 1.6 + i * 0.5) % 1, sx = i ? 1 : -1; g.globalAlpha = 1 - q; g.beginPath(); g.ellipse(sx * (26 + q * 12), -80 - Math.sin(q * 3) * 10, 2.4, 3.8, sx * 0.5, 0, TAU); g.fill(); }
-      g.globalAlpha = 1;
+      const a = g.globalAlpha; g.fillStyle = '#8fd3f5';
+      for (const i of [0, 1]) { const q = (t * 1.6 + i * 0.5) % 1, sx = i ? 1 : -1; g.globalAlpha = (1 - q) * a; g.beginPath(); g.ellipse(sx * (26 + q * 12), -80 - Math.sin(q * 3) * 10, 2.4, 3.8, sx * 0.5, 0, TAU); g.fill(); }
     }
-    g.restore();
+    g.restore(); g.globalAlpha = 1;
   }
   drawSnowFloor() {
     const { g } = this;
@@ -248,7 +257,7 @@ export class View {
     if (n.sub) { g.font = `13.5px ${FONT}`; g.fillText(n.sub, 0, 11); }
     g.restore();
   }
-  headY(c) { return c.y - this.lift[c.who] - 100 * CHAR; }
+  headY(c) { return c.y - this.lift[c.role] - 100 * CHAR; }
   marker(c) {
     const { g, t } = this, y = this.headY(c) - 8 + Math.sin(t * 6) * 3;
     g.font = `15px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -339,8 +348,8 @@ export class View {
   }
 }
 
-// 카드 속 작은 그림
-export function portrait(cv, who, mood, t, o = {}) {
+// 카드 속 작은 그림. role: 깨무는 쪽(man), 피하는 쪽(crew), 결과 화면은 both. look: { who, wear, props } (both이면 역할마다 하나씩)
+export function portrait(cv, role, look, t, o = {}) {
   const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2.5);
   if (!r.width) return;
   const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
@@ -349,21 +358,18 @@ export function portrait(cv, who, mood, t, o = {}) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
   g.scale(dpr, dpr);
   const s = r.height / 124; // 토끼 귀까지 들어가게
-  if (who === 'both') { // 결과 화면
-    const manWin = mood === 'man';
+  if (role === 'both') { // 결과 화면
+    const { man, crew } = look, ate = o.win === 'man';
     g.translate(r.width / 2, r.height - 9 * s);
-    for (const [x, f] of [[-40, 0], [40, 1]]) {
-      g.save(); g.translate(x * s, 0); g.scale(s, s); shadow(g, 0, 0, 17);
-      if (f) drawCrew(g, { t, ...o.look?.crew, mood: manWin ? 'cover' : 'win', bitten: o.bitten, puff: 0.2 + o.bitten * 0.3, fx: -0.25 });
-      else drawMan(g, { t, ...o.look?.man, mood: manWin ? 'win' : 'sad', fx: 0.25 });
-      g.restore();
+    for (const [x, c, p] of [[-40, man, { mood: ate ? YUM[man.who] : 'sad', fx: 0.25, puff: 0.3 }], [40, crew, { mood: ate ? 'cover' : SAFE[crew.who], bitten: o.bitten, puff: 0.2 + o.bitten * 0.3, fx: -0.25 }]]) {
+      g.save(); g.translate(x * s, 0); g.scale(s, s); shadow(g, 0, 0, 17); draw(g, c.who, { t, ...c, ...p }); g.restore();
     }
-    for (let i = 0; i < 4; i++) { const q = (t * 0.45 + i / 4) % 1; g.globalAlpha = 1 - q; heart(g, (manWin ? -40 : 40) * s + Math.sin(i * 2.1) * 34 * s, (-78 - q * 30) * s, 5 * s); g.fillStyle = '#ff8a98'; g.fill(); }
+    for (let i = 0; i < 4; i++) { const q = (t * 0.45 + i / 4) % 1; g.globalAlpha = 1 - q; heart(g, (ate ? -40 : 40) * s + Math.sin(i * 2.1) * 34 * s, (-78 - q * 30) * s, 5 * s); g.fillStyle = '#ff8a98'; g.fill(); }
     g.globalAlpha = 1;
     return;
   }
   g.translate(r.width / 2, r.height - 9 * s); g.scale(s, s);
   shadow(g, 0, 0, 17);
-  (who === 'man' ? drawMan : drawCrew)(g, { t, ...o.look?.[who], mood, moving: o.moving, walk: t * 10, fx: Math.sin(t * 1.2) * 0.35, puff: 0.3, blink: t % 3 < 0.12 });
+  draw(g, look.who, { t, ...look, mood: !o.on ? '' : role === 'man' ? 'hunt' : Math.sin(t * 0.9) > 0.35 ? 'scared' : 'happy', moving: o.on, walk: t * 10, fx: Math.sin(t * 1.2) * 0.35, puff: 0.3, blink: t % 3 < 0.12 });
 }
 export { SKILL };

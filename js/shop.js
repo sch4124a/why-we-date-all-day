@@ -5,12 +5,13 @@
 //   import * as Shop from './shop.js';
 //   Shop.mount(자리, { game: 'fart', who: () => 'man' })   시작 카드나 대기실에 넣는 차림 고르기 줄. 역할이 바뀌면 돌려받은 함수를 불러요.
 //                                 이 페이지의 게임도 여기서 정해져서, 아래 kit은 그 게임의 차림이에요
+//                                 역할마다 효과가 다른 게임은 role: () => 지금 역할 도 같이 넘겨요 (goods.js TIPS의 roles)
 //   Shop.watch(() => …)           차림이나 포인트가 바뀔 때마다 불러 줘요 (상대에게 새 차림을 보낼 때)
 //   Shop.kit('man')               이 게임에서 입으려고 골라 둔 차림 { wear: 'lion', props: ['shoes'] }. 늘 가진 것만, 예산 안에서
 //   Shop.check('man', 받은 차림)   상대가 보낸 차림을 규칙에 맞게 고쳐요
 //   Shop.randomKit('man')         컴퓨터 상대의 차림
 //   Shop.badge(자리)              첫 화면의 샵 버튼 (포인트 표시)
-//   Shop.open({ game, who })      샵 창 열기. game이 없으면 첫 화면의 샵, who가 없으면 두 옷장 모두
+//   Shop.open({ game, who, role })      샵 창 열기. game이 없으면 첫 화면의 샵, who가 없으면 두 옷장 모두
 //   Shop.guide()                  포인트가 언제 얼마나 쌓이는지 설명표 열기
 import * as Account from './account.js';
 import { drawMan, drawCrew, shadow, manHead, crewHead } from './art.js';
@@ -173,7 +174,7 @@ body:has(#pg:not([hidden])) #sh .c, body:has(#ac:not([hidden])) #sh .c { visibil
 `;
 let styled = false;
 function style() { if (!styled) { styled = true; document.head.append(el('style', '', CSS)); } }
-let box = null, who = 'man', game = '', pick = null, busy = false, back = null, trying = null, raf = 0;
+let box = null, who = 'man', game = '', role = '', pick = null, busy = false, back = null, trying = null, raf = 0;
 const $ = (s) => box.querySelector(s);
 function build() {
   if (box) return;
@@ -201,7 +202,7 @@ function build() {
 export function open(o = {}) {
   if (box && !box.hidden && !o.game && !o.who) return; // 샵에서 가입하고 돌아왔으면 보던 그대로
   build(); back = document.activeElement;
-  game = o.game || ''; who = side(o.who || who); pick = trying = null;
+  game = o.game || ''; role = o.role; who = side(o.who || who); pick = trying = null;
   $('.seg').hidden = !!o.who; $('.c').classList.toggle('one', !!o.who); // 게임 안에서는 지금 맡은 역할만
   $('.c').classList.toggle('in', !!game); $('#sh-t').textContent = game ? '차려입기' : '아이템 샵';
   $('.pips').hidden = !game; $('.mine small').textContent = game ? TIPS[game]?.note || '' : '모든 게임에서 입을 수 있어요';
@@ -240,7 +241,7 @@ function tiles() { // 물건 칸 만들기
 function draw() {
   requestAnimationFrame(() => { for (const b of $('.h').children) hairdo(b.firstChild, b.dataset.hair); for (const x of goodsOf(who)) { const cv = box.querySelector(`[data-id="${x.id}"] canvas`); if (cv) x.type === 'wear' ? outfit(cv, who, x.k) : icon(cv, x.k); } });
 }
-const effect = (x) => tipOf(game, who, x.id) || (x.k ? '모양만 바뀌어요' : '기본 옷이에요');
+const effect = (x) => tipOf(game, who, x.id, role) || (x.k ? '모양만 바뀌어요' : '기본 옷이에요');
 const wearing = (x, k = kit(who, game)) => (x.type === 'wear' ? k.wear === x.k : k.props.includes(x.k));
 const put = (x, k = kit(who, game)) => (x.type === 'wear' ? { ...k, wear: x.k } : { ...k, props: k.props.includes(x.k) ? k.props.filter((p) => p !== x.k) : [...k.props, x.k] });
 function choose(x) { pick = x; trying = !game ? { ...kit(who, ''), ...(x.type === 'wear' ? { wear: x.k } : { props: [x.k, kits.hair] }) } : wearing(x) ? null : put(x); } // 첫 화면에서는 입어 본 모습만 보여 줘요
@@ -356,7 +357,7 @@ export function mount(place, o) {
   style(); place.classList.add('shrow'); here = o.game;
   const b = el('button'), cv = el('canvas'), txt = el('span'), go = el('em', '', '바꾸기'); b.type = 'button'; b.append(cv, txt, go); place.replaceChildren(b);
   const now = () => side(o.who());
-  b.onclick = () => open({ game: o.game, who: now() });
+  b.onclick = () => open({ game: o.game, who: now(), role: o.role?.() });
   const sync = () => {
     const w = now(), k = kit(w, o.game);
     txt.replaceChildren(wearOf(w, k.wear).name, el('small', '', k.props.map((p) => propOf(p)?.name).filter(Boolean).join(', ') || '소품 없음'));

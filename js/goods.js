@@ -90,20 +90,23 @@ const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
 };
 const lay = (game) => Object.fromEntries(['man', 'girl'].flatMap((who) => Object.entries(POWER[game][who]).map(([k, e]) => [`${who}-${k}`, SAY[game][e]])));
 // 볼깨물기의 힘은 wardrobe.js의 fx, 몇 초인지는 js/sim.js의 HOLD예요. 숫자를 바꾸면 여기도 같이 바꿔요
+// 누구나 깨물기도 하고 피하기도 해서 역할마다 따로 적어요: man은 깨무는 쪽, crew는 피하는 쪽
 const BITE = {
-  man: { '': '시작하고 2초 동안 쌩 달려요', dash: '두 번 5초씩 돌진이 길어요', fast: '두 번 4초씩 발이 빨라요', tough: '두 번 6초씩 안 미끄러져요', fly: '두 번 2초씩 날아요', hide: '두 번 2초씩 숨어요', ace: '세 번 7초씩 빠르고, 돌진이 길고, 안 미끄러져요', duke: '세 번 7초씩 빠르고, 돌진이 길어요', comfy: '세 번 4초씩 발이 빨라요' },
-  crew: { '': '물린 뒤 0.6초 더 안전해요', dash: '두 번 9초씩 쏙!이 길어요', fast: '두 번 9초씩 발이 빨라요', fly: '두 번 5초씩 날아요', belly: '두 번 8초씩 배로 튕기고, 발이 빨라요', ace: '세 번 14초씩 빠르고, 쏙!이 길고, 안 미끄러져요', lady: '두 번 6초씩 빠르고, 쏙!이 길어요' },
+  man: { '': '시작하고 2초 동안 쌩 달려요', dash: '두 번 5초씩 돌진이 길어요', fast: '두 번 4초씩 발이 빨라요', tough: '두 번 6초씩 안 미끄러져요', fly: '두 번 2초씩 날아요', hide: '두 번 2초씩 숨어요', ace: '세 번 7초씩 빠르고, 돌진이 길고, 안 미끄러져요', duke: '세 번 7초씩 빠르고, 돌진이 길어요', comfy: '세 번 4초씩 발이 빨라요', belly: '두 번 9초씩 배로 밀고 나가서 빨라요', lady: '두 번 4초씩 빠르고, 돌진이 길어요' },
+  crew: { '': '물린 뒤 0.6초 더 안전해요', dash: '두 번 9초씩 쏙!이 길어요', fast: '두 번 9초씩 발이 빨라요', tough: '두 번 9초씩 안 미끄러져요', fly: '두 번 5초씩 날아요', hide: '두 번 5초씩 숨어요', ace: '세 번 14초씩 빠르고, 쏙!이 길고, 안 미끄러져요', duke: '세 번 11초씩 빠르고, 쏙!이 길어요', comfy: '세 번 7초씩 발이 빨라요', belly: '두 번 8초씩 배로 튕기고, 발이 빨라요', lady: '두 번 6초씩 빠르고, 쏙!이 길어요' },
 };
-const biteTips = Object.fromEntries(['man', 'crew'].flatMap((r) => OUTFITS[r].slice(1).map((o) => [`${r === 'man' ? 'man' : 'girl'}-${o.k}`, BITE[r][o.fx]])));
+const biteTips = Object.fromEntries(['man', 'crew'].flatMap((role) => ['man', 'crew'].flatMap((w) => OUTFITS[w].slice(1).map((o) => [`${role}:${w === 'man' ? 'man' : 'girl'}-${o.k}`, BITE[role][o.fx]]))));
 // TIPS: 샵에서 물건을 누르면 보이는 게임별 설명. 옷은 'man-lion'이나 'girl-navy', 소품은 'shoes', 역할마다 다르면 'man-shoes'와 'girl-shoes'
+// 역할과 캐릭터를 따로 고르는데 효과가 역할마다 다르면 roles에 역할 이름을 적고, 옷은 '역할:man-lion', 소품은 '역할:shoes'로 적어요
 export const TIPS = {
   bite: {
     name: '볼깨물기',
     note: '45초, 15초 남으면 나요. 세 번은 시작할 때도요',
+    roles: ['man', 'crew'],
     ...biteTips,
-    shoes: '발이 4% 빨라요', battery: '버튼이 0.3초 빨리 차요', 'man-clover': '돌진한 뒤에 안 지쳐요', 'girl-clover': '물린 뒤 0.5초 더 안전해요', 'man-band': '깨문 뒤 0.5초 빨리 움직여요', 'girl-band': '물린 뒤 0.8초 더 빨리 달려요',
-    'man-watch': '깨물 시간이 3초 늘어요', 'girl-watch': '버틸 시간이 3초 줄어요',
-    pill: '졸려서 발이 1% 느려요', sun: '난기류, 눈길, 트램에 안 밀려요', hotpack: '막판 15초에 발이 8% 빨라요', 'man-bag': '돌진이 15% 길어요', 'girl-bag': '쏙!이 15% 길어요',
+    shoes: '발이 4% 빨라요', battery: '버튼이 0.3초 빨리 차요', 'man:clover': '돌진한 뒤에 안 지쳐요', 'crew:clover': '물린 뒤 0.5초 더 안전해요', 'man:band': '깨문 뒤 0.5초 빨리 움직여요', 'crew:band': '물린 뒤 0.8초 더 빨리 달려요',
+    'man:watch': '깨물 시간이 3초 늘어요', 'crew:watch': '버틸 시간이 3초 줄어요',
+    pill: '졸려서 발이 1% 느려요', sun: '난기류, 눈길, 트램에 안 밀려요', hotpack: '막판 15초에 발이 8% 빨라요', 'man:bag': '돌진이 15% 길어요', 'crew:bag': '쏙!이 15% 길어요',
   },
   where: {
     name: '어디야? 대체 언제와?',
@@ -148,7 +151,7 @@ export const TIPS = {
 // 효과가 빠진 물건 찾기. games: 확인할 게임 id들. 처음부터 입는 옷('')은 없어도 돼요
 export function gaps(games) {
   return games.flatMap((game) => ['man', 'girl'].flatMap((who) => [...wears(who).filter((o) => o.k).map((o) => [o, wearId(who, o.k)]), ...PROPS.map((p) => [p, p.k])]
-    .filter(([, id]) => !tipOf(game, who, id)).map(([o]) => `${game}: ${who === 'man' ? '뽀글이' : '여자친구'} ${o.name}`)));
+    .filter(([, id]) => !(TIPS[game]?.roles || ['']).every((r) => tipOf(game, who, id, r))).map(([o]) => `${game}: ${who === 'man' ? '뽀글이' : '여자친구'} ${o.name}`)));
 }
 
 // 가장 센 옷(ACE)이 자기 옷장에서 가장 비싼지. 아니면 이름을 돌려줘요
@@ -180,7 +183,8 @@ export function randomKit(who, rand = Math.random, ok = () => true) {
   kit.props.push(HAIRS[(rand() * HAIRS.length) | 0].k); // 컴퓨터 여자친구는 머리도 그때그때 달라요 (check가 뽀글이 것은 빼요)
   return check(who, kit);
 }
-export function tipOf(game, who, id) {
-  const T = TIPS[game] || {};
-  return T[id] || T[`${side(who)}-${id}`] || '';
+// role: 역할마다 효과가 다른 게임(TIPS의 roles)에서 지금 맡은 역할. 안 주면 뽀글이는 첫째, 여자친구는 둘째 역할의 효과예요
+export function tipOf(game, who, id, role) {
+  const T = TIPS[game] || {}, r = role || T.roles?.[side(who) === 'man' ? 0 : 1];
+  return T[`${r}:${id}`] || T[id] || T[`${side(who)}-${id}`] || '';
 }

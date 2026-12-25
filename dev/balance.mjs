@@ -26,6 +26,6 @@ if (isMainThread) {
   parentPort.on('message', ({ map, level, N }) => {
     let wins = 0, lives = 0;
     for (let i = 0; i < N; i++) { const s = play(map, level, 1 + i * 7919); wins += s.winner === 'man'; lives += s.lives; }
-    parentPort.postMessage(`${S.MAPS[map].name} ${level}: 뽀글이 승률 ${Math.round((wins / N) * 100)}%, 남은 볼 평균 ${(lives / N).toFixed(1)}`);
+    parentPort.postMessage(`${S.MAPS[map].name} ${level}: 깨무는 쪽 승률 ${Math.round((wins / N) * 100)}%, 남은 볼 평균 ${(lives / N).toFixed(1)}`);
   });
 }

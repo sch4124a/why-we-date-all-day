@@ -104,7 +104,7 @@ export class AI {
     this.hist = []; this.t = 0; this.next = 0; this.emote = null; this.lazy = 0;
   }
   step(s, dt) {
-    useMap(power(s[this.who]) === 'fly' ? 'air' : s.map);
+    useMap(this.who === 'man' && power(s[this.who]) === 'fly' ? 'air' : s.map); // 피할 때는 날아도 의자를 끼고 도는 편이 안전해요
     this.t += dt;
     this.emote = null;
     const foe = this.who === 'man' ? s.crew : s.man;

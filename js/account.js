@@ -40,7 +40,7 @@ const KEEP = 300, ONCE = 30; // 로그인 전이거나 인터넷이 없을 때 �
 //   t에 들어 있는 값: games, wins, duo_games, duo_wins, clean_wins(점수 0으로 이긴 판), best_secs, best_score, streak, best_streak
 const GAMES = {
   bite: {
-    name: '볼깨물기', roles: { man: '뽀글이', crew: '승무원' },
+    name: '볼깨물기', roles: { man: '깨무는 쪽', crew: '피하는 쪽' }, // 역할 id는 그대로 두고 이름만 바꿨어요. 누구나 두 역할을 다 해요
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
     best: { man: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 승 도전!'), crew: (t) => (t?.clean_wins ? `완벽 방어 ${t.clean_wins}번` : '완벽 방어 도전!') },
   },

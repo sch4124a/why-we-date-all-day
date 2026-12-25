@@ -61,9 +61,12 @@ export function tramX(s) {
 // ── 옷과 소품 ──
 // 판 중에 떨어지는 아이템은 없어요 (사용자 결정). 도움은 모두 시작 전에 샵에서 고른 옷과 소품에서만 나요.
 // 힘(fx)이 있는 옷은 시계가 WAKE초를 지날 때마다 잠깐 힘이 나고, 나머지 시간에는 모습만 그대로예요.
-// 이어지는 시간은 옷마다 달라요 (컴퓨터끼리 붙여 맞춘 값). 바꾸면 goods.js의 TIPS.bite도 같이 바꿔요
+// 이어지는 시간은 역할과 힘마다 달라요 (컴퓨터끼리 붙여 맞춘 값). 바꾸면 goods.js의 BITE도 같이 바꿔요
 export const WAKE = [45, 15];
-export const HOLD = { man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7, duke: 7, comfy: 4 }, crew: { dash: 9, fast: 9, tough: 9, fly: 5, belly: 8, ace: 14, lady: 6 } };
+export const HOLD = {
+  man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7, duke: 7, comfy: 4, belly: 9, lady: 4 },
+  crew: { dash: 9, fast: 9, tough: 9, fly: 5, hide: 5, ace: 14, duke: 11, comfy: 7, belly: 8, lady: 6 },
+};
 // 샵에서 가져온 소품의 힘 (goods.js의 PROPS). 옷보다 작게, 처음부터 끝까지
 export const PERK = { shoes: 1.04, battery: 1.15, band: 1.6, watch: 3, pill: 0.99, hotpack: 1.08, bag: 1.15 }; // 핫팩은 막판 15초, 가방은 돌진과 쏙!의 길이
 export const perk = (c, k) => (c.props.includes(k) ? PERK[k] : 1);
@@ -71,25 +74,28 @@ const DAZE = ['stun', 'slip']; // 반창고를 붙이면 빨리 지나가는 것
 const fade = (c, k, dt) => { c[k] = Math.max(0, c[k] - dt * (DAZE.includes(k) ? perk(c, 'band') : 1)); };
 // 지금 나는 옷의 힘. 힘이 나는 시간이 아니면 ''
 export const power = (c) => (c.wt > 0 ? OUTFITS[c.who][c.base]?.fx || '' : '');
-// 비싼 옷은 여러 힘이 한꺼번에 나요. ace는 하늘 유니폼과 남색 제복, duke는 북부대공 롱코트, belly는 뱃살 크롭티(배로 튕기기는 따로), lady는 미시룩 원피스, comfy는 쫄쫄이 내복
+// 비싼 옷은 여러 힘이 한꺼번에 나요. ace는 하늘 유니폼과 남색 제복, duke는 북부대공 롱코트, belly는 뱃살 크롭티(피할 때는 배로 튕기고, 깨물 때는 배로 밀고 나가서 돌진이 길어요), lady는 미시룩 원피스, comfy는 쫄쫄이 내복
 const MIX = { ace: ['fast', 'dash', 'tough'], duke: ['fast', 'dash'], belly: ['fast'], lady: ['fast', 'dash'], comfy: ['fast'] };
-export const can = (c, k) => { const p = power(c); return p === k || !!MIX[p]?.includes(k); };
+export const can = (c, k) => { const p = power(c); return p === k || !!MIX[p]?.includes(k) || (k === 'dash' && p === 'belly' && c.role === 'man'); };
 
+// ── 역할과 캐릭터 ──
+// s.man은 늘 깨무는 쪽, s.crew는 늘 피하는 쪽이에요 (기록에도 이 이름으로 남아서 바꾸지 않아요).
+// 어느 쪽이든 뽀글이와 승무원 누구나 맡을 수 있어요 (사용자 요청). 캐릭터는 c.who('man'이 뽀글이, 'crew'가 승무원)에 있고, 옷과 그림만 바뀌어요
 export const SKILL = {
   man: { speed: 140, dash: 0.26, dashSpeed: 350, cd: 2.6 },
   crew: { speed: 154, dash: 0.24, dashSpeed: 360, cd: 2.8 },
 };
 
 const EARLY = ['ace', 'duke', 'comfy']; // 시작할 때도 힘이 나는 옷
-const newChar = (who, x, y, fx) => ({
-  who, x, y, vx: 0, vy: 0, fx, fy: 0, walk: 0,
+const newChar = (role, x, y, fx) => ({
+  role, who: role, x, y, vx: 0, vy: 0, fx, fy: 0, walk: 0,
   dash: 0, dx: fx, dy: 0, cd: 0, tired: 0, bonk: 0, // 조종하는 쪽이 관리
   stun: 0, boost: 0, inv: 0, slip: 0, wt: 0, // 규칙(방장)이 관리. wt: 옷의 힘이 남은 시간
   base: 0, props: [], // 샵에서 고른 차림: 옷 번호와 소품 이름. 한 판 동안 그대로
 });
 const TIMERS = ['stun', 'boost', 'inv', 'slip', 'wt'];
 
-// kits: { man, crew } 역할마다 고른 차림 { wear, props }. 예산을 넘은 것은 여기서 빠져요
+// kits: { man, crew } 역할마다 맡은 캐릭터와 고른 차림 { who, wear, props }. 예산을 넘은 것은 여기서 빠져요
 export function newGame(seed = (Math.random() * 1e9) | 0, map = 'plane', kits = {}) {
   const s = {
     map: safeMap(map),
@@ -98,21 +104,20 @@ export function newGame(seed = (Math.random() * 1e9) | 0, map = 'plane', kits = 
     turb: { warn: 0, on: 0, dx: 0 }, nextTurb: 17,
     ev: [], evn: 0,
   };
-  for (const who of ['man', 'crew']) {
-    const kit = check(who, kits[who]);
-    s[who].base = OUTFITS[who].findIndex((o) => o.k === kit.wear); s[who].props = kit.props;
-    if (kit.props.includes('watch')) s.time += who === 'man' ? PERK.watch : -PERK.watch; // 커플 시계: 둘 다 차면 그대로
+  for (const role of ['man', 'crew']) {
+    const c = s[role], kit = check((c.who = kits[role]?.who || role), kits[role]);
+    c.base = OUTFITS[c.who].findIndex((o) => o.k === kit.wear); c.props = kit.props;
+    if (kit.props.includes('watch')) s.time += role === 'man' ? PERK.watch : -PERK.watch; // 커플 시계: 둘 다 차면 그대로
   }
   s.round = s.time;
   return s;
 }
-// 축구 유니폼과 외출복은 힘 대신 작은 도움: 뽀글이는 출발할 때 쌩, 승무원은 물린 뒤에 더 오래 숨기
+// 축구 유니폼과 외출복은 힘 대신 작은 도움: 깨무는 쪽은 출발할 때 쌩, 피하는 쪽은 물린 뒤에 더 오래 안전해요
 const plain = (c) => c.base > 0 && ['', 'ace'].includes(OUTFITS[c.who][c.base].fx);
 // 입고 온 옷의 힘 켜기
 function wake(s, start = false) {
   for (const who of ['man', 'crew']) {
-    const c = s[who];
-    const fx = OUTFITS[who][c.base].fx;
+    const c = s[who], fx = OUTFITS[c.who][c.base].fx;
     if (!fx || c.wt > 0 || (start && !EARLY.includes(fx))) continue;
     c.wt = HOLD[who][fx];
     emit(s, 'kit', { who, o: c.base });

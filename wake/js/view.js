@@ -253,7 +253,7 @@ export function nap(g, wear, props, t, live) { // 베개를 베고 이불 덮은
 }
 export function portrait(cv, role, kit, t, live) {
   const q = fit(cv); if (!q) return; const { g, w, h } = q, s = h / 118; if (!live) t *= 0.3;
-  if (role === 'man') { g.beginPath(); g.rect(0, 0, w, h - 4 * s); g.clip(); g.translate(w / 2, h - 50 * s); g.scale(s * 1.02, s * 1.02); nap(g, kit.wear, kit.props, t, live); const u = (t * 0.4) % 1; g.globalAlpha = Math.sin(u * Math.PI); g.fillStyle = '#8d9ae0'; g.font = `${14 + u * 8}px ${FONT}`; g.fillText('Z', 30 + u * 12, -34 - u * 16); return; }
+  if (role === 'man') { g.beginPath(); g.rect(0, 0, w, h - 4 * s); g.clip(); g.translate(w / 2, h - (cv.closest('.nx') ? 63 : 50) * s); g.scale(s * 1.02, s * 1.02); nap(g, kit.wear, kit.props, t, live); const u = (t * 0.4) % 1; g.globalAlpha = Math.sin(u * Math.PI); g.fillStyle = '#8d9ae0'; g.font = `${14 + u * 8}px ${FONT}`; g.fillText('Z', 30 + u * 12, -34 - u * 16); g.globalAlpha = 1; return; }
   g.translate(w / 2, h - 9 * s); g.scale(s, s); shadow(g, 0, 0, 17); drawCrew(g, { t, wear: kit.wear, props: kit.props, fx: -0.4, blink: t % 3 < 0.12, puff: 0.4, mood: t % 4 > 2.6 && live ? 'taunt' : '', la: 1.3 + Math.sin(t * 9) * 0.2, ra: -0.6 });
 }
 export function resultPic(cv, s, t) {

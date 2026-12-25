@@ -7,16 +7,19 @@ import * as G from '../js/goods.js';
 
 const DT = 1 / 60, L = 'normal';
 const mul = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+async function biteGame(swap) {
+  const S = await import('../js/sim.js'), { AI } = await import('../js/ai.js');
+  return (man, girl, i) => {
+    const m = { who: 'man', ...man }, g = { who: 'crew', ...girl };
+    const s = S.newGame(1 + i * 7919, S.MAP_KEYS[i % 3], swap ? { man: g, crew: m } : { man: m, crew: g }), a = new AI('man', L), b = new AI('crew', L);
+    while (s.phase !== 'over') { S.stepChar(s, 'man', a.step(s, DT), DT); S.stepChar(s, 'crew', b.step(s, DT), DT); S.stepRules(s, DT); }
+    return (s.winner === 'man') !== swap;
+  };
+}
 // 게임마다 한 판. man과 girl 차림을 받아 남자가 이겼는지 돌려줘요
 const GAMES = {
-  async bite() {
-    const S = await import('../js/sim.js'), { AI } = await import('../js/ai.js');
-    return (man, girl, i) => {
-      const s = S.newGame(1 + i * 7919, S.MAP_KEYS[i % 3], { man, crew: girl }), a = new AI('man', L), b = new AI('crew', L);
-      while (s.phase !== 'over') { S.stepChar(s, 'man', a.step(s, DT), DT); S.stepChar(s, 'crew', b.step(s, DT), DT); S.stepRules(s, DT); }
-      return s.winner === 'man';
-    };
-  },
+  // 볼깨물기는 역할마다 힘이 달라서 따로 봐요. bite는 뽀글이가 깨무는 판, swap은 승무원이 깨무는 판
+  bite: () => biteGame(false), swap: () => biteGame(true),
   async where() {
     const S = await import('../where/js/sim.js'), { AI } = await import('../where/js/ai.js');
     return (man, girl, i) => {

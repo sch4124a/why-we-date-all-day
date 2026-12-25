@@ -235,8 +235,25 @@ function glasses(g, x, y, R, fx) {
   }
 }
 
+// 물린 볼: 왼쪽 볼이 쭈욱 늘어난 윤곽, 늘어난 볼터치, 콩콩 이빨 자국. 뽀글이와 승무원이 같이 써요
+function pulled(g, R, st, chin) {
+  g.bezierCurveTo(-R * 0.95, R * 0.15, -R * 1.0 - st * 0.55, R * 0.2, -R * 1.0 - st, R * 0.3);
+  g.quadraticCurveTo(-R * 1.16 - st, R * 0.46, -R * 1.0 - st, R * 0.62);
+  g.bezierCurveTo(-R * 0.9 - st * 0.5, R * 0.74, -R * 0.6, R * (chin + 0.02), 0, R * chin);
+}
+function pulledBlush(g, R, st) { ell(g, -R * 0.8 - st * 0.62, R * 0.46, R * 0.26 + st * 0.3, R * 0.15); g.fillStyle = 'rgba(255,140,140,.75)'; g.fill(); }
+function biteMarks(g, R, X, Y, bitten, st) {
+  for (let i = 0; i < Math.min(bitten, 2); i++) {
+    const s = i ? 1 : -1;
+    if (st > 0 && s < 0) continue;
+    g.strokeStyle = '#e2606b'; g.lineWidth = R * 0.05; g.lineCap = 'round';
+    g.setLineDash([R * 0.045, R * 0.1]);
+    ell(g, X + s * R * 0.66, Y + R * 0.46, R * 0.2, R * 0.16); g.stroke();
+    g.setLineDash([]);
+  }
+}
 export function manHead(g, R, o = {}) {
-  const { eye = 'normal', mo = 'cat', fx = 0, fy = 0, blink = false, t = 0, chew = 0, drool = false, wear = '' } = o;
+  const { eye = 'normal', mo = 'cat', fx = 0, fy = 0, blink = false, t = 0, chew = 0, drool = false, puff = 0, bitten = 0, stretch = 0, wear = '' } = o;
   const lw = R * 0.085;
   const bob = (i) => Math.sin(t * 9 + i * 1.7) * R * 0.022;
   g.lineJoin = 'round';
@@ -259,16 +276,18 @@ export function manHead(g, R, o = {}) {
   if (chew) puffs(C.line);
   // 얼굴
   g.beginPath();
+  const cw = R * (0.98 + puff * 0.16), st = stretch * R; // 볼이 부푼 만큼, 왼쪽 볼이 쭈욱 늘어난 만큼
   g.moveTo(-R * 0.93, -R * 0.12);
-  g.bezierCurveTo(-R * 0.98, R * 0.62, -R * 0.55, R * 0.88, 0, R * 0.88);
-  g.bezierCurveTo(R * 0.55, R * 0.88, R * 0.98, R * 0.62, R * 0.93, -R * 0.12);
+  if (st > 0) pulled(g, R, st, 0.88); else g.bezierCurveTo(-cw, R * 0.62, -R * 0.55, R * 0.88, 0, R * 0.88);
+  g.bezierCurveTo(R * 0.55, R * 0.88, cw, R * 0.62, R * 0.93, -R * 0.12);
   g.bezierCurveTo(R * 0.9, -R * 0.85, -R * 0.9, -R * 0.85, -R * 0.93, -R * 0.12);
   g.closePath();
   fs(g, C.skin, C.line, lw);
   if (chew) puffs(null);
   const X = fx * R * 0.2, Y = fy * R * 0.07;
-  blushMark(g, X - R * 0.58, Y + R * 0.42, R * 0.16);
+  if (st > 0) pulledBlush(g, R, st); else blushMark(g, X - R * 0.58, Y + R * 0.42, R * 0.16);
   blushMark(g, X + R * 0.58, Y + R * 0.42, R * 0.16);
+  biteMarks(g, R, X, Y, bitten, st);
   eyes(g, eye, X, Y + R * 0.12, R * 0.42, R * 0.175, blink, fx * R * 0.05);
   // 눈썹
   if (eye !== 'dizzy') {
@@ -301,7 +320,8 @@ export function manHead(g, R, o = {}) {
 
 // o.props에 머리 모양(goods.js의 HAIRS)이 있으면 묶은 머리 대신 푼 머리로 그려요. 얼굴만 따로 그릴 때도 wear와 함께 props를 넘겨요
 export function crewHead(g, R, o = {}) {
-  const { eye = 'normal', mo = 'smile', fx = 0, fy = 0, blink = false, t = 0, puff = 0, bitten = 0, stretch = 0, jig = 0, wear = '' } = o;
+  const { eye = 'normal', mo = 'smile', fx = 0, fy = 0, blink = false, t = 0, chew = 0, drool = false, bitten = 0, stretch = 0, wear = '' } = o;
+  const puff = chew ? 1.1 + Math.sin(t * 14) * 0.25 : o.puff || 0, jig = chew ? Math.sin(t * 14 + 1) * 1.4 : o.jig || 0; // 우물우물할 때는 양 볼이 번갈아 볼록해져요
   const lw = R * 0.085, hair = hairOf(o.props);
   g.lineJoin = 'round';
   // 똥머리 (빨간 리본)
@@ -324,9 +344,7 @@ export function crewHead(g, R, o = {}) {
   g.beginPath();
   g.moveTo(-R * 0.86, -R * 0.2);
   if (st > 0) {
-    g.bezierCurveTo(-R * 0.95, R * 0.15, -R * 1.0 - st * 0.55, R * 0.2, -R * 1.0 - st, R * 0.3);
-    g.quadraticCurveTo(-R * 1.16 - st, R * 0.46, -R * 1.0 - st, R * 0.62);
-    g.bezierCurveTo(-R * 0.9 - st * 0.5, R * 0.74, -R * 0.6, R * 0.92, 0, R * 0.9);
+    pulled(g, R, st, 0.9);
   } else {
     g.bezierCurveTo(-R * 0.92, R * 0.05, -cl * 1.04, R * 0.2, -cl, R * 0.47);
     g.bezierCurveTo(-cl * 0.94, R * 0.84, -R * 0.45, R * 0.93, 0, R * 0.9);
@@ -340,22 +358,13 @@ export function crewHead(g, R, o = {}) {
   // 볼터치: 게임의 주인공
   const bs = R * (0.2 + puff * 0.02);
   if (st > 0) {
-    ell(g, -R * 0.8 - st * 0.62, R * 0.46, R * 0.26 + st * 0.3, R * 0.15);
-    g.fillStyle = 'rgba(255,140,140,.75)'; g.fill();
+    pulledBlush(g, R, st);
   } else blushMark(g, X - R * 0.68, Y + R * 0.52, bs);
   blushMark(g, X + R * 0.68, Y + R * 0.52, bs);
   g.fillStyle = 'rgba(255,255,255,.8)';
   if (st <= 0) { ell(g, X - R * 0.78, Y + R * 0.3, R * 0.07, R * 0.045, -0.5); g.fill(); }
   ell(g, X + R * 0.78, Y + R * 0.3, R * 0.07, R * 0.045, 0.5); g.fill();
-  // 깨물린 자국 (콩콩 이빨 자국)
-  for (let i = 0; i < Math.min(bitten, 2); i++) {
-    const s = i ? 1 : -1;
-    if (st > 0 && s < 0) continue;
-    g.strokeStyle = '#e2606b'; g.lineWidth = R * 0.05; g.lineCap = 'round';
-    g.setLineDash([R * 0.045, R * 0.1]);
-    ell(g, X + s * R * 0.66, Y + R * 0.46, R * 0.2, R * 0.16); g.stroke();
-    g.setLineDash([]);
-  }
+  biteMarks(g, R, X, Y, bitten, st);
   eyes(g, eye, X, Y + R * 0.16, R * 0.43, R * 0.205, blink, fx * R * 0.05);
   // 속눈썹
   if (eye === 'normal' || eye === 'scared' || eye === 'sparkle') {
@@ -364,7 +373,8 @@ export function crewHead(g, R, o = {}) {
       line(g, [X + s * R * 0.61, Y + R * 0.11, X + s * R * 0.75, Y + R * 0.09], lw * 0.65);
     }
   }
-  mouth(g, mo, X, Y + R * 0.52, R * 0.135);
+  mouth(g, mo, X, Y + R * (mo === 'open' ? 0.48 : 0.52), R * (mo === 'open' ? 0.19 : 0.135));
+  if (drool) { g.fillStyle = '#a7dcf7'; ell(g, X + R * 0.22, Y + R * (0.68 + 0.05 * Math.sin(t * 6)), R * 0.06, R * 0.1); g.fill(); }
   // 옆으로 단정하게 넘긴 앞머리와 애교머리
   if (hair !== 'hair-curl') for (const k of [-1, 1]) {
     g.beginPath();
@@ -463,6 +473,7 @@ function varsity(g) {
 // p: {walk, moving, fx, fy, mood, t, dash, stun, puff, wear, props, la, ra, ...}
 // props: 몸에 지닌 소품 이름들 (goods.js의 PROPS). 예: ['shoes', 'clover']
 // wear: wardrobe.js의 옷 이름(k). la, ra: 왼팔과 오른팔 각도(라디안)를 직접 정하고 싶을 때만 넘겨요
+const hands = (g, c) => { for (const s of [-1, 1]) { ell(g, s * 20, 14, 5, 5.6); fs(g, c, C.line, 1.8); } }; // 두 손으로 볼 감싸기
 export function drawMan(g, p) {
   const t = p.t || 0, mv = p.moving, w = p.walk || 0, has = (k) => !!p.props?.includes(k);
   const hop = mv ? Math.abs(Math.sin(w)) * 3 : Math.sin(t * 3) * 0.8;
@@ -475,27 +486,33 @@ export function drawMan(g, p) {
   legs(g, w, mv, suit?.shoe || C.white, suit?.leg || '#4b5a7a', -14, 7, has('shoes'), suit?.sock);
   g.translate(0, -hop);
   // 팔: 쫓을 때는 앞으로 만세
-  const grab = p.mood === 'hunt' || p.dash, up = grab || p.mood === 'win' || p.la !== undefined || p.ra !== undefined;
-  const la = p.la ?? (grab ? 1.95 + Math.sin(t * 16) * 0.2 : p.mood === 'win' ? 2.0 : mv ? Math.sin(w) * 0.7 + 0.35 : 0.35);
-  const ra = p.ra ?? (grab ? -1.95 - Math.sin(t * 16 + 1) * 0.2 : p.mood === 'win' ? -2.0 : mv ? Math.sin(w) * 0.7 - 0.35 : -0.35);
+  const cover = p.mood === 'cover', flail = p.mood === 'scared' && mv, grab = p.mood === 'hunt' || (p.dash && !flail), yay = p.mood === 'win' || p.mood === 'yay', up = grab || flail || yay || p.la !== undefined || p.ra !== undefined;
+  const la = p.la ?? (flail ? 2.0 + Math.sin(t * 20) * 0.35 : grab ? 1.95 + Math.sin(t * 16) * 0.2 : yay ? 2.0 : mv ? Math.sin(w) * 0.7 + 0.35 : 0.35);
+  const ra = p.ra ?? (flail ? -2.0 - Math.sin(t * 20 + 1.4) * 0.35 : grab ? -1.95 - Math.sin(t * 16 + 1) * 0.2 : yay ? -2.0 : mv ? Math.sin(w) * 0.7 - 0.35 : -0.35);
   const arms = () => { for (const [x, a] of [[-13, la], [13, ra]]) { suit?.wing?.(g, x, up ? -30 : -31, a, up ? 13 : 9); arm(g, x, up ? -30 : -31, a, up ? 13 : 9, sleeve, hand, x > 0 && has('watch'), suit?.short); } };
-  if (!up) arms();
+  if (!up && !cover) arms();
   if (suit) suit.body(g, t, p.fx || 0); else varsity(g);
   onBody(g, p.props);
   if (up) arms();
   // 머리
   const m = p.mood;
   const face = p.stun ? { eye: 'dizzy', mo: 'eek' }
-    : p.dash ? { eye: 'sparkle', mo: 'open' }
+    : p.dash && !['scared', 'cover'].includes(m) ? { eye: 'sparkle', mo: 'open' }
     : m === 'hunt' ? { eye: 'sparkle', mo: 'open', drool: true }
     : m === 'win' ? { eye: 'happy', mo: 'chew', chew: 1 }
     : m === 'sad' ? { eye: 'cry', mo: 'sad' }
     : m === 'chew' ? { eye: 'happy', mo: 'chew', chew: 1 }
+    : m === 'scared' ? { eye: 'scared', mo: 'eek' } // 여기부터는 볼깨물기에서 피할 때
+    : m === 'ouch' ? { eye: 'squeeze', mo: 'eek' }
+    : m === 'cover' ? { eye: 'cry', mo: 'sad' }
+    : m === 'yay' || m === 'taunt' ? { eye: 'happy', mo: 'tongue' }
+    : m === 'happy' ? { eye: 'happy', mo: 'cat' }
     : { eye: 'normal', mo: 'cat' };
   g.translate((p.fx || 0) * 1.5, -56);
   g.rotate(-tilt * 1.4);
-  manHead(g, 23, { ...face, wear: p.wear, fx: p.fx || 0, fy: p.fy || 0, blink: p.blink, t: mv || p.stun ? t : t * 0.3 });
+  manHead(g, 23, { ...face, wear: p.wear, fx: p.fx || 0, fy: p.fy || 0, blink: p.blink, t: mv || p.stun ? t : t * 0.3, bitten: p.bitten || 0, puff: p.bitten ? p.puff || 0 : 0 });
   if (p.props?.length) onHead(g, 23, p.props, 'man', p.fx || 0);
+  if (cover) hands(g, hand);
   g.restore();
 }
 
@@ -536,21 +553,25 @@ export function drawCrew(g, p) {
   const tilt = mv ? Math.sin(w) * 0.05 : 0;
   g.save();
   if (p.dash) g.rotate((p.fx || 0.6) * 0.3);
-  g.rotate(tilt);
+  g.rotate(p.stun ? Math.sin(t * 9) * 0.1 : tilt);
   const suit = crewSuit(p.wear), sleeve = suit?.sleeve || C.red, hand = suit?.hand || C.skin;
   legs(g, w, mv, suit?.shoe || C.red, suit?.leg || '#f6cdb6', -13, 5.5, has('shoes'), suit?.sock, suit?.strap);
   g.translate(0, -hop);
   const m = p.mood;
-  const flail = m === 'scared' && mv;
+  const flail = m === 'scared' && mv, grab = m === 'hunt', feast = m === 'feast'; // hunt, chew, feast, sad와 stun은 볼깨물기에서 깨물 때
   const cover = m === 'cover';
-  const la = p.la ?? (flail ? 2.0 + Math.sin(t * 20) * 0.35 : m === 'win' ? 2.1 : mv ? Math.sin(w) * 0.7 + 0.4 : 0.4);
-  const ra = p.ra ?? (flail ? -2.0 - Math.sin(t * 20 + 1.4) * 0.35 : m === 'win' ? -0.6 : mv ? Math.sin(w) * 0.7 - 0.4 : -0.4);
-  const up = flail || m === 'win' || p.la !== undefined || p.ra !== undefined;
+  const la = p.la ?? (flail ? 2.0 + Math.sin(t * 20) * 0.35 : grab ? 1.95 + Math.sin(t * 16) * 0.2 : m === 'win' || feast ? 2.1 : mv ? Math.sin(w) * 0.7 + 0.4 : 0.4);
+  const ra = p.ra ?? (flail ? -2.0 - Math.sin(t * 20 + 1.4) * 0.35 : grab ? -1.95 - Math.sin(t * 16 + 1) * 0.2 : feast ? -2.1 : m === 'win' ? -0.6 : mv ? Math.sin(w) * 0.7 - 0.4 : -0.4);
+  const up = flail || grab || feast || m === 'win' || p.la !== undefined || p.ra !== undefined;
   if (!up && !cover) { arm(g, -11.5, -30, la, 8, sleeve, hand, false, suit?.short); arm(g, 11.5, -30, ra, 8, sleeve, hand, has('watch'), suit?.short); }
   if (suit) suit.body(g, t, p.belly ? Math.sin(p.belly * 40) * 3.2 * p.belly * 2 : mv ? Math.sin(w * 2) : 0); else redJacket(g);
   onBody(g, p.props);
   if (up) { arm(g, -11.5, -29, la, 13, sleeve, hand, false, suit?.short); arm(g, 11.5, -29, ra, m === 'win' ? 8 : 13, sleeve, hand, has('watch'), suit?.short); }
-  const face = m === 'scared' ? { eye: 'scared', mo: 'eek' }
+  const face = p.stun ? { eye: 'dizzy', mo: 'eek' }
+    : grab ? { eye: 'sparkle', mo: 'open', drool: true }
+    : m === 'chew' || feast ? { eye: 'happy', mo: 'chew', chew: 1 }
+    : m === 'sad' ? { eye: 'cry', mo: 'sad' }
+    : m === 'scared' ? { eye: 'scared', mo: 'eek' }
     : m === 'ouch' ? { eye: 'squeeze', mo: 'eek' }
     : m === 'cover' ? { eye: 'cry', mo: 'sad' }
     : m === 'win' ? { eye: 'happy', mo: 'tongue' }
@@ -560,13 +581,11 @@ export function drawCrew(g, p) {
   g.translate((p.fx || 0) * 1.5, -54);
   g.rotate(-tilt * 1.4);
   crewHead(g, 23, {
-    ...face, wear: p.wear, fx: p.fx || 0, fy: p.fy || 0, blink: p.blink, t: mv ? t : t * 0.3,
+    ...face, wear: p.wear, fx: p.fx || 0, fy: p.fy || 0, blink: p.blink, t: mv || p.stun || face.chew ? t : t * 0.3,
     puff: p.puff || 0, bitten: p.bitten || 0, jig: mv ? Math.sin(w * 2) : 0, props: p.props,
   });
   if (p.props?.length) onHead(g, 23, p.props, 'girl', p.fx || 0);
-  if (cover) { // 두 손으로 볼 감싸기
-    for (const s of [-1, 1]) { ell(g, s * 20, 14, 5, 5.6); fs(g, hand, C.line, 1.8); }
-  }
+  if (cover) hands(g, hand);
   g.restore();
 }
 
@@ -691,8 +710,9 @@ export function drawSeatFront(g, x, y, w, h) {
 
 // ───────────────────────── 물기 컷신 ─────────────────────────
 
-// k: 0→1 진행도. 볼이 찹쌀떡처럼 쭈우욱 늘어났다가 뿅 돌아와요.
-export function drawBiteScene(g, w, h, k, t, bitten, last, wear = {}) {
+// k: 0→1 진행도. 볼이 찹쌀떡처럼 쭈우욱 늘어났다가 뿅 돌아와요. eater와 prey: 깨무는 쪽과 피하는 쪽 { who, wear, props }
+export function drawBiteScene(g, w, h, k, t, bitten, last, { eater, prey }) {
+  const head = (c, R, o) => (c.who === 'man' ? manHead : crewHead)(g, R, { wear: c.wear, props: c.props, t, ...o });
   const s = Math.min(w / 390, h / 300);
   const enter = clamp(k / 0.16, 0, 1), out = clamp((k - 0.88) / 0.12, 0, 1);
   const ease = 1 - Math.pow(1 - enter, 3);
@@ -726,20 +746,18 @@ export function drawBiteScene(g, w, h, k, t, bitten, last, wear = {}) {
   const gx = 74 * s, gy = 18 * s;
   const pull = snap ? 0 : st;
   g.lineJoin = 'round';
-  // 승무원
+  // 물리는 쪽
   g.save();
   g.translate(gx + (1 - ease) * w * 0.6 + (snap ? Math.sin(t * 40) * 2 * s : 0), gy);
   g.rotate(-pull * 0.08);
-  crewHead(g, R, { eye: snap ? 'cry' : 'squeeze', mo: snap ? 'sad' : 'eek', t, stretch: st, bitten: snap ? bitten : bitten - 1, puff: 0.6, wear: wear.crew, props: wear.props });
+  head(prey, R, { eye: snap ? 'cry' : 'squeeze', mo: snap ? 'sad' : 'eek', stretch: st, bitten: snap ? bitten : bitten - 1, puff: 0.6 });
   g.restore();
-  // 뽀글이
+  // 깨무는 쪽
   const mouthX = gx - R * (1.0 + st) - R * 0.1;
   g.save();
   g.translate(mouthX - R * 0.62 - (1 - ease) * w * 0.7 - (snap ? 14 * s : 0), gy - R * 0.02 + (snap ? Math.sin(t * 15) * 3 * s : 0));
   g.rotate(snap ? -0.05 : 0.1 - pull * 0.16);
-  manHead(g, R, snap
-    ? { eye: 'happy', mo: 'chew', chew: 1, t, fx: 0.4, wear: wear.man }
-    : { eye: k < 0.2 ? 'sparkle' : 'happy', mo: 'open', fx: 1, fy: 0.3, t, wear: wear.man });
+  head(eater, R, snap ? { eye: 'happy', mo: 'chew', chew: 1, fx: 0.4 } : { eye: k < 0.2 ? 'sparkle' : 'happy', mo: 'open', fx: 1, fy: 0.3 });
   g.restore();
   if (!snap && k > 0.18) { // 입에 물린 볼 끝
     g.save();

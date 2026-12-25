@@ -11,11 +11,13 @@ import { initHub, drawHub, SITE } from './hub.js';
 import * as Account from './account.js';
 import * as Shop from './shop.js';
 import * as Rank from './rank.js';
+import { pairUp } from './pair.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const { sfx } = Snd;
 const other = (r) => (r === 'man' ? 'crew' : 'man');
-const NAME = { man: '뽀글이', crew: '승무원' };
+// 역할(man 깨무는 쪽, crew 피하는 쪽)과 캐릭터(man 뽀글이, crew 승무원)는 따로 골라요 (사용자 요청). 상대는 늘 다른 역할, 다른 캐릭터예요
+const NAME = { man: '뽀글이', crew: '승무원' }, ROLE = { man: '깨무는 쪽', crew: '피하는 쪽' }, JOB = { man: '볼을 세 번 앙!', crew: '60초 동안 볼을 지켜요' };
 const store = {
   get(k, d) { try { return localStorage.getItem('cheekbite:' + k) || d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('cheekbite:' + k, v); } catch { /* 저장 못 해도 괜찮아요 */ } },
@@ -25,12 +27,18 @@ const view = new View($('#stage'));
 const input = { x: 0, y: 0, act: false };
 let screen = 'hub';
 let game = null; // {s, mode:'solo'|'lead'|'guest', me, ai, net, mid, lastEv, remEv, sendT, paused, done}
-let duo = null; // {room, peer, role, score:{me,you}}
-let solo = { role: store.get('role', 'crew'), level: store.get('level', 'normal'), map: Sim.safeMap(store.get('map', 'plane')) };
-// 차림(옷과 소품)은 샵에서 역할마다 하나씩 골라요. 상대 차림은 상대가 보낸 것을 규칙에 맞게 고쳐서 써요
+let duo = null; // {room, peer, role, who, map, kits(친구가 고른 차림), score:{me,you}}
+let solo = { role: store.get('role', 'crew'), who: '', level: store.get('level', 'normal'), map: Sim.safeMap(store.get('map', 'plane')) };
+if (!ROLE[solo.role]) solo.role = 'crew';
+solo.who = NAME[store.get('who', '')] ? store.get('who') : solo.role;
+const cast = () => duo || solo; // 지금 내가 맡은 { role, who }
+const whoOf = (role) => (role === cast().role ? cast().who : other(cast().who));
+// 차림(옷과 소품)은 샵에서 캐릭터마다 하나씩 골라요. 상대 차림은 상대가 보낸 것을 규칙에 맞게 고쳐서 써요
 const myKits = () => ({ man: Shop.kit('man'), crew: Shop.kit('crew') });
 const safeKits = (k) => ({ man: Shop.check('man', k?.man), crew: Shop.check('crew', k?.crew) });
-const kits = () => (duo ? { ...duo.kits, [duo.role]: Shop.kit(duo.role) } : myKits());
+const lookOf = (role) => { const who = whoOf(role); return { who, ...(role === cast().role || !duo ? Shop.kit(who) : duo.kits[who]) }; };
+const lineup = () => ({ man: lookOf('man'), crew: lookOf('crew') }); // 역할마다 누가 무엇을 입었는지. 판을 시작할 때 규칙에 넘겨요
+const safeLineup = (k) => Object.fromEntries(['man', 'crew'].map((r) => { const who = NAME[k?.[r]?.who] ? k[r].who : r; return [r, { who, ...Shop.check(who, k?.[r]) }]; }));
 
 // ───────────── 화면 전환 ─────────────
 function show(id) {
@@ -61,12 +69,11 @@ for (const b of $$('[data-go]')) b.onclick = () => show(b.dataset.go);
 
 // ───────────── 혼자 하기 ─────────────
 function syncSolo() {
-  for (const b of $$('#solo [data-role]')) b.setAttribute('aria-checked', b.dataset.role === solo.role);
-  for (const b of $$('#solo [data-level]')) b.setAttribute('aria-checked', b.dataset.level === solo.level);
+  for (const k of ['role', 'who', 'level']) for (const b of $$(`#solo [data-${k}]`)) b.setAttribute('aria-checked', b.dataset[k] === solo[k]);
   syncPicks();
 }
-for (const b of $$('#solo [data-role]')) b.onclick = () => { solo.role = b.dataset.role; store.set('role', solo.role); syncSolo(); };
-for (const b of $$('#solo [data-level]')) b.onclick = () => { solo.level = b.dataset.level; store.set('level', solo.level); syncSolo(); };
+function setSolo(k, v) { solo[k] = v; store.set(k, v); syncSolo(); }
+for (const k of ['role', 'who', 'level']) for (const b of $$(`#solo [data-${k}]`)) b.onclick = () => setSolo(k, b.dataset[k]);
 // ───────────── 맵과 옷 고르기 ─────────────
 for (const box of $$('.maps')) for (const k of Sim.MAP_KEYS) {
   const b = document.createElement('button'), n = document.createElement('span');
@@ -78,15 +85,11 @@ for (const box of $$('.maps')) for (const k of Sim.MAP_KEYS) {
 }
 const nowMap = () => (duo ? duo.map : solo.map);
 function pickMap(k) {
-  if (duo) {
-    duo.map = k;
-    if (duo.peer) duo.room.send(duo.room.lead ? { t: 'lob', lr: duo.role, mp: k } : { t: 'map', mp: k });
-  }
   solo.map = k; store.set('map', k);
-  syncPicks();
+  if (duo) { if (duo.map !== k) want({ map: k }); } else syncPicks();
 }
-const nowRole = () => (duo ? duo.role : solo.role);
-const syncFits = $$('.fit').map((el) => Shop.mount(el, { game: 'bite', who: nowRole }));
+const nowRole = () => cast().role;
+const syncFits = $$('.fit').map((el) => Shop.mount(el, { game: 'bite', who: () => cast().who, role: nowRole }));
 Shop.watch(sendKits);
 function sendKits() { if (duo?.peer) duo.room.send({ t: 'kit', k: myKits() }); }
 function syncPicks() {
@@ -99,23 +102,28 @@ function drawPics(again = false) {
 }
 // 그림으로 보는 게임 방법
 how($('#help .bd'), [
-  ['뽀글이는 볼을\n세 번 앙!', (g, t) => { const q = Math.max(0, Math.sin(t * 2.6)); girl(g, 62, 122, 1.02, { t, fx: 0.4, mood: q > 0.5 ? 'ouch' : 'scared', puff: 0.8 }); man(g, 142 - q * 22, 122, 1.02, { t, fx: -0.8, mood: 'hunt', moving: true, walk: t * 11, dash: q > 0.5 }); if (q > 0.5) word(g, '앙!', 106, 24, 28); }],
-  ['승무원은 60초\n도망치면 승리!', (g, t) => { const q = (t * 0.6) % 1; man(g, 40, 122, 0.95, { t, fx: 0.8, mood: 'sad' }); girl(g, 96 + q * 62, 122, 1.02, { t, fx: 0.9, mood: 'win', moving: true, walk: t * 13 }); for (let i = 0; i < 3; i++) { g.globalAlpha = 0.6 - i * 0.18; g.beginPath(); g.arc(78 + q * 62 - i * 13, 118 - i * 3, 5 - i, 0, 7); g.fillStyle = '#fff'; g.fill(); } g.globalAlpha = 1; }],
+  ['깨무는 쪽은 볼을\n세 번 앙!', (g, t) => { const q = Math.max(0, Math.sin(t * 2.6)); girl(g, 62, 122, 1.02, { t, fx: 0.4, mood: q > 0.5 ? 'ouch' : 'scared', puff: 0.8 }); man(g, 142 - q * 22, 122, 1.02, { t, fx: -0.8, mood: 'hunt', moving: true, walk: t * 11, dash: q > 0.5 }); if (q > 0.5) word(g, '앙!', 106, 24, 28); }],
+  ['피하는 쪽은 60초\n도망치면 승리!', (g, t) => { const q = (t * 0.6) % 1; girl(g, 40, 122, 0.95, { t, fx: 0.8, mood: 'sad' }); man(g, 96 + q * 62, 122, 1.02, { t, fx: 0.9, mood: 'yay', moving: true, walk: t * 13 }); for (let i = 0; i < 3; i++) { g.globalAlpha = 0.6 - i * 0.18; g.beginPath(); g.arc(78 + q * 62 - i * 13, 118 - i * 3, 5 - i, 0, 7); g.fillStyle = '#fff'; g.fill(); } g.globalAlpha = 1; }],
   ['끌어서 움직이고\n버튼을 톡!', (g, t) => { const a = Math.sin(t * 2) * 20, p = t % 1.6; for (const s of [-1, 1]) arrow(g, 56 + s * 38, 50, s > 0 ? 0 : Math.PI, 0.95); finger(g, 56 + a, 46, 1.15); button(g, 150, 62, '앙!', '#ff7d8c', 33, p < 0.25 ? 1 : 0); finger(g, 158, 74 - (p < 0.25 ? 0 : 7), 1, p < 0.5 ? 1 - p * 2 : 0); }],
   ['고른 옷이\n힘을 내요', (g, t) => { const q = t % 2.6 < 1.3; for (const [x, d] of [[62, 1], [140, -1]]) { g.beginPath(); g.ellipse(x, 122, 30, 10, 0, 0, 7); g.lineWidth = 4; g.strokeStyle = q ? '#ffd84d' : 'rgba(90,52,54,.14)'; g.stroke(); (d > 0 ? man : girl)(g, x, 122, 1.02, { t, wear: d > 0 ? 'lion' : 'bowler', fx: d * 0.4, mood: q ? 'win' : '', moving: q, walk: t * 13 }); } }],
 ]);
+// 둘 다 준비 완료를 눌러야 시작하고, 다음 판의 역할을 크게 보여 줘요
+const pair = pairUp({ duo: () => duo, screen: () => screen, busy: () => !!busy(), role: nowRole, other, name: (r) => ROLE[r], who: (r) => NAME[whoOf(r)], job: (r) => JOB[r],
+  key: () => { const m = seatMsg(); return duo.room.lead ? [m.lr, m.lw, m.mp].join() : [other(m.lr), other(m.lw), m.mp].join(); }, begin: () => go(), tell: () => duo.room.send(seatMsg()), last: () => duo.last,
+  draw: (cv, r, me, t) => portrait(cv, r, lookOf(r), t, { on: true }) });
 syncSolo();
 $('#solo-start').onclick = () => start('solo', solo.role);
 
 // ───────────── 게임 시작과 진행 ─────────────
-function start(mode, me, seed, map = solo.map, wear = { [me]: Shop.kit(me), [other(me)]: Shop.randomKit(other(me)) }) {
+const rival = () => { const who = other(solo.who); return { who, ...Shop.randomKit(who) }; }; // 컴퓨터 상대
+function start(mode, me, seed, map = solo.map, wear = { [me]: lookOf(me), [other(me)]: rival() }) {
   const s = Sim.newGame(seed, map, wear);
   game = { s, mode, kits: wear, me, mid: seed ?? 0, ai: mode === 'solo' ? new AI(other(me), solo.level) : null, net: null, lastEv: 0, remEv: 0, sendT: 0, paused: false, done: 0, lastTick: 0, dashWas: 0 };
   view.reset(s.map);
   input.act = false;
   const b = $('#skill'); b.className = me; b.firstElementChild.textContent = me === 'man' ? '앙!' : '쏙!';
   $('#res-score').hidden = true;
-  Snd.music(true, false, s.map);
+  pair.clear(); Snd.music(true, false, s.map);
   keepAwake();
   show('play');
 }
@@ -188,27 +196,25 @@ function result() {
     : (me === 'man' ? `볼 ${bites}번에서 시간이 끝났어요. 아까워요!` : '볼이 말랑말랑해졌어요. 다시 도전!');
   if (duo) { $('#res-score').hidden = false; $('#res-score').textContent = `나 ${duo.score.me} : ${duo.score.you} 친구`; }
   game.pic = { win: s.winner, bitten: bites };
-  $('#again').disabled = false;
   $('#res-log').disabled = !!duo; // 방에 있을 때는 글자로만
   Account.note({ game: 'bite', duo: game.mode !== 'solo', role: me, level: game.mode !== 'solo' ? null : duo ? 'normal' : solo.level, map: s.map, won, score: bites, secs: s.round - s.time }, $('#res-log'));
   lock?.release?.().catch(() => {}); lock = null;
-  show('result');
+  show('result'); pair.sync();
 }
-$('#again').onclick = () => {
-  if (!duo) return start('solo', game.me);
-  if (!duo.peer) return openLobby();
-  go();
-};
-$('#res-swap').onclick = () => {
-  if (!duo) { solo.role = other(game.me); store.set('role', solo.role); syncSolo(); return start('solo', solo.role); }
-  if (!duo.peer) return openLobby();
-  swap(); toast(`이번에는 내가 ${NAME[duo.role]}!`);
-};
+$('#again').onclick = () => { if (!duo) return start('solo', solo.role); if (!duo.peer) return openLobby(); pair.toggle(); };
+// 역할이나 캐릭터 바꾸기 (대기실과 결과 화면)
+function flip(k) {
+  if (!duo) { setSolo(k, other(solo[k])); return pair.sync(); }
+  if (!duo.peer && screen === 'result') return openLobby();
+  want({ [k]: other(duo[k]) });
+}
+$('#res-swap').onclick = $('#lobby-swap').onclick = () => flip('role');
+$('#res-who').onclick = $('#lobby-who').onclick = () => flip('who');
 $('#res-home').onclick = goHome;
 $('#res-log').onclick = () => Account.open('bite');
-$('#res-fit').onclick = () => Shop.open({ game: 'bite', who: nowRole() });
+$('#res-fit').onclick = () => Shop.open({ game: 'bite', who: cast().who, role: nowRole() });
 Account.mount($('#account')); Shop.badge($('#shop')); Rank.badge($('#rank'));
-function goHome() { game = null; Snd.music(false); if (duo) leave(); show('title'); }
+function goHome() { game = null; pair.shut(); Snd.music(false); if (duo) leave(); show('title'); }
 
 // 메뉴
 $('#btn-menu').onclick = () => {
@@ -221,25 +227,27 @@ $('#quit').onclick = goHome;
 document.addEventListener('visibilitychange', () => { if (document.hidden && screen === 'play' && game.mode === 'solo' && !game.done) $('#btn-menu').onclick(); });
 
 // ───────────── 둘이 하기 ─────────────
-$('#duo-make').onclick = () => enter(newCode(), solo.role);
+// 먼저 들어온 사람(lead)이 역할, 캐릭터, 맵을 정리하고 규칙도 맡아요
+$('#duo-make').onclick = () => enter(newCode(), true);
 $('#duo-join').onsubmit = (e) => {
   e.preventDefault();
   const c = $('#code').value.replace(/\D/g, '');
   if (c.length !== 5) return toast('방 번호 다섯 자리를 적어 주세요');
   $('#code').blur();
-  enter(c, null);
+  enter(c, false);
 };
-function enter(code, pref) {
+const seatKey = (code) => 'cheekbite:seat:' + code;
+function enter(code, host) {
   if (duo) leave();
-  const guest = !pref;
-  try { pref ||= sessionStorage.getItem('cheekbite:role:' + code); } catch { /* 무시 */ } // 새로고침해도 맡은 역할 그대로
-  const d = (duo = { peer: null, role: pref || 'man', score: { me: 0, you: 0 }, status: 'connecting', guest, map: solo.map, kits: safeKits() });
+  let seat = host ? { role: solo.role, who: solo.who } : null;
+  try { seat ||= JSON.parse(sessionStorage.getItem(seatKey(code))); } catch { /* 무시 */ } // 새로고침해도 맡은 자리 그대로
+  const d = (duo = { peer: null, role: ROLE[seat?.role] ? seat.role : 'man', who: NAME[seat?.who] ? seat.who : 'man', score: { me: 0, you: 0 }, status: 'connecting', guest: !host, map: solo.map, kits: safeKits(), fresh: !seat });
   d.room = new Room(code, {
     peer: (p, why) => { if (duo === d) onPeer(p, why); },
     msg: (m) => { if (duo === d) { try { onMsg(m); } catch { /* 이상한 메시지는 무시 */ } } },
     status: (st) => { if (duo === d) { d.status = st; syncLobby(); } },
   });
-  d.room.pref = pref;
+  d.room.pref = seat;
   try { history.replaceState(null, '', '#' + code); } catch { /* 무시 */ }
   openLobby();
 }
@@ -248,14 +256,16 @@ function leave() {
   const d = duo; duo = null; d?.room.close(); syncPicks();
   try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 무시 */ }
 }
+const seatMsg = () => ({ t: 'lob', lr: duo.role, lw: duo.who, mp: duo.map });
 function onPeer(p, why) {
-  const had = duo.peer; duo.peer = p;
+  duo.peer = p;
   if (p) {
     sfx.item();
     if (duo.room.lead) {
-      if (!had && duo.guest && p.pref) duo.role = other(p.pref);
-      duo.room.send({ t: 'lob', lr: duo.role, mp: duo.map });
+      if (duo.fresh && ROLE[p.pref?.role] && NAME[p.pref?.who]) { duo.role = other(p.pref.role); duo.who = other(p.pref.who); }
+      duo.room.send(seatMsg());
     }
+    duo.fresh = false;
     duo.kits = safeKits(); sendKits();
     duo.score = { me: 0, you: 0 };
     if (screen === 'result') toast('친구가 돌아왔어요!');
@@ -265,35 +275,32 @@ function onPeer(p, why) {
   } else if (screen === 'result') toast('친구가 나갔어요');
   syncLobby();
 }
-function swap() {
-  if (duo.peer && !duo.room.lead) { duo.role = other(duo.role); duo.room.send({ t: 'swap', r: duo.role }); }
-  else { duo.role = other(duo.role); duo.room.pref = duo.role; if (duo.peer) duo.room.send({ t: 'lob', lr: duo.role, mp: duo.map }); }
+function want(seat) { // 자리나 맵 바꾸기
+  Object.assign(duo, seat);
+  if (duo.peer && !duo.room.lead) duo.room.send({ ...seatMsg(), t: 'want' });
+  else { duo.room.pref = { role: duo.role, who: duo.who }; if (duo.peer) duo.room.send(seatMsg()); }
   syncLobby();
 }
-function go() {
+function go() { // 방장 휴대폰에서 시작해요
   if (!duo?.peer) return;
-  if (duo.room.lead) {
-    const sd = 1 + ((Math.random() * 1e9) | 0);
-    const k = kits(); // 두 휴대폰이 똑같은 차림으로 시작하게 방장이 정해서 보내요
-    duo.room.send({ t: 'start', lr: duo.role, sd, mp: duo.map, k });
-    start('lead', duo.role, sd, duo.map, k);
-  } else { $('#again').disabled = true; setTimeout(() => { $('#again').disabled = false; }, 1500); duo.room.send({ t: 'go' }); }
+  const sd = 1 + ((Math.random() * 1e9) | 0), k = lineup(); // 두 휴대폰이 똑같은 차림으로 시작하게 방장이 정해서 보내요
+  duo.last = { t: 'start', lr: duo.role, lw: duo.who, sd, mp: duo.map, k };
+  duo.room.send(duo.last); start('lead', duo.role, sd, duo.map, k);
 }
 const busy = () => game && game.mode !== 'solo' && !game.done;
 function onMsg(m) {
   const lead = duo.room.lead;
-  const setRole = (r) => { const ch = duo.role !== r; duo.role = r; return ch; };
-  const setMap = (k) => { const ch = duo.map !== k; duo.map = k; return ch; };
-  const tell = (role, map) => { // 결과 화면에서는 버튼만 봐서는 모르니 말로 알려 줘요
-    syncLobby();
-    if (screen === 'result' && (role || map)) toast(role ? `이번에는 내가 ${NAME[duo.role]}!` : `다음은 ${Sim.MAPS[duo.map].name}!`);
+  if (pair.msg(m)) return;
+  const seat = ROLE[m.lr] && NAME[m.lw];
+  const move = () => { // 상대가 정한 자리와 맵에 맞추기
+    const far = duo.map !== Sim.safeMap(m.mp);
+    Object.assign(duo, { role: other(m.lr), who: other(m.lw), map: Sim.safeMap(m.mp), fresh: false }); syncLobby();
+    if (screen === 'result' && far) toast(`다음은 ${Sim.MAPS[duo.map].name}!`);
   };
-  if (m.t === 'lob' && !lead) tell(setRole(other(m.lr === 'man' ? 'man' : 'crew')), setMap(Sim.safeMap(m.mp)));
-  else if (m.t === 'swap' && lead && !busy()) { const ch = setRole(other(m.r === 'man' ? 'man' : 'crew')); duo.room.pref = duo.role; duo.room.send({ t: 'lob', lr: duo.role, mp: duo.map }); tell(ch, false); }
-  else if (m.t === 'map' && lead) { const ch = setMap(Sim.safeMap(m.mp)); if (!busy()) duo.room.send({ t: 'lob', lr: duo.role, mp: duo.map }); tell(false, ch); }
+  if (m.t === 'lob' && !lead && seat) move();
+  else if (m.t === 'want' && lead && !busy() && seat) { move(); duo.room.pref = { role: duo.role, who: duo.who }; duo.room.send(seatMsg()); }
   else if (m.t === 'kit') duo.kits = safeKits(m.k);
-  else if (m.t === 'go' && lead && !busy()) { if (game && game.mode === 'solo' && !game.done) return; go(); }
-  else if (m.t === 'start' && !lead) { duo.role = other(m.lr === 'man' ? 'man' : 'crew'); duo.map = Sim.safeMap(m.mp); start('guest', duo.role, m.sd, duo.map, safeKits(m.k)); }
+  else if (m.t === 'start' && !lead && seat && duo.seen !== m.sd) { duo.seen = m.sd; move(); start('guest', duo.role, m.sd, duo.map, safeLineup(m.k)); }
   else if (m.t === 's' && game && game.mode !== 'solo' && m.m === game.mid) {
     if (!m.c.every(Number.isFinite)) return;
     game.net = Sim.unpackChar(m.c);
@@ -309,11 +316,11 @@ function syncLobby() {
   if (!duo) return;
   syncPicks();
   $('#room-code').textContent = duo.room?.code || '';
-  if (duo.room && duo.peer) try { sessionStorage.setItem('cheekbite:role:' + duo.room.code, duo.role); } catch { /* 무시 */ }
+  if (duo.room && duo.peer) try { sessionStorage.setItem(seatKey(duo.room.code), JSON.stringify({ role: duo.role, who: duo.who })); } catch { /* 무시 */ }
   for (const r of ['man', 'crew']) {
     const el = $('#seat-' + r), mine = r === duo.role;
     el.classList.toggle('mine', mine); el.classList.toggle('empty', !mine && !duo.peer);
-    el.querySelector('small').textContent = mine ? '나' : duo.peer ? '친구' : '기다리는 중';
+    el.querySelector('small').textContent = mine ? `나 (${NAME[duo.who]})` : duo.peer ? `친구 (${NAME[other(duo.who)]})` : '기다리는 중';
   }
   const p = !!duo.peer;
   const odd = !p && (duo.status === 'older' || duo.status === 'newer'); // 친구와 게임 버전이 달라요
@@ -324,10 +331,10 @@ function syncLobby() {
     : duo.status === 'full' ? '이미 두 명이 놀고 있는 방이에요.'
     : duo.status !== 'online' ? '연결하는 중이에요…'
     : duo.guest ? '친구를 기다려요. 친구가 게임 화면을 열면 바로 만나요.' : '링크를 받은 친구가 열면 바로 만나요.';
+  pair.sync();
 }
-$('#lobby-start').onclick = go;
+$('#lobby-start').onclick = pair.toggle;
 $('#lobby-refresh').onclick = refresh;
-$('#lobby-swap').onclick = swap;
 $('#lobby-leave').onclick = goHome;
 $('#invite').onclick = async () => {
   const url = `${location.origin}${location.pathname}#${duo.room.code}`;
@@ -341,7 +348,7 @@ $('#invite').onclick = async () => {
 function fromHash() {
   if (location.hash === '#bite') { history.replaceState(null, '', location.pathname + location.search); if (!duo && !game) show('title'); return; } // 볼깨물기로 바로 가는 주소
   const m = /^#(\d{5})$/.exec(location.hash);
-  if (m && duo?.room.code !== m[1]) enter(m[1], null);
+  if (m && duo?.room.code !== m[1]) enter(m[1], false);
 }
 addEventListener('hashchange', fromHash);
 
@@ -429,17 +436,16 @@ function frame(now) {
   const live = game && !game.paused;
   if (live) { acc = Math.min(acc + dt, 0.2); while (acc >= DT) { acc -= DT; tick(); if (!game) break; } }
   view.step(dt, live ? game?.s : null);
-  const t = view.t;
+  const t = view.t; pair.frame(t);
   if (game && ['play', 'menu', 'result'].includes(screen)) {
     view.game(game.s, { me: game.me, taunt: game.ai?.emote === 'taunt' });
     if (screen !== 'result') hud(t);
     drawJoy();
-    if (screen === 'result' && game.pic) portrait($('#res-pic'), 'both', game.pic.win, t, { bitten: game.pic.bitten, look: game.kits });
+    if (screen === 'result' && game.pic) portrait($('#res-pic'), 'both', game.kits, t, game.pic);
   } else {
-    const look = kits();
-    screen === 'hub' ? drawHub(view, Shop.hair()) : view.title(screen === 'title', look);
-    if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const on = b.dataset.role === solo.role; portrait(b.firstElementChild, b.dataset.role, on ? (b.dataset.role === 'man' ? 'hunt' : 'happy') : '', on ? t : t * 0.5, { moving: on, look }); }
-    if (screen === 'lobby') for (const r of ['man', 'crew']) { const here = r === duo?.role || duo?.peer; portrait($(`#seat-${r} canvas`), r, here && duo.peer ? (r === 'man' ? 'hunt' : 'happy') : '', t, { moving: !!duo?.peer, look }); }
+    screen === 'hub' ? drawHub(view, Shop.hair()) : view.title(screen === 'title', myKits());
+    if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const r = b.dataset.role, on = r === solo.role; portrait(b.firstElementChild, r, lookOf(r), on ? t : t * 0.5, { on }); }
+    if (screen === 'lobby' && duo) for (const r of ['man', 'crew']) portrait($(`#seat-${r} canvas`), r, lookOf(r), t, { on: !!duo.peer });
   }
 }
 document.fonts?.load('20px Jua', '볼깨물기').then(() => drawPics(true)).catch(() => {});
