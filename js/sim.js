@@ -80,7 +80,7 @@ const CHANCE = [['box', 0.3], ['mochi', 0.2], ['coffee', 0.1], ['tart', 0.1], ['
 // 효과가 이어지는 시간(초). 쫓는 쪽이 유리해지지 않게 뽀글이는 조금 짧아요
 // 샵 옷은 시계가 WAKE초를 지날 때마다 힘이 나요. 이어지는 시간은 옷마다 달라요 (컴퓨터끼리 붙여 맞춘 값)
 export const WAKE = [45, 15];
-export const HOLD = { man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 8 }, crew: { dash: 9, fast: 9, tough: 9, fly: 5, belly: 6, ace: 14 } };
+export const HOLD = { man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7 }, crew: { dash: 9, fast: 9, tough: 9, fly: 5, belly: 6, ace: 14 } };
 export const LAST = { man: { coffee: 2.2, tart: 4, candy: 5, wear: 6 }, crew: { coffee: 3.4, tart: 6, candy: 7, wear: 8 } };
 // 샵에서 가져온 소품의 힘 (goods.js의 PROPS). 옷보다 작게, 처음부터 끝까지
 export const PERK = { shoes: 1.04, battery: 1.15, clover: 1.4, band: 1.6, watch: 3 };
@@ -127,11 +127,11 @@ export function newGame(seed = (Math.random() * 1e9) | 0, map = 'plane', kits = 
 // 축구 유니폼과 외출복은 힘 대신 작은 도움: 뽀글이는 출발할 때 쌩, 승무원은 물린 뒤에 더 오래 숨기
 const plain = (c) => c.base > 0 && ['', 'ace'].includes(OUTFITS[c.who][c.base].fx);
 // 입고 온 옷의 힘 켜기
-function wake(s) {
+function wake(s, aces = false) { // aces: 가장 센 옷만
   for (const who of ['man', 'crew']) {
     const c = s[who];
     const fx = OUTFITS[who][c.base].fx;
-    if (!fx || c.wt > 0) continue;
+    if (!fx || c.wt > 0 || (aces && fx !== 'ace')) continue;
     c.wear = c.base; c.wt = HOLD[who][fx];
     emit(s, 'kit', { who, o: c.base });
   }
@@ -256,7 +256,7 @@ export function stepRules(s, dt) {
   }
   if (s.phase === 'count') {
     s.pt -= dt;
-    if (s.pt <= 0) { s.phase = 'play'; s.pt = 0; if (plain(man)) man.boost = 2; emit(s, 'go'); }
+    if (s.pt <= 0) { s.phase = 'play'; s.pt = 0; if (plain(man)) man.boost = 2; emit(s, 'go'); wake(s, true); }
     return;
   }
   if (s.phase === 'bite') {

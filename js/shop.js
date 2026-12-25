@@ -13,7 +13,7 @@
 import * as Account from './account.js';
 import { drawMan, drawCrew, shadow, manHead, crewHead } from './art.js';
 import { propIcon } from './props.js';
-import { ACE, BUDGET, EARN, PROPS, TIPS, side, wears, wearOf, propOf, wearId, costOf, check, randomKit, tipOf } from './goods.js';
+import { BUDGET, EARN, PROPS, TIPS, side, wears, wearOf, propOf, wearId, costOf, check, randomKit, tipOf } from './goods.js';
 export { check, randomKit };
 
 const ls = {
@@ -110,8 +110,7 @@ const CSS = `
 #sh .g canvas { width: 100%; height: 66px; display: block; } #sh .p { grid-template-columns: repeat(5, 1fr); gap: 5px; } #sh .p canvas { height: 44px; } #sh .p button { font-size: 12.5px; }
 #sh .g small { font-size: 13px; white-space: nowrap; padding: 1px 6px; border-radius: 9px; background: #f6e7d3; }
 #sh .g .no small { background: #ffe27a; } #sh .g .no canvas { opacity: .62; }
-#sh .g .on { border-color: #ff7d8c; background: #fff0f1; } #sh .g .on::after { content: '✓'; position: absolute; top: -5px; right: -4px; width: 22px; height: 22px; border-radius: 50%; background: #ff7d8c; color: #fff; border: 2px solid #5a3436; font: 13px/18px sans-serif; }
-#sh .g .ace::before { content: '★'; position: absolute; top: -6px; left: -5px; width: 23px; height: 23px; border-radius: 50%; background: #ffe27a; border: 2px solid #5a3436; font: 13px/18px sans-serif; text-align: center; }
+#sh .g .on { border-color: #ff7d8c; background: #fff0f1; } #sh .g .on::after { content: ''; position: absolute; top: -5px; right: -4px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #5a3436; background: #ff7d8c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.6 9.4l3 3 5.8-6.6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; } /* 글자 ✓는 휴대폰마다 높이가 달라서 그림으로 */
 #sh .g .sel { box-shadow: 0 0 0 3px #59c3b5; }
 #sh .info { display: grid; gap: 7px; background: #fff; border: 3px solid #f3dcc0; border-radius: 20px; padding: 8px 12px 10px; }
 #sh .info p { font-size: 15px; min-height: 1.4em; white-space: pre-line; max-height: 6.3em; overflow-y: auto; } /* 반 줄이 잘려 보여야 더 있는 줄 알아요 */ #sh .info b { font-weight: 400; font-size: 19px; }
@@ -200,7 +199,6 @@ function tips(x) {
   const L = Object.keys(TIPS).map((g) => [TIPS[g].name, tipOf(g, who, x.id)]).filter(([, t]) => t);
   return L.length ? L.map(([n, t]) => `${n}: ${t}`).join('\n') : '처음부터 있는 옷이에요';
 }
-const isAce = (x) => x.type === 'wear' && x.k === ACE[side(who)];
 function paint() {
   const k = kit(who), used = costOf(who, k), want = trying ? costOf(who, trying) : used, inn = Account.signedIn(), open_ = !inn || !!wallet; // 서버에 샵이 아직 없으면 wallet이 비어요
   $('.pt').hidden = !wallet; $('.pt').textContent = `${wallet?.points}포인트`;
@@ -210,11 +208,11 @@ function paint() {
   for (const b of $('.seg').children) b.setAttribute('aria-checked', b.dataset.w === who);
   for (const x of goodsOf(who)) {
     const b = box.querySelector(`[data-id="${x.id}"]`); if (!b) continue;
-    const has = own(x.id); b.className = [has ? '' : 'no', wearing(x, k) ? 'on' : '', pick?.id === x.id ? 'sel' : '', isAce(x) ? 'ace' : ''].join(' ').trim();
+    const has = own(x.id); b.className = [has ? '' : 'no', wearing(x, k) ? 'on' : '', pick?.id === x.id ? 'sel' : ''].join(' ').trim();
     b.setAttribute('aria-pressed', wearing(x, k)); b.lastChild.textContent = has ? `예산 ${x.cost}` : `${x.price}P`;
   }
   const b = $('.info .b'), x = pick; b.classList.remove('go'); b.disabled = busy; $('.how').hidden = !!x;
-  $('.info b').hidden = !x; $('.info b').textContent = x ? `${isAce(x) ? '★ 가장 센 ' : ''}${x.name} (예산 ${x.cost})` : ''; $('.info p').textContent = tips(x);
+  $('.info b').hidden = !x; $('.info b').textContent = x ? `${x.name} (예산 ${x.cost})` : ''; $('.info p').textContent = tips(x);
   if (!x || own(x.id)) {
     if (x && trying && want > BUDGET) { $('.info p').textContent = `예산이 ${want - BUDGET} 모자라요. 다른 것을 눌러서 빼 주세요.`; }
     b.textContent = '다 골랐어요'; b.classList.add('go'); b.onclick = close;
