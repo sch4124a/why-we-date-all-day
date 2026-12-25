@@ -1,0 +1,68 @@
+// 인터넷이 없어도 게임이 열리게 해요 (사용자 요청: 비행기에서도 하고 싶어요). update.js의 watchUpdates가 불러서 모든 게임에 저절로 들어가요.
+// 파일을 저장하고 꺼내 주는 일은 sw.js가 하고, 여기는 그 일꾼을 켜고 첫 화면에 준비가 됐는지 보여 줘요.
+//   keepOffline()   일꾼 켜기. 첫 화면이면 #fly-go 버튼과 #fly 창도 채워요
+//   renew()         새 버전이 나온 것을 알았을 때, 저장해 둔 파일도 새것으로 바꿔 둬요
+//   offline()       지금 인터넷이 없는지 (비행기 모드). 연결은 됐는데 인터넷이 안 되는 와이파이는 몰라요
+const ROOT = new URL('../', import.meta.url), sw = navigator.serviceWorker;
+const $ = (s) => document.querySelector(s);
+export const offline = () => navigator.onLine === false;
+
+const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // 개발할 때는 저장본이 방해되니 ?sw 를 붙였을 때만 켜요
+const can = !!sw && !!window.caches && (!local || /[?&]sw\b/.test(location.search) || !!sw.controller);
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const home = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; // 홈 화면 아이콘으로 열었는지
+
+let state = can ? 'wait' : 'no'; // wait: 저장하는 중, ok: 다 저장했어요, fail: 아직 다 못 받았어요, no: 저장할 수 없는 브라우저
+const set = (s) => { state = s; paint(); };
+async function mine() { const r = await sw.getRegistration(ROOT.href); return r?.scope === ROOT.href ? r : null; } // 같은 주소의 다른 앱 것과 헷갈리지 않게
+const until = (w) => new Promise((ok, no) => { // 다 저장하면 activated, 하나라도 못 받으면 redundant
+  const look = () => { if (w.state === 'activated') ok(); else if (w.state === 'redundant') no(new Error('install')); };
+  w.addEventListener('statechange', look); look();
+});
+const ask = (w) => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = (e) => ok(e.data === true); setTimeout(ok, 60000, false); w.postMessage('ready?', [c.port2]); });
+
+let busy = false, tries = 0;
+async function save() {
+  if (!can || busy) return;
+  busy = true; if (state !== 'ok') set('wait');
+  try {
+    let r = await mine();
+    if (!r?.active) {
+      r = await sw.register(new URL('sw.js', ROOT).href, { scope: ROOT.href, updateViaCache: 'none' });
+      if (!r.active) await until(r.installing || r.waiting);
+    }
+    set((await ask(r.active)) ? 'ok' : 'fail');
+  } catch { set('fail'); }
+  busy = false;
+  if (state === 'fail' && !offline() && ++tries < 5) setTimeout(save, 20000 * tries); // 막 새로 올린 직후이거나 연결이 느릴 때
+}
+export function renew() { if (can) mine().then((r) => r?.update()).catch(() => {}); }
+
+// ───────────── 첫 화면의 비행기 버튼과 안내 창 ─────────────
+const PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 13.6v-2.1L14 6.9V3.4a2 2 0 0 0-4 0v3.5l-7.5 4.6v2.1L10 11.4v5.3l-2.3 1.7V20l4.3-1.2 4.3 1.2v-1.6L14 16.7v-5.3z"/></svg>';
+const SAY = { wait: '저장하는 중이에요. 잠깐만 그대로 두세요', ok: '다 했어요! 비행기 모드에서도 열려요', fail: '아직 다 못 받았어요. 인터넷이 될 때 다시 열어 주세요', no: '이 브라우저는 저장할 수 없어요. 사파리나 크롬으로 열어 주세요' };
+function paint() {
+  const b = $('#fly-go'); if (!b) return;
+  const away = apple && !home, ok = state === 'ok' && !away; // 아이폰은 홈 화면 앱의 저장 공간이 사파리와 따로라서, 아이콘으로 열어야 진짜 준비예요
+  b.classList.toggle('ok', ok || offline());
+  b.lastChild.textContent = offline() ? '오프라인 놀이 중' : ok ? '비행기 준비 끝!' : !away && state === 'wait' ? '비행기 준비 중…' : '비행기에서 하기';
+  const li = [$('#fly-home'), $('#fly-open'), $('#fly-save')];
+  li[0].hidden = li[1].hidden = !apple;
+  li[0].classList.toggle('done', home); li[1].classList.toggle('done', home); li[2].classList.toggle('done', ok);
+  li[2].lastElementChild.textContent = away ? '아이콘으로 열면 저절로 저장돼요' : SAY[state];
+}
+
+let toastT = 0;
+function say(msg) { const t = $('#toast'); if (!t) return; t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+export function keepOffline() {
+  if ($('#fly-go')) $('#fly-go').innerHTML = PLANE + '<span></span>';
+  paint();
+  // 둘이 하기는 인터넷이 있어야 해서, 끊겨 있으면 들어가서 기다리지 않게 바로 알려 줘요
+  document.addEventListener('click', (e) => {
+    if (!offline() || !e.target.closest?.('[data-go=duo], #duo-make, #duo-join button')) return;
+    e.preventDefault(); e.stopPropagation(); say('둘이 하기는 인터넷이 필요해요. 지금은 혼자 하기로 놀아요!');
+  }, true);
+  addEventListener('online', () => { paint(); if (state === 'fail') { tries = 0; save(); } });
+  addEventListener('offline', paint);
+  if (can) setTimeout(save, document.readyState === 'complete' ? 0 : 1200); // 첫 화면이 먼저 뜨고 나서
+}

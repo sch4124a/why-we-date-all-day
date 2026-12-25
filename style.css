@@ -52,6 +52,19 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 #account .btn::after, #shop .btn::after, #rank .btn::after { content: ''; position: absolute; inset: -8px; } /* 작아도 누르기 쉽게 */
 @media (max-width: 420px) { #account { top: calc(4px + var(--sat)); right: 5px; } #shop { top: calc(4px + var(--sat)); left: 5px; } #rank { top: calc(48px + var(--sat)); right: 5px; } #account .btn, #shop .btn, #rank .btn { min-height: 34px; padding: 2px 9px 4px; font-size: 14px; border-radius: 15px; } }
 @media (max-width: 340px) { #account { right: 3px; } #shop { left: 3px; } #rank { right: 3px; } #account .btn, #shop .btn, #rank .btn { padding: 2px 6px 4px; font-size: 13px; } }
+/* 비행기 버튼 (js/offline.js): 오른쪽 아래 새로고침 버튼과 짝이에요 */
+#fly-go { position: absolute; left: calc(10px + env(safe-area-inset-left, 0px)); bottom: calc(9px + var(--sab)); pointer-events: auto; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 11px 2px 8px; font-size: 14px; line-height: 1; white-space: nowrap; background: var(--cream); border: 3px solid var(--line); border-radius: 17px; }
+#fly-go::after { content: ''; position: absolute; inset: -8px -10px -11px; }
+#fly-go svg { width: 18px; height: 18px; fill: currentColor; }
+#fly-go.ok { background: #d3f0ea; }
+#fly-go:active { translate: 0 2px; }
+[data-update] #fly-go { display: none; } /* 새 버전 안내가 넓어서 자리를 비켜 줘요 */
+.steps { list-style: none; padding: 0; display: grid; gap: 10px; counter-reset: n; text-align: left; }
+.steps li { position: relative; padding: 9px 12px 10px 52px; background: #fff; border: 3px solid var(--sand); border-radius: 20px; counter-increment: n; }
+.steps li::before { content: counter(n); position: absolute; left: 11px; top: 11px; width: 30px; height: 30px; display: grid; place-items: center; border: 2.5px solid var(--line); border-radius: 50%; background: #ffe27a; font-size: 18px; line-height: 1; }
+.steps .done::before { content: ''; background: var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.6 9.4l3 3 5.8-6.6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px no-repeat; }
+.steps b { display: block; font-weight: 400; font-size: 19px; line-height: 1.3; } .steps small { display: block; font-size: 15px; line-height: 1.35; }
+#fly .bd > p { font-size: 15px; }
 .gcard { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 10px; width: 100%; padding: 6px 14px 8px 8px; text-align: left; background: var(--cream); border: 3.5px solid var(--line); border-radius: 26px; box-shadow: inset 0 -5px 0 #f1e2cf, 0 4px 0 var(--line); }
 .gcard:active { transform: translateY(4px); box-shadow: inset 0 -3px 0 #f1e2cf; }
 .gcard canvas { width: 84px; height: 84px; display: block; border-radius: 20px; background: #ffdfe2; }
@@ -124,7 +137,7 @@ h3 { font-size: 20px; font-weight: 400; margin-bottom: -6px; }
 #toast.on { opacity: 1; }
 @media (max-height: 680px) { .card { gap: 9px; padding: 14px 16px 12px; } .who canvas { height: 84px; } .maps canvas { height: 48px; } #res-pic { height: 120px; } h2 { font-size: 23px; } .btn { font-size: 21px; padding: 9px 14px; } }
 @media (orientation: landscape) and (max-height: 480px) {
-  #shop, #rank { top: auto; bottom: calc(10px + var(--sab)); } #rank { right: auto; left: 8px; bottom: calc(66px + var(--sab)); }
+  #shop, #rank { top: auto; bottom: calc(10px + var(--sab)); } #rank { right: auto; left: 8px; bottom: calc(66px + var(--sab)); } #fly-go { left: 8px; bottom: calc(120px + var(--sab)); }
   #title, #hub { justify-content: flex-end; align-items: center; padding-right: 40px; } #title .stack, #hub .stack { width: 42%; }
   .many.stack { max-height: 94dvh; gap: 8px; } .many .gcard { padding: 5px 6px 8px; border-radius: 20px; } .many .gcard canvas { width: 54px; height: 54px; }
   #hud { width: 100%; padding: 0 20px; } #clock { position: absolute; left: 20px; top: 52px; } .round { grid-column: 3; }

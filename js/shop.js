@@ -297,7 +297,7 @@ async function act() {
     const next = put(x), over = costOf(who, next) - BUDGET; // 게임 안에서 샀고 예산이 되면 바로 입어요
     if (game && !wearing(x) && over <= 0) { setKit(who, next, game); trying = null; }
     msg = !game ? `${x.name} 샀어요! 게임 시작 전에 입을 수 있어요.` : over > 0 ? `${x.name} 샀어요! 내 옷장에 넣었어요. 입으려면 예산이 ${over} 모자라니 다른 것을 눌러서 빼 주세요.` : `${x.name} 샀어요! 내 옷장에 넣고 바로 입었어요.`; bought = true;
-  } catch (e) { msg = e.message === 'login' ? '다시 로그인해 주세요.' : e.message === 'not enough points' ? '포인트가 모자라요.' : '잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'; }
+  } catch (e) { msg = e.message === 'login' ? '다시 로그인해 주세요.' : e.message === 'not enough points' ? '포인트가 모자라요.' : e.message === 'load' ? '인터넷이 있을 때 살 수 있어요.' : '잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'; }
   busy = false; changed(); $('.info p').className = ''; $('.info p').textContent = msg;
   if (bought) { box.querySelector(`[data-id="${x.id}"]`)?.classList.add('new'); show(x); }
 }

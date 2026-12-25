@@ -1,4 +1,5 @@
 // 새 버전이 올라와도 하던 게임은 절대 끊지 않아요. 안내만 띄우고, 새로고침은 사람이 직접 눌러요.
+import { keepOffline, renew } from './offline.js';
 export const BUILD = window.BUILD || { v: 'dev', rules: 1 };
 
 const u = new URL(location.href);
@@ -44,11 +45,11 @@ async function look() {
   if (found) return true;
   last = Date.now();
   try {
-    const r = await fetch(new URL(`../version.json?t=${last}`, import.meta.url), { cache: 'no-store' });
+    const r = await fetch(new URL(`../version.json?t=${last}`, import.meta.url), { cache: 'no-store', signal: AbortSignal.timeout?.(10000) }); // 연결만 되고 인터넷은 안 되는 와이파이에서 한없이 기다리지 않게
     const j = r.ok ? await r.json() : null;
     if (!j?.v) return null;
     if (j.v === BUILD.v || BUILD.v === 'dev') return false;
-    if (!found) { found = j; clearTimeout(sayT); label.textContent = '새로고침'; document.body.dataset.update = '1'; onNew?.(); }
+    if (!found) { found = j; renew(); clearTimeout(sayT); label.textContent = '새로고침'; document.body.dataset.update = '1'; onNew?.(); }
     return true;
   } catch { return null; } // 인터넷이 잠깐 끊긴 경우: 다음에 다시
 }
@@ -72,6 +73,7 @@ export function watchUpdates(cb) {
   btn.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-2-4.7M15 1.6v4h-4"/></svg><b style="font-weight:400">새로고침</b>';
   label = btn.lastChild;
   btn.onclick = tap;
+  keepOffline(); // 인터넷이 없어도 열리게 파일을 저장해 둬요
   if (BUILD.v === 'dev') return;
   setTimeout(check, 1500);
   setInterval(check, 60000);

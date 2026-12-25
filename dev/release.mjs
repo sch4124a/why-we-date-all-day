@@ -58,6 +58,16 @@ for (const p of pages) {
   if (p.id) (ver.games ||= {})[p.id] = r; else Object.assign(ver, r);
 }
 out['version.json'] = JSON.stringify(ver) + '\n';
+
+// 오프라인용 저장 목록 (sw.js): 게임을 여는 데 필요한 파일과 내용 확인표. 새 게임과 새 js 파일도 알아서 들어가요
+const SW = /\/\* build:start[\s\S]*?build:end \*\//;
+const vendor = [...new Set(all.flatMap((f) => [...rd(f).matchAll(/vendor\/[\w.-]+\.js/g)].map((m) => m[0])))]; // 지금 쓰는 것만
+const assets = [...pages.flatMap((p) => [p.dir + 'index.html', p.dir + 'style.css']), ...all, ...vendor, ...fs.readdirSync(path.join(ROOT, 'fonts')).filter((f) => f.endsWith('.woff2')).map((f) => 'fonts/' + f), 'img/icon-180.png', 'img/icon-192.png', 'manifest.webmanifest', 'privacy.html'].filter(has);
+const files = Object.fromEntries(assets.map((f) => [f, sha(out[f] ?? fs.readFileSync(path.join(ROOT, f)))]));
+if (!SW.test(rd('sw.js'))) throw new Error('sw.js에 build:start ~ build:end 표시가 없어요');
+out['sw.js'] = rd('sw.js').replace(SW, () => `/* build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) */
+const V = '${v}', KEY = '${sha(JSON.stringify(files))}', FILES = ${JSON.stringify(files)};
+/* build:end */`);
 const same = Object.entries(out).every(([f, s]) => has(f) && rd(f) === s);
 if (process.argv.includes('--check')) {
   console.log(same ? `최신이에요 (${v})` : 'node dev/release.mjs를 실행한 뒤 올려 주세요');

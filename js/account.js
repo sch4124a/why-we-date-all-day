@@ -16,6 +16,7 @@
 //   Account.games()                내 기록과 랭킹에 나오는 게임 [{ id, name }]
 import * as CFG from './config.js';
 import { EARN } from './goods.js';
+import { offline } from './offline.js';
 import './win.js'; // 창의 공통 틀: 닫기와 아래 버튼은 늘 보이고 가운데만 스크롤돼요
 
 const ls = {
@@ -33,7 +34,7 @@ const jar = {
   removeItem(k) { mem.delete(k); try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch { /* 무시 */ } },
 };
 const AUTH = 'playroom:auth'; // 바꾸면 모두 다시 로그인해야 하니 그대로 둬요
-const KEEP = 30; // 로그인 전에 휴대폰이 기억하는 판 수
+const KEEP = 300, ONCE = 30; // 로그인 전이거나 인터넷이 없을 때 휴대폰이 기억하는 판 수 (긴 비행도 넉넉하게), 서버가 한 번에 받는 판 수
 // 내 기록 창과 랭킹 창에 보이는 게임들. 새 게임은 여기에 한 묶음 더하면 두 창에 탭이 생겨요 (서버는 고칠 것이 없어요).
 //   roles: 역할 id와 이름, level: 컴퓨터 이름, best: 역할마다 한 줄 자랑 (t는 그 역할의 누적 기록, 없으면 undefined)
 //   t에 들어 있는 값: games, wins, duo_games, duo_wins, clean_wins(점수 0으로 이긴 판), best_secs, best_score, streak, best_streak
@@ -79,7 +80,13 @@ const tellAll = () => { for (const f of fans) try { f(latest); } catch (e) { con
 
 // ───────────── Supabase 연결 ─────────────
 let sbP = null;
-function supa() {
+async function supa() {
+  if (offline()) throw new Error('load'); // 비행기 모드에서는 기다리지 않고 바로 알려요
+  const sb = await link();
+  if (!user && jar.getItem(AUTH)) setUser((await sb.auth.getSession()).data.session?.user || null); // 인터넷이 없을 때 열어서 아직 확인을 못 했던 경우
+  return sb;
+}
+function link() {
   return (sbP ||= (async () => {
     if (!window.supabase?.createClient) {
       await new Promise((ok, no) => {
@@ -130,11 +137,14 @@ const waiting = () => ls.get('plays') || [];
 let line_ = Promise.resolve();
 function flush(game) { // 밀린 판을 보내고 내 기록을 받아 와요. 한 번에 하나씩
   const run = async () => {
-    const q = waiting().slice(0, KEEP);
-    mine[game] = q.length ? await rpc('playroom_save', { plays: q, game }) : await rpc('playroom_me', { game });
-    if (q.length) { const sent = new Set(q.map((g) => g.id)); ls.set('plays', waiting().filter((g) => !sent.has(g.id))); }
+    let n = 0, q = waiting().slice(0, ONCE);
+    do {
+      mine[game] = q.length ? await rpc('playroom_save', { plays: q, game }) : await rpc('playroom_me', { game });
+      if (q.length) { const sent = new Set(q.map((g) => g.id)); ls.set('plays', waiting().filter((g) => !sent.has(g.id))); }
+      n += q.length; q = waiting().slice(0, ONCE);
+    } while (q.length);
     latest = mine[game]; tellAll();
-    return q.length;
+    return n;
   };
   return (line_ = line_.then(run, run));
 }
@@ -147,10 +157,11 @@ export function note(g, line) {
   const tell = (t) => { if (line) line.textContent = t; };
   tell('');
   if (!signedIn()) return tell(g.duo ? '첫 화면에서 로그인하면 기록과 포인트가 쌓여요' : '로그인하면 기록과 포인트가 쌓여요');
+  if (offline()) return tell('인터넷이 연결되면 기록에 남길게요');
   tell('기록에 남기는 중…');
   const had = ls.get('wallet')?.points; // 마지막으로 본 포인트 (shop.js가 적어 둬요)
   supa().then(() => {
-    if (!user) return tell('다시 로그인하면 기록이 남아요');
+    if (!user) return tell(signedIn() ? '인터넷이 연결되면 기록에 남길게요' : '다시 로그인하면 기록이 남아요');
     return flush(g.game).then(() => {
       const n = mine[g.game].tally.all?.streak || 0;
       const got = mine[g.game].wallet?.points - had; // 샵이 아직 없으면 NaN
@@ -306,14 +317,14 @@ export function open(game = tab) {
 }
 async function load(game) {
   tab = game; paint();
-  try { await supa(); if (user) await flush(game); } catch { if (tab === game) { paint(); say('인터넷 연결을 확인해 주세요. 기록은 휴대폰에 잘 있어요.', true); } return; }
+  try { await supa(); if (user) await flush(game); else if (signedIn()) throw new Error('load'); } catch { if (tab === game) { paint(); say('인터넷 연결을 확인해 주세요. 기록은 휴대폰에 잘 있어요.', true); } return; }
   if (tab === game) paint();
 }
 function say(msg, bad) { const p = $('.say'); p.textContent = msg; p.classList.toggle('bad', !!bad); }
 function wait(on) { busy = on; for (const b of $$('button, input')) b.disabled = on; }
 
 function paint() {
-  const inn = !!user || (!!jar.getItem(AUTH) && !sbP), n = waiting().length;
+  const inn = signedIn(), n = waiting().length; // 인터넷이 없어서 확인을 못 했을 뿐이면 로그인 창을 보이지 않아요
   $('.in').hidden = !inn; $('.out').hidden = inn; $('.pair').hidden = !inn; $('.go').hidden = inn; $('.logout').hidden = $('.drop').hidden = !inn;
   say(''); armed = 0; $('.drop').textContent = '계정 지우기'; $('.ok').textContent = fresh ? '샵에서 하나 고르기' : '좋아요'; $('.rank').hidden = !!fresh;
   renaming &&= inn; for (const e of $$('.nick')) e.hidden = !renaming;
@@ -328,7 +339,7 @@ function paint() {
     return;
   }
   const me = mine[tab], G = GAMES[tab], T = me?.tally || {};
-  $('#ac-t').textContent = me ? `${me.name}의 기록` : '기록을 가져오는 중…';
+  $('#ac-t').textContent = me ? `${me.name}의 기록` : offline() ? '내 기록' : '기록을 가져오는 중…';
   const login = user?.user_metadata?.login;
   $('.uid').hidden = !login; $('.uid').textContent = `아이디 ${login}`; $('.renick').hidden = !me; $('.gift').hidden = me?.wallet?.can == null;
   for (const b of $$('[data-game]')) b.setAttribute('aria-checked', b.dataset.game === tab);
@@ -434,7 +445,6 @@ async function drop() {
 }
 
 // 로그인해 둔 휴대폰이면 미리 연결하고, 밀린 판이 있으면 보내요
-if (jar.getItem(AUTH)) {
-  stay();
-  setTimeout(() => supa().then(() => user && waiting().length && flush(tab)).catch(() => {}), 1500);
-}
+const late = () => setTimeout(() => { if (signedIn()) supa().then(() => user && waiting().length && flush(tab)).catch(() => {}); }, 1500);
+if (jar.getItem(AUTH)) { stay(); late(); }
+addEventListener('online', late); // 비행기에서 내려 인터넷이 돌아오면 그동안 한 판을 보내요

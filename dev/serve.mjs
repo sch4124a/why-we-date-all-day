@@ -2,6 +2,7 @@
 // 가짜 Supabase Realtime 서버도 같이 떠서(포트 8124) 인터넷 없이 2명 접속을 시험할 수 있어요.
 //   http://localhost:8123/?rt=http://localhost:8124        (직접 연결 시도)
 //   http://localhost:8123/?rt=http://localhost:8124&nop2p  (중계만)
+//   http://localhost:8123/?sw                             (오프라인 저장 켜기. 평소에는 꺼져 있어요)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
