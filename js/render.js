@@ -83,7 +83,7 @@ export class View {
     if (e.k === 'bump') { const c = s[e.who]; this.burst(c.x, c.y - 20, 'star', 5, '#ffd84d'); this.say(e.who, '으쌰!', 0.7); }
     if (e.k === 'bite') { this.bubs = {}; this.notes = []; this.shake = 0.3; this.pets.forEach((p) => { p.wow = 3; p.hop = Math.random() * 0.4 + 0.3; }); }
     if (e.k === 'kit') { const c = s[e.who], O = OUTFITS[e.who][e.o]; this.burst(c.x, c.y - 40, 'star', 12, '#fff'); if (O) this.note(c.x, c.y - 30, O.name + '!', O.tip); }
-    if (e.k === 'boing') { this.burst(e.x, e.y - 24, 'heart', 12, '#ffb7c5'); this.say('crew', '볼록 배 공격!', 1.2); this.say('man', pick(LINES.boing), 1.2); this.shake = 0.2; this.belly = 0.5; }
+    if (e.k === 'boing') { this.burst(e.x, e.y - 24, 'heart', 12, '#ffb7c5'); this.say('crew', '애교뱃살 공격!', 1.2); this.say('man', pick(LINES.boing), 1.2); this.shake = 0.2; this.belly = 0.5; }
     if (e.k === 'turb') this.say('crew', EV[e.m]?.[1] || '', 1.6);
     if (e.k === 'afterbite') { this.say('crew', pick(LINES.bitten), 1.5); this.say('man', pick(LINES.yum), 1.3); }
   }

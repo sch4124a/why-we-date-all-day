@@ -233,15 +233,15 @@ export function crewSuit(kind) {
   } };
   if (kind === 'crop') return { sleeve: '#ffa3b8', hand: C.skin, shoe: '#fff', leg: '#f6cdb6', short: true, body(g, t, jig) {
     // 청바지
-    g.beginPath(); g.moveTo(-11.5, -17); g.quadraticCurveTo(-15, -11, -13.4, -7); g.lineTo(-1.6, -6.2); g.lineTo(0, -9.4); g.lineTo(1.6, -6.2); g.lineTo(13.4, -7); g.quadraticCurveTo(15, -11, 11.5, -17); g.closePath(); fs(g, '#6f97c9', C.line, 2.1);
-    line(g, [-13.2, -8.8, -2.2, -8], 1.1, '#b7cfeb'); line(g, [2.2, -8, 13.2, -8.8], 1.1, '#b7cfeb');
-    // 볼록 뱃살: 찹쌀떡처럼 말랑말랑
-    const j = jig * 0.9, b = Math.sin(t * 5) * 0.35;
-    ell(g, 0, -18.8 + b * 0.5, 14.8 + j, 9.8 - j * 0.5 + b); fs(g, C.skin, C.line, 2);
-    ell(g, -8, -22, 2.8, 1.6, -0.6); fs(g, 'rgba(255,255,255,.8)', null);
-    for (const s of [-1, 1]) { ell(g, s * 8.4, -16.4, 2.7, 1.6); fs(g, 'rgba(255,157,155,.6)', null); }
-    line(g, [-1.4, -17.6, 0, -15, 1.4, -17.6], 1.6); // 배꼽
-    line(g, [-13.4, -18.4, 0, -10.6 + b, 13.4, -18.4], 1.1, GOLD); heart(g, 0, -12.6 + b, 1.9); fs(g, '#ff7d8c', C.line, 0.9); // 금 배 사슬과 하트 보석
+    g.beginPath(); g.moveTo(-10.6, -17.4); g.quadraticCurveTo(-13.4, -11, -13, -7); g.lineTo(-1.6, -6.2); g.lineTo(0, -9.4); g.lineTo(1.6, -6.2); g.lineTo(13, -7); g.quadraticCurveTo(13.4, -11, 10.6, -17.4); g.closePath(); fs(g, '#6f97c9', C.line, 2.1);
+    line(g, [-12.8, -8.8, -2.2, -8], 1.1, '#b7cfeb'); line(g, [2.2, -8, 12.8, -8.8], 1.1, '#b7cfeb');
+    // 애교뱃살: 허리는 잘록하고, 바지 위로만 말랑하게 살짝 나와요 (사용자 요청: 배가 크게 불러 보이지 않게)
+    const j = jig * 0.5, b = Math.sin(t * 5) * 0.2;
+    g.beginPath(); g.moveTo(-10.6, -28); g.quadraticCurveTo(-8.8, -24.4, -10.2, -21.8); g.quadraticCurveTo(-14.6 - j, -18, -10.8, -15.2);
+    g.quadraticCurveTo(-6.4, -12.6 + b, 0, -12.5 + b); g.quadraticCurveTo(6.4, -12.6 + b, 10.8, -15.2); g.quadraticCurveTo(14.6 + j, -18, 10.2, -21.8); g.quadraticCurveTo(8.8, -24.4, 10.6, -28); g.closePath(); fs(g, C.skin, C.line, 2);
+    for (const s of [-1, 1]) { ell(g, s * 7.2, -17.6, 2, 1.1); fs(g, 'rgba(255,157,155,.5)', null); }
+    ell(g, -7, -20.6, 1.6, 0.8, -0.5); fs(g, 'rgba(255,255,255,.8)', null); line(g, [-1.1, -19.8, 0, -18, 1.1, -19.8], 1.3); // 배꼽
+    line(g, [-11.2, -16.8, 0, -13.2 + b, 11.2, -16.8], 1, GOLD); heart(g, 0, -14.6 + b, 1.5); fs(g, '#ff7d8c', C.line, 0.8); // 금 배 사슬과 하트 보석
     // 크롭티
     g.beginPath(); g.moveTo(-10, -35.6); g.quadraticCurveTo(-13.6, -30, -12.6, -26.6); g.quadraticCurveTo(0, -24 + b, 12.6, -26.6); g.quadraticCurveTo(13.6, -30, 10, -35.6); g.closePath(); fs(g, '#ffa3b8', C.line, 2.1);
     line(g, [-12, -27.7, 0, -25.4 + b, 12, -27.7], 1.5, GOLD); // 금빛 밑단
