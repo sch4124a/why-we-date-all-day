@@ -36,9 +36,9 @@ export const POWER = {
     man: { red: 'fast', blue: 'jump', green: 'tough', yellow: 'coffee', sky: 'fast shrug coffee', purple: 'magnet', lion: 'fast tough', bunny: 'jump magnet', bear: 'tough shrug', bird: 'fast jump', leaf: 'magnet shrug', duke: 'fast tough shrug' },
     girl: { dress: 'charge', knit: 'hint', denim: 'zip', bear: 'gift', hanbok: 'long', coat: 'wave', ruby: 'charge zip', bowler: 'hint gift', navy: 'charge zip wave long', sky: 'zip gift', crop: 'charge long gift' },
   },
-  lunch: { // 세 가지뿐이에요 (사용자 결정): again 틀렸을 때 기회, look 외우는 시간, pick 고르는 시간. 숫자는 몇 번, 몇 초인지예요
-    man: { red: 'pick2', blue: 'look1', green: 'pick2', yellow: 'look1', purple: 'pick3', bear: 'look1 pick2', leaf: 'look1 pick2', lion: 'again1', bunny: 'look2', bird: 'look2 pick2', duke: 'again1 look2', sky: 'again1 look3 pick3' },
-    girl: { dress: 'look1', denim: 'pick2', knit: 'look1', coat: 'pick2', bear: 'pick3', hanbok: 'look1 pick1', ruby: 'again1', bowler: 'look2', sky: 'look2 pick2', crop: 'again1 look2', navy: 'again1 look3 pick3' },
+  lunch: { // 세 가지뿐이에요 (사용자 결정): heart 틀려도 되는 하트, look 외우는 시간, pick 고르는 시간. 숫자는 몇 개, 몇 초인지예요
+    man: { red: 'pick2', blue: 'look1', green: 'pick2', yellow: 'look1', purple: 'pick3', bear: 'look1 pick2', leaf: 'look1 pick2', lion: 'heart1', bunny: 'look2', bird: 'look2 pick2', duke: 'heart1 look2', sky: 'heart1 look3 pick3' },
+    girl: { dress: 'look1', denim: 'pick2', knit: 'look1', coat: 'pick2', bear: 'pick3', hanbok: 'look1 pick1', ruby: 'heart1', bowler: 'look2', sky: 'look2 pick2', crop: 'heart1 look2', navy: 'heart1 look3 pick3' },
   },
   clean: {
     man: { lion: 'roar', bunny: 'fast', bear: 'tough', bird: 'fly', leaf: 'hide', red: 'early', blue: 'more', green: 'calm', yellow: 'long', sky: 'fast more late', purple: 'magnet', duke: 'fast tough late' },
@@ -61,9 +61,9 @@ const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
     'fast shrug coffee': '발이 빠르고, 잔소리를 금방 털고, 커피 힘도 오래가요', 'charge zip wave long': '잔소리가 빨리 차고, 빠르게 날아가고, 큰소리도 자주 차고, 답장도 길어져요',
   },
   lunch: {
-    again1: '틀려도 한 번 더 골라요', look1: '외울 시간 1초 더', look2: '외울 시간 2초 더', pick2: '고를 시간 2초 더', pick3: '고를 시간 3초 더',
+    heart1: '틀려도 되는 하트 1개 더', look1: '외울 시간 1초 더', look2: '외울 시간 2초 더', pick2: '고를 시간 2초 더', pick3: '고를 시간 3초 더',
     'look1 pick1': '외울 시간 1초, 고를 시간 1초 더', 'look1 pick2': '외울 시간 1초, 고를 시간 2초 더', 'look2 pick2': '외울 시간 2초, 고를 시간 2초 더',
-    'again1 look2': '틀려도 한 번 더, 외울 시간 2초 더', 'again1 look3 pick3': '틀려도 한 번 더, 외울 시간 3초, 고를 시간 3초 더',
+    'heart1 look2': '하트 1개 더, 외울 시간 2초 더', 'heart1 look3 pick3': '하트 1개 더, 외울 시간 3초, 고를 시간 3초 더',
   },
   clean: {
     roar: '"치웠어?"에 걸리면 어흥! 되받아쳐요', fast: '발이 빨라요', tough: '깜짝 놀라도 금방 정신 차려요', fly: '가구와 빨래 위를 훨훨 넘어가요', hide: '"치웠어?"가 가까이 와야만 들켜요', early: '처음 10초 동안 손이 빨라요', more: '한 번에 하나 더 들어요', calm: '놀라도 조금 빨리 정신 차려요', long: '아이템 효과가 오래가요', late: '마지막 10초에 손이 빨라져요', magnet: '내 아이템을 끌어와요',
@@ -107,7 +107,7 @@ export const TIPS = {
     name: '점심 메뉴 맞히기',
     note: '',
     ...lay('lunch'),
-    shoes: '틀려도 한 번 더 골라요', battery: '고를 시간 2초 더', clover: '외울 시간 1초 더', band: '고를 시간 1초 더', watch: '외울 시간 1초 더',
+    shoes: '틀려도 되는 하트 1개 더', battery: '고를 시간 2초 더', clover: '외울 시간 1초 더', band: '고를 시간 1초 더', watch: '외울 시간 1초 더',
   },
   clean: {
     name: '치웠어? 안치웠어?',

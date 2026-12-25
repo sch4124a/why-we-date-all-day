@@ -10,10 +10,10 @@ function play(lm, lc, gear = {}, i = 0) {
   return s;
 }
 function row(name, lm, lc, gear, n = N) {
-  let w = 0, tie = 0, boom = 0, a = 0, b = 0, sec = 0;
-  for (let i = 0; i < n; i++) { const s = play(lm, lc, gear, i); w += s.winner === 'crew'; boom += s.how === 'boom'; tie += s.how === 'count' && s.score.man === s.score.crew; a += s.score.man; b += s.score.crew; sec += s.time; }
-  const pc = (v) => `${Math.round((v / n) * 100)}%`;
-  console.log(`${name}: 여친 승률 ${pc(w)} (동점 ${pc(tie)}, 꽝 ${pc(boom)}), 찾은 카드 남친 ${(a / n).toFixed(1)} 여친 ${(b / n).toFixed(1)}, 평균 ${Math.round(sec / n)}초`);
+  let w = 0, a = 0, b = 0, sec = 0; const how = {};
+  for (let i = 0; i < n; i++) { const s = play(lm, lc, gear, i); w += s.winner === 'crew'; how[s.how] = (how[s.how] || 0) + 1; a += s.score.man; b += s.score.crew; sec += s.time; }
+  const pc = (v = 0) => `${Math.round((v / n) * 100)}%`;
+  console.log(`${name}: 여친 승률 ${pc(w)} (하트 다 씀 ${pc(how.out)}, 꽝 ${pc(how.boom)}, 다 찾음 ${pc(how.all)}), 찾은 카드 남친 ${(a / n).toFixed(1)} 여친 ${(b / n).toFixed(1)}, 평균 ${Math.round(sec / n)}초`);
 }
 if (what === 'level') for (const lm of ['easy', 'normal', 'hard']) for (const lc of ['easy', 'normal', 'hard']) row(`남친 ${lm} 대 여친 ${lc}`, lm, lc);
 else if (what === 'kit') {

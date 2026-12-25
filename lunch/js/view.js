@@ -119,7 +119,7 @@ export class View {
     }
     this.drawParts();
     const cy = 58 + (sh - 58) * (this.beside ? 0.16 : s.phase === 'end' ? 0.26 : 0.42);
-    if (s.phase === 'end') { g.save(); g.translate(sw / 2, this.beside ? sh * 0.44 : sh - 28); const z = ease((s.pd - s.pt) / 0.3); g.scale(z, z); s.how === 'boom' ? this.outlined('꽝!', 0, 0, 38, '#9a7bd0') : this.outlined(`${s.score.man} : ${s.score.crew}`, 0, 0, 36, '#ffb347'); g.restore(); }
+    if (s.phase === 'end') { g.save(); g.translate(sw / 2, this.beside ? sh * 0.44 : sh - 28); const z = ease((s.pd - s.pt) / 0.3); g.scale(z, z); const [w, z2, c] = { boom: ['꽝!', 38, '#9a7bd0'], out: ['하트 끝!', 34, '#ff5f74'], all: ['다 찾았다!', 34, '#ffb347'] }[s.how]; this.outlined(w, 0, 0, Math.min(z2, sw * 0.08), c); g.restore(); }
     if (faceUp(s, me)) { const n = Math.max(1, Math.ceil(s.pt)), q = s.pt % 1; this.outlined(`${n}`, sw / 2, cy + 6, 46 + (n <= 3 ? q * 14 : 0), n <= 3 ? '#ff5f74' : '#ffb347'); }
     for (const who of ['man', 'crew']) if (this.bubs[who]) this.bubble(P, who, this.bubs[who], cy);
   }

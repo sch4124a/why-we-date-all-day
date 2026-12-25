@@ -19,10 +19,10 @@
 <link rel="apple-touch-icon" href="../img/icon-180.png">
 <link rel="preload" href="../fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
 <!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
-<script>window.BUILD = { v: 'd8fb327fb6', rules: 7 };</script>
-<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=d8fb327fb6","../js/ai.js":"../js/ai.js?v=d8fb327fb6","../js/art.js":"../js/art.js?v=d8fb327fb6","../js/audio.js":"../js/audio.js?v=d8fb327fb6","../js/closet.js":"../js/closet.js?v=d8fb327fb6","../js/config.js":"../js/config.js?v=d8fb327fb6","../js/gift.js":"../js/gift.js?v=d8fb327fb6","../js/goods.js":"../js/goods.js?v=d8fb327fb6","../js/how.js":"../js/how.js?v=d8fb327fb6","../js/hub.js":"../js/hub.js?v=d8fb327fb6","../js/items.js":"../js/items.js?v=d8fb327fb6","../js/main.js":"../js/main.js?v=d8fb327fb6","../js/net.js":"../js/net.js?v=d8fb327fb6","../js/outfits.js":"../js/outfits.js?v=d8fb327fb6","../js/props.js":"../js/props.js?v=d8fb327fb6","../js/rank.js":"../js/rank.js?v=d8fb327fb6","../js/render.js":"../js/render.js?v=d8fb327fb6","../js/scenes.js":"../js/scenes.js?v=d8fb327fb6","../js/shop.js":"../js/shop.js?v=d8fb327fb6","../js/sim.js":"../js/sim.js?v=d8fb327fb6","../js/update.js":"../js/update.js?v=d8fb327fb6","../js/wardrobe.js":"../js/wardrobe.js?v=d8fb327fb6","../js/win.js":"../js/win.js?v=d8fb327fb6","./js/ai.js":"./js/ai.js?v=d8fb327fb6","./js/food.js":"./js/food.js?v=d8fb327fb6","./js/main.js":"./js/main.js?v=d8fb327fb6","./js/people.js":"./js/people.js?v=d8fb327fb6","./js/sim.js":"./js/sim.js?v=d8fb327fb6","./js/view.js":"./js/view.js?v=d8fb327fb6"}}</script>
-<link rel="stylesheet" href="style.css?v=d8fb327fb6">
-<script type="module" src="js/main.js?v=d8fb327fb6"></script>
+<script>window.BUILD = { v: 'c1a811c15f', rules: 8 };</script>
+<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=c1a811c15f","../js/ai.js":"../js/ai.js?v=c1a811c15f","../js/art.js":"../js/art.js?v=c1a811c15f","../js/audio.js":"../js/audio.js?v=c1a811c15f","../js/closet.js":"../js/closet.js?v=c1a811c15f","../js/config.js":"../js/config.js?v=c1a811c15f","../js/gift.js":"../js/gift.js?v=c1a811c15f","../js/goods.js":"../js/goods.js?v=c1a811c15f","../js/how.js":"../js/how.js?v=c1a811c15f","../js/hub.js":"../js/hub.js?v=c1a811c15f","../js/items.js":"../js/items.js?v=c1a811c15f","../js/main.js":"../js/main.js?v=c1a811c15f","../js/net.js":"../js/net.js?v=c1a811c15f","../js/outfits.js":"../js/outfits.js?v=c1a811c15f","../js/props.js":"../js/props.js?v=c1a811c15f","../js/rank.js":"../js/rank.js?v=c1a811c15f","../js/render.js":"../js/render.js?v=c1a811c15f","../js/scenes.js":"../js/scenes.js?v=c1a811c15f","../js/shop.js":"../js/shop.js?v=c1a811c15f","../js/sim.js":"../js/sim.js?v=c1a811c15f","../js/update.js":"../js/update.js?v=c1a811c15f","../js/wardrobe.js":"../js/wardrobe.js?v=c1a811c15f","../js/win.js":"../js/win.js?v=c1a811c15f","./js/ai.js":"./js/ai.js?v=c1a811c15f","./js/food.js":"./js/food.js?v=c1a811c15f","./js/main.js":"./js/main.js?v=c1a811c15f","./js/people.js":"./js/people.js?v=c1a811c15f","./js/sim.js":"./js/sim.js?v=c1a811c15f","./js/view.js":"./js/view.js?v=c1a811c15f"}}</script>
+<link rel="stylesheet" href="style.css?v=c1a811c15f">
+<script type="module" src="js/main.js?v=c1a811c15f"></script>
 <!-- build:end -->
 </head>
 <body>
@@ -38,7 +38,7 @@
   <div id="bar" aria-hidden="true"><i></i></div>
   <p id="guide" aria-live="polite"></p>
   <div id="board" aria-label="음식 카드 스물다섯 장"></div>
-  <div id="goal" hidden><b></b><div></div><p><canvas></canvas><span>꽝을 고르면 바로 져요!</span></p></div>
+  <div id="goal" hidden><b></b><div></div><p><u></u><span id="goal-miss"></span></p><p><canvas></canvas><span>꽝을 고르면 바로 져요!</span></p></div>
 </section>
 
 <section id="title" class="screen">

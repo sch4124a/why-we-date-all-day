@@ -3,17 +3,17 @@ import { act, mine, ownerOf, pickTime, COLS, SIZE, T } from './sim.js';
 
 // know: 카드 한 장을 외울 확률 / boom: 꽝 자리를 외울 확률 / slip: 옆 카드와 헷갈릴 확률 / late: 고르는 데 걸리는 시간
 const LV = {
-  easy: { know: 0.14, boom: 0.55, slip: 0.12, late: 2.1 },
-  normal: { know: 0.3, boom: 0.75, slip: 0.07, late: 1.6 },
-  hard: { know: 0.52, boom: 0.95, slip: 0.03, late: 1.2 },
+  easy: { know: 0.18, boom: 0.55, slip: 0.12, late: 2.1 },
+  normal: { know: 0.35, boom: 0.75, slip: 0.07, late: 1.6 },
+  hard: { know: 0.57, boom: 0.95, slip: 0.03, late: 1.2 },
 };
-const EDGE = 0.09; // 동점이면 여자친구가 이겨서, 컴퓨터 남자친구는 조금 더 잘 외워요
+const EDGE = 0.04; // 먼저 고르는 여자친구가 조금 불리해서, 컴퓨터 여자친구는 조금 더 잘 외워요
 const R = Math.random, some = (p) => R() < p, one = (a) => a[Math.floor(R() * a.length)];
 
 export class AI {
   constructor(role, level = 'normal') { this.role = role; this.p = LV[level] || LV.normal; this.mem = null; this.k = -1; this.t = 0; this.wait = 0; }
   learn(s) { // 외우는 시간이 길수록 많이 외워요
-    const w = this.role, know = Math.min(0.92, (this.p.know + (w === 'man' ? EDGE : 0)) * Math.pow(s.look[w] / T.look, 1.2));
+    const w = this.role, know = Math.min(0.92, (this.p.know + (w === 'crew' ? EDGE : 0)) * Math.pow(s.look[w] / T.look, 1.2));
     this.mem = s.deck.map((id) => (id === 'boom' ? some(this.p.boom) : some(ownerOf(id) === w ? know : know * 0.6)));
   }
   step(s, dt) {

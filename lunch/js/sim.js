@@ -1,10 +1,13 @@
 // 게임 규칙. 화면이나 통신을 전혀 모르는 순수 로직이에요 (사용자가 정한 규칙, 2026-12-25).
 // 카드 25장(중식 12장, 다른 음식 12장, 꽝 1장)을 잠깐 보고 뒤집어요. 번갈아 한 장씩 골라서 남자친구는 중식을, 여자친구는 중식이 아닌 음식을 찾아요.
-// 많이 찾은 쪽이 이기고 동점이면 여자친구가 이겨요. 꽝을 고르면 바로 져요. 남자친구가 이기면 중식을, 여자친구가 이기면 가장 많이 찾은 종류를 먹으러 가요.
+// 틀리면 하트가 하나 줄고, 세 번 틀리면 져요 (사용자 결정). 꽝을 고르면 바로 져요. 시간이 지나도 틀린 것으로 쳐요 (모를 때 버티기만 하면 안 지는 것을 막아요).
+// 자기 음식을 먼저 다 찾아도 이겨요. 여자친구가 먼저 시작해요. 그래야 둘 다 하나도 안 틀렸을 때 여자친구가 이기고 (동점이면 여자친구 승, 사용자 결정),
+// 대신 하트는 여자친구가 먼저 걸어서, 실력이 같은 둘이 하면 반반에 가까워요 (남자친구가 먼저 하면 여자친구가 60~75% 이겨요).
+// 남자친구가 이기면 중식을, 여자친구가 이기면 가장 많이 찾은 종류를 먹으러 가요.
 // 할 일은 언제나 카드 한 장 누르기뿐이에요. 게임 안 아이템이나 다른 버튼을 더하지 않아요 (사용자 요청: 쉽고 귀엽게).
 import { check, POWER, side } from '../../js/goods.js';
 
-export const COLS = 5, SIZE = 25, TURNS = 7; // 한 사람이 고르는 횟수
+export const COLS = 5, SIZE = 25, HEARTS = 3; // 세 번 틀리면 져요
 export const T = { intro: 3, look: 8, hide: 1.1, pick: 6, open: 1.4, boom: 2.4, end: 2.8, go: 3.6, over: 99 };
 
 // 음식 종류. 중식은 두 장씩 여섯 가지, 나머지는 한 장씩 세 가지
@@ -24,9 +27,9 @@ export const kindOf = (id) => KIND_OF[id] || 'boom';
 export const ownerOf = (id) => (id === 'boom' ? '' : KIND_OF[id] === 'cn' ? 'man' : 'crew'); // 누가 찾는 카드인지
 export const other = (who) => (who === 'man' ? 'crew' : 'man');
 
-// 옷과 소품의 힘은 세 가지뿐이에요 (사용자 결정): again 틀렸을 때 기회, look 외우는 시간, pick 고르는 시간.
+// 옷과 소품의 힘은 세 가지뿐이에요 (사용자 결정): heart 틀려도 되는 하트, look 외우는 시간, pick 고르는 시간.
 // 옷의 힘과 샵 설명은 js/goods.js의 POWER.lunch, 소품은 아래 표. 바꾸면 goods.js의 TIPS.lunch도 같이 바꿔요
-const PROP = { shoes: 'again1', battery: 'pick2', clover: 'look1', band: 'pick1', watch: 'look1' };
+const PROP = { shoes: 'heart1', battery: 'pick2', clover: 'look1', band: 'pick1', watch: 'look1' };
 export const more = (s, who, k) => [POWER.lunch[side(who)][s.wear[who]], ...s.prop[who].map((p) => PROP[p])].join(' ').split(' ').reduce((n, e) => n + (e.startsWith(k) ? +e.slice(k.length) : 0), 0);
 
 export function rnd(s) { // 작은 난수 생성기 (mulberry32)
@@ -37,19 +40,20 @@ export function rnd(s) { // 작은 난수 생성기 (mulberry32)
 }
 const pick = (s, a) => a[Math.floor(rnd(s) * a.length)];
 
+export const heartsOf = (who, kit) => HEARTS + more({ wear: { [who]: kit.wear }, prop: { [who]: kit.props } }, who, 'heart'); // 이 차림의 하트 수
+
 // gear: { man: { wear, props }, crew: { wear, props } }
 export function newGame(seed = (Math.random() * 1e9) | 0, gear = {}) {
   const gm = check('man', gear.man), gc = check('crew', gear.crew);
   const s = {
     seed, phase: 'intro', pt: T.intro, pd: T.intro, time: 0, rev: 1, wear: { man: gm.wear, crew: gc.wear }, prop: { man: gm.props, crew: gc.props },
-    deck: [], open: Array(SIZE).fill(0), look: {}, turn: 'man', n: 0, k: 0, // n: 지금까지 지난 차례, k: 고르기가 몇 번째 열렸는지
-    score: { man: 0, crew: 0 }, got: { man: [], crew: [] }, // got: 차례마다 찾은 카드 번호, 못 찾았으면 -1
-    again: {}, last: null, winner: null, // again: 남은 '한 번 더' 기회
-    how: '', kind: '', food: '', ev: [], evn: 0,
+    deck: [], open: Array(SIZE).fill(0), look: {}, turn: 'crew', k: 0, // k: 몇 번째 차례인지
+    score: { man: 0, crew: 0 }, got: { man: [], crew: [] }, heart: {}, full: {}, // got: 찾은 카드 번호, heart: 남은 하트, full: 처음 하트
+    last: null, winner: null, how: '', kind: '', food: '', ev: [], evn: 0,
   };
   const cards = [...KIND.cn.foods, ...Object.values(KIND).flatMap((v) => v.foods), 'boom'];
   while (cards.length) s.deck.push(cards.splice(Math.floor(rnd(s) * cards.length), 1)[0]);
-  for (const w of ['man', 'crew']) { s.look[w] = T.look + more(s, w, 'look'); s.again[w] = more(s, w, 'again'); }
+  for (const w of ['man', 'crew']) { s.look[w] = T.look + more(s, w, 'look'); s.heart[w] = s.full[w] = heartsOf(w, w === 'man' ? gm : gc); }
   return s;
 }
 export function emit(s, k, d = {}) { s.rev++; s.ev.push({ n: ++s.evn, k, ...d }); if (s.ev.length > 10) s.ev.shift(); }
@@ -61,41 +65,42 @@ export const faceUp = (s, who) => s.phase === 'look' && s.pt <= s.look[who];
 export const mine = (s, who) => s.deck.map((id, i) => i).filter((i) => !s.open[i] && ownerOf(s.deck[i]) === who);
 
 function turn(s) { s.k++; go(s, 'pick', pickTime(s, s.turn)); }
-function next(s) {
-  s.n++; if (s.n >= TURNS * 2) return end(s, s.score.man > s.score.crew ? 'man' : 'crew', 'count'); // 동점이면 더 여러 가지를 외운 여자친구 승 (사용자 결정)
+function next(s) { // 한 차례가 끝났어요
+  if (s.heart[s.turn] <= 0) return end(s, other(s.turn), 'out');
+  for (const w of ['crew', 'man']) if (!mine(s, w).length) return end(s, w, 'all');
   s.turn = other(s.turn); turn(s);
 }
 // 카드 한 장 고르기: v = [카드 번호, 몇 번째 고르기인지(s.k)]. 할 수 없는 때면 조용히 무시해요
 export function act(s, who, k, v) {
   if (k !== 'pick' || s.phase !== 'pick' || s.turn !== who || !Array.isArray(v) || v[1] !== s.k) return false;
   const i = v[0], id = Number.isInteger(i) && s.deck[i]; if (!id || s.open[i]) return false;
-  const r = id === 'boom' ? 'boom' : ownerOf(id) === who ? 'good' : 'bad', again = r === 'bad' && s.again[who] > 0; // 꽝은 언제나 바로 져요
+  const r = id === 'boom' ? 'boom' : ownerOf(id) === who ? 'good' : 'bad'; // 꽝은 언제나 바로 져요
   s.open[i] = 1;
-  if (r === 'good') { s.score[who]++; s.got[who].push(i); } else if (again) s.again[who]--; else if (r === 'bad') s.got[who].push(-1);
-  s.last = { i, who, r, more: +again };
+  if (r === 'good') { s.score[who]++; s.got[who].push(i); } else if (r === 'bad') s.heart[who]--;
+  s.last = { i, who, r };
   go(s, r === 'boom' ? 'boom' : 'open'); emit(s, 'flip', s.last);
   return true;
 }
 function end(s, winner, how) {
   s.winner = winner; s.how = how;
   // 먹으러 갈 음식: 남자친구가 이기면 중식, 여자친구가 이기면 가장 많이 찾은 종류 (같으면 나중에 찾은 것)
-  const ids = s.got[winner].filter((i) => i >= 0).map((i) => s.deck[i]), cnt = {};
+  const ids = s.got[winner].map((i) => s.deck[i]), cnt = {};
   for (const id of ids) cnt[kindOf(id)] = (cnt[kindOf(id)] || 0) + 1;
   s.kind = winner === 'man' ? 'cn' : ids.length ? kindOf(ids.reduce((a, b) => (cnt[kindOf(b)] >= cnt[kindOf(a)] ? b : a))) : pick(s, ['kr', 'jp', 'ws', 'sn']);
   s.food = ids.filter((id) => kindOf(id) === s.kind).pop() || pick(s, KIND[s.kind].foods);
   go(s, 'end'); emit(s, 'end', { winner, how });
 }
 
-// hold: 멀리 있는 사람의 차례면 소식이 늦게 올 수 있으니 조금 더 기다려요
+// hold: 멀리 있는 사람의 차례면 소식이 늦게 올 수 있으니 조금 더 기다려요 (제때 골랐는데 하트를 잃지 않게)
 export function step(s, dt, hold = '') {
   if (s.phase === 'over') return;
   s.time += dt; s.pt -= dt;
-  if (s.pt > (s.phase === 'pick' && s.turn === hold ? -0.5 : 0)) return;
+  if (s.pt > (s.phase === 'pick' && s.turn === hold ? -0.9 : 0)) return;
   if (s.phase === 'intro') go(s, 'look', Math.max(s.look.man, s.look.crew));
   else if (s.phase === 'look') go(s, 'hide');
   else if (s.phase === 'hide') turn(s);
-  else if (s.phase === 'pick') { s.got[s.turn].push(-1); emit(s, 'pass', { who: s.turn }); next(s); }
-  else if (s.phase === 'open') s.last.more ? turn(s) : next(s);
+  else if (s.phase === 'pick') { s.heart[s.turn]--; emit(s, 'pass', { who: s.turn }); next(s); }
+  else if (s.phase === 'open') next(s);
   else if (s.phase === 'boom') end(s, other(s.last.who), 'boom');
   else if (s.phase === 'end') go(s, 'go');
   else { go(s, 'over'); emit(s, 'over'); }
