@@ -1,5 +1,5 @@
 // 화면 그리기: 거실, 방구, 먹는 장면, 맞는 장면, 첫 화면
-import { W, H, BAND, YARD, EAT_TIME, COUNT_TIME, HIT_TIME, RUSH, bodyY } from './sim.js';
+import { W, H, BAND, YARD, EAT_TIME, BITES, COUNT_TIME, HIT_TIME, RUSH, bodyY } from './sim.js';
 import { hasPower } from '../../js/goods.js';
 import { C, rr, cloud, shadow, heart, dizzyStars, drawMochi, drawPet } from '../../js/art.js';
 import { ell, fs, ln, drawDodger, drawPuffer, head } from './chars.js';
@@ -240,9 +240,8 @@ export class View {
     rr(g, -168, -140, 336, 262, 28); g.save(); g.fillStyle = '#ffeccf'; g.fill(); g.clip(); for (let i = -8; i < 9; i++) { g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(i * 26, -140, 12, 170); } g.restore();
     rr(g, -168, -140, 336, 262, 28); fs(g, null, C.line, 4);
     this.outlined(el < 2.2 ? '잘 먹겠습니다!' : '꾸르르륵…', 0, -112, 25, el < 2.2 ? '#ff9f43' : '#8fbf4d');
-    const ate = [0.55, 1.15, 1.75].filter((q) => el > q).length;
     for (const [i, r] of ['puff', 'dodge'].entries()) {
-      const c = s[r], x = i ? 82 : -82, chew = ate > 0 && el < 2.25, late = el > 2.3;
+      const c = s[r], x = i ? 82 : -82, chew = el > BITES[c.foods.length][0] && el < 2.25, late = el > 2.3;
       g.save(); g.translate(x + (late && !i ? Math.sin(t * 40) * 1.4 : 0), 46); g.scale(1.22, 1.22);
       drawDodger(g, { who: c.who, wear: c.wear, props: c.props, t, fx: i ? -0.2 : 0.2, mood: chew ? 'chew' : late ? (i ? 'scared' : 'sad0') : 'happy', blink: false }); g.restore();
       if (late && !i) { g.save(); g.globalAlpha = a * clamp((el - 2.3) * 4, 0, 1); for (const d of [-1, 1]) for (const j of [0, 1]) { const e = Math.sin(t * 18 + j) * 1.5; ln(g, [x + d * (27 + j * 8), 6 + e, x + d * (33 + j * 8), 13, x + d * (27 + j * 8), 21 + e], 3, '#8fbf4d'); } g.restore(); }
@@ -251,9 +250,9 @@ export class View {
     // 상
     rr(g, -158, 34, 316, 66, 18); fs(g, '#e8a86c', C.line, 3); rr(g, -150, 39, 300, 50, 13); fs(g, '#f6c690', null);
     for (const [i, r] of ['puff', 'dodge'].entries()) s[r].foods.forEach((f, j) => {
-      const x = (i ? 82 : -82) + (j - 1) * 47, gone = j < ate;
-      ell(g, x, 72, 21, 9); fs(g, '#fff', C.line, 2); if (!gone) pic(g, f, x, 58 + Math.sin(t * 5 + j) * 1.2, 0.98, t);
-      const at = [0.55, 1.15, 1.75][j], q = (el - at) / 0.5; if (q > 0 && q < 1) { g.save(); g.globalAlpha = a * (1 - q); g.translate(x, 34 - q * 24); this.outlined('냠!', 0, 0, 20, '#ff7d8c'); g.restore(); }
+      const n = s[r].foods.length, x = (i ? 80 : -80) + (j - (n - 1) / 2) * (n > 3 ? 36 : 47), at = BITES[n][j], z = n > 3 ? 0.8 : 1;
+      ell(g, x, 72, 21 * z, 9 * z); fs(g, '#fff', C.line, 2); if (el < at) pic(g, f, x, 72 - 14 * z + Math.sin(t * 5 + j) * 1.2, 0.98 * z, t);
+      const q = (el - at) / 0.5; if (q > 0 && q < 1) { g.save(); g.globalAlpha = a * (1 - q); g.translate(x, 34 - q * 24); this.outlined('냠!', 0, 0, 20, '#ff7d8c'); g.restore(); }
     });
     g.font = `16px ${FONT}`; g.fillStyle = C.line; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const [i, r] of ['puff', 'dodge'].entries()) { const me = role === r; g.font = `15px ${FONT}`; const txt = (me ? '나 · ' : '') + (i ? '피하는 사람' : '뀌는 사람'); g.fillText(txt, i ? 82 : -82, 109); }

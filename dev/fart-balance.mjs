@@ -5,7 +5,7 @@ import { AI } from '../fart/js/ai.js';
 const N = +process.argv[2] || 60, FK = Object.keys(S.FOODS);
 function play(i, a, b, foods, snacks) {
   const pick = (L, n) => [...L].sort(() => Math.random() - 0.5).slice(0, n);
-  const s = S.newGame(1 + i * 7919, { puff: { who: 'man', foods: foods || pick(FK, 3) }, dodge: { who: 'crew', foods: snacks || pick(S.SNACKS, 3) } });
+  const s = S.newGame(1 + i * 7919, { puff: { who: 'man', foods: foods || pick(FK, S.PICKS.puff) }, dodge: { who: 'crew', foods: snacks || pick(S.SNACKS, S.PICKS.dodge) } });
   const P = new AI('puff', a), D = new AI('dodge', b), dt = 1 / 60;
   while (s.phase !== 'over') { S.stepChar(s, 'puff', P.step(s, dt), dt); S.stepChar(s, 'dodge', D.step(s, dt), dt); S.stepRules(s, dt); }
   return s;

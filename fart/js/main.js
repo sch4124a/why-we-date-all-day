@@ -28,10 +28,10 @@ const view = new View($('#stage'));
 const input = { x: 0, y: 0, act: false };
 let screen = 'title', game = null, duo = null;
 // 내 선택. 다음에 와도 그대로 있어요
-const my = { role: store.get('role', 'dodge'), who: store.get('who', 'man'), level: store.get('level', 'normal'), foods: store.get('foods', { puff: ['potato', 'beans', 'soda'], dodge: ['coffee', 'mochi', 'mint'] }) };
+const my = { role: store.get('role', 'dodge'), who: store.get('who', 'man'), level: store.get('level', 'normal'), foods: store.get('foods', { puff: ['potato', 'beans', 'soda'], dodge: ['coffee', 'mochi', 'mint', 'salad'] }) };
 if (!ROLE[my.role]) my.role = 'dodge';
 if (!NAME[my.who]) my.who = 'man';
-for (const r of ['puff', 'dodge']) my.foods[r] = (my.foods[r] || []).filter((f) => MENU[r].includes(f)).slice(0, Sim.PICKS);
+for (const r of ['puff', 'dodge']) my.foods[r] = (my.foods[r] || []).filter((f) => MENU[r].includes(f)).slice(0, Sim.PICKS[r]);
 // 차림: { wear: 옷 id, props: [소품 id] }. 고르고 사는 것은 모두 샵(js/shop.js)이 맡아요
 const lookFor = (who) => Shop.kit(who);
 const save = () => { for (const k in my) store.set(k, my[k]); };
@@ -85,12 +85,12 @@ function openPick() {
 function toggle(f) {
   const { role } = cast(), L = my.foods[role], i = L.indexOf(f);
   if (duo?.ready) return;
-  if (i >= 0) L.splice(i, 1); else { if (L.length >= Sim.PICKS) L.shift(); L.push(f); munch = 0.7; Fx.nom(); }
+  if (i >= 0) L.splice(i, 1); else { if (L.length >= Sim.PICKS[role]) L.shift(); L.push(f); munch = 0.7; Fx.nom(); }
   if (i >= 0) sfx.tap();
   tipOf = f; save(); syncPick();
 }
 function syncPick() {
-  const { role } = cast(), L = my.foods[role], left = Sim.PICKS - L.length;
+  const { role } = cast(), L = my.foods[role], left = Sim.PICKS[role] - L.length;
   for (const b of $$('#foods button')) { const i = L.indexOf(b.dataset.food), tag = b.querySelector('i'); b.setAttribute('aria-pressed', i >= 0); tag.hidden = i < 0; tag.textContent = i + 1; }
   const say = (p, bold, txt) => { const b = document.createElement('b'); b.textContent = bold; p.replaceChildren(b, txt); };
   syncFit(); $('.fit button').disabled = !!duo?.ready;
@@ -102,7 +102,7 @@ function syncPick() {
   $('#pick-back').textContent = duo ? '방으로' : '뒤로';
 }
 const syncFit = Shop.mount($('.fit'), { game: ID, who: () => cast().who });
-$('#random').onclick = () => { const { role } = cast(); my.foods[role] = shuffle(MENU[role]).slice(0, Sim.PICKS); tipOf = null; munch = 0.7; Fx.nom(); save(); syncPick(); };
+$('#random').onclick = () => { const { role } = cast(); my.foods[role] = shuffle(MENU[role]).slice(0, Sim.PICKS[role]); tipOf = null; munch = 0.7; Fx.nom(); save(); syncPick(); };
 $('#pick-back').onclick = () => { if (!duo) return show('solo'); if (duo.peer) duo.room.send({ t: 'back' }); openLobby(); };
 $('#eat').onclick = () => {
   if (!duo) return startSolo();
@@ -112,8 +112,8 @@ $('#eat').onclick = () => {
 const mine = () => { const { role, who } = cast(); return side(role, who, my.foods[role], lookFor(who)); };
 // 메뉴에 있는 것만 받아요. 친구가 보낸 값도 여기를 거쳐요
 function side(role, who, f, look) {
-  const foods = (Array.isArray(f) ? f : []).filter((x) => MENU[role].includes(x)).slice(0, Sim.PICKS), k = Shop.check(who, look);
-  while (foods.length < Sim.PICKS) foods.push(MENU[role][foods.length]);
+  const foods = (Array.isArray(f) ? f : []).filter((x) => MENU[role].includes(x)).slice(0, Sim.PICKS[role]), k = Shop.check(who, look);
+  for (const x of MENU[role]) if (foods.length < Sim.PICKS[role] && !foods.includes(x)) foods.push(x);
   return { who, foods, ...k, perk: perkOf(who, k.wear) };
 }
 function startSolo() {
@@ -154,8 +154,8 @@ function tick() {
   for (const e of s.ev) if (e.n > G.lastEv) { G.lastEv = e.n; onEvent(e); }
   if (phase === 'hit' && s.phase === 'play') view.event({ k: 'after' }, s);
   if (s.phase === 'eat') { // 냠 냠 냠 꾸르륵
-    const el = Sim.EAT_TIME - s.pt, n = [0.55, 1.15, 1.75, 2.35].filter((q) => el > q).length;
-    if (n > G.ate) { G.ate = n; n < 4 ? Fx.nom() : Fx.rumble(); }
+    const el = Sim.EAT_TIME - s.pt, B = [...Sim.BITES[Sim.PICKS[role]], 2.35], n = B.filter((q) => el > q).length;
+    if (n > G.ate) { G.ate = n; n < B.length ? Fx.nom() : Fx.rumble(); }
   }
   const sec = Math.ceil(s.phase === 'count' ? s.pt : s.time);
   if (sec !== G.lastTick) {

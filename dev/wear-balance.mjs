@@ -29,9 +29,9 @@ const GAMES = {
     const S = await import('../fart/js/sim.js'), { AI } = await import('../fart/js/ai.js'), FK = Object.keys(S.FOODS);
     const perk = (who, k) => G.POWER.fart[who][k] || G.POWER.fart[who][''];
     return (man, girl, i, rand) => {
-      const some = (l) => [...l].map((x) => [rand(), x]).sort((a, b) => a[0] - b[0]).slice(0, 3).map((x) => x[1]);
+      const some = (l, n) => [...l].map((x) => [rand(), x]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
       const m = { who: 'man', ...man, perk: perk('man', man.wear) }, g = { who: 'crew', ...girl, perk: perk('girl', girl.wear) }, turn = i % 2, puff = turn ? g : m, dodge = turn ? m : g;
-      const s = S.newGame(1 + i * 7919, { puff: { ...puff, foods: some(FK) }, dodge: { ...dodge, foods: some(S.SNACKS) } }), P = new AI('puff', L), D = new AI('dodge', L);
+      const s = S.newGame(1 + i * 7919, { puff: { ...puff, foods: some(FK, S.PICKS.puff) }, dodge: { ...dodge, foods: some(S.SNACKS, S.PICKS.dodge) } }), P = new AI('puff', L), D = new AI('dodge', L);
       while (s.phase !== 'over') { S.stepChar(s, 'puff', P.step(s, DT), DT); S.stepChar(s, 'dodge', D.step(s, DT), DT); S.stepRules(s, DT); }
       return (s.winner === 'puff') === !turn;
     };

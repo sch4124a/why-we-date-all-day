@@ -11,7 +11,8 @@ export const LIVES = 3;
 export const ROUND = 45;
 export const RUSH = 12; // 마지막 몇 초는 가스가 빨리 차요
 export const EAT_TIME = 3.6, COUNT_TIME = 3, HIT_TIME = 1.9;
-export const PICKS = 3; // 시작 전에 고르는 음식 수
+export const PICKS = { puff: 3, dodge: 4 }; // 시작 전에 고르는 음식 수. 피하는 쪽이 하나 더 먹어요 (사용자 결정)
+export const BITES = { 3: [0.55, 1.15, 1.75], 4: [0.4, 0.85, 1.3, 1.75] }; // 먹는 장면에서 냠! 하는 때
 
 export const GAS_TIME = 1.27; // 가스가 가득 차는 시간
 export const GAS_MIN = 0.36; // 이만큼은 차야 뀔 수 있어요
