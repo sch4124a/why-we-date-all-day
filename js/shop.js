@@ -9,10 +9,11 @@
 //   Shop.randomKit('man')         컴퓨터 상대의 차림
 //   Shop.badge(자리)              첫 화면의 샵 버튼 (포인트 표시)
 //   Shop.open({ game, who })      샵 창 열기. 둘 다 없어도 돼요
+//   Shop.guide()                  포인트가 언제 얼마나 쌓이는지 설명표 열기
 import * as Account from './account.js';
 import { drawMan, drawCrew, shadow, manHead, crewHead } from './art.js';
 import { propIcon } from './props.js';
-import { BUDGET, PROPS, TIPS, side, wears, wearOf, propOf, wearId, costOf, check, randomKit, tipOf } from './goods.js';
+import { BUDGET, EARN, PROPS, TIPS, side, wears, wearOf, propOf, wearId, costOf, check, randomKit, tipOf } from './goods.js';
 export { check, randomKit };
 
 const ls = {
@@ -112,15 +113,28 @@ const CSS = `
 #sh .g .on { border-color: #ff7d8c; background: #fff0f1; } #sh .g .on::after { content: '✓'; position: absolute; top: -5px; right: -4px; width: 22px; height: 22px; border-radius: 50%; background: #ff7d8c; color: #fff; border: 2px solid #5a3436; font: 13px/18px sans-serif; }
 #sh .g .sel { box-shadow: 0 0 0 3px #59c3b5; }
 #sh .info { display: grid; gap: 7px; background: #fff; border: 3px solid #f3dcc0; border-radius: 20px; padding: 8px 12px 10px; }
-#sh .info p { font-size: 15px; min-height: 1.4em; white-space: pre-line; max-height: 5.6em; overflow-y: auto; } #sh .info b { font-weight: 400; font-size: 19px; }
+#sh .info p { font-size: 15px; min-height: 1.4em; white-space: pre-line; max-height: 6.3em; overflow-y: auto; } /* 반 줄이 잘려 보여야 더 있는 줄 알아요 */ #sh .info b { font-weight: 400; font-size: 19px; }
 #sh .b { width: 100%; font-size: 20px; padding: 8px 14px; min-height: 46px; border: 3.5px solid #5a3436; border-radius: 20px; background: #ff7d8c; color: #fff; box-shadow: inset 0 -5px 0 #e25a6d, 0 3px 0 #5a3436; text-shadow: 0 2px 0 rgba(90, 52, 54, .45); }
+#sh .act { display: flex; gap: 9px; } #sh .act > * { flex: 1 1 0; min-width: 0; } #sh .act .how { flex: none; padding-inline: 9px; } #sh .act .b { padding-inline: 6px; white-space: nowrap; } #sh .how { display: flex; align-items: center; justify-content: center; line-height: 1.2; font-size: 16px; min-height: 46px; padding: 0 2px 3px; letter-spacing: -.3px; white-space: nowrap; background: #ffe27a; border: 3.5px solid #5a3436; border-radius: 20px; box-shadow: inset 0 -5px 0 #f0c94f, 0 3px 0 #5a3436; } #sh .how:active { transform: translateY(2px); }
 #sh .b.go { background: #59c3b5; box-shadow: inset 0 -5px 0 #3a9d92, 0 3px 0 #5a3436; }
 #sh .b:active { transform: translateY(2px); } #sh .b:disabled { opacity: .55; }
 .shrow { width: 100%; } .shrow > button { width: 100%; display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 9px; text-align: left; padding: 3px 10px 3px 4px; background: #fff; border: 3px solid #5a3436; border-radius: 18px; box-shadow: inset 0 -4px 0 #f1e2cf; }
 .shrow > button:active { transform: translateY(2px); } .shrow > button:disabled { opacity: .6; }
 .shrow canvas { width: 48px; height: 48px; display: block; } .shrow span { font-size: 16px; line-height: 1.25; } .shrow small { display: block; font-size: 13.5px; } .shrow em { font-style: normal; font-size: 15px; padding: 5px 11px; border-radius: 13px; background: #ffe27a; }
 .shbadge b { margin-left: 7px; padding: 0 8px; border-width: 2px; border-radius: 11px; font-size: 15px; }
-@media (max-height: 720px) { #sh .c { gap: 7px; padding: 9px 11px; } #sh .top { grid-template-columns: 78px 1fr; padding: 3px 10px 3px 4px; } #sh .me { width: 78px; height: 82px; } #sh .info { padding: 6px 10px 8px; } #sh .b { min-height: 42px; font-size: 18px; } }
+#pg { position: fixed; inset: 0; z-index: 8; display: flex; justify-content: center; align-items: center; background: rgba(90, 52, 54, .42); color: #5a3436; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); font: 17px/1.4 Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; }
+#pg[hidden] { display: none; } #pg * { box-sizing: border-box; margin: 0; }
+#pg .win { width: min(100%, 360px); margin: auto; background: #fff8ec; border: 4px solid #5a3436; border-radius: 30px; box-shadow: 0 7px 0 rgba(90, 52, 54, .35); }
+#pg .bd { grid-auto-rows: max-content; } #pg h2 { font-size: 24px; font-weight: 400; line-height: 1.2; }
+#pg table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 3px solid #5a3436; border-radius: 18px; overflow: hidden; }
+#pg caption { caption-side: top; text-align: left; font-size: 16px; padding: 0 4px 5px; }
+#pg th, #pg td { padding: 7px 11px; font-weight: 400; text-align: left; } #pg thead th { background: #ffe27a; font-size: 15px; } #pg tr + tr > *, #pg tbody > tr > * { border-top: 2px solid #f3dcc0; }
+#pg td { text-align: right; white-space: nowrap; font-size: 19px; color: #a3223a; } #pg thead th + th { text-align: right; } #pg .ex td, #pg .ex thead th + th { text-align: center; } #pg small { display: block; font-size: 14px; }
+#pg .day { background: #dff3f0; border-radius: 18px; padding: 9px 13px 11px; display: grid; gap: 6px; } #pg .bar { height: 14px; border: 2.5px solid #5a3436; border-radius: 9px; background: #fff; overflow: hidden; } #pg .bar i { display: block; height: 100%; background: #59c3b5; }
+#pg ul { padding: 0 0 0 1.1em; display: grid; gap: 4px; font-size: 15px; }
+#pg .b { font: inherit; width: 100%; font-size: 20px; padding: 8px 14px; min-height: 48px; color: #fff; border: 3.5px solid #5a3436; border-radius: 20px; background: #ff7d8c; box-shadow: inset 0 -5px 0 #e25a6d, 0 3px 0 #5a3436; text-shadow: 0 2px 0 rgba(90, 52, 54, .45); cursor: pointer; touch-action: manipulation; } #pg .b:active { transform: translateY(2px); }
+@media (max-height: 720px) { #sh .c { gap: 7px; padding: 9px 11px; } #sh .top { grid-template-columns: 78px 1fr; padding: 3px 10px 3px 4px; } #sh .me { width: 78px; height: 82px; } #sh .info { padding: 6px 10px 8px; } #sh .b { min-height: 42px; font-size: 18px; } #sh .how { min-height: 42px; } }
+@media (max-height: 540px) and (orientation: portrait) { #sh .info { gap: 4px; } #sh .info p { max-height: 3.5em; } }
 @media (orientation: landscape) and (max-height: 480px) { #sh .c { width: min(100%, 760px); grid-template: auto auto 1fr / 1fr 1.25fr; } #sh .hd { grid-column: 1 / -1; } #sh .top { grid-column: 1; } #sh .seg { grid-column: 2; grid-row: 2; align-self: start; } #sh .list { grid-column: 2; grid-row: 2 / 4; margin-top: 54px; } #sh .c.one .list { margin-top: 0; } #sh .info { grid-column: 1; grid-row: 3; align-content: start; overflow-y: auto; } }
 `;
 let styled = false;
@@ -136,16 +150,17 @@ function build() {
     <div class="top"><canvas class="me" aria-hidden="true"></canvas><div class="bud"><b style="font-weight:400"></b><div class="pips" aria-hidden="true">${'<i></i>'.repeat(BUDGET)}</div><p aria-live="polite"></p></div></div>
     <div class="seg" role="radiogroup" aria-label="누구 옷장"></div>
     <div class="list"><h3>옷 한 벌</h3><div class="g w"></div><h3>소품 여러 개</h3><div class="g p"></div></div>
-    <div class="info"><b></b><p></p><button type="button" class="b"></button></div>
+    <div class="info"><b></b><p></p><div class="act"><button type="button" class="how">포인트 모으는 법</button><button type="button" class="b"></button></div></div>
   </div>`;
   document.body.append(box);
   for (const w of ['man', 'girl']) { const b = el('button', '', NAME[w]); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.w = w; b.onclick = () => { who = w; choose(null); tiles(); }; $('.seg').append(b); }
-  $('.x').onclick = close; $('.info .b').onclick = act;
+  $('.x').onclick = close; $('.info .b').onclick = act; $('.how').onclick = guide;
   box.addEventListener('pointerdown', (e) => { if (e.target === box) close(); });
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
   watchers.add(() => { if (!box.hidden) paint(); });
 }
 export function open(o = {}) {
+  if (box && !box.hidden && !o.game && !o.who) return; // 샵에서 가입하고 돌아왔으면 보던 그대로
   build(); back = document.activeElement;
   game = o.game || ''; who = side(o.who || who); pick = trying = null;
   $('.seg').hidden = !!o.who; $('.c').classList.toggle('one', !!o.who); // 게임 안에서는 지금 맡은 역할만
@@ -178,7 +193,7 @@ function tap(x) {
   paint();
 }
 function tips(x) {
-  if (!x && !Account.signedIn()) return '로그인하면 100포인트를 선물로 드려요. 게임할 때마다 더 쌓여요.';
+  if (!x && !Account.signedIn()) return `가입하면 ${EARN.gift}포인트를 선물로 드려요. 게임할 때마다 더 쌓여요.`;
   if (!x) return game && TIPS[game]?.note ? TIPS[game].note : '눌러서 입어 보세요. 산 옷은 모든 게임에서 입을 수 있어요.';
   if (game) return tipOf(game, who, x.id) || (x.k ? '이 게임에서는 모양만 바뀌어요' : '처음부터 있는 옷이에요');
   const L = Object.keys(TIPS).map((g) => [TIPS[g].name, tipOf(g, who, x.id)]).filter(([, t]) => t);
@@ -196,7 +211,7 @@ function paint() {
     const has = own(x.id); b.className = [has ? '' : 'no', wearing(x, k) ? 'on' : '', pick?.id === x.id ? 'sel' : ''].join(' ').trim();
     b.setAttribute('aria-pressed', wearing(x, k)); b.lastChild.textContent = has ? `예산 ${x.cost}` : `${x.price}P`;
   }
-  const b = $('.info .b'), x = pick; b.classList.remove('go'); b.disabled = busy;
+  const b = $('.info .b'), x = pick; b.classList.remove('go'); b.disabled = busy; $('.how').hidden = !!x;
   $('.info b').hidden = !x; $('.info b').textContent = x ? `${x.name} (예산 ${x.cost})` : ''; $('.info p').textContent = tips(x);
   if (!x || own(x.id)) {
     if (x && trying && want > BUDGET) { $('.info p').textContent = `예산이 ${want - BUDGET} 모자라요. 다른 것을 눌러서 빼 주세요.`; }
@@ -205,7 +220,7 @@ function paint() {
     b.onclick = act;
     if (!inn) b.textContent = '로그인하고 포인트 모으기';
     else if (!open_) { b.textContent = '샵을 준비하고 있어요'; b.disabled = true; }
-    else { const lack = x.price - wallet.points; b.textContent = lack > 0 ? `${lack}포인트 더 모으면 살 수 있어요` : `${x.price}포인트로 사기`; b.disabled = busy || lack > 0; }
+    else { const lack = x.price - wallet.points; b.textContent = lack > 0 ? `${lack}포인트 더 모으면 돼요` : `${x.price}포인트로 사기`; if (lack > 0) b.onclick = guide; } // 모자라면 모으는 법을 보여 줘요
   }
 }
 async function act() {
@@ -221,6 +236,45 @@ async function act() {
     msg = `${x.name} 샀어요!`;
   } catch (e) { msg = e.message === 'login' ? '다시 로그인해 주세요.' : e.message === 'not enough points' ? '포인트가 모자라요.' : '잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'; }
   busy = false; changed(); $('.info p').textContent = msg;
+}
+
+// ───────────── 포인트 설명표 ─────────────
+let info = null;
+export function guide() {
+  style();
+  if (!info) {
+    info = el('section'); info.id = 'pg'; info.hidden = true;
+    const E = EARN, row = (t, s, n) => `<tr><th scope="row">${t}${s ? `<small>${s}</small>` : ''}</th><td>${n}</td></tr>`;
+    info.innerHTML = `<div class="win" role="dialog" aria-modal="true" aria-labelledby="pg-t">
+      <header><h2 id="pg-t">포인트 모으는 법</h2><button type="button" class="x" aria-label="닫기"></button></header>
+      <div class="bd">
+        <div class="day"><span></span><div class="bar" aria-hidden="true"><i></i></div></div>
+        <table><thead><tr><th scope="col">언제</th><th scope="col">포인트</th></tr></thead><tbody>
+          ${row('처음 가입할 때', '한 번만 드려요', E.gift)}${row('한 판을 끝까지 하면', '', `+${E.play}`)}${row('그 판을 이기면', '', `+${E.win} 더`)}${row('친구와 둘이 하면', '', `+${E.duo} 더`)}
+        </tbody></table>
+        <table class="ex"><caption>그래서 한 판에 이만큼 쌓여요</caption><thead><tr><th scope="col">누구와</th><th scope="col">졌을 때</th><th scope="col">이겼을 때</th></tr></thead><tbody>
+          <tr><th scope="row">컴퓨터와</th><td>${E.play}</td><td>${E.play + E.win}</td></tr><tr><th scope="row">친구와</th><td>${E.play + E.duo}</td><td>${E.play + E.win + E.duo}</td></tr>
+        </tbody></table>
+        <ul><li>모든 게임에서 똑같이 쌓여요.</li><li>하루에 ${E.day}포인트까지 쌓이고, 밤 12시에 새로 시작해요.</li><li>로그인해야 쌓여요. 로그인 전에 끝낸 판도 이 휴대폰에 적어 뒀다가 로그인하면 넣어 드려요.</li><li>중간에 그만둔 판은 안 쌓여요.</li></ul>
+      </div>
+      <footer><button type="button" class="b"></button></footer>
+    </div>`;
+    document.body.append(info);
+    const shut = () => { info.hidden = true; if (box && !box.hidden) $('.x').focus({ preventScroll: true }); };
+    info.querySelector('.x').onclick = shut;
+    info.querySelector('.b').onclick = () => { shut(); if (!Account.signedIn()) Account.open(game || undefined); };
+    info.addEventListener('pointerdown', (e) => { if (e.target === info) shut(); });
+    info.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') shut(); });
+    watchers.add(() => { if (!info.hidden) fill(); });
+  }
+  const fill = () => {
+    info.querySelector('.day').hidden = !wallet;
+    info.querySelector('.day').style.display = wallet ? '' : 'none';
+    info.querySelector('.day span').textContent = `오늘 모은 포인트 ${wallet?.today || 0} / ${EARN.day}`;
+    info.querySelector('.bar i').style.width = `${Math.min(100, ((wallet?.today || 0) / EARN.day) * 100)}%`;
+    info.querySelector('.b').textContent = Account.signedIn() ? '알겠어요' : `가입하고 ${EARN.gift}포인트 받기`;
+  };
+  fill(); info.hidden = false; info.querySelector('.bd').scrollTop = 0; info.querySelector('.x').focus({ preventScroll: true });
 }
 
 // ───────────── 게임에 붙이는 조각 ─────────────

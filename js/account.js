@@ -13,6 +13,7 @@
 //   await Account.refresh('bite')  밀린 판을 보내고 내 정보를 새로 받아요. 로그인 전이면 null
 //   await Account.call('playroom_…', { … })   로그인한 채로 서버 함수 부르기. 로그인 전이면 'login' 오류
 import * as CFG from './config.js';
+import { EARN } from './goods.js';
 import './win.js'; // 창의 공통 틀: 닫기와 아래 버튼은 늘 보이고 가운데만 스크롤돼요
 
 const ls = {
@@ -254,10 +255,12 @@ function build() {
   for (const g in GAMES) { const b = el('button', '', GAMES[g].name); b.type = 'button'; b.role = 'radio'; b.dataset.game = g; b.onclick = () => load(g); $('.games').append(b); }
   $('.games').hidden = Object.keys(GAMES).length < 2;
   $('.logout').onclick = logout; $('.drop').onclick = drop;
-  $('.x').onclick = $('.ok').onclick = close;
+  $('.x').onclick = close;
+  $('.ok').onclick = () => { close(); if (fresh) import('./shop.js').then((m) => m.open()); }; // 막 가입했으면 선물 포인트로 하나 골라 보게
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape' && !busy) close(); });
 }
 let back = null;
+let fresh = false; // 방금 가입했는지
 function close() { box.hidden = true; back?.focus?.(); }
 const label = () => (signedIn() ? '내 기록' : '로그인');
 export function mount(place) {
@@ -266,7 +269,7 @@ export function mount(place) {
   slots.push(b); place.replaceChildren(b);
 }
 export function open(game = tab) {
-  build(); back = document.activeElement; tab = GAMES[game] ? game : 'bite'; box.hidden = false; paint();
+  build(); fresh = false; back = document.activeElement; tab = GAMES[game] ? game : 'bite'; box.hidden = false; paint();
   if (signedIn()) load(game);
 }
 async function load(game) {
@@ -280,10 +283,10 @@ function wait(on) { busy = on; for (const b of $$('button, input')) b.disabled =
 function paint() {
   const inn = !!user || (!!jar.getItem(AUTH) && !sbP), n = waiting().length;
   $('.in').hidden = !inn; $('.out').hidden = inn; $('.ok').hidden = !inn; $('.go').hidden = inn; $('.logout').hidden = $('.drop').hidden = !inn;
-  say(''); armed = 0; $('.drop').textContent = '계정 지우기';
+  say(''); armed = 0; $('.drop').textContent = '계정 지우기'; $('.ok').textContent = fresh ? '샵에서 하나 고르기' : '좋아요';
   if (!inn) {
     $('#ac-t').textContent = '기록 남기기';
-    $('.wait').textContent = n ? `이 휴대폰에서 한 ${n}판도 같이 넣어 드려요.` : '한 계정에 두 캐릭터 기록이 모두 남아요.';
+    $('.wait').textContent = (joining ? `가입하면 ${EARN.gift}포인트를 선물로 드려요. 샵에서 하나 살 수 있어요.` : '') + (n ? ` 이 휴대폰에서 한 ${n}판도 같이 넣어 드려요.` : joining ? '' : '한 계정에 두 캐릭터 기록이 모두 남아요.');
     for (const b of $$('[data-join]')) b.setAttribute('aria-checked', !!b.dataset.join === joining);
     $('form .tip').hidden = $('[name=nickname]').hidden = !joining; $('.go').textContent = joining ? '가입하고 시작' : '로그인';
     $('[name=password]').autocomplete = joining ? 'new-password' : 'current-password';
@@ -351,16 +354,17 @@ async function submit(e) {
 // 오래 안 와도 브라우저가 저장한 것을 지우지 않게 부탁해 둬요 (파이어폭스는 허락 창이 떠서 빼요)
 function stay() { if (!once() && !/Firefox\//.test(navigator.userAgent)) try { navigator.storage?.persist?.().catch(() => {}); } catch { /* 무시 */ } }
 async function welcome() {
-  ls.set('been', 1); joining = false; stay();
+  ls.set('been', 1); fresh = joining; joining = false; stay();
   let n = 0, ok = true;
   try { n = await flush(tab); } catch { ok = false; /* 기록은 휴대폰에 남아 있으니 다음에 보내요 */ }
   wait(false); paint();
-  say(!ok ? '로그인했어요. 기록은 잠시 뒤에 다시 열어 주세요.' : n ? `반가워요! 이 휴대폰에서 한 ${n}판을 넣었어요.` : '반가워요!');
+  say(!ok ? '로그인했어요. 기록은 잠시 뒤에 다시 열어 주세요.' : fresh ? `반가워요! 가입 선물 ${EARN.gift}포인트를 받았어요.${n ? ` 이 휴대폰에서 한 ${n}판도 넣었어요.` : ''}` : n ? `반가워요! 이 휴대폰에서 한 ${n}판을 넣었어요.` : '반가워요!');
 }
 
 // ───────────── 나가기 ─────────────
 let armed = 0;
 async function logout() {
+  fresh = false;
   wait(true);
   try { await (await supa()).auth.signOut({ scope: 'local' }); } catch { /* 아래에서 이 휴대폰의 로그인을 지워요 */ }
   jar.removeItem(AUTH); once(false); setUser(null); wait(false); paint();
