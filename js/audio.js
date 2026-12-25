@@ -70,8 +70,6 @@ export const sfx = {
   dress: () => [659, 784, 988, 1319, 1568].forEach((f, i) => tone(f, f * 1.02, 0.16, { type: 'triangle', vol: 0.24, at: i * 0.05 })),
   grow: () => tone(180, 620, 0.5, { type: 'triangle', vol: 0.34 }),
   shrink: () => tone(1200, 420, 0.42, { type: 'triangle', vol: 0.26 }),
-  bubble: () => [420, 560, 760].forEach((f, i) => tone(f, f * 1.8, 0.13, { vol: 0.26, at: i * 0.09 })),
-  slip: () => { tone(1300, 260, 0.55, { vol: 0.26 }); tone(200, 110, 0.12, { type: 'triangle', vol: 0.4, at: 0.5 }); },
   boing: () => { tone(150, 520, 0.12, { type: 'triangle', vol: 0.45 }); tone(520, 210, 0.16, { type: 'triangle', vol: 0.36, at: 0.12 }); tone(210, 380, 0.16, { type: 'triangle', vol: 0.24, at: 0.28 }); },
   rumble: () => noise(1.6, { f: 90, to: 140, q: 0.6, vol: 0.5 }),
   tick: () => tone(1320, 1320, 0.05, { type: 'square', vol: 0.05 }),

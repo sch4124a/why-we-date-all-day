@@ -21,10 +21,10 @@
 <link rel="apple-touch-icon" href="../img/icon-180.png">
 <link rel="preload" href="../fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
 <!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
-<script>window.BUILD = { v: '2423a871f7', rules: 9 };</script>
-<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=2423a871f7","../js/ai.js":"../js/ai.js?v=2423a871f7","../js/art.js":"../js/art.js?v=2423a871f7","../js/audio.js":"../js/audio.js?v=2423a871f7","../js/closet.js":"../js/closet.js?v=2423a871f7","../js/config.js":"../js/config.js?v=2423a871f7","../js/gift.js":"../js/gift.js?v=2423a871f7","../js/goods.js":"../js/goods.js?v=2423a871f7","../js/hair.js":"../js/hair.js?v=2423a871f7","../js/how.js":"../js/how.js?v=2423a871f7","../js/hub.js":"../js/hub.js?v=2423a871f7","../js/items.js":"../js/items.js?v=2423a871f7","../js/main.js":"../js/main.js?v=2423a871f7","../js/net.js":"../js/net.js?v=2423a871f7","../js/outfits.js":"../js/outfits.js?v=2423a871f7","../js/props.js":"../js/props.js?v=2423a871f7","../js/rank.js":"../js/rank.js?v=2423a871f7","../js/render.js":"../js/render.js?v=2423a871f7","../js/scenes.js":"../js/scenes.js?v=2423a871f7","../js/shop.js":"../js/shop.js?v=2423a871f7","../js/sim.js":"../js/sim.js?v=2423a871f7","../js/update.js":"../js/update.js?v=2423a871f7","../js/wardrobe.js":"../js/wardrobe.js?v=2423a871f7","../js/win.js":"../js/win.js?v=2423a871f7","./js/ai.js":"./js/ai.js?v=2423a871f7","./js/art.js":"./js/art.js?v=2423a871f7","./js/audio.js":"./js/audio.js?v=2423a871f7","./js/main.js":"./js/main.js?v=2423a871f7","./js/render.js":"./js/render.js?v=2423a871f7","./js/sim.js":"./js/sim.js?v=2423a871f7","./js/world.js":"./js/world.js?v=2423a871f7"}}</script>
-<link rel="stylesheet" href="style.css?v=2423a871f7">
-<script type="module" src="js/main.js?v=2423a871f7"></script>
+<script>window.BUILD = { v: 'ab0bc32e5a', rules: 10 };</script>
+<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=ab0bc32e5a","../js/ai.js":"../js/ai.js?v=ab0bc32e5a","../js/art.js":"../js/art.js?v=ab0bc32e5a","../js/audio.js":"../js/audio.js?v=ab0bc32e5a","../js/closet.js":"../js/closet.js?v=ab0bc32e5a","../js/config.js":"../js/config.js?v=ab0bc32e5a","../js/gift.js":"../js/gift.js?v=ab0bc32e5a","../js/goods.js":"../js/goods.js?v=ab0bc32e5a","../js/hair.js":"../js/hair.js?v=ab0bc32e5a","../js/how.js":"../js/how.js?v=ab0bc32e5a","../js/hub.js":"../js/hub.js?v=ab0bc32e5a","../js/main.js":"../js/main.js?v=ab0bc32e5a","../js/net.js":"../js/net.js?v=ab0bc32e5a","../js/outfits.js":"../js/outfits.js?v=ab0bc32e5a","../js/props.js":"../js/props.js?v=ab0bc32e5a","../js/rank.js":"../js/rank.js?v=ab0bc32e5a","../js/render.js":"../js/render.js?v=ab0bc32e5a","../js/scenes.js":"../js/scenes.js?v=ab0bc32e5a","../js/shop.js":"../js/shop.js?v=ab0bc32e5a","../js/sim.js":"../js/sim.js?v=ab0bc32e5a","../js/update.js":"../js/update.js?v=ab0bc32e5a","../js/wardrobe.js":"../js/wardrobe.js?v=ab0bc32e5a","../js/win.js":"../js/win.js?v=ab0bc32e5a","./js/ai.js":"./js/ai.js?v=ab0bc32e5a","./js/art.js":"./js/art.js?v=ab0bc32e5a","./js/audio.js":"./js/audio.js?v=ab0bc32e5a","./js/main.js":"./js/main.js?v=ab0bc32e5a","./js/render.js":"./js/render.js?v=ab0bc32e5a","./js/sim.js":"./js/sim.js?v=ab0bc32e5a","./js/world.js":"./js/world.js?v=ab0bc32e5a"}}</script>
+<link rel="stylesheet" href="style.css?v=ab0bc32e5a">
+<script type="module" src="js/main.js?v=ab0bc32e5a"></script>
 <!-- build:end -->
 </head>
 <body>
@@ -37,8 +37,9 @@
 <div id="pad" hidden>
   <button id="btn-up"><i></i>위로</button>
   <button id="btn-down"><i></i>아래로</button>
+  <button id="btn-jump">점프!</button>
 </div>
-<p id="swipe" hidden aria-hidden="true"><i></i>아무 데나 위아래로 밀어요</p>
+<p id="swipe" hidden aria-hidden="true"><i></i>위아래로 밀어 자리 바꾸기</p>
 <button id="skill" hidden aria-label="대체 언제와?!"><span>대체<br>언제와</span></button>
 
 <section id="title" class="screen">

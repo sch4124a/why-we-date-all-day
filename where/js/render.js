@@ -1,6 +1,6 @@
 // 화면 그리기와 말풍선 문구
-import { track, offOf, laneOf, doorOff, progress, SEGS, KINDS, NAG_FROM, COUNT_TIME, HIDE_TIME, REVEAL_TIME, BOARD_TIME, WAIT_TIME, CAUGHT, MAX_CHARGE, waveCd, LANES, SPOTS, RUG } from './sim.js';
-import { C, rr, heart, ell, fs, line, star, text, runner, girl, girlHead, manHead, thing, barrier, item, nag, speech, dove, ITEM_INFO, JERSEY, petOf, rug, umbrella } from './art.js';
+import { track, offOf, laneOf, doorOff, progress, SEGS, KINDS, NAG_FROM, COUNT_TIME, HIDE_TIME, REVEAL_TIME, BOARD_TIME, WAIT_TIME, CAUGHT, MAX_CHARGE, LANES, SPOTS, RUG } from './sim.js';
+import { C, rr, heart, ell, fs, line, star, text, runner, girl, manHead, thing, barrier, coffeeCup, nag, speech, rug, umbrella } from './art.js';
 import { World, WALK_H, LANE_H, laneY, train, bus, busStop, arch, interior } from './world.js';
 import { drawPet, shadow, dizzyStars } from '../../js/art.js';
 
@@ -16,7 +16,6 @@ const SAY = {
   reply: ['거의 다 왔어!', '5분만!', '진짜 다 왔어!', '지금 뛰고 있어!', '코앞이야 코앞!'],
   back: ['아까도 그랬잖아!', '거짓말~!', '5분이 몇 번째야?', '사진 찍어 보내!'],
   bump: ['앗, 죄송해요!', '아야야…', '미안합니다~!', '어이쿠!'],
-  flower: ['어머, 꽃이야?', '헤헤 예쁘다…'],
 };
 
 export class View {
@@ -57,18 +56,11 @@ export class View {
     if (e.k === 'go') { this.act('call', 1.2); this.say('girl', '자기야, 어디야?', 1.8); this.say('man', '지, 지금 나가!', 1.6); }
     if (e.k === 'jump') this.burst(x, y, 'dust', 5, '#fff');
     if (e.k === 'bump') { this.shake = 0.28; this.burst(x + 12, y - 40, 'star', 7, '#ffd84d'); this.say('man', pick(SAY.bump), 1.2); this.label('쿵!', x + 30, y - 78, '#ffb347', 26); this.bonk = { id: e.id, t: 0 }; if (Math.random() < 0.5) this.act('bored', 1); }
-    if (e.k === 'item') {
-      this.burst(x, y - 30, e.i === 'flower' ? 'heart' : 'star', 8, { coffee: '#ffb347', buds: '#59c3b5', flower: '#ff8a98', jersey: JERSEY[e.j]?.c }[e.i]);
-      this.label(e.i === 'jersey' ? `${JERSEY[e.j].name} 유니폼! ${JERSEY[e.j].eff}` : ITEM_INFO[e.i], x, y - 92, e.i === 'jersey' ? JERSEY[e.j].c : '#ff5f74', 17);
-      if (e.i === 'flower') { this.act('happy', 3.4); this.say('girl', pick(SAY.flower), 2.4); }
-    }
-    if (e.k === 'send') { this.act('shout', 0.9); this.say('girl', (this.lastNag = pick(SAY.nag)), 1.1); this.launch('msg', e.l + (e.sp - 1) / 2, e.sp); }
+    if (e.k === 'send') { this.act('shout', 0.9); this.say('girl', (this.lastNag = pick(SAY.nag)), 1.1); this.launch('msg', e.l, 1); }
     if (e.k === 'wave') { this.act('shout', 1.7); this.say('girl', '대체 언제와?!', 1.7); this.shake = 0.35; for (const l of [0, 1, 2]) this.launch('wave', e.l + l, 1); }
-    if (e.k === 'gift') { this.label(ITEM_INFO[e.i], this.panel.x + this.panel.w * 0.66, this.panel.y + 34, '#ff5f74', 15); if (e.i === 'dove') this.launch('dove', s.man.lane, 1); }
     if (e.k === 'nag') { this.burst(x, y - 60, 'dust', 6, '#ffb3bd'); this.say('man', pick(SAY.reply), 1.5); setTimeout(() => this.say('girl', pick(SAY.back), 1.5), 900); }
     if (e.k === 'boom') { this.shake = 0.3; this.burst(x, y - 20, 'star', 8, '#ff5f74'); this.say('man', '헉! 미안해!', 1.2); }
     if (e.k === 'block') { this.label('통!', x + 18, y - 112, '#59c3b5', 24); this.burst(x + 16, y - 92, 'heart', 6, '#ffb3bd'); }
-    if (e.k === 'mute') { this.say('man', '♪ 라라라~', 1.1); this.burst(x, y - 70, 'dust', 5, '#bfe9d8'); }
     if (e.k === 'dodge') this.label('휙!', x - 4, y - 84, '#59c3b5', 19);
     if (e.k === 'board') { this.label('탔다!', x + 62, y - 104, '#59c3b5', 30); this.burst(x + 10, y - 50, 'star', 9, '#ffd84d'); }
     if (e.k === 'miss') { this.say('man', '으악, 가지 마~!', 2); this.act('bored', 2); }
@@ -91,7 +83,7 @@ export class View {
     this.walkT += Math.min(v, 300) * dt * 0.062;
     if (s.phase === 'run') {
       if (s.man.boost > 0 && Math.random() < dt * 22) this.parts.push({ x: this.mx - 14, y: this.ly(s.man.y) - 4 - s.man.z, vx: -130, vy: -14, k: 'dust', col: '#fff', t: 0, d: 0.45, s: 5 });
-      if ((this.idle -= dt) <= 0) { this.idle = 5 + Math.random() * 4; if (!this.bub.girl && s.girl.calm <= 0) { this.say('girl', pick(s.time < 14 ? SAY.late : SAY.idle), 2); if (this.mood.t <= 0) this.act(s.time < 14 ? 'angry' : 'bored', 1.6); } }
+      if ((this.idle -= dt) <= 0) { this.idle = 5 + Math.random() * 4; if (!this.bub.girl) { this.say('girl', pick(s.time < 14 ? SAY.late : SAY.idle), 2); if (this.mood.t <= 0) this.act(s.time < 14 ? 'angry' : 'bored', 1.6); } }
     }
     this.done = s.phase === 'over' ? this.done + dt : 0;
   }
@@ -149,7 +141,6 @@ export class View {
     for (const e of track(s.seed, s.seg)) {
       const off = offOf(e, s.d), x = mx + off; if (x < (e.rug ? -110 : -60)) continue; if (x > W + 110) { if (e.x - s.d > 900) break; continue; }
       if (e.rug) { const y = this.ly(e.lane), on = m.cover > 0 && Math.abs(e.x - s.d) < RUG + 30; L.push({ y: G - 1, f: () => { g.save(); g.translate(x, y); rug(g, RUG, t, on); g.restore(); } }); continue; }
-      if (e.item) { if (s.got.includes(e.id)) continue; const y = this.ly(e.lane); L.push({ y: y - 1, f: () => { shadow(g, x, y, 11); g.save(); g.translate(x, y - 24 + Math.sin(t * 4 + e.id) * 3); g.globalAlpha = 0.45; ell(g, 0, 0, 20 + Math.sin(t * 6) * 1.5, 20 + Math.sin(t * 6) * 1.5); fs(g, '#fff6c9', null); g.globalAlpha = 1; item(g, e.k, t, { j: e.j }); g.restore(); } }); continue; }
       const l = laneOf(e, off), wow = this.bonk?.id === e.id, near = Math.abs(off) < 60;
       const one = (lane, k, extra) => { const y = this.ly(lane); L.push({ y, f: () => { if (k.k !== 'puddle') shadow(g, x + (extra || 0), y, KINDS[e.k].hw + 3); g.save(); g.translate(x + (extra || 0), y + (wow ? -Math.abs(Math.sin(this.bonk.t * 14)) * 7 * Math.max(0, 1 - this.bonk.t) : 0)); if (wow && KINDS[e.k].low) g.rotate(Math.sin(this.bonk.t * 20) * 0.3 * Math.max(0, 1 - this.bonk.t)); g.scale(CH, CH); thing(g, k, { t: T, walk: this.walkT * (1 + KINDS[e.k].f) + e.v, moving, wow: near }); g.restore(); if (wow) { g.globalAlpha = Math.max(0, 1 - this.bonk.t); text(g, '!', x + 12, y - 74, 20, '#ff5f74'); g.globalAlpha = 1; } } }); };
       if (e.k === 'couple') { one(l, { k: 'walk', v: e.v }); one(l + 1, { k: 'walk', v: e.v + 13 }, 4); L.push({ y: this.ly(l) + 1, f: () => { heart(g, x + 2, this.ly(l) - 74 + Math.sin(t * 4) * 3, 5); fs(g, '#ff8a98', C.line, 1.6); line(g, [x - 2, this.ly(l) - 14, x + 2, this.ly(l + 1) - 20], 6); line(g, [x - 2, this.ly(l) - 14, x + 2, this.ly(l + 1) - 20], 3, C.skin); } }); }
@@ -158,10 +149,9 @@ export class View {
       if (e.k === 'rider' && off > 210) L.push({ y: this.ly(l) + 2, f: () => this.warn(Math.min(W - 24, x), this.ly(l) - 30, t) });
     }
     for (const q of s.nags) {
-      const x = mx + q.off; if (x > W + 60) { if (o.me === 'man' && q.k !== 'dove') this.warnLane(q, t); continue; }
+      const x = mx + q.off; if (x > W + 60) { if (o.me === 'man') this.warnLane(q, t); continue; }
       if (q.k === 'msg') { const y = this.ly(q.lane + (q.span - 1) / 2); L.push({ y: y + (q.span > 1 ? 20 : 1), f: () => { shadow(g, x, y, 22); g.save(); g.translate(x, y); nag(g, 'msg', t, { big: q.span > 1, txt: q.span > 1 ? '어디야?!!' : '어디야?' }); g.restore(); } }); }
-      else if (q.k === 'wave') { for (let i = 0; i < 3; i++) L.push({ y: this.ly(q.lane + i), f: () => { g.save(); g.translate(x + i * 5, this.ly(q.lane + i)); nag(g, 'wave', t, { i }); g.restore(); } }); L.push({ y: this.ly(q.lane) - 1, f: () => { g.save(); g.translate(x + 30, this.ly(q.lane) - 46); g.rotate(-0.08 + Math.sin(t * 24) * 0.03); this.outlined('대체 언제와?!', 0, 0, 25, '#ff5f74'); g.restore(); } }); }
-      else L.push({ y: this.ly(q.lane), f: () => { g.save(); g.translate(x, this.ly(q.lane)); nag(g, 'dove', t); g.restore(); } });
+      else { for (let i = 0; i < 3; i++) L.push({ y: this.ly(q.lane + i), f: () => { g.save(); g.translate(x + i * 5, this.ly(q.lane + i)); nag(g, 'wave', t, { i }); g.restore(); } }); L.push({ y: this.ly(q.lane) - 1, f: () => { g.save(); g.translate(x + 30, this.ly(q.lane) - 46); g.rotate(-0.08 + Math.sin(t * 24) * 0.03); this.outlined('대체 언제와?!', 0, 0, 25, '#ff5f74'); g.restore(); } }); }
     }
     if (seg.end === 'goal') { // 약속 장소와 여자친구
       const x = mx + seg.len - s.d; if (x < W + 120) {
@@ -186,7 +176,7 @@ export class View {
     if (m.inv > 0 && m.stun <= 0 && m.reply <= 0 && s.phase === 'run') g.globalAlpha = 0.6 + 0.4 * Math.sin(t * 26);
     const over = s.phase === 'over', run = over ? 0 : s.phase === 'wait' || s.phase === 'count' ? 0 : clamp(m.spd / 180, 0, 1);
     if (m.cover > 0 && m.stun <= 0) { const q = Math.min(1, m.cover / 0.2); g.save(); g.translate(8, -74); g.rotate(0.12 + Math.sin(t * 9) * 0.03); g.scale(q, q); umbrella(g, 40); g.restore(); } // 우산이 활짝. 얼굴을 가리지 않게 뒤에 그려요
-    runner(g, { t, walk: this.walkT, run, wear: m.wear, props: m.props, air: m.z > 1 || board, stun: m.stun, reply: m.reply, boost: m.boost, mute: m.mute, flower: s.girl.calm > 0 || (over && s.winner === 'man'), fx: 0.62, mood: over ? (s.winner === 'man' ? 'hug' : 'sad') : s.phase === 'wait' ? 'sad' : s.phase === 'count' ? 'hurry' : s.time < 12 ? 'hurry' : '', blink: (t * 0.9) % 3 < 0.12 });
+    runner(g, { t, walk: this.walkT, run, wear: m.wear, props: m.props, air: m.z > 1 || board, stun: m.stun, reply: m.reply, boost: m.boost, flower: over && s.winner === 'man', fx: 0.62, mood: over ? (s.winner === 'man' ? 'hug' : 'sad') : s.phase === 'wait' ? 'sad' : s.phase === 'count' ? 'hurry' : s.time < 12 ? 'hurry' : '', blink: (t * 0.9) % 3 < 0.12 });
     if (m.stun > 0) { g.globalAlpha = 1; g.translate(0, -90); dizzyStars(g, t, 24); }
     g.restore(); g.globalAlpha = 1;
     if (m.reply > 0) { g.save(); g.translate(mx + 40, y - 34); rr(g, -4, -9, 34, 18, 9); fs(g, '#fff', C.line, 1.8); for (let i = 0; i < 3; i++) { ell(g, 5 + i * 8, Math.sin(t * 10 - i) * 2, 2.2, 2.2); fs(g, '#ff7d8c', null); } g.restore(); }
@@ -223,15 +213,14 @@ export class View {
     const a = -(s.time / s.limit) * TAU * 0.98; line(g, [cx, cy, cx + Math.sin(a) * cr * 0.74, cy - Math.cos(a) * cr * 0.74], 2.8); line(g, [cx, cy, cx, cy - cr * 0.45], 3.4); ell(g, cx, cy, 2.2, 2.2); fs(g, '#ff5f74', C.line, 1);
     // 테이블과 빈 컵 (기다릴수록 늘어나요)
     const tx = p.x + p.w * (this.wide ? 0.52 : 0.55); line(g, [tx, by - 2, tx, by - 25 * sc], 6); rr(g, tx - 25 * sc, by - 29 * sc, 50 * sc, 7, 3.5); fs(g, '#fff6e2', C.line, 2.2);
-    const cups = 1 + Math.floor(late * 3.99); for (let i = 0; i < Math.min(3, cups); i++) { g.save(); g.translate(tx + (i - 1) * 14 * sc, by - 37 * sc); g.scale(0.72 * sc, 0.72 * sc); item(g, 'coffee', t); g.restore(); }
+    const cups = 1 + Math.floor(late * 3.99); for (let i = 0; i < Math.min(3, cups); i++) { g.save(); g.translate(tx + (i - 1) * 14 * sc, by - 37 * sc); g.scale(0.72 * sc, 0.72 * sc); coffeeCup(g); g.restore(); }
     // 여자친구
     const over = s.phase === 'over', gone = over && s.winner === 'man' || (SEGS[s.seg].end === 'goal' && SEGS[s.seg].len - s.d < this.W - this.mx);
-    const mood = over ? 'sulk' : this.mood.t > 0 ? this.mood.k : s.phase === 'hide' || s.phase === 'reveal' ? 'hunt' : s.girl.calm > 0 ? 'happy' : s.time < 14 ? 'angry' : 'wait';
+    const mood = over ? 'sulk' : this.mood.t > 0 ? this.mood.k : s.phase === 'hide' || s.phase === 'reveal' ? 'hunt' : s.time < 14 ? 'angry' : 'wait';
     if (!gone) { shadow(g, gx, by + 1, 17 * sc); g.save(); g.translate(gx, by + 1); g.scale(sc, sc); girl(g, { t, wear: s.girl.wear, props: s.girl.props, mood, fx: mood === 'happy' ? 0 : 0.35, fy: mood === 'wait' ? 0.5 : 0, blink: ((t + 1.2) * 0.8) % 3 < 0.12 }); g.restore(); }
     else { rr(g, gx - 32, by - 52 * sc, 64, 24, 8); fs(g, '#fff8ec', C.line, 2); text(g, '마중 나감!', gx, by - 52 * sc + 12.5, 12.5); }
     if (me && s.phase === 'count') this.marker(gx + 1, by - 92 * sc);
     // 선물
-    const q = s.girl.gift; if (q && s.phase === 'run') { const x = p.x + p.w * 0.7, y = p.y + p.h * 0.36 + Math.sin(t * 5) * 4, b = 1 + Math.sin(t * 9) * 0.06; if (q.t > 1.2 || Math.sin(t * 20) > -0.3) { ell(g, x, y, 25 * b, 25 * b); fs(g, 'rgba(255,255,255,.88)', '#ffd84d', 3.4); g.save(); g.translate(x, y); g.scale(1.2, 1.2); item(g, q.k, t); g.restore(); } this.giftAt = { x, y }; } else this.giftAt = null;
     g.restore();
     rr(g, p.x, p.y, p.w, p.h, 20); fs(g, null, C.line, 3.6); rr(g, p.x + 2.6, p.y + 2.6, p.w - 5.2, p.h - 5.2, 17.6); fs(g, null, 'rgba(255,255,255,.7)', 2);
     const b = this.bub.girl; if (b && !gone) { g.font = `${15}px Jua`; const w = g.measureText(b.txt).width / 2 + 12, x = Math.min(p.x + p.w - w - 6, gx + 30 * sc + w); this.bubble(b, x, p.y + 24, gx + 26 * sc - x, 15); }
@@ -257,16 +246,14 @@ export class View {
   // ───────────── 여자친구 조작 표시 ─────────────
   controls(s, o) {
     if (o.me !== 'girl') return;
-    const { g, W, t } = this, gl = s.girl, ok = gl.charge >= 1 && gl.calm <= 0 && s.phase === 'run';
-    for (let l = 0; l < LANES; l++) { const y = this.ly(l) - 13, hot = this.tap && this.tap.l === l ? Math.max(0, 1 - (t - this.tap.t) * 4) : 0; g.save(); g.translate(W - (this.wide ? 146 + this.R : 42), y); g.globalAlpha = ok ? 1 : 0.45; const k = 1 + hot * 0.25 + (ok ? Math.sin(t * 6 + l) * 0.025 : 0); g.scale(k, k); g.beginPath(); g.moveTo(-34, 0); g.lineTo(-23, -8); g.lineTo(-23, 8); g.closePath(); fs(g, '#ff7d8c', C.line, 2.2); rr(g, -26, -14, 60, 28, 14); fs(g, gl.mega && ok ? '#ffb347' : '#ff7d8c', C.line, 2.4); text(g, '어디야?', 4, 1, 14.5, '#fff'); g.restore(); }
+    const { g, W, t } = this, gl = s.girl, ok = gl.charge >= 1 && s.phase === 'run';
+    for (let l = 0; l < LANES; l++) { const y = this.ly(l) - 13, hot = this.tap && this.tap.l === l ? Math.max(0, 1 - (t - this.tap.t) * 4) : 0; g.save(); g.translate(W - (this.wide ? 146 + this.R : 42), y); g.globalAlpha = ok ? 1 : 0.45; const k = 1 + hot * 0.25 + (ok ? Math.sin(t * 6 + l) * 0.025 : 0); g.scale(k, k); g.beginPath(); g.moveTo(-34, 0); g.lineTo(-23, -8); g.lineTo(-23, 8); g.closePath(); fs(g, '#ff7d8c', C.line, 2.2); rr(g, -26, -14, 60, 28, 14); fs(g, '#ff7d8c', C.line, 2.4); text(g, '어디야?', 4, 1, 14.5, '#fff'); g.restore(); }
     // 남은 잔소리
     const y = this.wide ? this.H - 34 : this.G + WALK_H + (this.H - this.G - WALK_H) * 0.42, x0 = 34 + this.L;
     rr(g, x0 - 22, y - 22, 132, 44, 22); fs(g, 'rgba(255,248,236,.94)', C.line, 2.6);
-    for (let i = 0; i < MAX_CHARGE; i++) { const q = clamp(gl.charge - i, 0, 1), x = x0 + i * 40 + 4; g.save(); g.translate(x, y); g.globalAlpha = gl.calm > 0 ? 0.35 : 1; const shape = () => { g.beginPath(); g.ellipse(0, -1.5, 14, 11, 0, 0.7, TAU + 0.35); g.lineTo(-10, 13); g.closePath(); }; shape(); fs(g, '#f1e2cf', null); g.save(); shape(); g.clip(); g.fillStyle = q >= 1 ? '#ff7d8c' : '#ffc4ca'; g.fillRect(-16, 14 - 28 * q, 32, 30); g.restore(); shape(); fs(g, null, C.line, 2.2); text(g, '?', 0, -0.5, 15, q >= 1 ? '#fff' : C.line); g.restore(); }
-    if (gl.calm > 0) { heart(g, x0 + 44, y, 11 + Math.sin(t * 8)); fs(g, '#ff8a98', C.line, 2); text(g, '사르르…', x0 + 44, y - 32, 14); }
+    for (let i = 0; i < MAX_CHARGE; i++) { const q = clamp(gl.charge - i, 0, 1), x = x0 + i * 40 + 4; g.save(); g.translate(x, y); const shape = () => { g.beginPath(); g.ellipse(0, -1.5, 14, 11, 0, 0.7, TAU + 0.35); g.lineTo(-10, 13); g.closePath(); }; shape(); fs(g, '#f1e2cf', null); g.save(); shape(); g.clip(); g.fillStyle = q >= 1 ? '#ff7d8c' : '#ffc4ca'; g.fillRect(-16, 14 - 28 * q, 32, 30); g.restore(); shape(); fs(g, null, C.line, 2.2); text(g, '?', 0, -0.5, 15, q >= 1 ? '#fff' : C.line); g.restore(); }
   }
   lane(yPx) { const y = yPx / this.k; if (y < this.G - 34 || y > this.G + WALK_H + 14) return -1; return clamp(Math.round((y - this.G - laneY(0) + 13) / LANE_H), 0, LANES - 1); }
-  gift(xPx, yPx) { const a = this.giftAt; return !!a && Math.hypot(xPx / this.k - a.x, yPx / this.k - a.y) < 44; }
 
   // ───────────── 숨바꼭질: "어디야?" ─────────────
   spots() { const { W, H } = this, p = this.panel, y0 = this.wide ? 0 : p.y + p.h * 0.5, fy = this.wide ? H - 50 : Math.min(H - 60, y0 + (H - y0) * 0.72), gap = Math.min(W * 0.236, 150); return { y0, fy, x: Array.from({ length: SPOTS }, (_, i) => W / 2 + (i - (SPOTS - 1) / 2) * gap), k: this.wide ? 1.35 : clamp(gap / 70, 1.3, 1.9) }; }

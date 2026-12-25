@@ -28,11 +28,11 @@ export const AMMO = 4, AMMO_T = 0.7; // 간식을 까먹는 속도 (한 개에 �
 export const REST = 0.27; // 던진 뒤 한숨 돌리는 시간. 하나씩 연타하면 손해, 모아서 던지면 이득이에요 (사용자 요청: 연타만으로 유리하지 않게)
 export const BAG = { room: 8, living: 6 }; // 여자친구가 한 번에 드는 양
 export const LOAD = 5; // 뽀글이가 한 번에 드는 빨래
-export const PICK_T = 0.36, HANG_T = 0.32, FOLD_T = 0.63, LOAD_T = 0.13;
+export const PICK_T = 0.36, HANG_T = 0.32, FOLD_T = 0.66, LOAD_T = 0.13;
 export const WET = 3.2; // 막 넌 빨래는 마를 때까지 갤 수 없어요
 export const NAG = { r: 98, cd: 6.5, stun: 1.35 }, SHAKE = { r: 74, cd: 6.5, stun: 1.15 };
-export const DROPS = { room: { man: ['coffee', 'buds', 'party'], girl: ['coffee', 'mega', 'robot'] }, living: { man: ['coffee', 'buds', 'pile'], girl: ['coffee', 'mega', 'sun'] } };
 
+// 판 중에 뜨는 아이템은 없어요 (사용자 결정). 바닥에 있는 것은 치울 쓰레기와 빨래뿐이에요.
 // 옷의 힘은 js/goods.js의 POWER.clean에 있어요. 샵 설명과 같은 표를 보고, 두 맵에서 모두 뜻이 있어요
 const PERKS = POWER.clean;
 
@@ -44,7 +44,7 @@ const newChar = (role, o, [x, y]) => ({
   role, wear: o?.wear || '', props: o?.props || [], perk: PERKS[role][o?.wear] || '',
   x, y, vx: 0, vy: 0, fx: 0, walk: 0,
   cd: 0, ammo: 1, rest: 0, shot: 0, sk: 0, kick: 0, // 조종하는 쪽이 관리
-  stun: 0, inv: 0, boost: 0, buds: 0, hot: 0, mega: 0, n: 0, hand: 0, // 심판이 관리. n: 들고 있는 개수, hot: 손이 빨라진 시간
+  stun: 0, inv: 0, n: 0, hand: 0, luck: o?.props?.includes('clover') ? 1 : 0, // 심판이 관리. n: 들고 있는 개수, luck: 네잎클로버가 막아 줄 횟수
 });
 
 // cfg: { man: {wear, props}, girl: {wear, props} }
@@ -53,8 +53,8 @@ export function newGame(seed, map, cfg = {}) {
   const s = {
     map, phase: 'count', pt: COUNT_TIME, time: ROUND, winner: null, seed: seed | 0, man, girl,
     goal: M.goal - (prop(man, 'watch') ? 1 : 0) + (prop(girl, 'watch') ? 1 : 0),
-    trash: [], pegs: Array(PEGS).fill(null), items: [], nextItem: 3.5, itemId: 1, tid: 0, turn: 0,
-    pet: -1, petN: 0, robot: null, made: 0, done: 0, shots: [], sn: 0, seen: { man: 0, girl: 0 }, ev: [], evn: 0,
+    trash: [], pegs: Array(PEGS).fill(null), tid: 0,
+    pet: -1, petN: 0, made: 0, done: 0, shots: [], sn: 0, seen: { man: 0, girl: 0 }, ev: [], evn: 0,
   };
   if (map === 'room') for (let i = 0; i < M.start; i++) { let x, y, n = 0; do { [x, y] = place(s, 40 + rnd(s) * 320, 185 + rnd(s) * 340); } while (++n < 20 && s.trash.some((q) => Math.hypot(q.x - x, q.y - y) < 46)); addTrash(s, (rnd(s) * TRASH_KINDS) | 0, x, y, x, y, FLY + 1); }
   else for (let i = 0; i < M.start; i++) { let p, n = 0; do { p = (rnd(s) * PEGS) | 0; } while (s.pegs[p] && ++n < 60); s.pegs[p] = { k: (rnd(s) * CLOTH_KINDS) | 0, wet: 0 }; }
@@ -63,7 +63,7 @@ export function newGame(seed, map, cfg = {}) {
 export const count = (s) => (s.map === 'room' ? s.trash.length : s.pegs.reduce((n, p) => n + !!p, 0));
 // 끝까지 아슬아슬하게: 지고 있는 쪽의 손이 빨라지고, 앞선 쪽은 조금 느려져요 (사용자 요청: 공평하게). -1(한참 앞섬) ~ 1(한참 뒤짐)
 // 여자친구는 돌아다니며 치우느라 손이 느린 사람일수록 불리해서, 뒤지면 발도 조금 빨라지고 멀리서도 주워요
-const EVEN = { room: { mid: 0.6, by: 4.5 }, living: { mid: 0.1, by: 2.7 } };
+const EVEN = { room: { mid: 0.6, by: 4.5 }, living: { mid: -0.5, by: 2.7 } };
 export const lag = (s, role) => clamp(((count(s) - s.goal + EVEN[s.map].mid) / EVEN[s.map].by) * (role === 'girl' ? 1 : -1), -1, 1);
 export const leader = (s) => (count(s) > s.goal ? 'man' : 'girl');
 
@@ -77,14 +77,13 @@ export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.e
 
 // ───────────── 차림이 바꾸는 숫자 ─────────────
 const stunK = (c) => (hasPower(c.perk, 'tough') ? 0.55 : hasPower(c.perk, 'calm') ? 0.7 : 1) * (prop(c, 'band') ? 0.8 : 1);
-const longK = (c) => (hasPower(c.perk, 'long') ? 1.5 : 1);
 const cdK = (c) => (prop(c, 'battery') ? 0.88 : 1);
-const handK = (s, c) => (c.hot > 0 ? 0.5 : 1) * (1 - lag(s, c.role) * (c.role === 'man' ? 0.45 : 0.5)) * (hasPower(c.perk, 'quick') ? 0.7 : 1) * (hasPower(c.perk, 'early') && s.time > ROUND - 10 ? 0.66 : 1) * (hasPower(c.perk, 'late') && s.time <= RUSH ? (c.role === 'man' ? 0.78 : 0.66) : 1);
+const handK = (s, c) => (1 - lag(s, c.role) * (c.role === 'man' ? 0.45 : 0.5)) * (hasPower(c.perk, 'quick') ? 0.7 : 1) * (hasPower(c.perk, 'early') && s.time > ROUND - 10 ? 0.66 : 1) * (hasPower(c.perk, 'late') && s.time <= RUSH ? (c.role === 'man' ? 0.78 : 0.66) : 1);
 export const skillCd = (s, role) => (role === 'girl' ? NAG.cd : SHAKE.cd) * cdK(s[role]);
 export const ammoMax = (c) => AMMO + (hasPower(c.perk, 'more') ? 1 : 0);
 export const cap = (s, role) => (role === 'girl' ? BAG[s.map] + (hasPower(s.girl.perk, 'more') ? 1 : 0) : LOAD + (hasPower(s.man.perk, 'more') ? 1 : 0));
 export const nagR = (s) => NAG.r * (hasPower(s.girl.perk, 'loud') ? 1.25 : 1) * (hasPower(s.man.perk, 'hide') ? 0.74 : 1);
-export const speedOf = (s, c) => 166 * (c.role === 'girl' ? 1 + Math.max(0, lag(s, 'girl')) * 0.25 : 1) * (c.boost > 0 ? 1.32 : 1) * (hasPower(c.perk, 'fast') ? 1.1 : hasPower(c.perk, 'fly') ? 1.03 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (inRack(s, c) && !hasPower(c.perk, 'fly') ? 0.6 : 1);
+export const speedOf = (s, c) => 166 * (c.role === 'girl' ? 1 + Math.max(0, lag(s, 'girl')) * 0.25 : 1) * (hasPower(c.perk, 'fast') ? 1.1 : hasPower(c.perk, 'fly') ? 1.03 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (inRack(s, c) && !hasPower(c.perk, 'fly') ? 0.6 : 1);
 const inRack = (s, c) => s.map === 'living' && RACKS.some((r) => c.x > r.x - 4 && c.x < r.x + r.w + 4 && Math.abs(c.y - r.y) < 9); // 빨래 사이를 지날 때는 느릿느릿
 
 // ───────────── 움직이기 ─────────────
@@ -100,7 +99,7 @@ export function pushOut(s, x, y, r) {
   }
   return [x, y];
 }
-// 쓰레기나 아이템이 놓일 자리: 바닥 안, 가구와 쓰레기통 밖
+// 쓰레기가 놓일 자리: 바닥 안, 가구와 쓰레기통 밖
 export function place(s, x, y) {
   x = clamp(x, FLOOR.x0 + 12, FLOOR.x1 - 12); y = clamp(y, FLOOR.y0 + 14, FLOOR.y1 - 6);
   [x, y] = pushOut(s, x, y, 16);
@@ -161,7 +160,7 @@ function addTrash(s, k, x, y, x0, y0, age = 0, id = 100000 + s.tid++) { if (s.tr
 
 // ───────────── 심판 ─────────────
 function dec(o, k, dt) { o[k] = Math.max(0, o[k] - dt); }
-const TIMERS = ['stun', 'inv', 'boost', 'buds', 'hot', 'hand'];
+const TIMERS = ['stun', 'inv', 'hand'];
 export const PET = { at: 26, dur: 3 };
 // 고양이나 강아지가 지나가는 길. q: 0~1
 export function petAt(map, q) {
@@ -170,7 +169,8 @@ export function petAt(map, q) {
 }
 export function stun(s, c, t) {
   if (c.inv > 0) return false;
-  const k = t * stunK(c); c.stun = k; c.inv = k + 1.6; c.vx = c.vy = 0;
+  if (c.luck > 0) { c.luck--; c.inv = 1.6; emit(s, 'luck', { r: c.role, x: r1(c.x), y: r1(c.y) }); return false; } // 네잎클로버: 처음 한 번은 괜찮아요
+  const k = t * stunK(c); c.stun = k; c.inv = k + 1.6 + (hasPower(c.perk, 'brave') ? 2 : 0); c.vx = c.vy = 0;
   if (c.role === 'man') c.ammo = 0;
   return true;
 }
@@ -188,10 +188,8 @@ export function stepRules(s, dt) {
   // 치웠어? / 탈탈!
   if (G.sk > s.seen.girl) {
     s.seen.girl = G.sk;
-    const mega = G.mega > 0, near = Math.hypot(M.x - G.x, M.y - G.y) < nagR(s); G.mega = 0;
-    let h = 0;
-    if (mega || near) h = M.buds > 0 ? 2 : stun(s, M, NAG.stun) ? 1 : 0;
-    emit(s, 'nag', { h, m: mega ? 1 : 0, x: r1(G.x), y: r1(G.y), r: Math.round(nagR(s)) });
+    const h = Math.hypot(M.x - G.x, M.y - G.y) < nagR(s) && stun(s, M, NAG.stun) ? 1 : 0;
+    emit(s, 'nag', { h, x: r1(G.x), y: r1(G.y), r: Math.round(nagR(s)) });
     if (h === 1 && hasPower(M.perk, 'roar') && stun(s, G, 0.8)) emit(s, 'roar', { x: r1(M.x), y: r1(M.y) });
   }
   if (M.sk > s.seen.man) {
@@ -199,7 +197,7 @@ export function stepRules(s, dt) {
     if (Math.hypot(M.x - G.x, M.y - G.y) < SHAKE.r) splash(s, SHAKE.stun);
   }
   s.map === 'room' ? stepRoom(s, dt) : stepLiving(s, dt);
-  stepPet(s, dt); stepItems(s, dt);
+  stepPet(s, dt);
 }
 // 여자친구가 물벼락이나 날아온 쓰레기를 맞았을 때
 function splash(s, t) {
@@ -213,18 +211,12 @@ function stepRoom(s, dt) {
   const { girl: G } = s, C = cap(s, 'girl');
   for (const q of s.trash) { const was = q.age; q.age += dt; if (was < FLY && q.age >= FLY && was >= 0 && q.id < 100000 && Math.hypot(q.x - G.x, q.y - G.y) < 21) splash(s, 0.75); }
   if (G.stun <= 0 && G.hand <= 0 && G.n < C) {
-    let best = null, bd = 27 + Math.max(0, lag(s, 'girl')) * 22;
+    let best = null, bd = 27 + Math.max(0, lag(s, 'girl')) * 22 + (hasPower(G.perk, 'arm') ? 14 : 0);
     for (const q of s.trash) { const d = Math.hypot(q.x - G.x, q.y - G.y); if (q.age >= FLY && d < bd) { bd = d; best = q; } }
     if (best) { s.trash.splice(s.trash.indexOf(best), 1); G.n++; G.hand = PICK_T * handK(s, G); s.done++; emit(s, 'pick', { x: best.x, y: best.y, i: best.k, f: G.n >= C ? 1 : 0 }); }
   }
   const B = MAPS.room.bin;
   if (G.n > 0 && Math.hypot(B.x - G.x, B.y - G.y) < (hasPower(G.perk, 'reach') ? 70 : 40)) { emit(s, 'dump', { c: G.n }); G.n = 0; }
-  if (s.robot) { // 로봇청소기가 가까운 쓰레기로 슝
-    const R = s.robot; R.t -= dt;
-    let best = null, bd = 1e9; for (const q of s.trash) { const d = Math.hypot(q.x - R.x, q.y - R.y); if (q.age >= FLY && d < bd) { bd = d; best = q; } }
-    if (best) { const v = Math.min(bd, 118 * dt); if (bd > 0.1) { R.a = Math.atan2(best.y - R.y, best.x - R.x); R.x += Math.cos(R.a) * v; R.y += Math.sin(R.a) * v; [R.x, R.y] = pushOut(s, R.x, R.y, 6); } if (bd < 14) { s.trash.splice(s.trash.indexOf(best), 1); s.done++; emit(s, 'suck', { x: best.x, y: best.y }); } }
-    if (R.t <= 0) s.robot = null;
-  }
 }
 
 // c에게 가장 가까운 자리. ok(칸)인 것만
@@ -235,8 +227,8 @@ export function nearPeg(s, c, reach, ok) {
 }
 const REACH = 38;
 function stepLiving(s, dt) {
-  const { man: M, girl: G } = s, L = MAPS.living, sun = G.hot > 0;
-  for (const p of s.pegs) if (p) p.wet = Math.max(0, p.wet - dt * (sun ? 6 : 1));
+  const { man: M, girl: G } = s, L = MAPS.living;
+  for (const p of s.pegs) if (p) p.wet = Math.max(0, p.wet - dt);
   if (M.stun <= 0 && M.hand <= 0) {
     if (Math.hypot(M.x - L.washer.x, (M.y - L.washer.y) * 1.1) < 48 && M.n < cap(s, 'man')) { M.n++; M.hand = LOAD_T; if (M.n === cap(s, 'man')) emit(s, 'load'); }
     else if (M.n > 0) {
@@ -245,7 +237,7 @@ function stepLiving(s, dt) {
     }
   }
   if (G.stun <= 0 && G.hand <= 0 && G.n < cap(s, 'girl')) {
-    const i = nearPeg(s, G, REACH, (p) => p && p.wet <= 0);
+    const i = nearPeg(s, G, REACH + (hasPower(G.perk, 'arm') ? 16 : 0), (p) => p && p.wet <= 0);
     if (i >= 0) { const k = s.pegs[i].k; s.pegs[i] = null; G.n++; G.hand = FOLD_T * handK(s, G); s.done++; emit(s, 'fold', { x: pegX(i), y: pegY(i), i: k, f: G.n >= cap(s, 'girl') ? 1 : 0 }); }
   }
   if (G.n > 0 && Math.hypot(G.x - L.drawer.x, (G.y - L.drawer.y) * 1.1) < (hasPower(G.perk, 'reach') ? 82 : 48)) { emit(s, 'store', { c: G.n }); G.n = 0; }
@@ -261,38 +253,6 @@ function stepPet(s, dt) {
   if (s.pet >= 1) { s.pet = -1; s.petN = 9; }
 }
 
-function stepItems(s, dt) {
-  s.nextItem -= dt;
-  for (const it of s.items) it.t -= dt;
-  if (s.items.some((i) => i.t <= 0)) s.items = s.items.filter((i) => i.t > 0);
-  if (s.nextItem <= 0) {
-    s.nextItem = 7 + rnd(s) * 3; // 바닥에는 어쩌다 하나씩만 (사용자 요청)
-    const lean = (prop(s.girl, 'clover') ? 0.2 : 0) - (prop(s.man, 'clover') ? 0.2 : 0);
-    let z = s.turn ? 'girl' : 'man'; s.turn ^= 1; // 번갈아 나오고, 네잎클로버가 있으면 가끔 내 쪽으로
-    if (lean > 0 && z === 'man' && rnd(s) < lean) z = 'girl'; else if (lean < 0 && z === 'girl' && rnd(s) < -lean) z = 'man';
-    if (!s.items.some((i) => i.z === z)) {
-      const L = DROPS[s.map][z], c = s[z]; let x, y, n = 0;
-      do { [x, y] = place(s, 40 + rnd(s) * 320, 190 + rnd(s) * 330); } while (++n < 12 && (Math.hypot(x - c.x, y - c.y) < 100 || (s.map === 'living' && RACKS.some((r) => Math.abs(r.y - y) < 26 && x > r.x - 10 && x < r.x + r.w + 10))));
-      s.items.push({ id: s.itemId++, k: L[Math.floor(rnd(s) * L.length)], z, x, y, t: 9 }); emit(s, 'spawn', { x, y });
-    }
-  }
-  for (const it of s.items) {
-    const c = s[it.z], dx = c.x - it.x, dy = c.y - 6 - it.y, d = Math.hypot(dx, dy);
-    if (hasPower(c.perk, 'magnet') && d < 150 && d > 1) { const v = Math.min(d, 220 * dt); it.x += (dx / d) * v; it.y += (dy / d) * v; }
-    if (d > 28) continue;
-    it.t = -1; use(s, it.z, it.k); emit(s, 'item', { r: it.z, i: it.k, x: r1(it.x), y: r1(it.y) });
-  }
-}
-function use(s, role, k) {
-  const c = s[role], m = longK(c);
-  if (k === 'coffee') c.boost = 4 * m;
-  if (k === 'buds') c.buds = 7 * m;
-  if (k === 'mega') c.mega = 1;
-  if (k === 'pile') { c.n = cap(s, 'man') + 1; c.hot = 4 * m; }
-  if (k === 'sun') c.hot = 4 * m;
-  if (k === 'robot') s.robot = { x: c.x, y: c.y, t: 5.5 * m, a: 0 };
-  if (k === 'party') { const n = hasPower(c.perk, 'long') ? 6 : 4; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + rnd(s), d = 45 + rnd(s) * 65; addTrash(s, (rnd(s) * TRASH_KINDS) | 0, ...place(s, c.x + Math.cos(a) * d, c.y + Math.sin(a) * d), Math.round(c.x), Math.round(c.y)); } s.made += n; }
-}
 function finish(s) { s.phase = 'over'; s.pt = 0; s.winner = leader(s); emit(s, 'over', { w: s.winner }); }
 
 // 뽀글이 쪽 휴대폰용: 판정 없이 시계와 날아가는 것만 흐르게
@@ -303,9 +263,7 @@ export function stepTimers(s, dt) {
   dec(s, 'time', dt);
   for (const q of s.trash) q.age += dt;
   for (const p of s.pegs) if (p) p.wet = Math.max(0, p.wet - dt);
-  for (const it of s.items) it.t -= dt;
   if (s.pet >= 0) s.pet = Math.min(1, s.pet + dt / PET.dur);
-  if (s.robot) { const R = s.robot, k = 1 - Math.exp(-dt * 12); R.t -= dt; R.x += (R.tx - R.x) * k; R.y += (R.ty - R.y) * k; }
 }
 
 // ───────────── 통신용 압축 ─────────────
@@ -313,27 +271,24 @@ export const packChar = (c) => [r1(c.x), r1(c.y), r1(c.vx), r1(c.vy), r2(c.ammo)
 export const unpackChar = (a) => ({ x: a[0], y: a[1], vx: a[2], vy: a[3], ammo: a[4], shot: a[5], sk: a[6], cd: a[7], age: 0 });
 const LOCAL = ['toss', 'shake']; // 뽀글이 쪽이 스스로 보여 주는 사건
 export function packRules(s) {
-  const f = (c) => [r2(c.stun), r2(c.inv), r2(c.boost), r2(c.buds), r2(c.hot), c.mega, c.n];
+  const f = (c) => [r2(c.stun), r2(c.inv), c.n];
   return {
     p: s.phase, pt: r2(s.pt), t: r2(s.time), w: s.winner, m: f(s.man), g: f(s.girl), md: s.made, dn: s.done, sn: s.sn,
     q: s.map === 'room' ? s.trash.flatMap((q) => [q.id, q.k, q.x, q.y, q.age < FLY ? Math.round(q.age * 100) : -1, Math.round(q.x0), Math.round(q.y0)]) : s.pegs.map((p) => (p ? p.k + 10 * Math.round(p.wet * 10) : -1)),
-    i: s.items.filter((i) => i.t > 0).map((i) => [i.id, i.k, i.z === 'man' ? 0 : 1, Math.round(i.x), Math.round(i.y), r1(i.t)]),
-    r: s.robot ? [Math.round(s.robot.x), Math.round(s.robot.y), r2(s.robot.t), r2(s.robot.a)] : 0, pe: r2(s.pet), pn: s.petN,
-    e: s.ev.filter((e) => !LOCAL.includes(e.k)).slice(-7), sd: s.seed, ni: r1(s.nextItem), ii: s.itemId, ti: s.tid, tu: s.turn,
+    pe: r2(s.pet), pn: s.petN,
+    e: s.ev.filter((e) => !LOCAL.includes(e.k)).slice(-7), sd: s.seed, ti: s.tid,
   };
 }
 export function applyRules(s, r) {
   s.phase = r.p; s.pt = r.pt; s.time = r.t; s.winner = r.w; s.done = r.dn; s.pet = r.pe; s.petN = r.pn;
-  for (const [c, v] of [[s.man, r.m], [s.girl, r.g]]) [c.stun, c.inv, c.boost, c.buds, c.hot, c.mega, c.n] = v;
+  for (const [c, v] of [[s.man, r.m], [s.girl, r.g]]) [c.stun, c.inv, c.n] = v;
   if (s.map === 'room') {
     const old = new Map(s.trash.map((q) => [q.id, q])), L = [];
     for (let i = 0; i + 6 < r.q.length; i += 7) { const [id, k, x, y, a, x0, y0] = r.q.slice(i, i + 7); L.push(old.get(id) || { id, k, x, y, x0, y0, age: a < 0 ? FLY + 1 : a / 100 }); }
     for (const q of s.trash) if (q.id < 100000 && Math.floor(q.id / 10) > r.sn) L.push(q); // 방금 던져서 심판이 아직 모르는 것
     s.trash = L; if (r.sn >= s.sn) s.made = r.md;
   } else { r.q.forEach((v, i) => { s.pegs[i] = v < 0 ? null : { k: v % 10, wet: Math.floor(v / 10) / 10 }; }); s.made = r.md; }
-  s.items = r.i.map(([id, k, z, x, y, t]) => ({ id, k, z: z ? 'girl' : 'man', x, y, t }));
-  if (r.r) { const [x, y, t, a] = r.r; s.robot = Object.assign(s.robot || { x, y }, { tx: x, ty: y, t, a }); } else s.robot = null;
-  s.seed = r.sd; s.nextItem = r.ni; s.itemId = r.ii; s.tid = r.ti; s.turn = r.tu;
+  s.seed = r.sd; s.tid = r.ti;
 }
 // 심판에게서 온 사건 가운데 내 몸(뽀글이)에 바로 닿는 것
 export function applyEvent(s, e) { if ((e.k === 'nag' && e.h === 1) || (e.k === 'belly' && e.h)) { s.man.ammo = 0; s.man.vx = s.man.vy = 0; } }

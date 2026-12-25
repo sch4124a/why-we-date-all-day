@@ -1,7 +1,20 @@
 // 맵 그림: 하늘, 벽과 바닥(한 번만 그려 두는 것), 움직이는 장식, 장애물.
 import { W, H, FLOOR, SEAT_W, SEAT_H, MAPS, TRAM } from './sim.js';
 import { C, ell, fs, rr, line, heart, star, cloud, shadow, drawPet, drawSeat, drawSeatFront, drawMochi, PET_KINDS } from './art.js';
-import { drawItem } from './items.js';
+
+function face(g, y, gap = 3.6, s = 1) { // 쪼꼬만 얼굴
+  for (const k of [-1, 1]) { ell(g, k * gap, y, 1.15 * s, 1.45 * s); fs(g, C.line, null); ell(g, k * (gap + 2.8 * s), y + 2.2 * s, 1.7 * s, 1 * s); fs(g, C.blush, null); }
+  line(g, [-1.4 * s, y + 1.5 * s, 0, y + 3 * s, 1.4 * s, y + 1.5 * s], 1.15);
+}
+function tart(g) { // 에그타르트
+  g.beginPath(); g.moveTo(-11.5, -4); g.lineTo(-7.5, 8.5); g.quadraticCurveTo(0, 11, 7.5, 8.5); g.lineTo(11.5, -4); g.closePath(); fs(g, '#f2b45e', C.line, 2);
+  for (const x of [-7, -2.4, 2.4, 7]) line(g, [x, 0.5, x * 0.76, 8.4], 1.1, '#d98f3c');
+  ell(g, 0, -4.5, 12.4, 5.6); fs(g, '#ffd694', C.line, 2);
+  ell(g, 0, -5, 9.4, 3.7); fs(g, '#ffdf3f', '#e8a03c', 1.2);
+  ell(g, 3.4, -5.8, 2.2, 0.9); fs(g, '#d98f3c', null); ell(g, -3.2, -4, 1.5, 0.6); fs(g, '#d98f3c', null);
+  ell(g, -5, -6.4, 2, 0.7); fs(g, 'rgba(255,255,255,.9)', null);
+  face(g, 3.2, 3.2, 0.9);
+}
 
 const TAU = Math.PI * 2;
 const FONT = 'Jua, "Apple SD Gothic Neo", sans-serif';
@@ -299,7 +312,7 @@ const PROP = {
       const x = b.x + 10.5 + i * 21, kind = (i + (b.x | 0)) % 4;
       if (pets.some((p) => Math.abs(p.x - x) < 8)) continue;
       g.save(); g.translate(x, y + 3);
-      if (kind === 0) drawItem(g, 'tart', 0, 0.55);
+      if (kind === 0) { g.scale(0.55, 0.55); tart(g); }
       else if (kind === 1) { for (const [dx, dy] of [[0, -9], [0, -4], [0, 1]]) { ell(g, dx, dy, 3.6, 3.4); fs(g, '#ffd98a', C.line, 1.4); } line(g, [0, 4, 0, 8], 1.6); } // 어묵꼬치
       else if (kind === 2) { g.beginPath(); g.moveTo(-5, -8); g.lineTo(5, -8); g.lineTo(3.8, 4); g.lineTo(-3.8, 4); g.closePath(); fs(g, '#f0cfa8', C.line, 1.5); for (const d of [-2, 0.4, 2.4]) { ell(g, d, 1.6, 1.1, 1.1); fs(g, C.line, null); } ell(g, 0, -8, 5.6, 2); fs(g, '#fff', C.line, 1.4); line(g, [1.5, -8, 3, -14], 1.8, '#ff7d8c'); } // 버블티
       else drawMochi(g, 0.55, 0);

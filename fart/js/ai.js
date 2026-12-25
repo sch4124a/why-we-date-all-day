@@ -23,10 +23,9 @@ export class AI {
   }
   puff(s, dt) {
     const c = s.puff, d = s.dodge, L = this.L, o = this.out, K = FOODS[nextFood(c)];
-    const it = s.items.find((i) => i.z === 'puff' && Math.abs(i.x - c.x) < 170);
     const fly = (bodyY(d) - BAND.y) / K.v;
     const goal = clamp(d.x + d.vx * fly * L.aim + this.off, BAND.x0, BAND.x1);
-    const to = it && c.gas < 0.8 ? it.x : goal, dx = to - c.x;
+    const dx = goal - c.x;
     o.x = Math.abs(dx) < 6 ? 0 : clamp(dx / 28, -1, 1);
     this.rest -= dt;
     if (canPuff(c) && c.gas >= this.wait && this.rest <= 0 && (Math.abs(goal - c.x) < 24 || c.gas >= 1)) {
@@ -43,8 +42,7 @@ export class AI {
     const g = { dodge: c, farts: s.farts.filter((f) => !f.out && f.age > L.react).map((f) => ({ ...f })) };
     const path = [];
     for (let i = 0; i < Math.round(11 * L.far); i++) { stepFarts(g, 0.1); path.push(g.farts.filter((f) => !f.out).map((f) => [f.x, f.y, f.r])); }
-    const sp = speedOf(c, 'dodge') * L.mul, R = bodyR(c) + 5, safe = c.inv > 0.3 || c.pin > 0.3;
-    const it = s.items.filter((i) => i.z === 'dodge' && i.t > 0).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
+    const sp = speedOf(s, 'dodge') * L.mul, R = bodyR(c) + 5, safe = c.inv > 0.3;
     let best = 1e9, stay = 0;
     for (const [dx, dy] of DIRS) {
       let cost = (this.rand() - 0.5) * 30 * L.wobble, x = c.x, y = c.y;
@@ -55,7 +53,6 @@ export class AI {
       if (!dx && !dy) stay = cost;
       const ex = c.x + dx * 50, ey = c.y + dy * 50;
       cost += Math.abs(ex - W / 2) * 0.07 + Math.abs(ey - 440) * 0.06;
-      if (it) cost += Math.min(220, Math.hypot(it.x - ex, it.y - ey)) * 0.32;
       if (cost < best) { best = cost; o.x = dx; o.y = dy; }
     }
     if (!safe && canHold(c)) {

@@ -125,7 +125,7 @@ function startSolo() {
 // mode: solo(컴퓨터 상대) / duo. 심판은 피하는 쪽이 맡아요
 function start(mode, role, cfg, seed = 1 + ((Math.random() * 1e9) | 0)) {
   game = { s: Sim.newGame(seed, cfg), mode, role, mid: seed, ai: mode === 'solo' ? new AI(other(role), my.level) : null, level: mode === 'solo' ? my.level : null, net: null, lastEv: 0, remEv: 0, seen: 0, sendT: 0, paused: false, done: 0, lastTick: 0, ate: 0, noted: false };
-  Object.assign(view, { parts: [], pops: [], bubs: {}, rush: 0, wind: 0 });
+  Object.assign(view, { parts: [], pops: [], bubs: {}, rush: 0 });
   input.act = false; food = '';
   const b = $('#skill'); b.className = role; b.querySelector('span').textContent = role === 'puff' ? '뿡!' : '흡!'; b.setAttribute('aria-label', role === 'puff' ? '방구 뀌기' : '코 막기');
   Snd.music(true); keepAwake(); show('play');
@@ -142,7 +142,6 @@ function onEvent(e) {
   if (e.k === 'hold') Fx.sniff();
   if (e.k === 'hit') { view.lastHit = e.f; setTimeout(() => Fx.fart(e.f, 1, 1), 330); setTimeout(sfx.lose, 800); Snd.buzz([30, 60, 140]); }
   if (e.k === 'block') { sfx.mochi(); Snd.buzz(50); }
-  if (e.k === 'item') { sfx.item(); if (e.i === 'fan') Fx.wind(); if (e.i === 'chili') Fx.rumble(); }
   if (e.k === 'rush') { sfx.ding(); }
 }
 

@@ -1,5 +1,5 @@
 // 혼자 놀 때 상대해 주는 컴퓨터
-import { W, H, FLOOR, MAPS, RACKS, PER, PEGS, FLY, SHAKE, RUSH, pegX, pegY, cap, nagR, canSkill, ammoMax } from './sim.js';
+import { W, H, FLOOR, MAPS, RACKS, PER, FLY, SHAKE, RUSH, pegX, cap, nagR, canSkill, ammoMax } from './sim.js';
 
 // mul: 걸음, work: 간식 속도, think: 생각하는 간격, skill: 버튼을 제때 쓰는 정도, look: 좋은 자리를 고르는 정도
 export const LEVELS = {
@@ -54,14 +54,12 @@ export class AI {
     }
     return o;
   }
-  item(s, c, far) { const it = s.items.filter((i) => i.z === this.role && i.t > 0.4).sort((a, b) => dist(a, c) - dist(b, c))[0]; return it && dist(it, c) < far ? it : null; }
 
   girlRoom(s, c, M) {
-    const L = this.L, near = dist(c, M) < nagR(s) * 0.92 || c.mega > 0;
-    if (near && M.buds <= 0 && M.inv <= 0 && canSkill(s, 'girl') && (M.ammo >= 1.6 || s.time < RUSH) && this.rand() < L.skill) this.out.act = true;
-    const B = MAPS.room.bin, C = cap(s, 'girl'), db = dist(c, B), it = this.item(s, c, 130);
+    const L = this.L, near = dist(c, M) < nagR(s) * 0.92;
+    if (near && M.inv <= 0 && canSkill(s, 'girl') && (M.ammo >= 1.6 || s.time < RUSH) && this.rand() < L.skill) this.out.act = true;
+    const B = MAPS.room.bin, C = cap(s, 'girl'), db = dist(c, B);
     if (c.n >= C || (c.n >= C * 0.6 && db < 90)) { this.goal = B; return; }
-    if (it) { this.goal = it; return; }
     let best = null, bv = 1e9;
     for (const q of s.trash) {
       if (q.age < FLY) continue;
@@ -73,10 +71,8 @@ export class AI {
   }
   manRoom(s, c, G) {
     const L = this.L, d = dist(c, G), R = nagR(s), n = Math.floor(c.ammo);
-    const risk = d < R + 34 && G.cd < 0.5 && c.buds <= 0;
+    const risk = d < R + 34 && G.cd < 0.5;
     if (n >= 1 && (n >= this.want || (risk && this.rand() < L.skill) || s.time < 1.2)) { this.out.act = true; this.want = this.rand() < 0.5 ? Math.min(3, ammoMax(c)) : 2 + ((this.rand() * 2) | 0); }
-    const it = this.item(s, c, 150);
-    if (it && !(risk && dist(it, G) < 60)) { this.goal = it; return; }
     if (this.goal && dist(this.goal, c) > 24 && !risk && this.rand() > 0.25) return;
     let best = null, bv = -1e9; // 여자친구와 쓰레기통에서 멀고 빈 자리로
     for (let i = 0; i < 9; i++) {
@@ -100,18 +96,15 @@ export class AI {
   manLiving(s, c, G) {
     const L = this.L, W_ = MAPS.living.washer;
     if (dist(c, G) < SHAKE.r * 0.9 && G.inv <= 0 && canSkill(s, 'man') && this.rand() < L.skill) this.out.act = true;
-    const it = this.item(s, c, 130), C = cap(s, 'man');
-    if (it) { this.goal = it; return; }
+    const C = cap(s, 'man');
     this.fill = c.n === 0 || (this.fill && c.n < C);
     if (this.fill) { this.goal = { x: W_.x + 8, y: W_.y + 22 }; return; }
     this.goal = this.rack(s, c, G, (p) => !p) || { x: 200, y: 376 };
   }
   girlLiving(s, c, M) {
     const L = this.L, D = MAPS.living.drawer, C = cap(s, 'girl');
-    if ((dist(c, M) < nagR(s) * 0.92 || c.mega > 0) && M.buds <= 0 && M.inv <= 0 && canSkill(s, 'girl') && this.rand() < L.skill * (M.n > 0 ? 1 : 0.2)) this.out.act = true;
-    const it = this.item(s, c, 130);
+    if (dist(c, M) < nagR(s) * 0.92 && M.inv <= 0 && canSkill(s, 'girl') && this.rand() < L.skill * (M.n > 0 ? 1 : 0.2)) this.out.act = true;
     if (c.n >= C) { this.goal = { x: D.x - 8, y: D.y + 22 }; return; }
-    if (it) { this.goal = it; return; }
     const r = this.rack(s, c, M, (p) => p && p.wet < 0.6);
     this.goal = r || (c.n ? { x: D.x - 8, y: D.y + 22 } : { x: 200, y: 376 });
   }

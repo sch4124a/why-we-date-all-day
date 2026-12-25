@@ -1,7 +1,7 @@
 // 화면 그리기: 방과 거실, 두 사람, 말풍선, 끝나는 장면, 첫 화면
 import { W, H, MAPS, RACKS, PER, ROUND, FLY, SHAKE, pegX, pegY, cap, count, nagR, petAt, ammoMax } from './sim.js';
 import { C, ell, fs, line, rr, heart, star, cloud, shadow, dizzyStars, drawMan, drawCrew, drawPet, manHead, crewHead } from '../../js/art.js';
-import { trash, cloth, drop, stack, heap, bag, item, robot, runner, bin, table, rackBack, washer, drawer, ITEM_SAY } from './stuff.js';
+import { trash, cloth, drop, stack, heap, bag, runner, bin, table, rackBack, washer, drawer } from './stuff.js';
 
 const TAU = Math.PI * 2, CHAR = 0.86, FONT = 'Jua, "Apple SD Gothic Neo", sans-serif';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,7 +11,6 @@ const SAY = {
   man: { room: ['이따 치울게~', '5분만!', '이거 쓰레기 아니야', '나중에 한 번에 치우려고', '냠냠', '여기가 편해~'], living: ['빨래했다! 칭찬해 줘', '너는 것까지가 내 몫~', '탁탁 펴서~', '세탁기 또 돌려야지'] },
   girl: { room: ['또 어질렀어?!', '양말은 빨래통에!', '방금 치웠는데!', '하나, 둘, 셋…'], living: ['각 잡아서 착!', '보송보송해~', '이걸 언제 다 개…', '또 널었어?!'] },
   caught: ['안 치웠어…', '치, 치우려고 했어', '지금 막 하려던 참!', '어… 음…'],
-  buds: ['♪ 안 들려~', '♬ 뭐라고?'],
   miss: ['휴~ 안 들켰다', '(살금살금)'],
   wet: ['앗 차가워!', '으앗!', '물 튀었잖아!'],
   hit: ['아야!', '나한테 던졌어?!'],
@@ -21,7 +20,7 @@ export class View {
   constructor(canvas) {
     this.cv = canvas; this.g = canvas.getContext('2d'); this.t = 0; this.reset(); this.resize();
   }
-  reset() { Object.assign(this, { parts: [], pops: [], bubs: {}, rings: [], shake: 0, rush: 0, bump: 0, open: 0, spin: 0, talk: 2.5, sunny: 0, folds: [] }); }
+  reset() { Object.assign(this, { parts: [], pops: [], bubs: {}, rings: [], shake: 0, rush: 0, bump: 0, open: 0, spin: 0, talk: 2.5, folds: [] }); }
   resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2.5);
     this.vw = innerWidth; this.vh = innerHeight; this.dpr = dpr;
@@ -115,21 +114,21 @@ export class View {
     if (e.k === 'pet') { this.banner = { text: s.map === 'room' ? '고양이가 휴지를 물고 도망가요!' : '강아지가 빨래를 물고 가요!', t: 0, d: 2 }; }
     if (e.k === 'tissue') this.burst(e.x, e.y, 'dust', 5, '#fff');
     if (e.k === 'nag') {
-      this.rings.push({ x: e.x, y: e.y - 34, r: e.m ? 420 : e.r, t: 0 }); this.pop(e.x, e.y - 92, '치웠어?!', '#ff5f74', e.m ? 32 : 24); delete this.bubs.girl;
-      if (e.h === 1) { this.say('man', pick(SAY.caught), 1.5); this.shake = 0.2; this.burst(M.x, M.y - 50, 'dust', 6, '#fff'); } else if (e.h === 2) this.say('man', pick(SAY.buds), 1.3); else if (Math.random() < 0.6) this.say('man', pick(SAY.miss), 1.1);
+      this.rings.push({ x: e.x, y: e.y - 34, r: e.r, t: 0 }); this.pop(e.x, e.y - 92, '치웠어?!', '#ff5f74', 24); delete this.bubs.girl;
+      if (e.h === 1) { this.say('man', pick(SAY.caught), 1.5); this.shake = 0.2; this.burst(M.x, M.y - 50, 'dust', 6, '#fff'); } else if (Math.random() < 0.6) this.say('man', pick(SAY.miss), 1.1);
     }
     if (e.k === 'roar') { this.rings.push({ x: e.x, y: e.y - 40, r: 90, t: 0 }); this.pop(e.x, e.y - 100, '어흥!', '#ff9f43', 26); this.say('girl', '엄마야!', 1); }
     if (e.k === 'belly') { this.pop(e.x, e.y - 40, '통!', '#ff7d8c', 26); this.say('girl', '배로 튕겨 냈지~', 1.3); }
     if (e.k === 'shake') { for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, v = 120 + Math.random() * 70; this.parts.push({ x: e.x, y: e.y - 34, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 - 30, k: 'drop', col: '#8fd3f5', t: 0, d: 0.5, s: 4 + Math.random() * 2 }); } this.rings.push({ x: e.x, y: e.y - 30, r: SHAKE.r, t: 0, c: '#8fd3f5' }); this.pop(e.x, e.y - 92, '탈탈!', '#4fb0dd', 24); }
     if (e.k === 'wet') { this.say('girl', pick(s.map === 'room' ? SAY.hit : SAY.wet), 1.2); this.shake = 0.18; this.burst(e.x, e.y - 40, s.map === 'room' ? 'star' : 'drop', 8, s.map === 'room' ? '#ffe27a' : '#8fd3f5'); }
-    if (e.k === 'item') { this.burst(e.x, e.y - 8, 'heart', 8, e.r === 'man' ? '#ffb347' : '#7fdcc0'); this.say(e.r, ITEM_SAY[e.i], 1.7); if (e.i === 'sun') this.sunny = 1.4; if (e.i === 'pile') this.spin = 1; }
+    if (e.k === 'luck') { this.burst(e.x, e.y - 50, 'heart', 9, '#8fd68a'); this.say(e.r, '네잎클로버 덕분!', 1.4); }
     if (e.k === 'spawn') this.burst(e.x, e.y - 8, 'dust', 6, '#fff');
     if (e.k === 'rush') this.banner = { text: '10초 남았어요!', t: 0, d: 1.6 };
     if (e.k === 'over') { this.bubs = {}; this.overT = this.t; }
   }
   step(dt, s) {
     this.t += dt;
-    for (const k of ['shake', 'bump', 'spin', 'sunny']) this[k] = Math.max(0, this[k] - dt); this.open = Math.max(0, this.open - dt * 2);
+    for (const k of ['shake', 'bump', 'spin']) this[k] = Math.max(0, this[k] - dt); this.open = Math.max(0, this.open - dt * 2);
     for (const p of this.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.k === 'dust' ? -20 : 190) * dt; p.vx *= 1 - dt * 2; }
     this.parts = this.parts.filter((p) => p.t < p.d);
     for (const L of ['pops', 'rings', 'folds']) { for (const p of this[L]) p.t += dt; }
@@ -138,7 +137,6 @@ export class View {
     for (const k in this.bubs) { const b = this.bubs[k]; b.t += dt; if (b.t > b.d) delete this.bubs[k]; }
     if (!s || s.phase !== 'play') return;
     if ((this.talk -= dt) <= 0) { this.talk = 2.6 + Math.random() * 2.6; const r = Math.random() < 0.5 ? 'man' : 'girl'; if (!this.bubs[r] && s[r].stun <= 0) this.say(r, pick(SAY[r][s.map]), 1.4); }
-    for (const c of [s.man, s.girl]) if (c.boost > 0 && Math.random() < dt * 14) this.parts.push({ x: c.x, y: c.y - 4, vx: 0, vy: -10, k: 'dust', col: '#fff', t: 0, d: 0.4, s: 4 });
   }
 
   // ───────────── 게임 화면 ─────────────
@@ -159,10 +157,8 @@ export class View {
     // 바닥에서 가까운 순서로
     const L = [];
     for (const q of s.trash) L.push([q.age < FLY ? H + q.id % 100 : q.y - 6, () => this.oneTrash(q)]);
-    for (const it of s.items) if (it.t > 0) L.push([it.y, () => this.oneItem(it, o.role)]);
     if (s.map === 'room') { const T = MAPS.room.solid[2], b = MAPS.room.bin; L.push([T[1] + T[3], () => table(g, T, t)], [b.y, () => { g.save(); g.translate(b.x, b.y); bin(g, this.open, t); g.restore(); }]); }
     else RACKS.forEach((r, i) => L.push([r.y, () => this.rack(s, r, i)]));
-    if (s.robot) L.push([s.robot.y, () => { shadow(g, s.robot.x, s.robot.y + 4, 15); g.save(); g.translate(s.robot.x, s.robot.y - 4); if (s.robot.t < 1.2) g.globalAlpha = 0.55 + 0.45 * Math.sin(t * 24); robot(g, t); g.restore(); }]);
     if (s.pet >= 0) { const p = petAt(s.map, s.pet), n = petAt(s.map, s.pet + 0.02), q = Math.min(1, (1 - s.pet) * 8); L.push([p.y, () => { g.save(); g.globalAlpha = q; g.translate(p.x, p.y); s.map === 'room' ? runner(g, 'cat', t, n.x < p.x ? -1 : 1, (c) => { rr(c, -5, -4, 11, 9, 3); fs(c, '#fff', C.line, 1.7); ell(c, 0.5, 0.5, 1.8, 1.8); fs(c, '#d9c9b2', C.line, 1); }) : runner(g, 'shiba', t, 1, s.petN > 0 ? (c) => { c.scale(0.7, 0.7); cloth(c, 2, t); } : null); g.restore(); }]); }
     L.push([s.man.y, () => this.actor(s, 'man')], [s.girl.y, () => this.actor(s, 'girl')]);
     L.sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
@@ -172,7 +168,6 @@ export class View {
       if (p.k === 'heart') { heart(g, p.x, p.y, p.s); fs(g, p.col, C.line, 1); } else if (p.k === 'star') { star(g, p.x, p.y, p.s + 1, p.t * 5); fs(g, p.col, C.line, 1); } else if (p.k === 'drop') drop(g, p.x, p.y, p.s); else { ell(g, p.x, p.y, p.s * (0.6 + p.t / p.d), p.s * (0.6 + p.t / p.d)); g.fill(); }
     }
     g.globalAlpha = 1;
-    if (this.sunny > 0) { g.save(); rr(g, 5, 5, W - 10, H - 10, 36); g.clip(); g.globalAlpha = Math.min(1, this.sunny) * 0.4; g.fillStyle = '#ffe98a'; g.fillRect(0, 0, W, H); g.restore(); }
     for (const p of this.pops) { const q = Math.min(1, p.t / 0.1), a = Math.min(1, (0.85 - p.t) * 5); g.save(); g.globalAlpha = a; g.translate(p.x, Math.max(16, p.y) - p.t * 16); g.rotate(p.r); g.scale(q * (1.2 - 0.2 * q), q); this.outlined(p.text, 0, 0, p.size, p.col); g.restore(); }
     if (o.role && (s.phase === 'count' || (s.phase === 'play' && s.time > ROUND - 4))) this.marker(s[o.role]);
     for (const r of ['man', 'girl']) if (this.bubs[r]) this.bubble(s[r], this.bubs[r]);
@@ -193,11 +188,6 @@ export class View {
     const { g } = this, f = clamp(q.age / FLY, 0, 1), up = Math.sin(f * Math.PI) * 54, x = q.x0 + (q.x - q.x0) * f, y = q.y0 + (q.y - q.y0) * f, land = q.age - FLY, sq = land > 0 && land < 0.22 ? Math.sin((land / 0.22) * Math.PI) * 0.22 : 0;
     shadow(g, x, y + 8, f < 1 ? 8 : 12);
     g.save(); g.translate(x, y - up - (f < 1 ? 8 : 0)); g.rotate(f < 1 ? f * 7 : ((q.id * 37) % 9 - 4) * 0.07); g.scale(1 + sq, 1 - sq); trash(g, q.k, 0.98); g.restore();
-  }
-  oneItem(it, role) {
-    const { g, t } = this; if (it.t < 2.5 && Math.sin(it.t * 18) < -0.2) return;
-    if (role === it.z) { g.globalAlpha = 0.55 + Math.sin(t * 5) * 0.2; ell(g, it.x, it.y - 6, 24, 24); fs(g, '#fff7c9', null); g.globalAlpha = 1; } else g.globalAlpha = 0.62;
-    shadow(g, it.x, it.y + 10, 12); g.save(); g.translate(it.x, it.y - 8 + Math.sin(t * 4 + it.id) * 2.5); item(g, it.k, t, 0.95); g.restore(); g.globalAlpha = 1;
   }
   rack(s, r, i) {
     const { g, t } = this; g.lineCap = g.lineJoin = 'round'; rackBack(g, r);
@@ -226,7 +216,6 @@ export class View {
       const spare = (front) => { if (!over && s.map === 'room') for (let i = 0; i < Math.floor(c.ammo); i++) { const a = t * 2.2 + (i / ammoMax(c)) * TAU; if (Math.sin(a) > 0 !== front) continue; g.save(); g.translate(Math.cos(a) * 29, -17 + Math.sin(a) * 8 - hop); trash(g, (c.shot + i * 3) % 8, 0.46); g.restore(); } }; // 얼굴을 가리지 않게 허리 둘레로
       spare(false); drawMan(g, p); spare(true);
       if (lift && !over) { g.save(); g.translate(0, -21 - hop); heap(g, c.n, t); g.restore(); }
-      if (c.buds > 0 && !over) { const q = (t * 1.2) % 1; g.globalAlpha = 1 - q; g.font = `16px ${FONT}`; g.fillStyle = '#ff7d8c'; g.textAlign = 'center'; g.fillText('♪', 30 + Math.sin(t * 5) * 4, -78 - q * 18); g.fillText('♫', -30, -72 - ((q + 0.5) % 1) * 18); g.globalAlpha = 1; }
     } else {
       if (!over && c.stun > 0) p.mood = 'ouch';
       else if (!over && c.kick > 0.25) { p.mood = 'scared'; p.la = 2.2; p.ra = -2.2; }
@@ -235,10 +224,8 @@ export class View {
       drawCrew(g, p.mood === 'scared' && !mv ? { ...p, mood: '' } : p);
       if (!over && s.map === 'room') { g.save(); g.translate(20, -3 - hop); bag(g, c.n / cap(s, 'girl'), t); g.restore(); }
       if (!over && lift) { g.save(); g.translate(0, -13 - hop); stack(g, c.n, t); g.restore(); }
-      if (c.mega > 0 && !over) { g.save(); g.translate(28, -88 + Math.sin(t * 5) * 2); item(g, 'mega', t, 0.7); g.restore(); }
     }
     if (c.stun > 0 && !over) { g.save(); g.translate(0, -90); if (r === 'man') { for (const d of [-1, 0, 1]) line(g, [d * 13, -7, d * 19, -17], 4.6, '#ff5f74'); } else dizzyStars(g, t, 22); g.restore(); }
-    if (c.hot > 0 && !over) for (const d of [-1, 1]) { const q = (t * 2 + d * 0.25 + 1) % 1; g.globalAlpha = 1 - q; star(g, d * 25, -44 - q * 30, 5, t * 4); fs(g, '#ffd84d', C.line, 1.2); g.globalAlpha = 1; }
     g.restore();
   }
   marker(c) {

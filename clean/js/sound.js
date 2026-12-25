@@ -29,7 +29,6 @@ export const toss = (n) => { if (on()) for (let i = 0; i < Math.min(n, 4); i++) 
 export const hang = () => { if (on()) { hiss(1500, 700, 0.07, 0.42, 0, 1.6); tone(330, 440, 0.08, 0.2, 0.04); } };
 export const dump = (n) => { if (on()) { for (let i = 0; i < Math.min(n, 6); i++) tone(700 - i * 60, 260, 0.09, 0.22, i * 0.05); tone(784, 1175, 0.2, 0.26, 0.34); } };
 export const splash = () => { if (on()) { hiss(900, 5200, 0.3, 0.42, 0, 0.7); for (let i = 0; i < 4; i++) tone(900 + i * 220, 1500 + i * 200, 0.07, 0.13, 0.08 + i * 0.05, 'sine'); } };
-export const yell = (big) => { if (on()) { const v = big ? 0.42 : 0.3; tone(520, 620, 0.1, v, 0, 'sawtooth'); tone(620, 700, 0.1, v, 0.11, 'sawtooth'); tone(700, 1250, 0.24, v, 0.22, 'sawtooth'); } }; // 치 웠 어↗?
-export const vacuum = () => { if (on()) { tone(180, 420, 0.5, 0.2, 0, 'sawtooth'); tone(880, 1320, 0.16, 0.22, 0.42); } };
+export const yell = () => { if (on()) { const v = 0.3; tone(520, 620, 0.1, v, 0, 'sawtooth'); tone(620, 700, 0.1, v, 0.11, 'sawtooth'); tone(700, 1250, 0.24, v, 0.22, 'sawtooth'); } }; // 치 웠 어↗?
 export const meow = () => { if (on()) { tone(620, 980, 0.16, 0.24); tone(980, 560, 0.3, 0.24, 0.15); } };
 export const bark = () => { if (on()) for (const a of [0, 0.2]) { tone(420, 220, 0.11, 0.4, a, 'sawtooth'); hiss(900, 500, 0.08, 0.3, a); } };

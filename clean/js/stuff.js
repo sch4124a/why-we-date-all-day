@@ -1,4 +1,4 @@
-// 이 게임에만 나오는 그림: 쓰레기, 빨래, 봉투, 아이템, 로봇청소기, 고양이와 강아지, 가구. 모두 코드로 그려요.
+// 이 게임에만 나오는 그림: 쓰레기, 빨래, 봉투, 고양이와 강아지, 가구. 모두 코드로 그려요.
 import { C, ell, fs, line, rr, heart, star, drawCoffee, drawPet, shadow } from '../../js/art.js';
 
 const TAU = Math.PI * 2;
@@ -82,23 +82,6 @@ export function bag(g, f, t = 0) {
   g.beginPath(); g.moveTo(-3, -h); g.quadraticCurveTo(-w * 1.35 - j, -h * 0.55, -w, -2); g.quadraticCurveTo(0, 3, w, -2); g.quadraticCurveTo(w * 1.35 + j, -h * 0.55, 3, -h); g.closePath(); fs(g, '#bfe6a3', C.line, 2);
   poly(g, [-3, -h, -7, -h - 6, 0, -h - 3, 7, -h - 6, 3, -h]); fs(g, '#a6d684', C.line, 1.7); dots(g, 0, -h * 0.42, 1 + f * 0.8);
 }
-
-// ───────────── 아이템 (가운데가 원점, 폭 30쯤) ─────────────
-export function robot(g, t = 0, a = 0) {
-  ell(g, 0, 2, 15, 10.5); fs(g, '#8e97a8', C.line, 2); ell(g, 0, -1.5, 15, 10.5); fs(g, '#fff', C.line, 2.2); ell(g, 0, -2.5, 9.4, 6); fs(g, '#d8f3ee', C.line, 1.4); dots(g, 0, -3.6, 1.3);
-  for (const s of [-1, 1]) line(g, [s * 13 + Math.cos(t * 16) * 2, 6, s * 18 + Math.cos(t * 16) * 3, 8 + Math.sin(t * 16) * 2], 1.7);
-}
-const ITEM = {
-  coffee: (g, t) => drawCoffee(g, 1, t),
-  buds(g) { for (const s of [-1, 1]) { g.save(); g.translate(s * 6.5, 0); g.rotate(s * -0.2); rr(g, -2.4, -2, 4.8, 13, 2.4); fs(g, '#fff', C.line, 1.8); ell(g, s * 1, -5, 5.6, 5.4); fs(g, '#fff', C.line, 1.9); ell(g, s * 2.6, -5, 1.9, 2.4); fs(g, '#8d97a8', null); g.restore(); } g.fillStyle = '#ff7d8c'; g.font = '11px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♪', 0, -12); },
-  party(g, t) { g.save(); g.rotate(Math.sin(t * 5) * 0.08); poly(g, [-10, -4, 10, -4, 8, 13, -8, 13]); fs(g, '#ff7d8c', C.line, 2); for (const x of [-4.6, 2]) { g.fillStyle = '#fff'; g.fillRect(x, -3, 3, 15); } for (const [x, y] of [[-7, -6], [0, -9], [7, -6], [-3, -5], [4, -5]]) { ell(g, x, y, 4.4, 4); fs(g, '#fff3cf', C.line, 1.5); } g.restore(); }, // 팝콘
-  mega(g, t) { g.save(); g.rotate(-0.25 + Math.sin(t * 6) * 0.05); poly(g, [-8, -4, 8, -11, 8, 9, -8, 3]); fs(g, '#ff7d8c', C.line, 2); ell(g, 8.5, -1, 3.6, 10.4); fs(g, '#ffd9df', C.line, 2); rr(g, -12, -4.4, 5, 8, 2); fs(g, '#fff', C.line, 1.8); rr(g, -5, 3, 4.6, 8, 2); fs(g, '#fff', C.line, 1.7); g.restore(); },
-  robot: (g, t) => robot(g, t),
-  sun(g, t) { for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + t * 0.7; line(g, [Math.cos(a) * 12, Math.sin(a) * 12, Math.cos(a) * 16, Math.sin(a) * 16], 3.4, '#ff9f43'); } ell(g, 0, 0, 10.4, 10.4); fs(g, '#ffd84d', C.line, 2); dots(g, 0, -1, 1.7); },
-  pile(g, t) { rr(g, -13, -1, 26, 13, 5); fs(g, '#ffd9a8', C.line, 2); g.save(); g.translate(0, -3); g.scale(0.82, 0.82); heap(g, 5, t); g.restore(); rr(g, -13, 2, 26, 10, 4); fs(g, '#ffc98a', C.line, 2); dots(g, 0, 5.5, 1.3); },
-};
-export function item(g, k, t = 0, s = 1) { g.save(); g.scale(s, s); g.lineCap = g.lineJoin = 'round'; ITEM[k](g, t); g.restore(); }
-export const ITEM_SAY = { coffee: '커피다! 슝슝', buds: '이어폰 끼면 안 들려~', party: '팝콘 파티!', mega: '다음 "치웠어?"는 온 집에!', robot: '로봇청소기 출동!', sun: '햇살에 몽땅 보송보송', pile: '빨래 한 아름 더!' };
 
 // ───────────── 고양이와 강아지 ─────────────
 export function runner(g, kind, t, dir, carry) { // 발밑이 원점, dir: 1이면 오른쪽

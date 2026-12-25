@@ -1,6 +1,6 @@
-// 음식, 아이템, 방구 구름 그림. 모두 원점 가운데, 크기는 대략 ±17.
-import { C, rr, heart, drawCoffee, drawMochi } from '../../js/art.js';
-import { ell, fs, ln, clothespin } from './chars.js';
+// 음식, 방구 구름 그림. 모두 원점 가운데, 크기는 대략 ±17.
+import { C, rr, drawCoffee, drawMochi } from '../../js/art.js';
+import { ell, fs, ln } from './chars.js';
 
 const TAU = Math.PI * 2;
 const L = C.line;
@@ -59,14 +59,8 @@ export const PIC = {
     for (const [x, y] of [[0, -5], [0, 1], [0, 7], [5, -2], [5, 4]]) { g.beginPath(); g.arc(x, y, 3.2, -1.25, 1.25); g.strokeStyle = '#c27f35'; g.lineWidth = 1.4; g.stroke(); }
     poly(g, [-2, 8, 5, 8, 3, 14]); fs(g, '#d98f3f', L, 1.3); ell(g, -10, -2, 1.6, 1.9); fs(g, L, null); ell(g, -8, 3, 2.4, 1.4); fs(g, 'rgba(255,110,110,.65)', null); ln(g, [-15.4, 3.4, -13.6, 5.2, -11.8, 4], 1.2); g.restore();
   },
-  // ── 떨어지는 아이템 ──
-  pin(g) { clothespin(g, 0, 0, 1.45, 0.3); },
-  fan(g, t = 0) {
-    rr(g, -3, 4, 6, 14, 3); fs(g, '#ffb3c0', L, 1.8); ell(g, 0, -4, 13, 13); fs(g, '#eafaff', L, 2.2);
-    g.save(); g.translate(0, -4); g.rotate(t * 14); for (let i = 0; i < 3; i++) { g.rotate(TAU / 3); ell(g, 0, -5.4, 3, 5.4, 0.35); fs(g, '#7fcbe8', null); } g.restore(); ell(g, 0, -4, 2.8, 2.8); fs(g, '#ff8a98', L, 1.3);
-  },
+  // ── 왕방구가 남았다는 표시 ──
   gogu(g, t = 0) { PIC.potato(g); steam(g, t, -12, '#e08a5a'); },
-  chili(g, t = 0) { g.save(); g.rotate(Math.sin(t * 6) * 0.08); g.beginPath(); g.moveTo(-7, -9); g.quadraticCurveTo(12, -12, 9, 3); g.quadraticCurveTo(6, 13, -9, 16); g.quadraticCurveTo(1, 6, -7, -9); g.closePath(); fs(g, '#ef4a3c', L, 2); g.beginPath(); g.moveTo(-9, -8); g.quadraticCurveTo(-1, -15, 9, -8); g.quadraticCurveTo(0, -6, -9, -8); fs(g, '#5fae4a', L, 1.6); ln(g, [0, -11, 1, -17], 2.4, '#4d8f3c'); face(g, 2.6, -1, 0.72); g.restore(); },
 };
 export function pic(g, k, x, y, s = 1, t = 0) { g.save(); g.translate(x, y); g.scale(s, s); g.lineCap = 'round'; g.lineJoin = 'round'; PIC[k]?.(g, t); g.restore(); }
 

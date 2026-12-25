@@ -109,15 +109,14 @@ function onEvent(e) {
   if (e.k === 'toss') { Fx.toss(e.c); if (r === 'man') Snd.buzz(20 + e.c * 10); }
   if (e.k === 'pick' || e.k === 'fold') { Fx.pick(s.girl.n); if (r === 'girl') Snd.buzz(8); }
   if (e.k === 'dump' || e.k === 'store') { Fx.dump(e.c); if (r === 'girl') Snd.buzz(30); }
-  if (e.k === 'suck') Fx.pick(6);
   if (e.k === 'hang') { Fx.hang(); if (r === 'man') Snd.buzz(8); }
   if (e.k === 'load') Fx.splash();
-  if (e.k === 'nag') { Fx.yell(e.m); if (e.h === 1) { setTimeout(sfx.bonk, 260); if (r === 'man') Snd.buzz([40, 40, 80]); } }
+  if (e.k === 'nag') { Fx.yell(); if (e.h === 1) { setTimeout(sfx.bonk, 260); if (r === 'man') Snd.buzz([40, 40, 80]); } }
   if (e.k === 'roar') { sfx.grow(); sfx.bonk(); }
   if (e.k === 'shake') Fx.splash();
   if (e.k === 'wet') { sfx.squeak(); if (r === 'girl') Snd.buzz([30, 40, 60]); }
   if (e.k === 'belly') sfx.boing();
-  if (e.k === 'item') { sfx.item(); if (e.i === 'robot') Fx.vacuum(); if (e.i === 'sun') sfx.snow(); }
+  if (e.k === 'luck') sfx.item();
   if (e.k === 'pet') s.map === 'room' ? Fx.meow() : Fx.bark();
   if (e.k === 'rush') sfx.ding();
   if (e.k === 'over') { sfx.ding(); Snd.music(false); }

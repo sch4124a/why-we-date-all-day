@@ -1,6 +1,6 @@
-// 이 게임에만 나오는 그림: 유니폼 입은 뽀글이, 사복 입은 여자친구, 길 위의 동물 친구들, 탈것과 아이템.
+// 이 게임에만 나오는 그림: 유니폼 입은 뽀글이, 사복 입은 여자친구, 길 위의 동물 친구들, 탈것.
 // 캐릭터 좌표계는 js/art.js와 같아요. 원점은 발밑, 위쪽이 -y.
-import { C, rr, heart, manHead, crewHead, drawPet, PET_KINDS, ell, fs, line, star, eyes, mouth, blushMark, varsity, redJacket } from '../../js/art.js';
+import { C, rr, heart, manHead, crewHead, drawPet, PET_KINDS, ell, fs, line, star, varsity, redJacket } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
 import { onFoot, onWrist, onHip, onHead } from '../../js/props.js';
 
@@ -10,12 +10,12 @@ export const text = (g, s, x, y, size, col = C.line, align = 'center') => { g.fo
 
 // ───────────────────────── 유니폼 ─────────────────────────
 export const JERSEY = {
-  red: { name: '빨강', eff: '발이 조금 더 빨라요', c: '#e5484d', d: '#c23338', a: '#ffffff', shorts: '#ffffff' },
-  blue: { name: '파랑', eff: '높이 뛰어서 사람도 넘어요', c: '#3f7be0', d: '#2f62bd', a: '#ffd84d', shorts: '#2f4f95', stripe: 'v' },
-  green: { name: '초록', eff: '부딪혀도 금방 일어나요', c: '#35a667', d: '#26804d', a: '#ffffff', shorts: '#ffffff', stripe: 'h' },
-  yellow: { name: '노랑', eff: '커피 힘이 오래가요', c: '#ffd23f', d: '#e8b21f', a: '#2f8f5b', shorts: '#3f7be0' },
-  sky: { name: '하늘', eff: '잔소리를 들어도 금방 털어요', c: '#8fd0f5', d: '#6bb5e0', a: '#ffffff', shorts: '#3d3a4c', stripe: 'w' },
-  purple: { name: '보라', eff: '옆줄 아이템도 끌어와요', c: '#8a63d2', d: '#6d48b3', a: '#ffc2dd', shorts: '#4a3780', stripe: 'half' },
+  red: { c: '#e5484d', d: '#c23338', a: '#ffffff', shorts: '#ffffff' },
+  blue: { c: '#3f7be0', d: '#2f62bd', a: '#ffd84d', shorts: '#2f4f95', stripe: 'v' },
+  green: { c: '#35a667', d: '#26804d', a: '#ffffff', shorts: '#ffffff', stripe: 'h' },
+  yellow: { c: '#ffd23f', d: '#e8b21f', a: '#2f8f5b', shorts: '#3f7be0' },
+  sky: { c: '#8fd0f5', d: '#6bb5e0', a: '#ffffff', shorts: '#3d3a4c', stripe: 'w' },
+  purple: { c: '#8a63d2', d: '#6d48b3', a: '#ffc2dd', shorts: '#4a3780', stripe: 'half' },
 };
 // 여자친구가 이 게임에서 풀어 내린 머리로 입는 옷. 나머지 승무원 옷은 공용 그림을 입어요
 const DRESSES = ['dress', 'knit', 'denim', 'bear', 'hanbok', 'coat'];
@@ -34,16 +34,6 @@ export function jerseyBody(g, id, path) {
   path(); fs(g, null, C.line, 2.2);
 }
 
-// 옷장 그림이나 떠 있는 아이템으로 쓰는 유니폼 한 벌
-export function jerseyIcon(g, id, s = 1) {
-  const J = JERSEY[id];
-  g.save(); g.scale(s, s); g.translate(0, 25); g.lineJoin = 'round';
-  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * 9, -37); g.lineTo(k * 20, -30); g.lineTo(k * 16, -22); g.lineTo(k * 9, -26); g.closePath(); fs(g, J.stripe === 'half' && k > 0 ? J.a : J.c, C.line, 2.2); line(g, [k * 19.2, -29.6, k * 15.6, -22.4], 2.4, J.a === '#ffffff' || J.stripe === 'half' ? '#fff' : J.a); }
-  jerseyBody(g, id, () => { g.beginPath(); g.moveTo(-10, -37.5); g.quadraticCurveTo(0, -33, 10, -37.5); g.lineTo(12, -13); g.quadraticCurveTo(0, -10.5, -12, -13); g.closePath(); });
-  line(g, [-5, -36.4, 0, -33, 5, -36.4], 2.2, J.a);
-  numberSeven(g, 0, -23.5, J);
-  g.restore();
-}
 function numberSeven(g, x, y, J) {
   g.font = `14px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   g.strokeStyle = C.line; g.lineWidth = 2.6; g.strokeText('7', x, y); g.fillStyle = '#fff'; g.fillText('7', x, y);
@@ -72,13 +62,8 @@ function bouquet(g, x, y, a = 0, s = 1) {
   }
   line(g, [-3.6, 3.5, 0, 5.5, 3.6, 3.5], 2.2, '#ff7d8c'); g.restore();
 }
-function headphones(g, R) {
-  g.beginPath(); g.arc(0, -R * 0.1, R * 1.1, Math.PI * 1.08, Math.PI * 1.92); g.strokeStyle = C.line; g.lineWidth = R * 0.24; g.lineCap = 'round'; g.stroke();
-  g.strokeStyle = '#fff'; g.lineWidth = R * 0.12; g.stroke();
-  for (const s of [-1, 1]) { rr(g, s * R * 1.02 - R * 0.15, -R * 0.12, R * 0.3, R * 0.5, R * 0.14); fs(g, '#59c3b5', C.line, R * 0.085); }
-}
 
-// p: {t, walk, run, wear, props, air, stun, reply, boost, mute, flower, mood, fx, blink}
+// p: {t, walk, run, wear, props, air, stun, reply, boost, flower, mood, fx, blink}
 const JACKET = { sleeve: C.cream, hand: C.skin, leg: '#4b5a7a', shoe: '#fff', body: varsity }; // 과잠
 export function runner(g, p) {
   const t = p.t, J = JERSEY[p.wear], S = J ? null : manSuit(p.wear) || JACKET, has = (k) => p.props?.includes(k), w = p.walk || 0, run = p.run ?? 1, air = p.air, fx = p.fx ?? 0.75;
@@ -124,11 +109,10 @@ export function runner(g, p) {
   if (typing) phone(g, front[0] + 2, front[1] - 4, 0.25);
   // 얼굴
   const face = down ? { eye: 'dizzy', mo: 'eek' } : typing ? { eye: 'scared', mo: 'eek' } : m === 'win' || m === 'hug' ? { eye: 'happy', mo: 'smile' } : m === 'sad' ? { eye: 'cry', mo: 'sad' }
-    : m === 'relief' ? { eye: 'happy', mo: 'o' } : p.mute > 0 ? { eye: 'happy', mo: 'cat' } : p.boost > 0 ? { eye: 'sparkle', mo: 'open' } : air ? { eye: 'sparkle', mo: 'o' } : m === 'hurry' ? { eye: 'scared', mo: 'open' } : { eye: 'normal', mo: m === 'idle' ? 'cat' : 'o' };
+    : m === 'relief' ? { eye: 'happy', mo: 'o' }  : p.boost > 0 ? { eye: 'sparkle', mo: 'open' } : air ? { eye: 'sparkle', mo: 'o' } : m === 'hurry' ? { eye: 'scared', mo: 'open' } : { eye: 'normal', mo: m === 'idle' ? 'cat' : 'o' };
   g.translate(fx * 2.4, -56); g.rotate(-lean * 0.7 + (amp && !air ? Math.sin(w * 2) * 0.03 : 0));
   manHead(g, 23, { ...face, fx, fy: typing ? 0.9 : 0, blink: p.blink, t: amp ? t : t * 0.3, wear: J ? '' : p.wear });
   if (p.props?.length) onHead(g, 23, p.props, 'man', fx);
-  if (p.mute > 0) headphones(g, 23);
   if (!down && (m === 'hurry' || typing || (run > 0.5 && !m))) { // 땀방울
     g.fillStyle = '#8fd3f5';
     for (let i = 0; i < 2; i++) { const q = (t * 1.5 + i * 0.5) % 1; g.globalAlpha = 1 - q; g.beginPath(); g.ellipse(-(20 + q * 16) * (fx < 0 ? -1 : 1), -16 - i * 9 - Math.sin(q * 3) * 6, 2.4, 3.6, 0.9, 0, TAU); g.fill(); }
@@ -138,77 +122,7 @@ export function runner(g, p) {
 }
 
 // ───────────────────────── 여자친구 ─────────────────────────
-const HAIR = '#4a333b', HAIR_L = '#7d5f6b';
-// 몸보다 뒤에 그리는 머리카락: 어깨까지 오는 물결 머리 (한복은 땋은 머리, 곰돌이는 모자 속)
-export function hairBack(g, R, dress, t) {
-  if (dress === 'bear') return;
-  const lw = R * 0.085, sway = Math.sin(t * 2.2) * R * 0.03;
-  if (dress === 'hanbok') {
-    g.beginPath(); g.moveTo(R * 0.55, R * 0.3); g.bezierCurveTo(R * 1.5, R * 0.8, R * 1.15 + sway, R * 1.5, R * 1.2 + sway, R * 2.05); g.bezierCurveTo(R * 0.9 + sway, R * 1.7, R * 0.75, R * 1.2, R * 0.35, R * 0.7); g.closePath(); fs(g, HAIR, C.line, lw);
-    g.save(); g.translate(R * 1.16 + sway, R * 1.9); g.beginPath(); g.moveTo(0, 0); g.lineTo(-R * 0.18, R * 0.55); g.lineTo(R * 0.04, R * 0.45); g.lineTo(R * 0.24, R * 0.55); g.closePath(); fs(g, C.red, C.line, lw * 0.8); ell(g, 0, 0, R * 0.13, R * 0.1); fs(g, C.red, C.line, lw * 0.8); g.restore();
-    ell(g, 0, -R * 0.12, R * 1.05, R * 1.0); fs(g, HAIR, C.line, lw);
-  } else {
-    g.beginPath(); g.moveTo(-R * 1.02, -R * 0.2);
-    g.bezierCurveTo(-R * 1.3, R * 0.4, -R * 1.02 + sway, R * 0.75, -R * 1.22 + sway, R * 1.32);
-    g.quadraticCurveTo(-R * 0.85 + sway, R * 1.5, -R * 0.55, R * 1.18); g.lineTo(R * 0.55, R * 1.18);
-    g.quadraticCurveTo(R * 0.85 + sway, R * 1.5, R * 1.22 + sway, R * 1.32);
-    g.bezierCurveTo(R * 1.02 + sway, R * 0.75, R * 1.3, R * 0.4, R * 1.02, -R * 0.2);
-    g.bezierCurveTo(R * 1.0, -R * 1.45, -R * 1.0, -R * 1.45, -R * 1.02, -R * 0.2); g.closePath(); fs(g, HAIR, C.line, lw);
-    for (const s of [-1, 1]) line(g, [s * R * 1.0, R * 0.55, s * R * 0.92 + sway, R * 0.9, s * R * 1.02 + sway, R * 1.22], lw * 0.7, HAIR_L);
-  }
-}
-export function girlHead(g, R, o = {}) {
-  const { eye = 'normal', mo = 'smile', fx = 0, fy = 0, blink = false, t = 0, puff = 0.2, dress = 'dress', brow = 0, red = 0 } = o;
-  const lw = R * 0.085;
-  g.lineJoin = 'round'; g.lineCap = 'round';
-  if (o.hair !== false) hairBack(g, R, dress, t);
-  const hood = dress === 'bear';
-  if (hood) { // 곰 귀 달린 모자
-    for (const s of [-1, 1]) { ell(g, s * R * 0.78, -R * 1.02, R * 0.32, R * 0.32); fs(g, '#b98563', C.line, lw); ell(g, s * R * 0.78, -R * 1.0, R * 0.16, R * 0.16); fs(g, '#f3d9bd', null); }
-    ell(g, 0, -R * 0.08, R * 1.24, R * 1.2); fs(g, '#b98563', C.line, lw);
-  }
-  // 얼굴: 볼이 빵빵한 찹쌀떡 모양
-  const c = R * 1.02 * (1 + puff * 0.12);
-  g.beginPath(); g.moveTo(-R * 0.86, -R * 0.2);
-  g.bezierCurveTo(-R * 0.92, R * 0.05, -c * 1.04, R * 0.2, -c, R * 0.47); g.bezierCurveTo(-c * 0.94, R * 0.84, -R * 0.45, R * 0.93, 0, R * 0.9);
-  g.bezierCurveTo(R * 0.45, R * 0.93, c * 0.94, R * 0.84, c, R * 0.47); g.bezierCurveTo(c * 1.04, R * 0.2, R * 0.92, R * 0.05, R * 0.86, -R * 0.2);
-  g.bezierCurveTo(R * 0.8, -R * 0.85, -R * 0.8, -R * 0.85, -R * 0.86, -R * 0.2); g.closePath(); fs(g, C.skin, C.line, lw);
-  if (red > 0) { g.save(); g.clip(); g.globalAlpha *= Math.min(0.6, red * 0.6); const gr = g.createLinearGradient(0, -R * 0.8, 0, R); gr.addColorStop(0, '#ff7f7a'); gr.addColorStop(1, 'rgba(255,160,150,0)'); g.fillStyle = gr; g.fillRect(-R * 1.3, -R, R * 2.6, R * 2); g.restore(); }
-  const X = fx * R * 0.18, Y = fy * R * 0.07;
-  for (const s of [-1, 1]) { blushMark(g, X + s * R * 0.68, Y + R * 0.52, R * 0.2); g.fillStyle = 'rgba(255,255,255,.8)'; ell(g, X + s * R * 0.78, Y + R * 0.3, R * 0.07, R * 0.045, s * 0.5); g.fill(); }
-  eyes(g, eye, X, Y + R * 0.16, R * 0.43, R * 0.205, blink, fx * R * 0.05);
-  if ((eye === 'normal' || eye === 'scared' || eye === 'sparkle') && !blink) for (const s of [-1, 1]) { line(g, [X + s * R * 0.57, Y + R * 0.02, X + s * R * 0.71, Y - R * 0.05], lw * 0.75); line(g, [X + s * R * 0.61, Y + R * 0.11, X + s * R * 0.75, Y + R * 0.09], lw * 0.65); }
-  if (brow) for (const s of [-1, 1]) line(g, [X + s * R * 0.6, Y - R * (0.13 + brow * 0.1), X + s * R * 0.25, Y - R * (0.13 - brow * 0.06)], lw * 1.1, HAIR);
-  mouth(g, mo, X, Y + R * 0.52, R * (mo === 'open' ? 0.2 : 0.135));
-  // 앞머리
-  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * R * 0.98, -R * 0.35); g.quadraticCurveTo(k * R * 1.1, R * 0.2, k * R * 0.92, R * 0.5); g.quadraticCurveTo(k * R * 0.84, R * 0.1, k * R * 0.72, -R * 0.3); g.closePath(); fs(g, HAIR, C.line, lw * 0.7); }
-  g.beginPath(); g.moveTo(-R * 1.0, -R * 0.08);
-  g.bezierCurveTo(-R * 1.12, -R * 0.95, -R * 0.45, -R * 1.13, 0, -R * 1.11); g.bezierCurveTo(R * 0.45, -R * 1.13, R * 1.12, -R * 0.95, R * 1.0, -R * 0.08);
-  if (dress === 'hanbok') { g.bezierCurveTo(R * 0.85, -R * 0.4, R * 0.4, -R * 0.55, 0, -R * 0.78); g.bezierCurveTo(-R * 0.4, -R * 0.55, -R * 0.85, -R * 0.4, -R * 1.0, -R * 0.08); }
-  else { g.quadraticCurveTo(R * 0.8, -R * 0.2, R * 0.62, -R * 0.26); g.quadraticCurveTo(R * 0.5, -R * 0.34, R * 0.42, -R * 0.24); g.quadraticCurveTo(R * 0.2, -R * 0.16, 0, -R * 0.24); g.quadraticCurveTo(-R * 0.2, -R * 0.14, -R * 0.4, -R * 0.24); g.quadraticCurveTo(-R * 0.7, -R * 0.2, -R * 1.0, -R * 0.08); }
-  g.closePath(); fs(g, HAIR, C.line, lw * 0.8);
-  line(g, [-R * 0.62, -R * 0.62, -R * 0.36, -R * 0.86, 0, -R * 0.9], lw * 1.2, HAIR_L);
-  if (dress !== 'hanbok') for (const x of [-0.42, 0, 0.4]) line(g, [x * R, -R * 0.55, x * R * 1.05, -R * 0.4, x * R, -R * 0.3], lw * 0.55, HAIR_L);
-  // 머리 장식
-  if (dress === 'dress') { bow(g, R * 0.72, -R * 0.82, R * 0.42, '#ff5f74', lw, 0.35); }
-  if (dress === 'denim') { for (const s of [-1, 1]) { ell(g, s * R * 0.92, -R * 0.42, R * 0.13, R * 0.13); fs(g, '#ffd84d', C.line, lw * 0.7); star(g, s * R * 0.92, -R * 0.42, R * 0.09, t * 0.5); fs(g, '#fff', null); } }
-  if (dress === 'knit') {
-    g.save(); g.translate(-R * 0.12, -R * 0.9); g.rotate(-0.16); ell(g, 0, 0, R * 0.98, R * 0.42); fs(g, '#c65b4e', C.line, lw); ell(g, -R * 0.3, -R * 0.14, R * 0.34, R * 0.1, -0.2); fs(g, 'rgba(255,255,255,.28)', null); line(g, [0, -R * 0.4, R * 0.04, -R * 0.58], lw * 1.5); g.restore();
-  }
-  if (dress === 'hanbok') { ell(g, 0, -R * 1.0, R * 0.26, R * 0.12); fs(g, '#ffd84d', C.line, lw * 0.7); ell(g, 0, -R * 1.0, R * 0.09, R * 0.07); fs(g, C.red, null); }
-  if (dress === 'coat') {
-    g.beginPath(); g.arc(0, -R * 0.08, R * 1.1, Math.PI * 1.12, Math.PI * 1.88); g.strokeStyle = C.line; g.lineWidth = R * 0.2; g.stroke(); g.strokeStyle = '#7fcfc0'; g.lineWidth = R * 0.09; g.stroke();
-    for (const s of [-1, 1]) { ell(g, s * R * 1.03, R * 0.16, R * 0.27, R * 0.3); fs(g, '#fff', C.line, lw * 0.9); for (let i = 0; i < 3; i++) { ell(g, s * R * 1.03 + Math.cos(i * 2.1) * R * 0.1, R * 0.16 + Math.sin(i * 2.1) * R * 0.1, R * 0.07, R * 0.07); fs(g, '#e9f6f3', null); } }
-  }
-  if (hood) { g.beginPath(); g.arc(0, -R * 0.06, R * 1.14, Math.PI * 0.86, Math.PI * 2.14); g.strokeStyle = '#d3a582'; g.lineWidth = R * 0.13; g.stroke(); }
-}
-function bow(g, x, y, s, col, lw, a = 0) {
-  g.save(); g.translate(x, y); g.rotate(a);
-  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(k * s * 0.7, -s * 0.8, k * s, -s * 0.2); g.quadraticCurveTo(k * s, s * 0.5, 0, 0); fs(g, col, C.line, lw * 0.8); }
-  ell(g, 0, 0, s * 0.22, s * 0.22); fs(g, col, C.line, lw * 0.8); g.restore();
-}
-
-// 승무원 옷일 때 얼굴: 공용 얼굴에 화난 눈썹과 빨개진 볼만 더해요
+// 얼굴: 공용 얼굴에 화난 눈썹과 빨개진 볼만 더해요
 function crewFace(g, R, o) {
   crewHead(g, R, o);
   const X = o.fx * R * 0.18;
@@ -373,26 +287,11 @@ export function dove(g, x, y, t, s = 1, fly = false) {
   g.restore();
 }
 
-// ───────────────────────── 아이템 ─────────────────────────
-export function item(g, k, t, o = {}) {
-  g.save(); g.lineJoin = 'round';
-  if (k === 'coffee') {
-    g.beginPath(); g.moveTo(-8, -7); g.lineTo(8, -7); g.lineTo(6, 11); g.quadraticCurveTo(0, 13, -6, 11); g.closePath(); fs(g, '#c98e5f', C.line, 2); g.beginPath(); g.moveTo(-7.6, -4); g.lineTo(7.6, -4); g.lineTo(7.2, 0); g.lineTo(-7.2, 0); g.closePath(); fs(g, '#fff0dc', null);
-    for (const [x, y] of [[-3, 3], [2.6, 5]]) { rr(g, x - 2.2, y - 2.2, 4.4, 4.4, 1); fs(g, 'rgba(255,255,255,.6)', null); } rr(g, -9.5, -10.4, 19, 4, 2); fs(g, '#fff', C.line, 1.8); line(g, [2, -10, 5, -19], 4); line(g, [2, -10, 5, -19], 1.9, '#59c3b5');
-  } else if (k === 'buds') {
-    rr(g, -10, -8, 20, 17, 7); fs(g, '#fff', C.line, 2); line(g, [-10, -1, 10, -1], 1.4); ell(g, 0, 3, 1.4, 1.4); fs(g, '#59c3b5', null);
-    for (const s of [-1, 1]) { ell(g, s * 5, -10, 4, 4); fs(g, '#fff', C.line, 1.8); line(g, [s * 6.6, -9, s * 6.8, -4], 3.8); line(g, [s * 6.6, -9, s * 6.8, -4], 1.8, '#fff'); }
-  } else if (k === 'flower') bouquet(g, 0, 0, 0, 1.15);
-  else if (k === 'jersey') jerseyIcon(g, o.j, 0.68);
-  else if (k === 'boba') {
-    g.beginPath(); g.moveTo(-9, -9); g.lineTo(9, -9); g.lineTo(6.6, 12); g.quadraticCurveTo(0, 14, -6.6, 12); g.closePath(); fs(g, '#f0c9a0', C.line, 2); for (const [x, y] of [[-4, 9], [0, 10.4], [4, 9], [-2, 6], [2.4, 6.2]]) { ell(g, x, y, 1.9, 1.9); fs(g, '#6a4030', null); }
-    g.beginPath(); g.arc(0, -9, 9.4, Math.PI, 0); g.closePath(); fs(g, 'rgba(255,255,255,.75)', C.line, 1.9); line(g, [1, -12, 4, -24], 5); line(g, [1, -12, 4, -24], 2.6, '#ff8a98');
-  } else if (k === 'mega') {
-    g.rotate(-0.2 + Math.sin(t * 8) * 0.06); g.beginPath(); g.moveTo(-9, -4); g.lineTo(9, -12); g.lineTo(9, 10); g.lineTo(-9, 4); g.closePath(); fs(g, '#ff7d8c', C.line, 2); rr(g, -14, -5, 7, 10, 3); fs(g, '#fff', C.line, 1.8); line(g, [-6, 5, -4, 12], 5); line(g, [-6, 5, -4, 12], 2.4, '#fff'); ell(g, 9, -1, 3, 11); fs(g, '#ffd9df', C.line, 1.8);
-  } else if (k === 'dove') dove(g, 1, 9, t, 1.3);
-  g.restore();
+// 카페 자리에 쌓이는 빈 커피잔
+export function coffeeCup(g) {
+  g.beginPath(); g.moveTo(-8, -7); g.lineTo(8, -7); g.lineTo(6, 11); g.quadraticCurveTo(0, 13, -6, 11); g.closePath(); fs(g, '#c98e5f', C.line, 2); g.beginPath(); g.moveTo(-7.6, -4); g.lineTo(7.6, -4); g.lineTo(7.2, 0); g.lineTo(-7.2, 0); g.closePath(); fs(g, '#fff0dc', null);
+  for (const [x, y] of [[-3, 3], [2.6, 5]]) { rr(g, x - 2.2, y - 2.2, 4.4, 4.4, 1); fs(g, 'rgba(255,255,255,.6)', null); } rr(g, -9.5, -10.4, 19, 4, 2); fs(g, '#fff', C.line, 1.8); line(g, [2, -10, 5, -19], 4); line(g, [2, -10, 5, -19], 1.9, '#59c3b5');
 }
-export const ITEM_INFO = { coffee: '커피: 슝!', buds: '이어폰: 잔소리가 안 들려요', flower: '꽃다발: 여자친구가 사르르', boba: '버블티: 잔소리 가득!', mega: '확성기: 다음 잔소리가 두 줄!', dove: '비둘기 친구들 출동!' };
 
 // ───────────────────────── 잔소리 ─────────────────────────
 export function speech(g, s, x, y, size, o = {}) { // 말풍선. 꼬리는 (tx, ty) 쪽으로
@@ -412,7 +311,7 @@ export function nag(g, k, t, o = {}) {
   } else if (k === 'wave') { // 바닥을 구르는 큰소리 (한 줄치)
     g.save(); const s = 1 + Math.sin(t * 22 + (o.i || 0)) * 0.08; g.scale(s, s);
     star(g, 0, -9, 17, t * 5); fs(g, '#ff5f74', C.line, 2.2); star(g, 0, -9, 9.5, t * 5); fs(g, '#ffd84d', null); g.restore();
-  } else if (k === 'dove') for (let i = 0; i < 4; i++) dove(g, [-14, -3, 8, 17][i], [0, 5, -3, 4][i], t + i * 0.37, 1, true);
+  }
 }
 // 우산 자리: 여기를 지나는 동안 우산이 펴져서 잔소리를 막아요. 가운데가 원점, w는 반폭
 export function rug(g, w, t, on) {
