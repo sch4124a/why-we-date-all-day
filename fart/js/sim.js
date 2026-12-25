@@ -16,6 +16,8 @@ export const PICKS = 3; // 시작 전에 고르는 음식 수
 export const GAS_TIME = 1.27; // 가스가 가득 차는 시간
 export const GAS_MIN = 0.36; // 이만큼은 차야 뀔 수 있어요
 export const HOLD = 0.95, HOLD_CD = 5; // 흡!
+const EASE = 0.18; // 피하는 쪽이 하트를 잃을 때마다 방구가 이만큼 느려져요. 손이 느린 사람도 끝까지 해볼 만하게 (사용자 의견: 피하는 쪽이 어려워요)
+const TOUCH = 0.76; // 방구 그림의 이만큼 안쪽에 닿아야 맞아요. 가장자리는 봐줘요
 const CHASE = 0.22; // 방구가 피하는 사람 쪽으로 살짝 쏠려요. 조준이 조금 빗나가도 재미있게 (사용자 의견: 뀌는 쪽이 너무 불리해요)
 
 // 뀌는 쪽 음식: v 속도, r 크기
@@ -83,8 +85,9 @@ export function speedOf(s, role) {
   return (role === 'puff' ? 185 : 158) * (hasPower(c.perk, 'fast') ? 1.09 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (late && hasPower(c.perk, 'late') ? 1.15 : 1)
     * (has(c, 'coffee') ? 1.12 : 1) * (late && has(c, 'bungeo') ? 1.25 : 1) * (c.hold > 0 ? 0.6 : 1);
 }
-export const bodyR = (c) => (has(c, 'salad') ? 10 : 14) * (hasPower(c.perk, 'size') ? 0.85 : 1); // 맞는 크기
+export const bodyR = (c) => (has(c, 'salad') ? 10 : 14) * (hasPower(c.perk, 'size') ? 0.88 : 1); // 맞는 크기
 export const bodyY = (c) => c.y - 28; // 맞는 자리는 발이 아니라 몸 가운데
+export const fartV = (s) => 1 - (LIVES - s.lives) * EASE; // 지금 뀌면 나가는 빠르기
 export const nextFood = (c) => c.foods[c.shot % c.foods.length];
 export const canPuff = (c) => c.gas >= GAS_MIN;
 export const canHold = (c) => c.cd <= 0 && c.hold <= 0;
@@ -122,7 +125,7 @@ export function animate(c, dt) {
 // ───────────── 뿡! ─────────────
 function puff(s) {
   const c = s.puff, big = c.jumbo > 0 ? 1 : 0;
-  const m = { n: c.shot + 1, k: nextFood(c), x: r1(c.x), p: r2(c.gas), dx: r1(c.vx * 0.3 + clamp((s.dodge.x - c.x) * CHASE, -42, 42)), ty: r1(clamp(bodyY(s.dodge) + (rnd(s) - 0.5) * 50, 250, 500)), b: big };
+  const m = { n: c.shot + 1, k: nextFood(c), x: r1(c.x), p: r2(c.gas), dx: r1(c.vx * 0.3 + clamp((s.dodge.x - c.x) * CHASE, -42, 42)), ty: r1(clamp(bodyY(s.dodge) + (rnd(s) - 0.5) * 50, 250, 500)), b: big, v: r2(fartV(s)) };
   c.jumbo = Math.max(0, c.jumbo - 1); c.shot++;
   addShot(s, m);
 }
@@ -133,8 +136,8 @@ export function addShot(s, m) {
   s.shots.push(m);
   if (s.shots.length > 5) s.shots.shift();
   s.puff.kick = 1; s.puff.gas = 0;
-  const r = K.r * (0.82 + 0.42 * m.p) * (m.b ? 1.3 : 1) * (hasPower(s.puff.perk, 'size') ? 1.1 : 1), y = BAND.y + 14;
-  const mk = (i, o = {}) => s.farts.push({ id: m.n * 10 + i, k: m.k, x: m.x, y, x0: m.x, vx: m.dx, vy: K.v, r, age: 0, on: 0, out: 0, ty: m.ty, ...o });
+  const r = K.r * (0.82 + 0.42 * m.p) * (m.b ? 1.3 : 1) * (hasPower(s.puff.perk, 'size') ? 1.08 : 1), y = BAND.y + 14;
+  const mk = (i, o = {}) => s.farts.push({ id: m.n * 10 + i, k: m.k, x: m.x, y, x0: m.x, vx: m.dx, vy: K.v, v: clamp(+m.v || 1, 0.5, 1), r, age: 0, on: 0, out: 0, ty: m.ty, ...o });
   if (m.k === 'beans') [-1, 0, 1].forEach((d, i) => mk(i, { vx: m.dx * 0.5 + d * 72, y: y - Math.abs(d) * 8 }));
   else if (m.k === 'milk') mk(0, { vx: (m.dx < 0 ? -1 : 1) * 270 });
   else mk(0);
@@ -148,7 +151,7 @@ export function stepFarts(s, dt, onGone) {
   for (const f of s.farts) {
     f.age += dt;
     if (f.out > 0) { f.out += dt; continue; }
-    const q = slow && Math.hypot(f.x - d.x, f.y - bodyY(d)) < 88 ? 0.84 : 1, h = dt * q;
+    const h = dt * f.v * (slow && Math.hypot(f.x - d.x, f.y - bodyY(d)) < 88 ? 0.84 : 1); // 옆으로 튀거나 꼬불거리는 것까지 통째로 느려져요
     if (f.on > 0) { f.on += dt; if (f.on > 3.2) f.out = 0.01; continue; } // 바닥에 남은 달걀 방구
     f.y += f.vy * h;
     if (f.k === 'tteok') { f.wig = (f.wig || 0) + h; f.x0 += f.vx * h; f.x = f.x0 + Math.sin(f.wig * 5) * 74; }
@@ -193,7 +196,7 @@ export function stepRules(s, dt) {
   // 킁킁… 맞았다!
   if (D.inv > 0 || D.hold > 0) return;
   const R = bodyR(D), by = bodyY(D);
-  const f = s.farts.find((q) => !q.out && Math.hypot(q.x - D.x, q.y - by) < q.r * 0.8 + R);
+  const f = s.farts.find((q) => !q.out && Math.hypot(q.x - D.x, q.y - by) < q.r * TOUCH + R);
   if (!f) return;
   if (D.shield > 0) {
     D.shield--; D.inv = 1.3; f.out = 0.01;

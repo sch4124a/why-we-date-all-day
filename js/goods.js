@@ -33,8 +33,8 @@ export const hasPower = (list, k) => !!list && list.split(' ').includes(k);
 // POWER: 옷마다 나는 힘의 이름. 게임 규칙(sim.js)과 샵 설명이 이 표 하나를 같이 봐요. 예산을 많이 쓰는 옷은 힘이 두 가지예요 (볼깨물기의 힘은 wardrobe.js의 fx)
 export const POWER = {
   fart: {
-    man: { '': 'fast', lion: 'quick', bunny: 'fast', bear: 'size', bird: 'late', leaf: 'gift', red: 'fast', blue: 'quick', green: 'size', yellow: 'gift', sky: 'fast quick gifts', purple: 'late', duke: 'fast gifts' },
-    girl: { '': 'quick', ruby: 'fast', bowler: 'gift', navy: 'fast quick gifts', sky: 'fast', crop: 'quick gifts', dress: 'late', knit: 'size', denim: 'fast', bear: 'gift', hanbok: 'quick', coat: 'size' },
+    man: { '': 'fast', lion: 'quick', bunny: 'fast', bear: 'size', bird: 'late', leaf: 'gift', red: 'fast', blue: 'quick', green: 'size', yellow: 'gift', sky: 'fast quick size gifts', purple: 'late', duke: 'fast size gifts' },
+    girl: { '': 'quick', ruby: 'fast', bowler: 'gift', navy: 'fast quick size gifts', sky: 'fast', crop: 'quick gifts', dress: 'late', knit: 'size', denim: 'fast', bear: 'gift', hanbok: 'quick', coat: 'size' },
   },
   where: {
     man: { red: 'fast', blue: 'jump', green: 'tough', yellow: 'late', sky: 'fast shrug late', purple: 'cover', lion: 'fast tough', bunny: 'jump late', bear: 'tough shrug', bird: 'fast jump', leaf: 'cover shrug', duke: 'fast tough shrug' },
@@ -56,7 +56,7 @@ export const POWER = {
 const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
   fart: { // 한 사람이 뀌기도 하고 피하기도 해서, 둘 다에 맞는 말로 적어요
     fast: '발이 9% 빨라요', quick: '버튼이 14% 빨리 차요', size: '방구는 크게, 몸은 작게', late: '막판 12초에 발이 빨라요', gift: '왕방구 2번이나 떡 1개로 시작',
-    'fast quick gifts': '발과 버튼이 빠르고, 왕방구 4번이나 떡 2개로 시작', 'fast gifts': '발이 빠르고, 왕방구 4번이나 떡 2개로 시작', 'quick gifts': '버튼이 빠르고, 왕방구 4번이나 떡 2개로 시작',
+    'fast quick size gifts': '발과 버튼이 빠르고, 몸은 작게, 왕방구 4번이나 떡 2개', 'fast size gifts': '발이 빠르고, 몸은 작게, 왕방구 4번이나 떡 2개', 'quick gifts': '버튼이 빠르고, 왕방구 4번이나 떡 2개로 시작',
   },
   where: {
     fast: '발이 6% 빨라요', jump: '높이 뛰어 사람도 넘어요', tough: '넘어진 시간이 절반이에요', shrug: '잔소리 멈춤이 절반이에요', late: '막판 12초에 발이 빨라요', cover: '우산이 1.5초 더 막아 줘요',

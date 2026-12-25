@@ -1,11 +1,11 @@
 // 혼자 놀 때 상대해 주는 컴퓨터
-import { W, BAND, YARD, FOODS, bodyY, bodyR, speedOf, canHold, canPuff, nextFood, stepFarts } from './sim.js';
+import { W, BAND, YARD, FOODS, bodyY, bodyR, speedOf, canHold, canPuff, nextFood, fartV, stepFarts } from './sim.js';
 
 export const LEVELS = {
   // react: 방구를 알아채는 시간, wobble: 헷갈림, hold: 흡!을 제때 쓰는 정도 / aim: 조준, gap: 뜸 들이기
-  easy: { mul: 0.82, react: 0.52, think: 0.33, wobble: 2.4, far: 0.6, hold: 0.25, aim: 0, off: 96, gap: 1.7, wait: [0.4, 0.7] },
-  normal: { mul: 0.89, react: 0.45, think: 0.27, wobble: 1.8, far: 0.7, hold: 0.36, aim: 0.35, off: 46, gap: 0.75, wait: [0.4, 0.9] },
-  hard: { mul: 0.94, react: 0.4, think: 0.23, wobble: 1.5, far: 0.8, hold: 0.55, aim: 0.5, off: 36, gap: 0.12, wait: [0.36, 0.8] },
+  easy: { mul: 0.82, react: 0.6, think: 0.4, wobble: 2.6, far: 0.5, hold: 0.15, aim: 0, off: 96, gap: 1.7, wait: [0.4, 0.7] },
+  normal: { mul: 0.89, react: 0.52, think: 0.33, wobble: 2, far: 0.66, hold: 0.3, aim: 0.35, off: 46, gap: 0.6, wait: [0.4, 0.9] },
+  hard: { mul: 0.94, react: 0.48, think: 0.29, wobble: 1.8, far: 0.74, hold: 0.42, aim: 0.35, off: 40, gap: 0.05, wait: [0.36, 0.5] },
 };
 const DIRS = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)])];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -23,7 +23,7 @@ export class AI {
   }
   puff(s, dt) {
     const c = s.puff, d = s.dodge, L = this.L, o = this.out, K = FOODS[nextFood(c)];
-    const fly = (bodyY(d) - BAND.y) / K.v;
+    const fly = (bodyY(d) - BAND.y) / (K.v * fartV(s));
     const goal = clamp(d.x + d.vx * fly * L.aim + this.off, BAND.x0, BAND.x1);
     const dx = goal - c.x;
     o.x = Math.abs(dx) < 6 ? 0 : clamp(dx / 28, -1, 1);
