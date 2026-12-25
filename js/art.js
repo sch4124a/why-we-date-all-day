@@ -2,7 +2,7 @@
 // 캐릭터 좌표계: 원점은 발밑, 위쪽이 -y, 키는 약 86.
 
 import { hoodBack, hoodFront, manSuit, crewHat, hasHat, crewSuit } from './outfits.js';
-import { dayHat } from './closet.js';
+import { dayHat, sandal } from './closet.js';
 import { onFoot, onWrist, onHip, onHead } from './props.js';
 import { hairBehind, permFront, hairPin } from './hair.js';
 import { hairOf } from './goods.js';
@@ -408,7 +408,7 @@ export function crewHead(g, R, o = {}) {
 
 // ───────────────────────── 몸 ─────────────────────────
 
-function legs(g, walk, moving, shoe, leg, y0, w, sneak, sock) {
+function legs(g, walk, moving, shoe, leg, y0, w, sneak, sock, strap) {
   const a = moving ? Math.sin(walk) : 0;
   for (const s of [-1, 1]) {
     const lift = moving ? Math.max(0, s * a) * 6 : 0;
@@ -418,7 +418,7 @@ function legs(g, walk, moving, shoe, leg, y0, w, sneak, sock) {
     g.strokeStyle = C.line; g.lineWidth = 9; g.stroke();
     g.strokeStyle = leg; g.lineWidth = 6; g.stroke();
     if (sock) { g.beginPath(); g.moveTo(x, -6.4 - lift); g.lineTo(x, -3 - lift); g.strokeStyle = sock; g.stroke(); }
-    if (sneak) onFoot(g, x, -2.5 - lift, s); else { ell(g, x + s * 0.8, -2.5 - lift, 6, 4); fs(g, shoe, C.line, 1.8); }
+    if (sneak) onFoot(g, x, -2.5 - lift, s); else { ell(g, x + s * 0.8, -2.5 - lift, 6, 4); fs(g, shoe, C.line, 1.8); if (strap) sandal(g, x, -2.5 - lift, s, strap); }
   }
 }
 function arm(g, x, y, ang, len, sleeve, hand, watch, short) {
@@ -538,7 +538,7 @@ export function drawCrew(g, p) {
   if (p.dash) g.rotate((p.fx || 0.6) * 0.3);
   g.rotate(tilt);
   const suit = crewSuit(p.wear), sleeve = suit?.sleeve || C.red, hand = suit?.hand || C.skin;
-  legs(g, w, mv, suit?.shoe || C.red, suit?.leg || '#f6cdb6', -13, 5.5, has('shoes'));
+  legs(g, w, mv, suit?.shoe || C.red, suit?.leg || '#f6cdb6', -13, 5.5, has('shoes'), suit?.sock, suit?.strap);
   g.translate(0, -hop);
   const m = p.mood;
   const flail = m === 'scared' && mv;

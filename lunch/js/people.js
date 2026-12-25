@@ -12,7 +12,7 @@ export function person(g, who, p) {
   const sleeve = suit?.sleeve || (man ? C.cream : C.red), hand = suit?.hand || C.skin, x = man ? 13 : 11.5;
   g.save();
   g.rotate((p.lean || 0) + (p.moving ? Math.sin(w) * 0.04 : 0));
-  legs(g, w, p.moving, suit?.shoe || (man ? C.white : C.red), suit?.leg || (man ? '#4b5a7a' : '#f6cdb6'), man ? -14 : -13, man ? 7 : 5.5, has('shoes'), suit?.sock);
+  legs(g, w, p.moving, suit?.shoe || (man ? C.white : C.red), suit?.leg || (man ? '#4b5a7a' : '#f6cdb6'), man ? -14 : -13, man ? 7 : 5.5, has('shoes'), suit?.sock, suit?.strap);
   g.translate(0, -hop);
   const arms = () => { for (const [s, a] of [[-1, p.la], [1, p.ra]]) if (a != null) { suit?.wing?.(g, s * x, -30, a, p.up ? 13 : 9); arm(g, s * x, -30, a, p.up ? 13 : 9, sleeve, hand, has('watch') && s === (p.ra == null ? -1 : 1), suit?.short); } };
   if (!p.up) arms();

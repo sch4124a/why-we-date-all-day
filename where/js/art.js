@@ -2,7 +2,7 @@
 // 캐릭터 좌표계는 js/art.js와 같아요. 원점은 발밑, 위쪽이 -y.
 import { C, rr, heart, manHead, crewHead, drawPet, PET_KINDS, ell, fs, line, star, varsity, redJacket } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
-import { FADE, fade } from '../../js/closet.js';
+import { FADE, fade, sandal } from '../../js/closet.js';
 import { onFoot, onWrist, onHip, onHead } from '../../js/props.js';
 
 const TAU = Math.PI * 2;
@@ -146,7 +146,7 @@ export function girl(g, p) {
   for (const s of [-1, 1]) {
     const lift = mv ? Math.max(0, s * Math.sin(w)) * 6 : s > 0 ? tap : 0, x = s * 5.6;
     line(g, [x, -14, x, -3 - lift * 0.5], 9.2); line(g, [x, -14, x, -3 - lift * 0.5], 6.2, sock);
-    if (has('shoes')) onFoot(g, x, -2.6 - lift * 0.6, s); else { ell(g, x + s, -2.6 - lift * 0.6, 6, 4); fs(g, shoe, C.line, 1.8); }
+    if (has('shoes')) onFoot(g, x, -2.6 - lift * 0.6, s); else { ell(g, x + s, -2.6 - lift * 0.6, 6, 4); fs(g, shoe, C.line, 1.8); if (S?.strap) sandal(g, x, -2.6 - lift * 0.6, s, S.strap); }
   }
   g.translate(0, -hop);
   const bare = d === 'dress' || d === 'denim', sleeve = S ? S.sleeve : SLEEVE[d];
