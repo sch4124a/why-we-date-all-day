@@ -61,6 +61,10 @@ export function newGame(seed, map, cfg = {}) {
   return s;
 }
 export const count = (s) => (s.map === 'room' ? s.trash.length : s.pegs.reduce((n, p) => n + !!p, 0));
+// 끝까지 아슬아슬하게: 지고 있는 쪽의 손이 빨라지고, 앞선 쪽은 조금 느려져요 (사용자 요청: 공평하게). -1(한참 앞섬) ~ 1(한참 뒤짐)
+// 여자친구는 돌아다니며 치우느라 손이 느린 사람일수록 불리해서, 뒤지면 발도 조금 빨라지고 멀리서도 주워요
+const EVEN = { room: { mid: 0.6, by: 4.5 }, living: { mid: 0.1, by: 2.7 } };
+export const lag = (s, role) => clamp(((count(s) - s.goal + EVEN[s.map].mid) / EVEN[s.map].by) * (role === 'girl' ? 1 : -1), -1, 1);
 export const leader = (s) => (count(s) > s.goal ? 'man' : 'girl');
 
 export function rnd(s) { // 작은 난수 생성기 (mulberry32)
@@ -75,12 +79,12 @@ export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.e
 const stunK = (c) => (hasPower(c.perk, 'tough') ? 0.4 : hasPower(c.perk, 'calm') ? 0.7 : 1) * (prop(c, 'band') ? 0.8 : 1);
 const longK = (c) => (hasPower(c.perk, 'long') ? 1.5 : 1);
 const cdK = (c) => (prop(c, 'battery') ? 0.88 : 1);
-const handK = (s, c) => (c.hot > 0 ? 0.5 : 1) * (hasPower(c.perk, 'quick') ? 0.76 : 1) * (hasPower(c.perk, 'early') && s.time > ROUND - 10 ? 0.66 : 1) * (hasPower(c.perk, 'late') && s.time <= RUSH ? (c.role === 'man' ? 0.78 : 0.5) : 1);
+const handK = (s, c) => (c.hot > 0 ? 0.5 : 1) * (1 - lag(s, c.role) * (c.role === 'man' ? 0.45 : 0.5)) * (hasPower(c.perk, 'quick') ? 0.7 : 1) * (hasPower(c.perk, 'early') && s.time > ROUND - 10 ? 0.66 : 1) * (hasPower(c.perk, 'late') && s.time <= RUSH ? (c.role === 'man' ? 0.78 : 0.66) : 1);
 export const skillCd = (s, role) => (role === 'girl' ? NAG.cd : SHAKE.cd) * cdK(s[role]);
 export const ammoMax = (c) => AMMO + (hasPower(c.perk, 'more') ? 1 : 0);
 export const cap = (s, role) => (role === 'girl' ? BAG[s.map] + (hasPower(s.girl.perk, 'more') ? 1 : 0) : LOAD + (hasPower(s.man.perk, 'more') ? 1 : 0));
 export const nagR = (s) => NAG.r * (hasPower(s.girl.perk, 'loud') ? 1.25 : 1) * (hasPower(s.man.perk, 'hide') ? 0.74 : 1);
-export const speedOf = (s, c) => 166 * (c.boost > 0 ? 1.32 : 1) * (hasPower(c.perk, 'fast') ? 1.1 : hasPower(c.perk, 'fly') ? 1.03 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (inRack(s, c) && !hasPower(c.perk, 'fly') ? 0.6 : 1);
+export const speedOf = (s, c) => 166 * (c.role === 'girl' ? 1 + Math.max(0, lag(s, 'girl')) * 0.25 : 1) * (c.boost > 0 ? 1.32 : 1) * (hasPower(c.perk, 'fast') ? 1.1 : hasPower(c.perk, 'fly') ? 1.03 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (inRack(s, c) && !hasPower(c.perk, 'fly') ? 0.6 : 1);
 const inRack = (s, c) => s.map === 'living' && RACKS.some((r) => c.x > r.x - 4 && c.x < r.x + r.w + 4 && Math.abs(c.y - r.y) < 9); // 빨래 사이를 지날 때는 느릿느릿
 
 // ───────────── 움직이기 ─────────────
@@ -209,7 +213,7 @@ function stepRoom(s, dt) {
   const { girl: G } = s, C = cap(s, 'girl');
   for (const q of s.trash) { const was = q.age; q.age += dt; if (was < FLY && q.age >= FLY && was >= 0 && q.id < 100000 && Math.hypot(q.x - G.x, q.y - G.y) < 21) splash(s, 0.75); }
   if (G.stun <= 0 && G.hand <= 0 && G.n < C) {
-    let best = null, bd = 27;
+    let best = null, bd = 27 + Math.max(0, lag(s, 'girl')) * 22;
     for (const q of s.trash) { const d = Math.hypot(q.x - G.x, q.y - G.y); if (q.age >= FLY && d < bd) { bd = d; best = q; } }
     if (best) { s.trash.splice(s.trash.indexOf(best), 1); G.n++; G.hand = PICK_T * handK(s, G); s.done++; emit(s, 'pick', { x: best.x, y: best.y, i: best.k, f: G.n >= C ? 1 : 0 }); }
   }
