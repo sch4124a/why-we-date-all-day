@@ -15,7 +15,7 @@
 
 - **새 게임은 새 폴더에 별도 페이지로 만들어요.** `<id>/index.html`(안에 `<!-- build:start -->`, `<!-- build:end -->` 표시), `<id>/style.css`, `<id>/js/main.js`가 기본이고, 규칙과 접속 코드가 있으면 `<id>/js/sim.js`, `<id>/js/net.js`로 이름 지어요. 그래야 release가 규칙 번호를 알아서 올려요. 첫 화면으로 돌아가는 링크(`../`)도 넣어요.
 - 첫 화면 카드는 `js/hub.js`의 `GAMES`에 한 줄 더하면 생겨요. 아직 만드는 중이면 `ready: false`로 둬요.
-- 같이 쓰는 파일: `js/art.js`(캐릭터 그림), `js/wardrobe.js`(옷 목록), `js/outfits.js`와 `js/closet.js`(옷 그림), `js/props.js`(소품 그림), `js/goods.js`(샵 물건과 예산 규칙), `js/shop.js`(샵 화면), `js/audio.js`, `js/account.js`(로그인과 기록), `js/net.js`의 `Room`, `js/update.js`(새 버전 안내), `js/config.js`, `fonts/`. 여기를 바꾸면 모든 게임에 영향이 있으니, 한 게임에만 필요한 것은 그 게임 폴더에 둬요.
+- 같이 쓰는 파일: `js/art.js`(캐릭터 그림), `js/wardrobe.js`(옷 목록), `js/outfits.js`와 `js/closet.js`(옷 그림), `js/props.js`(소품 그림), `js/goods.js`(샵 물건과 예산 규칙), `js/shop.js`(샵 화면), `js/audio.js`, `js/account.js`(로그인과 기록), `js/rank.js`(랭킹), `js/net.js`의 `Room`, `js/update.js`(새 버전 안내), `js/config.js`, `fonts/`. 여기를 바꾸면 모든 게임에 영향이 있으니, 한 게임에만 필요한 것은 그 게임 폴더에 둬요.
 - 옷과 소품은 `drawMan(g, { wear: 'lion', props: ['shoes'] })`, `drawCrew(g, { wear: 'navy' })`처럼 이름(k)으로 입혀요. 옷 목록과 볼깨물기 아이템(`sim.js`의 `KINDS`)은 통신에서 번호로 쓰니 순서를 바꾸지 말고 뒤에만 더해요.
 - 루트의 `js/main.js`, `sim.js`, `ai.js`, `render.js`는 볼깨물기 전용이에요. 다른 게임에서 불러 쓰지 않아요.
 - 2명 접속은 `new Room(code, cb, '<id>')`로 게임 id를 넘겨요. 채널이 나뉘어서 방 번호가 같아도 섞이지 않아요. 볼깨물기만 id 없이 불러요.
@@ -49,9 +49,18 @@
 - 한 계정으로 남자와 여자 캐릭터를 모두 해요 (사용자 요청). 계정에 역할을 묶지 말고, 기록은 `role`로만 나눠요.
 - '이 기기에서 로그인 유지'를 끄면 `sessionStorage`에 둬서 창을 닫을 때 로그아웃돼요. 로그인했는지는 `Account.signedIn()`으로 봐요.
 - 닉네임은 다른 사람이 지은 글자라 `innerHTML`로 넣지 않아요. 같은 주소에 다른 앱도 있어요.
-- DB는 `playroom` 스키마 하나만 써요 (`supabase/playroom.sql` 다음에 `supabase/playroom-shop.sql`). 다른 앱의 스키마와 `auth` 설정은 건드리지 않아요. 표를 바꿔야 하면 사용자가 SQL Editor에서 직접 Run 해요.
+- DB는 `playroom` 스키마 하나만 써요 (`supabase/playroom.sql`, `playroom-shop.sql`, `playroom-rank.sql` 순서). 다른 앱의 스키마와 `auth` 설정은 건드리지 않아요. 표를 바꿔야 하면 사용자가 SQL Editor에서 직접 Run 해요.
 - 가입할 때는 아이디(영어, 숫자 4~16자), 비밀번호, 닉네임만 받아요. 구글과 카카오 로그인은 넣지 않아요 (사용자 결정). 아이디는 겹칠 수 없고 닉네임은 겹쳐도 돼요.
 - 가입과 계정 지우기는 Edge Function `playroom`(`supabase/functions/playroom/`)이 해요. 비밀 키는 저장소에 올리지 않아요.
+
+## 랭킹
+
+전체 합산과 게임별 랭킹이에요 (사용자 요청). 이긴 판마다 트로피를 받고(순한맛 1, 보통맛 2, 매운맛 3, 친구와 3), 많은 순서로 줄을 세워요. 개수가 같으면 승률이 높은 쪽이 위예요. 샵 포인트와는 따로예요.
+
+- **새 게임은 위의 기록 연결만 하면 랭킹에도 저절로 들어가요.** `js/account.js`의 `GAMES`를 보고 탭이 생기고, 트로피는 `Account.note`로 남긴 판을 서버가 세요. 대신 `level`은 꼭 `easy`, `normal`, `hard`로 적어요. 다른 이름은 1개로 쳐요.
+- 화면은 `js/rank.js`, 서버는 `supabase/playroom-rank.sql`(여러 번 실행해도 괜찮아요). 트로피 개수를 바꾸면 두 곳을 같이 바꿔요.
+- 랭킹은 로그인 전에도 볼 수 있어요. 다른 사람 것은 닉네임, 승수, 트로피, 시상대 옷만 나가요. 아이디와 계정 번호는 내보내지 않아요. 더 보여 주려면 `privacy.html`도 고쳐요.
+- 시험용 계정을 만들었으면 꼭 지워요. 남겨 두면 랭킹에 보여요.
 
 ## 아이템 샵과 포인트
 

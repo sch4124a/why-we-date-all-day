@@ -12,6 +12,8 @@
 //   Account.signedIn()             로그인해 둔 휴대폰인지
 //   await Account.refresh('bite')  밀린 판을 보내고 내 정보를 새로 받아요. 로그인 전이면 null
 //   await Account.call('playroom_…', { … })   로그인한 채로 서버 함수 부르기. 로그인 전이면 'login' 오류
+//   await Account.ask('playroom_…', { … })    로그인 전에도 되는 서버 함수 부르기 (랭킹). 밀린 판이 있으면 먼저 보내요
+//   Account.games()                내 기록과 랭킹에 나오는 게임 [{ id, name }]
 import * as CFG from './config.js';
 import { EARN } from './goods.js';
 import './win.js'; // 창의 공통 틀: 닫기와 아래 버튼은 늘 보이고 가운데만 스크롤돼요
@@ -32,7 +34,7 @@ const jar = {
 };
 const AUTH = 'playroom:auth'; // 바꾸면 모두 다시 로그인해야 하니 그대로 둬요
 const KEEP = 30; // 로그인 전에 휴대폰이 기억하는 판 수
-// 내 기록 창에 보이는 게임들. 새 게임은 여기에 한 묶음 더하면 탭이 생겨요 (서버는 고칠 것이 없어요).
+// 내 기록 창과 랭킹 창에 보이는 게임들. 새 게임은 여기에 한 묶음 더하면 두 창에 탭이 생겨요 (서버는 고칠 것이 없어요).
 //   roles: 역할 id와 이름, level: 컴퓨터 이름, best: 역할마다 한 줄 자랑 (t는 그 역할의 누적 기록, 없으면 undefined)
 //   t에 들어 있는 값: games, wins, duo_games, duo_wins, clean_wins(점수 0으로 이긴 판), best_secs, best_score, streak, best_streak
 const GAMES = {
@@ -166,6 +168,12 @@ export async function call(name, args) {
   if (!user) throw new Error('login');
   return rpc(name, args);
 }
+export async function ask(name, args) {
+  await supa();
+  if (user && waiting().length) await flush(tab).catch(() => {});
+  return rpc(name, args);
+}
+export const games = () => Object.entries(GAMES).map(([id, g]) => ({ id, name: g.name }));
 
 // ───────────── 내 기록 창 ─────────────
 const CSS = `
@@ -180,6 +188,9 @@ const CSS = `
 #ac button:disabled { opacity: .55; }
 #ac .b { width: 100%; font-size: 20px; padding: 10px 14px; border: 3.5px solid #5a3436; border-radius: 22px; background: #ff7d8c; color: #fff; box-shadow: inset 0 -5px 0 #e25a6d, 0 4px 0 #5a3436; text-shadow: 0 2px 0 rgba(90, 52, 54, .45); }
 #ac .b:active { transform: translateY(3px); box-shadow: inset 0 -3px 0 #e25a6d, 0 1px 0 #5a3436; }
+#ac .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+#ac .b.rank { background: #59c3b5; box-shadow: inset 0 -5px 0 #3a9d92, 0 4px 0 #5a3436; }
+#ac .b.rank:active { box-shadow: inset 0 -3px 0 #3a9d92, 0 1px 0 #5a3436; }
 #ac form, #ac .out, #ac .in { display: grid; gap: 10px; }
 #ac .in { gap: 12px; }
 #ac .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 3px solid #5a3436; border-radius: 18px; overflow: hidden; background: #fff; }
@@ -222,7 +233,7 @@ const HTML = `
         </div>
         <input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16" placeholder="아이디 (영어, 숫자)" aria-label="아이디, 영어와 숫자로 네 글자에서 열여섯 글자">
         <input name="password" type="password" maxlength="72" placeholder="비밀번호 (8자 이상)" aria-label="비밀번호, 여덟 글자 이상">
-        <input name="nickname" autocomplete="nickname" spellcheck="false" maxlength="10" placeholder="닉네임 (1~10자)" aria-label="닉네임, 한 글자에서 열 글자">
+        <input name="nickname" autocomplete="nickname" spellcheck="false" maxlength="10" placeholder="닉네임 (랭킹에 보여요)" aria-label="닉네임, 한 글자에서 열 글자. 랭킹에 보여요">
         <p class="tip">꼭 기억해 주세요. 잊으면 다시 찾을 수 없어요.</p>
         <label class="keep"><input type="checkbox" checked><span>이 기기에서 로그인 유지</span></label>
       </form>
@@ -239,7 +250,7 @@ const HTML = `
   <footer>
     <p class="say" role="status" aria-live="polite"></p>
     <button class="b go" form="ac-f"></button>
-    <button type="button" class="b ok" hidden>좋아요</button>
+    <div class="pair" hidden><button type="button" class="b rank">랭킹 보기</button><button type="button" class="b ok">좋아요</button></div>
   </footer>
 </div>`;
 let box = null;
@@ -254,6 +265,7 @@ function build() {
   for (const b of $$('[data-join]')) b.onclick = () => { joining = !!b.dataset.join; paint(); };
   for (const g in GAMES) { const b = el('button', '', GAMES[g].name); b.type = 'button'; b.role = 'radio'; b.dataset.game = g; b.onclick = () => load(g); $('.games').append(b); }
   $('.games').hidden = Object.keys(GAMES).length < 2;
+  $('.rank').onclick = () => import('./rank.js').then((R) => R.open(tab), () => say('인터넷 연결을 확인해 주세요.', true));
   $('.logout').onclick = logout; $('.drop').onclick = drop;
   $('.x').onclick = close;
   $('.ok').onclick = () => { close(); if (fresh) import('./shop.js').then((m) => m.open()); }; // 막 가입했으면 선물 포인트로 하나 골라 보게
@@ -282,8 +294,8 @@ function wait(on) { busy = on; for (const b of $$('button, input')) b.disabled =
 
 function paint() {
   const inn = !!user || (!!jar.getItem(AUTH) && !sbP), n = waiting().length;
-  $('.in').hidden = !inn; $('.out').hidden = inn; $('.ok').hidden = !inn; $('.go').hidden = inn; $('.logout').hidden = $('.drop').hidden = !inn;
-  say(''); armed = 0; $('.drop').textContent = '계정 지우기'; $('.ok').textContent = fresh ? '샵에서 하나 고르기' : '좋아요';
+  $('.in').hidden = !inn; $('.out').hidden = inn; $('.pair').hidden = !inn; $('.go').hidden = inn; $('.logout').hidden = $('.drop').hidden = !inn;
+  say(''); armed = 0; $('.drop').textContent = '계정 지우기'; $('.ok').textContent = fresh ? '샵에서 하나 고르기' : '좋아요'; $('.rank').hidden = !!fresh;
   if (!inn) {
     $('#ac-t').textContent = '기록 남기기';
     $('.wait').textContent = (joining ? `가입하면 ${EARN.gift}포인트를 선물로 드려요. 샵에서 하나 살 수 있어요.` : '') + (n ? ` 이 휴대폰에서 한 ${n}판도 같이 넣어 드려요.` : joining ? '' : '한 계정에 두 캐릭터 기록이 모두 남아요.');

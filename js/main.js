@@ -10,6 +10,7 @@ import { watchUpdates, refresh } from './update.js';
 import { initHub, drawHub, SITE } from './hub.js';
 import * as Account from './account.js';
 import * as Shop from './shop.js';
+import * as Rank from './rank.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const { sfx } = Snd;
@@ -205,7 +206,7 @@ $('#res-swap').onclick = () => {
 $('#res-home').onclick = goHome;
 $('#res-log').onclick = () => Account.open('bite');
 $('#res-fit').onclick = () => Shop.open({ game: 'bite', who: nowRole() });
-Account.mount($('#account')); Shop.badge($('#shop'));
+Account.mount($('#account')); Shop.badge($('#shop')); Rank.badge($('#rank'));
 function goHome() { game = null; Snd.music(false); if (duo) leave(); show('title'); }
 
 // 메뉴
