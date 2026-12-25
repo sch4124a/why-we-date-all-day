@@ -68,6 +68,13 @@ const DAY = {
     for (const y of [-24, -17]) for (const s of [-1, 1]) { ell(g, s * 4, y, 1.5, 1.5); fs(g, '#fff', C.line, 0.9); }
     rr(g, -10, -38, 20, 7.4, 3.6); fs(g, '#fff', C.line, 1.7); rr(g, 3, -33, 6.4, 11, 2.6); fs(g, '#fff', C.line, 1.5);
   } },
+  lady: { sleeve: '#a63f63', hand: SKIN, shoe: '#4a2a3c', leg: '#f6cdb6', body(g) { // 미시룩: 몸에 맞게 똑 떨어지는 무릎길이 니트 원피스. 노출이나 몸매 강조 없이 우아하게 그려요
+    const cut = () => { g.beginPath(); g.moveTo(-10, -36); g.quadraticCurveTo(-12.4, -29.5, -10, -23.6); g.bezierCurveTo(-13.4, -18, -12.4, -11, -10.2, -6.6); g.quadraticCurveTo(0, -4.2, 10.2, -6.6); g.bezierCurveTo(12.4, -11, 13.4, -18, 10, -23.6); g.quadraticCurveTo(12.4, -29.5, 10, -36); g.closePath(); };
+    g.save(); cut(); g.fillStyle = '#a63f63'; g.fill(); g.clip(); line(g, [11.4, -36, 9.4, -23, 12.4, -15, 9.6, -4], 4.4, '#8c3152'); g.restore();
+    line(g, [-8, -20, -9.2, -15.6, -8.2, -10.6], 1.5, '#cf7893'); line(g, [-8.8, -8.6, 0, -6.6, 8.8, -8.6], 1, '#cf7893');
+    cut(); fs(g, null, C.line, 2.2); line(g, [-9.8, -23.4, 0, -21.4, 9.8, -23.4], 1.7, '#ffd66b'); ell(g, 0, -21.6, 1.7, 1.7); fs(g, '#ffd66b', C.line, 0.9); // 가는 금 허리띠
+    for (let i = -3; i <= 3; i++) { ell(g, i * 2.4, -29.4 - i * i * 0.45, 1.45, 1.45); fs(g, '#fffdf6', C.line, 0.7); } // 진주 목걸이
+  } },
 };
 export const dayOf = (kind) => DAY[kind] || null;
 // 외출복에 딸린 모자와 머리 장식. 얼굴 가운데가 원점
@@ -79,6 +86,9 @@ export function dayHat(g, R, kind) {
   if (kind === 'bear') { // 곰 귀 머리띠
     for (const s of [-1, 1]) { ell(g, s * R * 0.72, -R * 0.98, R * 0.31, R * 0.31); fs(g, '#b98563', C.line, R * 0.085); ell(g, s * R * 0.72, -R * 0.95, R * 0.16, R * 0.16); fs(g, '#f3d9bd', null); }
     line(g, [-R * 0.92, -R * 0.62, 0, -R * 1.22, R * 0.92, -R * 0.62], R * 0.24); line(g, [-R * 0.92, -R * 0.62, 0, -R * 1.22, R * 0.92, -R * 0.62], R * 0.13, '#b98563');
+  }
+  if (kind === 'lady') for (const s of [-1, 1]) { // 달랑이는 진주 귀걸이
+    ell(g, s * R * 1.0, R * 0.36, R * 0.055, R * 0.055); fs(g, '#ffd66b', C.line, R * 0.045); ell(g, s * R * 1.02, R * 0.54, R * 0.115, R * 0.125); fs(g, '#fffdf6', C.line, R * 0.055);
   }
   if (kind === 'coat') { // 털 귀마개
     line(g, [-R * 0.98, -R * 0.2, 0, -R * 2.0, R * 0.98, -R * 0.2], R * 0.17); line(g, [-R * 0.98, -R * 0.2, 0, -R * 2.0, R * 0.98, -R * 0.2], R * 0.08, '#fff');

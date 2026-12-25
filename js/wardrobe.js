@@ -31,5 +31,6 @@ export const OUTFITS = {
     { k: 'coat', name: '겨울 코트', fx: '', price: 80, cost: 2 },
     { k: 'bear', name: '곰돌이 후드', fx: '', price: 100, cost: 2 },
     { k: 'hanbok', name: '한복', fx: '', price: 120, cost: 2 },
+    { k: 'lady', name: '미시룩 원피스', fx: 'lady', price: 240, cost: 6 }, // 뱃살 크롭티 바로 아래
   ],
 };

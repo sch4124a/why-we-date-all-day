@@ -4,7 +4,7 @@
 import { hoodBack, hoodFront, manSuit, crewHat, hasHat, crewSuit } from './outfits.js';
 import { dayHat } from './closet.js';
 import { onFoot, onWrist, onHip, onHead } from './props.js';
-import { hairBehind, permBangs, hairPin } from './hair.js';
+import { hairBehind, permFront, hairPin } from './hair.js';
 import { hairOf } from './goods.js';
 
 const TAU = Math.PI * 2;
@@ -375,7 +375,7 @@ export function crewHead(g, R, o = {}) {
     fs(g, C.hairW, C.line, lw * 0.7);
   }
   const px = R * 0.42 + fx * R * 0.1;
-  if (hair === 'hair-curl') permBangs(g, R, fx); else {
+  if (hair === 'hair-curl') permFront(g, R, fx); else {
   g.beginPath();
   g.moveTo(-R * 1.0, -R * 0.08);
   g.bezierCurveTo(-R * 1.12, -R * 0.95, -R * 0.45, -R * 1.13, 0, -R * 1.11);

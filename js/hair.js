@@ -34,16 +34,13 @@ export function hairBehind(g, R, hair, fx, t) {
   }
   g.restore();
 }
-// 얼굴 다음: 파마머리의 앞머리. 가운데에서 양옆으로 부드럽게 갈라지고, 볼 옆으로 가는 컬이 한 가닥씩 내려와요
-export function permBangs(g, R, fx) {
+// 얼굴 다음: 파마머리의 앞쪽. 앞머리 없이 가운데 가르마에서 양옆으로 넘겨서 이마가 보여요 (사용자 요청). 볼 옆으로는 가는 컬이 한 가닥씩 내려와요
+export function permFront(g, R, fx) {
   const lw = R * 0.085, x0 = fx * R * 0.08, X = (x) => x0 * (1 - Math.abs(x)) + x * R;
   for (const s of [-1, 1]) curl(g, R, s, { x: 0.95, y0: -0.3, y1: 0.78, w: 0.095, a: 0.05, ph: 0.4, lw: lw * 0.9 });
-  for (const [x, tx, ty, w] of [[-0.3, -0.36, -0.2, 0.085], [-0.12, -0.15, -0.26, 0.07], [0.12, 0.17, -0.25, 0.07], [0.3, 0.38, -0.19, 0.085]]) { // 이마가 비치는 가는 앞머리
-    g.beginPath(); g.moveTo(X(x - w), -R * 0.7); g.quadraticCurveTo(X(x - w * 1.3), -R * 0.4, X(tx), ty * R); g.quadraticCurveTo(X(x + w * 1.5), -R * 0.42, X(x + w), -R * 0.7); g.closePath(); fs(g, PERM.col, C.line, lw * 0.5);
-  }
   g.beginPath(); g.moveTo(-R * 1.03, R * 0.02); g.bezierCurveTo(-R * 1.12, -R * 0.95, -R * 0.52, -R * 1.15, 0, -R * 1.15); g.bezierCurveTo(R * 0.52, -R * 1.15, R * 1.12, -R * 0.95, R * 1.03, R * 0.02);
-  for (const s of [1, -1]) { // 가운데 가르마에서 볼 쪽으로 물결치며 내려와요
-    const p = [[1.03, 0.02], [0.92, -0.02, 0.84, -0.12], [0.8, -0.3, 0.62, -0.3], [0.42, -0.34, 0.34, -0.5], [0.22, -0.62, 0, -0.74]];
+  for (const s of [1, -1]) { // 가르마에서 볼 쪽으로 이어지는 머리선
+    const p = [[1.03, 0.02], [0.93, -0.02, 0.88, -0.14], [0.86, -0.3, 0.74, -0.4], [0.62, -0.5, 0.46, -0.55], [0.2, -0.6, 0, -0.7]];
     if (s > 0) for (const [a, b, c, d] of p.slice(1)) g.quadraticCurveTo(X(a), b * R, X(c), d * R);
     else for (let k = 4; k > 0; k--) { const [a, b] = p[k], e = p[k - 1].slice(-2); g.quadraticCurveTo(X(-a), b * R, k === 1 ? -R * 1.03 : X(-e[0]), e[1] * R); }
   }
