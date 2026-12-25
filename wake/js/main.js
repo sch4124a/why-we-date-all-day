@@ -305,7 +305,7 @@ function frame(now) {
   view.step(dt, live && game ? game.s : null);
   if (game && ['play', 'menu', 'result'].includes(screen)) {
     view.game(game.s, { role: game.role }); if (screen !== 'result') hud(view.t); else resultPic($('#res-pic'), game.s, view.t);
-  } else { view.title(screen === 'title', screen === 'title' && $('#title .stack').getBoundingClientRect().top); cards(view.t); }
+  } else { view.title(screen === 'title', screen === 'title' && $('#title .stack').getBoundingClientRect().top, Shop.hair()); cards(view.t); }
 }
 document.fonts?.load('20px Jua', '일어나').catch(() => {});
 requestAnimationFrame(frame);

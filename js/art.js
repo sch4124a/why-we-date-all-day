@@ -4,7 +4,7 @@
 import { hoodBack, hoodFront, manSuit, crewHat, hasHat, crewSuit } from './outfits.js';
 import { dayHat } from './closet.js';
 import { onFoot, onWrist, onHip, onHead } from './props.js';
-import { hairBehind, curlyBangs, hairPin } from './hair.js';
+import { hairBehind, permBangs, hairPin } from './hair.js';
 import { hairOf } from './goods.js';
 
 const TAU = Math.PI * 2;
@@ -366,7 +366,7 @@ export function crewHead(g, R, o = {}) {
   }
   mouth(g, mo, X, Y + R * 0.52, R * 0.135);
   // 옆으로 단정하게 넘긴 앞머리와 애교머리
-  for (const k of [-1, 1]) {
+  if (hair !== 'hair-curl') for (const k of [-1, 1]) {
     g.beginPath();
     g.moveTo(k * R * 0.98, -R * 0.3);
     g.quadraticCurveTo(k * R * 1.06, R * 0.06, k * R * 0.9, R * 0.24);
@@ -375,7 +375,7 @@ export function crewHead(g, R, o = {}) {
     fs(g, C.hairW, C.line, lw * 0.7);
   }
   const px = R * 0.42 + fx * R * 0.1;
-  if (hair === 'hair-curl') curlyBangs(g, R, fx); else {
+  if (hair === 'hair-curl') permBangs(g, R, fx); else {
   g.beginPath();
   g.moveTo(-R * 1.0, -R * 0.08);
   g.bezierCurveTo(-R * 1.12, -R * 0.95, -R * 0.45, -R * 1.13, 0, -R * 1.11);

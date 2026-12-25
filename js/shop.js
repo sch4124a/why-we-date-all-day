@@ -53,6 +53,7 @@ function setKit(who, k, g) {
   const all = Object.fromEntries(Object.keys(TIPS).map((x) => [x, SIDES.map((w) => pack(x === g && w === side(who) ? k : check(w, chosen(w, x))))])); // 다른 게임의 차림은 지금 그대로 붙잡아 둬요
   kits = { ...kits, ...all, [side(who)]: bare(k) }; keepKits();
 }
+export const hair = () => (kits.hair ? [kits.hair] : []); // 첫 화면과 게임 제목 그림에서 drawCrew의 props로 넘겨요
 function setHair(k) { kits = { ...kits, hair: k }; keepKits(); }
 function keepKits() { ls.set('kit', kits); ls.set('kit-new', 1); sendKit(); changed(); }
 // 랭킹은 서버가 옷 이름만 내보내서, 머리 모양을 옷 이름 뒤에 붙여 보내요 ('crop+long'). 받을 때는 떼요 (rank.js도 같이 읽어요)
@@ -92,7 +93,7 @@ function face(cv, who, { wear: k, props }) {
   const [g, w, h] = f;
   g.translate(w / 2, h * (k === 'bunny' ? 0.7 : 0.63)); (side(who) === 'man' ? manHead : crewHead)(g, h * (k === 'bunny' ? 0.23 : hairOf(props) ? 0.24 : 0.27), { wear: k, props, t: 0 });
 }
-function hairdo(cv, k) { const f = fit(cv); if (f) { f[0].translate(f[1] / 2, f[2] * 0.54); crewHead(f[0], f[2] * 0.3, { props: [k], t: 0, puff: 0.2 }); } }
+function hairdo(cv, k) { const f = fit(cv); if (f) { f[0].translate(f[1] / 2, f[2] * 0.42); crewHead(f[0], f[2] * 0.26, { props: [k], t: 0, puff: 0.2 }); } }
 function icon(cv, k) { const f = fit(cv); if (f) { f[0].translate(f[1] / 2, f[2] / 2); f[0].scale(f[2] / 34, f[2] / 34); propIcon(f[0], k); } }
 function outfit(cv, who, k) { // 옷이 잘 보이게 몸까지
   const f = fit(cv); if (!f) return;
@@ -140,7 +141,7 @@ const CSS = `
 #sh .g em { display: none; font-style: normal; font-size: 14.5px; line-height: 1.25; color: #8a4a50; }
 #sh .in .g { grid-template-columns: 1fr; gap: 6px; } #sh .in .g button { grid-template-columns: 46px 1fr auto; align-items: center; justify-items: start; gap: 9px; min-height: 58px; padding: 3px 9px 3px 6px; text-align: left; font-size: 16.5px; } /* 게임 안에서는 효과가 늘 보이게 한 줄에 하나씩 */
 #sh .in .g canvas { width: 46px; height: 50px; } #sh .in .p canvas { height: 40px; } #sh .in .g em { display: block; } #sh .in .g small { font-size: 14px; } #sh .in h3 small { display: block; margin: 0; } #sh .in .to small { display: inline; margin-left: 4px; }
-#sh .list .hair { background: #ffe3e6; margin-bottom: 10px; } #sh .hair .h { grid-template-columns: repeat(3, 1fr); } #sh .hair .h button { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 1px; padding: 3px 2px 6px; text-align: center; font-size: 15px; } #sh .hair .h canvas { width: 100%; height: 62px; }
+#sh .list .hair { background: #ffe3e6; margin-bottom: 10px; } #sh .hair .h { grid-template-columns: repeat(3, 1fr); } #sh .hair .h button { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 1px; padding: 3px 2px 6px; text-align: center; font-size: 15px; } #sh .hair .h canvas { width: 100%; height: 74px; }
 #sh .in .hair h3 small { display: inline; margin-left: 4px; }
 #sh .info p:empty { display: none; }
 #sh .info { display: grid; gap: 7px; background: #fff; border: 3px solid #f3dcc0; border-radius: 20px; padding: 8px 12px 10px; }
@@ -232,8 +233,8 @@ function tiles() { // 물건 칸 만들기
     b.append(cv, name, el('small')); b.onclick = () => tap(x);
     return b;
   }));
-  $('.hair').hidden = who !== 'girl';
-  $('.h').append(...HAIRS.map((h) => { const b = el('button'), cv = el('canvas'); b.type = 'button'; b.dataset.hair = h.k; b.append(cv, el('span', '', h.name)); b.onclick = () => { setHair(h.k); if (trying) trying = { ...trying, props: [...trying.props.filter(propOf), h.k] }; draw(); }; return b; }));
+  $('.hair').hidden = !!game && who !== 'girl'; $('.hair h3').firstChild.textContent = game ? '머리 모양 ' : '여자친구 머리 모양 '; // 첫 화면 샵에서는 뽀글이 쪽을 보고 있어도 맨 위에 보여요
+  $('.h').append(...HAIRS.map((h) => { const b = el('button'), cv = el('canvas'); b.type = 'button'; b.dataset.hair = h.k; b.append(cv, el('span', '', h.name)); b.onclick = () => { if (who !== 'girl') { who = 'girl'; pick = trying = null; tiles(); } setHair(h.k); if (trying) trying = { ...trying, props: [...trying.props.filter(propOf), h.k] }; draw(); }; return b; }));
   paint(); $('.list').scrollTop = 0; draw();
 }
 function draw() {

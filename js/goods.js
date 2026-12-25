@@ -19,7 +19,7 @@ export const PROPS = [
 ];
 
 // 여자친구 머리 모양 (사용자 요청). 값도 예산도 힘도 없는 꾸미기예요. 차림의 props에 같이 담겨서 모든 게임과 친구 화면에 그대로 전해져요
-export const HAIRS = [{ k: '', name: '묶은 머리' }, { k: 'hair-long', name: '푼 생머리' }, { k: 'hair-curl', name: '푼 뽀글머리' }];
+export const HAIRS = [{ k: '', name: '묶은 머리' }, { k: 'hair-long', name: '푼 생머리' }, { k: 'hair-curl', name: '긴 뽀글 파마' }];
 export const hairOf = (props) => HAIRS.find((h) => h.k && props?.includes(h.k))?.k || '';
 
 // ───────────── 게임마다 나는 효과 ─────────────

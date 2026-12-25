@@ -217,7 +217,7 @@ export class View {
   }
 
   // ───────────── 첫 화면 ─────────────
-  title(logo, floor) {
+  title(logo, floor, hair) {
     const { g, vh, t } = this; this.backdrop();
     const vw = this.wide ? this.vw * 0.56 : this.vw, s = Math.min(vw / 390, vh / (this.wide ? 380 : 700), 1.5), top = Math.max(vh * 0.1, 56 * s), cx = vw / 2;
     const y = top + (this.wide ? 110 : 128) * s, k = this.wide ? 0.62 * s : clamp(((floor || vh * 0.62) - y) / 268, 0.7 * s, Math.min(1.16 * s, vw / 372)), press = Math.max(0, Math.sin(t * 5)) * 0.5;
@@ -226,7 +226,7 @@ export class View {
     g.save(); g.translate(HEAD.x, HEAD.y + Math.sin(t * 1.7) * 1.4); g.rotate(hot ? Math.sin(t * 17) * 0.06 : 0); manHead(g, HEAD.R, { eye: hot ? 'squeeze' : 'closed', mo: hot ? 'open' : 'o', t: hot ? t : t * 0.3 }); if (!hot) { const r = 5 + (Math.sin(t * 1.7) + 1) * 6; ell(g, 9 + r * 0.8, 17 + r * 0.55, r, r); fs(g, 'rgba(190,230,250,.8)', '#7fb6d6', 1.8); ell(g, 9 + r * 0.45, 17 + r * 0.2, r * 0.24, r * 0.18, -0.6); fs(g, '#fff', null); } g.restore();
     quilt(g, 236 + 420, 860, t, hot ? 0.5 : 0, C.skin);
     g.save(); g.translate(BEDX[0] + 30, 236); pig(g, 19, { lw: 2.6 }); g.restore();
-    g.save(); g.translate(GX - 8, 356); g.rotate(-0.08); g.scale(1.72, 1.72); shadow(g, 0, 0, 16); drawCrew(g, { t, fx: -0.6, mood: hot ? 'taunt' : '', puff: 0.5 + press * 0.3, la: 1.25, ra: -0.6 }); g.restore();
+    g.save(); g.translate(GX - 8, 356); g.rotate(-0.08); g.scale(1.72, 1.72); shadow(g, 0, 0, 16); drawCrew(g, { t, props: hair, fx: -0.6, mood: hot ? 'taunt' : '', puff: 0.5 + press * 0.3, la: 1.25, ra: -0.6 }); g.restore();
     limb(g, GX - 48, 296, hx, hy, 13.5, C.red, C.skin, { by: 18, wig: t * (hot ? 26 : 4) });
     const b = Math.min(1, Math.sin(t * 1.2) * 4 + 2.4); if (b > 0.05) { g.save(); g.translate(0, 0); this.bubble(BX - 34, 104, { text: ['7분 14초만~', '6분 15초만~', '8분 8초만~'][Math.floor(t / 5.236) % 3], t: 0.12 * clamp(b, 0, 1), d: 9 }, 26); g.restore(); }
     if (!hot) for (let i = 0; i < 3; i++) { const u = (t * 0.35 + i / 3) % 1; g.globalAlpha = Math.sin(u * Math.PI); this.outlined('Z', BX + 60 + u * 34, 128 - u * 46, 13 + u * 13, '#8d9ae0'); } g.globalAlpha = 1;

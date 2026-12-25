@@ -2,6 +2,7 @@
 import { C, cloud, shadow, heart, rr, manHead, crewHead, drawMan, drawCrew } from './art.js';
 
 export const SITE = '오래 사귀는 이유를 맞춰봐';
+let hair = []; // 샵에서 고른 여자친구 머리 모양. 첫 화면 그림에도 바로 보여요
 
 // id: 기록과 접속 채널에서 게임을 구분하는 이름 (한 번 정하면 바꾸지 않기)
 // screen: 이 페이지 안의 화면 / href: 별도 폴더의 게임
@@ -12,7 +13,7 @@ export const GAMES = [
     id: 'bite', name: '볼깨물기 게임', sub: '앙! 찹쌀떡 볼을 지켜라', screen: 'title', ready: true,
     pic(g, t) {
       const st = 0.22 + Math.max(0, Math.sin(t * 2.2)) * 0.26;
-      g.save(); g.translate(70, 60); crewHead(g, 25, { eye: 'squeeze', mo: 'eek', t: 0, stretch: st, puff: 0.6 }); g.restore();
+      g.save(); g.translate(70, 60); crewHead(g, 25, { props: hair, eye: 'squeeze', mo: 'eek', t: 0, stretch: st, puff: 0.6 }); g.restore();
       g.save(); g.translate(28 - st * 10, 58); g.rotate(0.06); manHead(g, 24, { eye: 'happy', mo: 'open', fx: 0.9, t: 0 }); g.restore();
     },
   },
@@ -60,7 +61,7 @@ export const GAMES = [
     id: 'clean', name: '치웠어? 안치웠어?', sub: '어지르는 남친, 치우는 여친', href: 'clean/', ready: true,
     pic(g, t) {
       const q = (t * 0.55) % 1, line = (w) => { g.strokeStyle = C.line; g.lineWidth = w; g.stroke(); };
-      g.save(); g.translate(70, 97); g.scale(0.8, 0.8); shadow(g, 0, 0, 16); drawCrew(g, { t, fx: -0.6, mood: q > 0.6 ? 'taunt' : '', puff: 0.6 }); g.restore();
+      g.save(); g.translate(70, 97); g.scale(0.8, 0.8); shadow(g, 0, 0, 16); drawCrew(g, { t, props: hair, fx: -0.6, mood: q > 0.6 ? 'taunt' : '', puff: 0.6 }); g.restore();
       g.save(); g.translate(25, 60); manHead(g, 21, { eye: 'happy', mo: 'cat', fx: 0.6, t: 0 }); g.restore();
       const sock = (x, y, a, k) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); g.beginPath(); g.moveTo(-5, -12); g.lineTo(5, -12); g.lineTo(5, 0); g.quadraticCurveTo(13, 2, 12, 8); g.quadraticCurveTo(10, 12, 2, 11); g.quadraticCurveTo(-6, 10, -5, 0); g.closePath(); g.fillStyle = '#9fd6c0'; g.fill(); line(2.2); g.beginPath(); g.moveTo(-4, -7); g.lineTo(4, -7); g.strokeStyle = '#fff'; g.lineWidth = 2.6; g.stroke(); g.restore(); };
       sock(18, 90, 0.2, 0.72); sock(41, 91, -0.5, 0.62);
@@ -104,7 +105,8 @@ export function initHub({ open, say }) {
   });
 }
 
-export function drawHub(view) {
+export function drawHub(view, h = []) {
+  hair = h;
   const { g, dpr, vh, t } = view;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   view.drawSky();
@@ -117,7 +119,7 @@ export function drawHub(view) {
   const sway = Math.sin(t * 1.6) * 0.03;
   for (const [x, f] of [[-23, drawMan], [23, drawCrew]]) {
     g.save(); g.translate(cx + x * k, y); g.scale(k, k); shadow(g, 0, 0, 16);
-    g.rotate(sway); f(g, { t, fx: x < 0 ? 0.35 : -0.35, mood: f === drawCrew ? 'happy' : '', puff: 0.35, blink: (t * 0.9 + x) % 3 < 0.12 });
+    g.rotate(sway); f(g, { t, props: f === drawCrew ? hair : [], fx: x < 0 ? 0.35 : -0.35, mood: f === drawCrew ? 'happy' : '', puff: 0.35, blink: (t * 0.9 + x) % 3 < 0.12 });
     g.restore();
   }
   // 물음표 하트

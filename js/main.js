@@ -437,7 +437,7 @@ function frame(now) {
     if (screen === 'result' && game.pic) portrait($('#res-pic'), 'both', game.pic.win, t, { bitten: game.pic.bitten, look: game.kits });
   } else {
     const look = kits();
-    screen === 'hub' ? drawHub(view) : view.title(screen === 'title', look);
+    screen === 'hub' ? drawHub(view, Shop.hair()) : view.title(screen === 'title', look);
     if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const on = b.dataset.role === solo.role; portrait(b.firstElementChild, b.dataset.role, on ? (b.dataset.role === 'man' ? 'hunt' : 'happy') : '', on ? t : t * 0.5, { moving: on, look }); }
     if (screen === 'lobby') for (const r of ['man', 'crew']) { const here = r === duo?.role || duo?.peer; portrait($(`#seat-${r} canvas`), r, here && duo.peer ? (r === 'man' ? 'hunt' : 'happy') : '', t, { moving: !!duo?.peer, look }); }
   }
