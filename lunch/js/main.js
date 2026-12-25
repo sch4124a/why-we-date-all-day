@@ -1,6 +1,6 @@
 import * as S from './sim.js';
 import { AI } from './ai.js';
-import { View, portrait, ending, still, cardPic, drawFood, drawLid, TINT, C } from './view.js';
+import { View, portrait, ending, still, cardPic, drawFood, drawLid, cardTint, C } from './view.js';
 import { person, couple, star, heart, fs } from './people.js';
 import { how, finger, bubble, word } from '../../js/how.js';
 import { Room, newCode } from '../../js/net.js';
@@ -181,15 +181,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && scr
 
 // ───────────── 카드 ─────────────
 let cards = [], uiKey = '';
-function buildBoard() { // 판마다 카드 25장을 새로 깔아요
+function buildBoard() { // 판마다 카드를 새로 깔아요
   const { s, me } = game, box = $('#board'); uiKey = '';
   cards = s.deck.map((id, i) => {
-    const b = el('button', 'cd'), q = el('span'), bk = el('i', 'bk'), fr = el('i', 'fr'), [, , bg, eg] = TINT[S.kindOf(id)];
+    const b = el('button', 'cd'), q = el('span'), bk = el('i', 'bk'), fr = el('i', 'fr'), [bg, eg] = cardTint(id);
     b.style.setProperty('--i', i); fr.style.setProperty('--bg', bg); fr.style.setProperty('--eg', eg);
     bk.append(el('canvas')); fr.append(el('canvas'), el('em', '', S.FOOD_NAME[id])); q.append(bk, fr); b.append(q); b.onclick = () => choose(i); return b;
   });
   box.replaceChildren(...cards);
   const goal = $('#goal'); goal.className = 't-' + me; goal.firstChild.textContent = me === 'man' ? '중식을 찾아요!' : '중식 말고 다른 음식!';
+  const [bg, eg] = cardTint(me === 'man' ? 'jjajang' : 'pizza'); goal.style.setProperty('--bg', bg); goal.style.setProperty('--eg', eg);
   goal.children[1].replaceChildren(...(me === 'man' ? S.KIND.cn.foods : ['bibimbap', 'sushi', 'pasta', 'tteok', 'burger', 'udon']).map((k) => { const c = el('canvas'); c.dataset.k = k; return c; }));
   $('#goal-miss').textContent = `${['세', '네', '다섯'][s.full[me] - S.HEARTS]} 번 틀리면 져요`; $('#goal p canvas').dataset.k = 'boom'; goal.hidden = false; for (const c of $$('#goal canvas')) still(c, (g) => drawFood(g, c.dataset.k, 25, { t: 0.3 }));
   for (const w of ['man', 'crew']) $(`#sc-${w} i`).replaceChildren(...Array.from({ length: s.full[w] }, () => el('u')));

@@ -3,9 +3,9 @@ import { act, mine, ownerOf, pickTime, COLS, SIZE, T } from './sim.js';
 
 // know: 카드 한 장을 외울 확률 / boom: 꽝 자리를 외울 확률 / slip: 옆 카드와 헷갈릴 확률 / late: 고르는 데 걸리는 시간
 const LV = {
-  easy: { know: 0.18, boom: 0.55, slip: 0.12, late: 2.1 },
-  normal: { know: 0.35, boom: 0.75, slip: 0.07, late: 1.6 },
-  hard: { know: 0.57, boom: 0.95, slip: 0.03, late: 1.2 },
+  easy: { know: 0.14, boom: 0.55, slip: 0.12, late: 2.1 },
+  normal: { know: 0.28, boom: 0.75, slip: 0.07, late: 1.6 },
+  hard: { know: 0.46, boom: 0.95, slip: 0.03, late: 1.2 },
 };
 const EDGE = 0.04; // 먼저 고르는 여자친구가 조금 불리해서, 컴퓨터 여자친구는 조금 더 잘 외워요
 const R = Math.random, some = (p) => R() < p, one = (a) => a[Math.floor(R() * a.length)];

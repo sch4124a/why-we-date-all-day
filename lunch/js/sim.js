@@ -1,5 +1,5 @@
 // 게임 규칙. 화면이나 통신을 전혀 모르는 순수 로직이에요 (사용자가 정한 규칙, 2026-12-25).
-// 카드 25장(중식 12장, 다른 음식 12장, 꽝 1장)을 잠깐 보고 뒤집어요. 번갈아 한 장씩 골라서 남자친구는 중식을, 여자친구는 중식이 아닌 음식을 찾아요.
+// 카드 36장(6x6: 중식 17장, 다른 음식 17장, 꽝 2장, 사용자 결정)을 잠깐 보고 뒤집어요. 번갈아 한 장씩 골라서 남자친구는 중식을, 여자친구는 중식이 아닌 음식을 찾아요.
 // 틀리면 하트가 하나 줄고, 세 번 틀리면 져요 (사용자 결정). 꽝을 고르면 바로 져요. 시간이 지나도 틀린 것으로 쳐요 (모를 때 버티기만 하면 안 지는 것을 막아요).
 // 자기 음식을 먼저 다 찾아도 이겨요. 여자친구가 먼저 시작해요. 그래야 둘 다 하나도 안 틀렸을 때 여자친구가 이기고 (동점이면 여자친구 승, 사용자 결정),
 // 대신 하트는 여자친구가 먼저 걸어서, 실력이 같은 둘이 하면 반반에 가까워요 (남자친구가 먼저 하면 여자친구가 60~75% 이겨요).
@@ -7,10 +7,10 @@
 // 할 일은 언제나 카드 한 장 누르기뿐이에요. 게임 안 아이템이나 다른 버튼을 더하지 않아요 (사용자 요청: 쉽고 귀엽게).
 import { check, POWER, side } from '../../js/goods.js';
 
-export const COLS = 5, SIZE = 25, HEARTS = 3; // 세 번 틀리면 져요
-export const T = { intro: 3, look: 8, hide: 1.1, pick: 6, open: 1.4, boom: 2.4, end: 2.8, go: 3.6, over: 99 };
+export const COLS = 6, SIZE = 36, EACH = 17, BOOMS = 2, HEARTS = 3; // EACH: 중식과 다른 음식이 똑같이 몇 장씩인지. // 세 번 틀리면 져요
+export const T = { intro: 3, look: 11, hide: 1.1, pick: 6, open: 1.4, boom: 2.4, end: 2.8, go: 3.6, over: 99 };
 
-// 음식 종류. 중식은 두 장씩 여섯 가지, 나머지는 한 장씩 세 가지
+// 음식 종류. 몇 장씩 나오는지는 아래 deal이 정해요
 export const KIND = {
   cn: { name: '중식', foods: ['jjajang', 'jjamppong', 'tangsu', 'mandu', 'mala', 'bokkeum'] },
   kr: { name: '한식', foods: ['bibimbap', 'kimchi', 'samgye'] },
@@ -42,6 +42,15 @@ const pick = (s, a) => a[Math.floor(rnd(s) * a.length)];
 
 export const heartsOf = (who, kit) => HEARTS + more({ wear: { [who]: kit.wear }, prop: { [who]: kit.props } }, who, 'heart'); // 이 차림의 하트 수
 
+// 카드 나누기: 중식은 여섯 가지가 석 장씩인데 한 가지만 두 장, 다른 음식은 열두 가지가 한 장씩에 종류마다 한 장 더, 그리고 아무거나 한 장 더 (한 종류만 다섯 장)
+const draw = (s, a) => a.splice(Math.floor(rnd(s) * a.length), 1)[0];
+function deal(s) {
+  const cn = [...KIND.cn.foods, ...KIND.cn.foods, ...KIND.cn.foods]; draw(s, cn);
+  const left = Object.keys(KIND).filter((k) => k !== 'cn').map((k) => [...KIND[k].foods]), etc = left.flat();
+  for (const a of left) etc.push(draw(s, a)); etc.push(draw(s, left.flat()));
+  const cards = [...cn, ...etc, ...Array(BOOMS).fill('boom')], deck = []; while (cards.length) deck.push(draw(s, cards)); return deck;
+}
+
 // gear: { man: { wear, props }, crew: { wear, props } }
 export function newGame(seed = (Math.random() * 1e9) | 0, gear = {}) {
   const gm = check('man', gear.man), gc = check('crew', gear.crew);
@@ -51,8 +60,7 @@ export function newGame(seed = (Math.random() * 1e9) | 0, gear = {}) {
     score: { man: 0, crew: 0 }, got: { man: [], crew: [] }, heart: {}, full: {}, // got: 찾은 카드 번호, heart: 남은 하트, full: 처음 하트
     last: null, winner: null, how: '', kind: '', food: '', ev: [], evn: 0,
   };
-  const cards = [...KIND.cn.foods, ...Object.values(KIND).flatMap((v) => v.foods), 'boom'];
-  while (cards.length) s.deck.push(cards.splice(Math.floor(rnd(s) * cards.length), 1)[0]);
+  s.deck = deal(s);
   for (const w of ['man', 'crew']) { s.look[w] = T.look + more(s, w, 'look'); s.heart[w] = s.full[w] = heartsOf(w, w === 'man' ? gm : gc); }
   return s;
 }

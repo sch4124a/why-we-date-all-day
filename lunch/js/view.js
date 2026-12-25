@@ -1,6 +1,6 @@
 // 식탁 앞의 두 사람, 먹으러 가는 길, 첫 화면 그림. 규칙(sim)은 읽기만 해요.
 // 골목 좌표: 가로 390, 세로 440. GY가 가게 바닥선, FOOT이 두 사람 발밑.
-import { KIND, faceUp, kindOf, other } from './sim.js';
+import { KIND, faceUp, kindOf, ownerOf, other } from './sim.js';
 import { drawFood, drawLid, face } from './food.js';
 import { couple, person, ell, fs, line, star, heart, rr, C } from './people.js';
 import { cloud, shadow, drawPet, PET_KINDS } from '../../js/art.js';
@@ -11,11 +11,13 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (q) => 1 - Math.pow(1 - clamp(q, 0, 1), 3);
 const pick = (a) => a[(Math.random() * a.length) | 0];
 
-// 음식 종류마다 색: [가게 벽, 차양, 카드 바탕, 카드 테두리]. 중식만 빨간 테두리라 한눈에 보여요
+// 음식 종류마다 가게 색: [벽, 차양]
 export const TINT = {
-  cn: ['#ffe2d6', '#d23a3a', '#ffd5ca', '#dd4a3f'], kr: ['#eef5e0', '#7fb257', '#e6f4d6', '#a9cf86'], jp: ['#e4edf9', '#4f7fc0', '#dcebfa', '#9cc3ea'],
-  ws: ['#fff3d4', '#eaa52f', '#fff2cb', '#ecc767'], sn: ['#ffe9f2', '#e58ab4', '#fbe3f0', '#e6a8cb'], boom: ['#ddd', '#777', '#cfc3da', '#8b7a9c'],
+  cn: ['#ffe2d6', '#d23a3a'], kr: ['#eef5e0', '#7fb257'], jp: ['#e4edf9', '#4f7fc0'], ws: ['#fff3d4', '#eaa52f'], sn: ['#ffe9f2', '#e58ab4'],
 };
+// 카드 색: [바탕, 테두리]. 중식은 모두 빨강, 중식이 아닌 음식은 모두 파랑 (사용자 결정). 꽝만 보라예요
+const CARD = { man: ['#ffd5ca', '#dd4a3f'], crew: ['#d6e9fc', '#4a93dc'], '': ['#cfc3da', '#8b7a9c'] };
+export const cardTint = (id) => CARD[ownerOf(id)];
 const SHOP_NAME = { cn: '중식당', kr: '한식당', jp: '일식당', ws: '양식당', sn: '분식집' };
 const SAY = {
   man: { turn: ['난 중식!', '짜장면~', '어디더라?'], good: ['찾았다!', '중식 최고!', '야호!'], bad: ['앗, 아니네', '어라?', '여기 아닌데…'], pass: ['으, 시간이!'], boom: ['으악!'], glad: ['내 덕분이지~', '땡큐~'], win: ['중식이다!'], lose: ['내 짜장면…'] },
@@ -24,7 +26,7 @@ const SAY = {
 
 // 카드 한 장 (게임 방법 그림에 써요). q: 0 뒷면, 1 앞면
 export function cardPic(g, x, y, w, id, q = 1, t = 0) {
-  const up = q > 0.5, h = w * 1.12, [, , bg, edge] = TINT[kindOf(id)];
+  const up = q > 0.5, h = w * 1.12, [bg, edge] = cardTint(id);
   g.save(); g.translate(x, y); g.scale(Math.max(0.04, Math.abs(q * 2 - 1)), 1); rr(g, -w / 2, -h / 2, w, h, w * 0.2); fs(g, up ? bg : '#ff9fab', C.line, 2.4); rr(g, -w / 2 + 3, -h / 2 + 3, w - 6, h - 6, w * 0.15); g.strokeStyle = up ? edge : '#ffd0d6'; g.lineWidth = 2.2; g.stroke();
   up ? drawFood(g, id, w * 0.36, { t }) : drawLid(g, w * 0.32); g.restore();
 }
