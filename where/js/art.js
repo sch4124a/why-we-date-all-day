@@ -2,6 +2,7 @@
 // 캐릭터 좌표계는 js/art.js와 같아요. 원점은 발밑, 위쪽이 -y.
 import { C, rr, heart, manHead, crewHead, drawPet, PET_KINDS, ell, fs, line, star, varsity, redJacket } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
+import { FADE, fade } from '../../js/closet.js';
 import { onFoot, onWrist, onHip, onHead } from '../../js/props.js';
 
 const TAU = Math.PI * 2;
@@ -14,7 +15,7 @@ export const JERSEY = {
   blue: { c: '#3f7be0', d: '#2f62bd', a: '#ffd84d', shorts: '#2f4f95', stripe: 'v' },
   green: { c: '#35a667', d: '#26804d', a: '#ffffff', shorts: '#ffffff', stripe: 'h' },
   yellow: { c: '#ffd23f', d: '#e8b21f', a: '#2f8f5b', shorts: '#3f7be0' },
-  sky: { c: '#74bdec', d: '#5aa6d8', a: '#24386b', shorts: '#ffffff', stripe: 'w', sock: '#74bdec', shoe: '#24386b', num: '#24386b' }, // js/closet.js의 하늘 유니폼과 같은 색
+  sky: { c: FADE.top, d: FADE.mid, a: FADE.trim, shorts: '#ffffff', stripe: 'fade', sock: FADE.mid, shoe: FADE.shoe, cuff: FADE.trim }, // 색은 js/closet.js의 하늘 유니폼과 같이 써요
   purple: { c: '#8a63d2', d: '#6d48b3', a: '#ffc2dd', shorts: '#4a3780', stripe: 'half' },
 };
 // 여자친구가 이 게임에서 풀어 내린 머리로 입는 옷. 나머지 승무원 옷은 공용 그림을 입어요
@@ -26,7 +27,7 @@ export function jerseyBody(g, id, path) {
   path(); fs(g, J.c, null);
   g.save(); path(); g.clip();
   if (J.stripe === 'v') { g.fillStyle = J.d; for (const x of [-13, -4.5, 4, 12.5]) g.fillRect(x - 1.5, -40, 4.2, 30); }
-  if (J.stripe === 'w') { g.fillStyle = '#ffffff'; for (const x of [-11.5, -3, 5.5, 14]) g.fillRect(x - 2, -40, 4.4, 30); }
+  if (J.stripe === 'fade') { g.fillStyle = fade(g, -35, -15); g.fillRect(-20, -40, 40, 30); }
   if (J.stripe === 'h') { g.fillStyle = J.a; g.fillRect(-20, -30, 40, 6.5); }
   if (J.stripe === 'half') { g.fillStyle = J.a; g.fillRect(0, -40, 20, 30); }
   g.fillStyle = 'rgba(90,52,54,.12)'; g.fillRect(-20, -17.5, 40, 5);
@@ -36,7 +37,7 @@ export function jerseyBody(g, id, path) {
 
 function numberSeven(g, x, y, J) {
   g.font = `14px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  g.strokeStyle = J.num ? '#ffd66b' : C.line; g.lineWidth = 2.6; g.strokeText('7', x, y); g.fillStyle = J.num || '#fff'; g.fillText('7', x, y);
+  g.strokeStyle = C.line; g.lineWidth = 2.6; g.strokeText('7', x, y); g.fillStyle = '#fff'; g.fillText('7', x, y);
 }
 
 // ───────────────────────── 달리는 뽀글이 ─────────────────────────
@@ -91,6 +92,7 @@ export function runner(g, p) {
     else { a = s * 0.35; b = s * 0.2; }
     S?.wing?.(g, s * 11, -31, -a, 10);
     const [ex, ey] = J ? limb(g, s * 11, -31, a, len, b, len2, 8, J.stripe === 'half' && k ? J.a : J.c, 5.4, C.skin) : limb(g, s * 11, -31, a, len, b, len2, 7.8, S.sleeve, 7.4, S.sleeve);
+    if (J?.cuff) { const x = s * 11 + Math.sin(a) * len, y = -31 + Math.cos(a) * len, c = Math.cos(a) * 3.2, d = Math.sin(a) * 3.2; line(g, [x - c, y + d, x + c, y - d], 2.2, J.cuff); } // 소매 끝단
     ell(g, ex, ey, 3.7, 3.7); fs(g, J ? C.skin : S.hand, C.line, 1.6);
     if (k && has('watch')) { g.save(); g.translate(ex, ey); g.rotate(-b); onWrist(g, -4); g.restore(); }
     return [ex, ey];

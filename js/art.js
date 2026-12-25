@@ -429,7 +429,7 @@ function arm(g, x, y, ang, len, sleeve, hand, watch, short) {
   g.lineCap = 'round';
   g.strokeStyle = C.line; g.lineWidth = 11; g.stroke();
   g.strokeStyle = short ? C.skin : sleeve; g.lineWidth = 7.6; g.stroke();
-  if (short) { g.beginPath(); g.moveTo(0, 0); g.lineTo(0, len * 0.4); g.strokeStyle = sleeve; g.stroke(); }
+  if (short) { g.beginPath(); g.moveTo(0, 0); g.lineTo(0, len * 0.4); g.strokeStyle = sleeve; g.stroke(); if (typeof short === 'string') { g.beginPath(); g.moveTo(-3.2, len * 0.4 + 3.4); g.lineTo(3.2, len * 0.4 + 3.4); g.strokeStyle = short; g.lineWidth = 2.2; g.stroke(); } } // short에 색이 있으면 소매 끝단
   ell(g, 0, len + 3, 4.2, 4.2); fs(g, hand, C.line, 1.7);
   if (watch) onWrist(g, len - 0.6);
   g.restore();

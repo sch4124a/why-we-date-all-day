@@ -21,7 +21,7 @@ const SAY = {
 function limb(g, x0, y0, x1, y1, w, sleeve, hand, o = {}) {
   const mx = (x0 + x1) / 2 + (o.bx || 0), my = (y0 + y1) / 2 + (o.by ?? 12), go = () => { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); };
   g.lineCap = 'round'; go(); g.strokeStyle = C.line; g.lineWidth = w + 5.4; g.stroke(); go(); g.strokeStyle = o.short ? C.skin : sleeve; g.lineWidth = w; g.stroke();
-  if (o.short) { const q = 0.32, ax = x0 + (mx - x0) * q, ay = y0 + (my - y0) * q; g.beginPath(); g.moveTo(x0, y0); g.lineTo(ax, ay); g.strokeStyle = sleeve; g.stroke(); }
+  if (o.short) { const q = 0.32, ax = x0 + (mx - x0) * q, ay = y0 + (my - y0) * q; g.beginPath(); g.moveTo(x0, y0); g.lineTo(ax, ay); g.strokeStyle = sleeve; g.stroke(); if (typeof o.short === 'string') { const u = Math.hypot(ax - x0, ay - y0) || 1, c = ((ay - y0) / u) * w * 0.42, d = ((ax - x0) / u) * w * 0.42, X = ax + ((ax - x0) / u) * w * 0.4, Y = ay + ((ay - y0) / u) * w * 0.4; g.beginPath(); g.moveTo(X - c, Y + d); g.lineTo(X + c, Y - d); g.strokeStyle = o.short; g.lineWidth = w * 0.28; g.stroke(); } } // 소매 끝단
   if (o.nohand) return;
   const a = Math.atan2(y1 - my, x1 - mx), r = w * 0.68;
   g.save(); g.translate(x1, y1); g.rotate(a);

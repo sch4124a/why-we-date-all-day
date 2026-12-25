@@ -71,7 +71,7 @@ const DAZE = ['stun', 'slip']; // 반창고를 붙이면 빨리 지나가는 것
 const fade = (c, k, dt) => { c[k] = Math.max(0, c[k] - dt * (DAZE.includes(k) ? perk(c, 'band') : 1)); };
 // 지금 나는 옷의 힘. 힘이 나는 시간이 아니면 ''
 export const power = (c) => (c.wt > 0 ? OUTFITS[c.who][c.base]?.fx || '' : '');
-// 비싼 옷은 여러 힘이 한꺼번에 나요. ace는 하늘 유니폼과 남색 제복, duke는 북부대공 롱코트, belly는 뱃살 크롭티(배로 튕기기는 따로), lady는 미시룩 원피스, comfy는 빨간 내복
+// 비싼 옷은 여러 힘이 한꺼번에 나요. ace는 하늘 유니폼과 남색 제복, duke는 북부대공 롱코트, belly는 뱃살 크롭티(배로 튕기기는 따로), lady는 미시룩 원피스, comfy는 쫄쫄이 내복
 const MIX = { ace: ['fast', 'dash', 'tough'], duke: ['fast', 'dash'], belly: ['fast'], lady: ['fast', 'dash'], comfy: ['fast'] };
 export const can = (c, k) => { const p = power(c); return p === k || !!MIX[p]?.includes(k); };
 

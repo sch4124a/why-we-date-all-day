@@ -12,30 +12,31 @@ const KIT = {
   red: ['#e5484d', '#ffffff', '', '', '#ffffff'], blue: ['#3f7be0', '#ffd84d', 'stripe', '#2f62bd', '#ffffff'], green: ['#35a667', '#ffffff', 'band', '#ffffff', '#ffffff'],
   yellow: ['#ffd23f', '#2f8f5b', '', '', '#2f8f5b'], purple: ['#8a63d2', '#ffffff', 'half', '#ffc2dd', '#ffffff'],
 };
-// 하늘 유니폼: 하늘색과 흰색 세로 줄무늬에 하늘색 소매, 남색 깃과 숫자, 금색 포인트. 실제 팀 이름이나 로고는 넣지 않아요
-const SKYBLUE = '#74bdec', INK = '#24386b', GOLD = '#ffd66b';
+// 하늘 유니폼: 진한 하늘색에서 아래로 갈수록 연한 회하늘색으로 번지고, 목선과 소매 끝은 하얘요 (사용자가 보내 준 사진 느낌). 팀 이름, 로고, 스폰서 글자는 넣지 않아요
+// 어디야?(where/js/art.js)와 방구 피하기(fart/js/chars.js)도 이 색을 같이 써요
+export const FADE = { top: '#5c96d9', mid: '#79ace2', low: '#d3e3f1', trim: '#f3f8fd', shoe: '#33415f' };
+export const fade = (g, y0, y1) => { const c = g.createLinearGradient(0, y0, 0, y1); c.addColorStop(0, FADE.top); c.addColorStop(0.42, FADE.mid); c.addColorStop(1, FADE.low); return c; };
 const skyKit = {
-  leg: SKIN, sock: SKYBLUE, shoe: INK, sleeve: SKYBLUE, hand: SKIN, short: true,
+  leg: SKIN, sock: FADE.mid, shoe: FADE.shoe, sleeve: FADE.top, hand: SKIN, short: FADE.trim, // short에 색을 적으면 소매 끝단이 그 색이에요
   body(g) {
-    rr(g, -13, -19, 26, 11, 4); fs(g, '#fff', C.line, 2.2); line(g, [0, -13, 0, -9], 1.6); for (const s of [-1, 1]) line(g, [s * 10.6, -15, s * 10.8, -9.8], 1.8, SKYBLUE);
-    g.save(); top(g, 12, 14, -36, -16); g.fillStyle = '#fff'; g.fill(); g.clip(); g.fillStyle = SKYBLUE; for (const x of [-15.4, -7.6, 3.2, 11]) g.fillRect(x, -38, 4.4, 26);
-    line(g, [-15, -17.6, 0, -13.8, 15, -17.6], 1.6, INK); g.restore();
-    top(g, 12, 14, -36, -16); fs(g, null, C.line, 2.2);
-    g.beginPath(); g.moveTo(-6, -36.4); g.quadraticCurveTo(0, -29, 6, -36.4); g.closePath(); fs(g, INK, C.line, 1.2); g.beginPath(); g.moveTo(-3.6, -36.4); g.quadraticCurveTo(0, -32.4, 3.6, -36.4); g.closePath(); fs(g, SKIN, null);
-    g.font = '12px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = GOLD; g.lineWidth = 2.4; g.strokeText('7', 0, -22.8); g.fillStyle = INK; g.fillText('7', 0, -22.8);
+    rr(g, -13, -19, 26, 11, 4); fs(g, '#fff', C.line, 2.2); line(g, [0, -13, 0, -9], 1.6); for (const s of [-1, 1]) line(g, [s * 10.6, -15, s * 10.8, -9.8], 1.6, FADE.mid);
+    g.save(); top(g, 12, 14, -36, -16); g.fillStyle = fade(g, -35, -15); g.fill(); g.clip();
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 16, -31); g.quadraticCurveTo(s * 11, -27, s * 12.4, -20); g.lineTo(s * 18, -20); g.closePath(); fs(g, 'rgba(243,248,253,.7)', null); } // 겨드랑이 옆선
+    g.restore(); top(g, 12, 14, -36, -16); fs(g, null, C.line, 2.2);
+    g.beginPath(); g.moveTo(-6.4, -36.6); g.quadraticCurveTo(0, -28.4, 6.4, -36.6); g.closePath(); fs(g, FADE.trim, C.line, 1.1); g.beginPath(); g.moveTo(-3.8, -36.6); g.quadraticCurveTo(0, -32.2, 3.8, -36.6); g.closePath(); fs(g, SKIN, null);
+    g.font = '11.5px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('7', 0, -23.6);
   },
 };
-// 빨간 내복: 위아래 한 벌에 맨발. 편해서 잘 돌아다녀요 (사용자 요청). 무릎과 엉덩이는 살짝 늘어났어요
-const NAEBOK = { col: '#ee7470', dark: '#d35752', rib: '#fff0d6' };
+// 쫄쫄이 내복: 위아래 다 까맣고 몸에 착 붙는 얇은 내복에 맨발. 편해서 잘 돌아다녀요 (사용자 요청)
+export const SNUG = { col: '#35323c', sheen: '#6d687a', seam: '#524d5c' };
 const naebok = {
-  boots: true, leg: NAEBOK.col, shoe: SKIN, sleeve: NAEBOK.col, hand: SKIN, // boots: 누워 있을 때 사람 발로 보여요
+  boots: true, leg: SNUG.col, shoe: SKIN, sleeve: SNUG.col, hand: SKIN, // boots: 누워 있을 때 사람 발로 보여요
   body(g) {
-    g.beginPath(); g.moveTo(-12, -21); g.quadraticCurveTo(-15.6, -13, -12.6, -7.4); g.quadraticCurveTo(-7, -5.4, -1.6, -7.6); g.lineTo(0, -10.4); g.lineTo(1.6, -7.6); g.quadraticCurveTo(7, -5.4, 12.6, -7.4); g.quadraticCurveTo(15.6, -13, 12, -21); g.closePath(); fs(g, NAEBOK.col, C.line, 2.2);
-    for (const s of [-1, 1]) line(g, [s * 4.6, -10.4, s * 7.4, -8.8, s * 10, -10.6], 1.3, NAEBOK.dark); // 늘어난 무릎
-    top(g, 11.5, 14, -36, -18.6); fs(g, NAEBOK.col, C.line, 2.2);
-    line(g, [-13, -20.4, 0, -16.4, 13, -20.4], 3.2, NAEBOK.rib); for (const x of [-9, -4.6, 0, 4.6, 9]) line(g, [x, -20.2 + (81 - x * x) * 0.02, x, -18.4 + (81 - x * x) * 0.02], 0.8, '#e3cda4'); // 고무 밑단
-    line(g, [-6.4, -36, 0, -31, 6.4, -36], 4.6); line(g, [-6.4, -36, 0, -31, 6.4, -36], 2.6, NAEBOK.rib);
-    rr(g, -2.2, -33, 4.4, 9.4, 1.6); fs(g, NAEBOK.rib, C.line, 1.1); for (const y of [-30.4, -26.6]) { ell(g, 0, y, 0.95, 0.95); fs(g, NAEBOK.dark, null); } // 단추
+    g.beginPath(); g.moveTo(-10.6, -21); g.quadraticCurveTo(-13, -14, -11.4, -7.4); g.lineTo(-2.2, -7); g.lineTo(0, -10.6); g.lineTo(2.2, -7); g.lineTo(11.4, -7.4); g.quadraticCurveTo(13, -14, 10.6, -21); g.closePath(); fs(g, SNUG.col, C.line, 2.2);
+    top(g, 10.8, 11.8, -36, -18.4); fs(g, SNUG.col, C.line, 2.2);
+    line(g, [-11, -18.6, 0, -15.2, 11, -18.6], 1.2, SNUG.sheen); // 바지 허리선
+    line(g, [-7.6, -31.4, -9.4, -26.4, -8.6, -21.6], 1.5, SNUG.sheen); line(g, [8.4, -14.6, 9.4, -11.6, 8.8, -9.4], 1.3, SNUG.sheen); line(g, [-8.4, -14.6, -9.4, -11.6, -8.8, -9.4], 1.3, SNUG.sheen); // 착 붙어서 반들반들
+    g.beginPath(); g.moveTo(-5.8, -36.6); g.quadraticCurveTo(0, -29.4, 5.8, -36.6); g.closePath(); fs(g, SKIN, SNUG.sheen, 1.7);
   },
 };
 export function kitOf(kind) {

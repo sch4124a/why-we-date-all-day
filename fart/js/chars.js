@@ -2,6 +2,7 @@
 // 좌표: 원점은 발밑, 위쪽이 -y, 키는 약 86.
 import { C, rr, heart, manHead, crewHead } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
+import { FADE, fade, SNUG } from '../../js/closet.js';
 import { onFoot, onWrist, onHip, onHead } from '../../js/props.js';
 
 const TAU = Math.PI * 2;
@@ -25,9 +26,9 @@ const LOOK = {
     lion: suit('#ffca5f', '#fff1cf', 'tuft', '#c97434'), bunny: suit('#fffaf6', '#ffffff', 'pom', '#ffd3d8'), bear: suit('#a9d8f2', '#4d9fd6', 'pom', '#4d9fd6'),
     bird: suit('#4fbcc4', '#f4fffd', 'feather', '#79d3d6'), leaf: suit('#a9d24f', '#e7f5bd', 'leaf', '#3fa65a'),
     red: kit('#e5484d', '#ffffff', '', '#c23238'), blue: kit('#3f7be0', '#ffd84d', 'stripe', '#2f62bd'), green: kit('#35a667', '#ffffff', 'band', '#27834f'),
-    yellow: kit('#ffd23f', '#2f8f5b', '', '#e8b321', '#2f8f5b'), sky: { ...kit('#74bdec', '#ffffff', 'stripe', '#ffffff'), shoe: '#24386b' }, purple: kit('#8a63d2', '#ffffff', 'half', '#ffc2dd'),
+    yellow: kit('#ffd23f', '#2f8f5b', '', '#e8b321', '#2f8f5b'), sky: { ...kit(FADE.mid, '#ffffff', 'fade', FADE.trim), shoe: FADE.shoe, cuff: FADE.trim }, purple: kit('#8a63d2', '#ffffff', 'half', '#ffc2dd'),
     duke: { kind: 'duke', top: '#39406b', arm: '#39406b', bot: '#39406b', leg: '#33324a', shoe: '#33324a', trim: '#e3eaf6' },
-    naebok: { kind: 'naebok', top: '#ee7470', arm: '#ee7470', bot: '#ee7470', leg: '#ee7470', shoe: C.skin, trim: '#fff0d6' },
+    naebok: { kind: 'naebok', top: SNUG.col, arm: SNUG.col, bot: SNUG.col, leg: SNUG.col, shoe: '#ffe3cf', trim: SNUG.sheen },
   },
   crew: {
     '': uni(C.red, C.redDark, C.jade, '#ffd66b'), ruby: uni('#ea3b3d', '#ea3b3d', '#fff', C.redDark, { one: 1 }),
@@ -57,6 +58,7 @@ function arm(g, x, y, ang, len, L, watch) {
   g.strokeStyle = C.skin; g.lineWidth = 7.4; g.stroke();
   ell(g, 0, len + 3, 4.4, 4.4); fs(g, L.paw || C.skin, C.line, 1.7);
   g.beginPath(); g.moveTo(0, 0); g.lineTo(0, end); g.strokeStyle = L.arm; g.lineWidth = 7.6; g.stroke();
+  if (L.cuff) ln(g, [-3, end + 3, 3, end + 3], 2, L.cuff);
   if (L.kind === 'denim') for (const q of [0.35, 0.8]) ln(g, [-3, len * q, 3, len * q], 1.4, '#fff');
   if (watch) onWrist(g, len - 1.5);
   g.restore();
@@ -75,6 +77,7 @@ const topPath = (g, a = 12, b = 15, y0 = -36, y1 = -13) => { g.beginPath(); g.mo
 const skirt = (g, a, b, y0, y1) => { g.beginPath(); g.moveTo(-a, y0); g.quadraticCurveTo(-b - 1, (y0 + y1) / 2, -b, y1); g.quadraticCurveTo(0, y1 + 4, b, y1); g.quadraticCurveTo(b + 1, (y0 + y1) / 2, a, y0); g.closePath(); };
 function check(g, x, y, w, h, col) { g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); for (let i = -4; i <= 4; i++) { g.moveTo(x + i * 6, y); g.lineTo(x + i * 6, y + h); g.moveTo(x - w, y + i * 6); g.lineTo(x + w, y + i * 6); } g.stroke(); }
 function pattern(g, L, y0, y1) {
+  if (L.pat === 'fade') { g.fillStyle = fade(g, y0, y0 + 40); g.fillRect(-30, y0, 60, y1 - y0); } // 하늘 유니폼
   if (L.pat === 'stripe') for (let x = -14; x <= 14; x += 7) { g.fillStyle = L.dark; g.fillRect(x - 1.6, y0, 3.2, y1 - y0); }
   if (L.pat === 'half') { g.fillStyle = L.dark; g.fillRect(0, y0, 30, y1 - y0); }
   if (L.pat === 'band') { g.fillStyle = L.trim; g.fillRect(-30, y0 + (y1 - y0) * 0.36, 60, 5.5); }
@@ -137,10 +140,9 @@ function bum(g, L, t, sq) {
     if (k === 'crop') { rr(g, -14.5, -18.5, 29, 6, 3); fs(g, C.skin, C.line, 1.8); }
     if (k === 'jacket') { rr(g, -15.5, -18.5, 31, 6.5, 3); fs(g, L.trim, C.line, 1.8); ln(g, [-14, -15.2, 14, -15.2], 1.4, L.top); }
     if (k === 'denim') for (const s of [-1, 1]) ln(g, [s * 8, -15, s * 3, -25], 3, L.bot);
-  } else if (k === 'naebok') { // 엉덩이에 단추 달린 덮개
-    B(); fs(g, L.bot, C.line, 2.3); ln(g, [-15, -14.4, 0, -11.8, 15, -14.4], 3, L.trim);
-    g.beginPath(); g.moveTo(-12.4, -7.6); g.quadraticCurveTo(0, -5, 12.4, -7.6); g.quadraticCurveTo(14, 6, 9, 9.6); g.quadraticCurveTo(0, 12.4, -9, 9.6); g.quadraticCurveTo(-14, 6, -12.4, -7.6); g.closePath(); fs(g, '#f58a85', '#d35752', 1.7);
-    for (const s of [-1, 1]) { ell(g, s * 9.4, -5, 1.7, 1.7); fs(g, L.trim, C.line, 1); } heart(g, 0, 2.4, 2.8); fs(g, L.trim, null);
+  } else if (k === 'naebok') { // 착 붙는 쫄쫄이라 반들반들해요
+    B(); fs(g, L.bot, C.line, 2.3); ln(g, [-15, -14.4, 0, -11.8, 15, -14.4], 1.5, L.trim); ln(g, [0, 5, 0, 15], 1.5, L.trim);
+    ell(g, -11, -4, 5, 2.8, -0.6); fs(g, 'rgba(255,255,255,.22)', null); ln(g, [14.6, -3, 17.4, 3, 14.6, 9], 1.5, L.trim);
   } else { // 치마: 동그란 종 모양
     const o = k === 'dress' || k === 'hanbok' ? 23.5 : 21.5;
     const bell = () => { g.beginPath(); g.moveTo(-14, -15); g.bezierCurveTo(-o * 1.05, -10, -o * 1.1, 4, -o, 12.5); g.quadraticCurveTo(-o * 0.5, 17.5, 0, 16.5); g.quadraticCurveTo(o * 0.5, 17.5, o, 12.5); g.bezierCurveTo(o * 1.1, 4, o * 1.05, -10, 14, -15); g.closePath(); };

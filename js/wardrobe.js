@@ -17,7 +17,7 @@ export const OUTFITS = {
     { k: 'sky', name: '하늘 유니폼', fx: 'ace', price: 300, cost: 7 }, // 뽀글이 옷 중 가장 세고 비싸요 (사용자 결정)
     { k: 'purple', name: '보라 유니폼', fx: '', price: 80, cost: 2 },
     { k: 'duke', name: '북부대공 롱코트', fx: 'duke', price: 280, cost: 6 }, // 하늘 유니폼 바로 아래 (사용자 요청)
-    { k: 'naebok', name: '빨간 내복', fx: 'comfy', price: 180, cost: 5 }, // 편해서 발이 빨라요 (사용자 요청)
+    { k: 'naebok', name: '쫄쫄이 내복', fx: 'comfy', price: 180, cost: 5 }, // 편해서 발이 빨라요 (사용자 요청)
   ],
   crew: [
     { k: '', name: '빨간 재킷', fx: '', price: 0, cost: 0 },
