@@ -300,9 +300,9 @@ export class View {
   }
 
   // ───────────── 첫 화면 ─────────────
-  title(logo) {
+  title(logo, floor) { // floor: 버튼이 시작하는 높이. 발이 버튼에 가리지 않게 그 위에 세워요
     const { g, vh, t } = this; this.backdrop('room');
-    const vw = this.wide ? this.vw * 0.55 : this.vw, s = Math.min(vw / 390, vh / (this.wide ? 420 : 760), 1.5), y = vh * (this.wide ? 0.88 : 0.6), cx = vw / 2;
+    const vw = this.wide ? this.vw * 0.55 : this.vw, s = Math.min(vw / 390, vh / (this.wide ? 420 : 760), 1.5), top = Math.max(vh * 0.12, 66 * s), y0 = vh * (this.wide ? 0.88 : 0.6), y = floor && !this.wide ? Math.min(y0, Math.max(floor - 46 * s, top + 292 * s)) : y0, cx = vw / 2;
     ell(g, cx, y + 4 * s, 182 * s, 38 * s); fs(g, '#ffe7ea', C.line, 3 * s); ell(g, cx, y + 3 * s, 164 * s, 29 * s); g.setLineDash([9 * s, 8 * s]); fs(g, null, '#ffb3bd', 2.4 * s); g.setLineDash([]);
     const c = (t % 2.4) / 2.4, toss = (n) => ((Math.floor(t / 2.4) + n) * 3) % 8;
     for (const [i, x, yy] of [[0, -150, 6], [7, -118, 20], [3, 14, 24], [6, -20, 30], [4, 140, 18], [2, 162, 0], [1, 100, 28]]) { shadow(g, cx + x * s, y + (yy + 8) * s, 13 * s); g.save(); g.translate(cx + x * s, y + yy * s); g.rotate(i * 0.13 - 0.3); trash(g, i, 1.12 * s); g.restore(); }
@@ -311,7 +311,7 @@ export class View {
     g.save(); g.translate(cx + 74 * s, y); g.scale(1.72 * s, 1.72 * s); drawCrew(g, { t, fx: -0.4, mood: c > 0.55 ? 'taunt' : '', puff: 0.8, la: 0.5, ra: -0.5 }); g.translate(20, -3); bag(g, 0.6, t); g.restore();
     if (c < 0.42) { const f = c / 0.42; g.save(); g.translate(cx + (-14 + f * 52) * s, y - (54 + Math.sin(f * Math.PI) * 66 - f * 58) * s); g.rotate(f * 6); trash(g, toss(0), 1.05 * s); g.restore(); } // 얼굴 옆이 아니라 손끝에서 휙
     if (!logo) return;
-    const top = Math.max(vh * 0.12, 66 * s), sz = 58 * s, rows = [['치웠어?', ['#59c3b5', '#59c3b5', '#59c3b5', '#ffb347'], -28], ['안치웠어?', ['#ff7d8c', '#ff7d8c', '#ff7d8c', '#ff7d8c', '#ffb347'], 26]];
+    const sz = 58 * s, rows = [['치웠어?', ['#59c3b5', '#59c3b5', '#59c3b5', '#ffb347'], -28], ['안치웠어?', ['#ff7d8c', '#ff7d8c', '#ff7d8c', '#ff7d8c', '#ffb347'], 26]];
     const put = []; rows.forEach(([w, col, dx], r) => { const L = [...w], ww = 57 * s; L.forEach((ch, i) => put.push([ch, cx + dx * s + (i - (L.length - 1) / 2) * ww, top + r * 74 * s + Math.sin(t * 2.4 + i * 0.7 + r) * 4 * s, [-0.08, 0.05, -0.04, 0.07, 0.1][i], col[i]])); });
     g.font = `${sz}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     const each = (fn) => put.forEach(([ch, x, yy, a, col]) => { g.save(); g.translate(x, yy); g.rotate(a); fn(ch, col); g.restore(); });

@@ -109,6 +109,7 @@
 - **올리기 직전에 꼭 `node dev/release.mjs`를 실행하고 같이 커밋해요.** 이걸로 버전이 바뀌어야 플레이 중인 사람에게 "새 버전이 나왔어요" 안내가 뜨고, 예전 파일과 새 파일이 섞이지 않아요. 새 js 파일도 알아서 잡아요. `node dev/release.mjs --check`로 확인할 수 있어요.
 - `index.html`들의 build 구역이나 `version.json`에서 충돌이 나면 아무 쪽이나 고른 뒤 release를 다시 실행해요.
 - **플레이 중인 사람을 끊지 않아요.** 자동 새로고침은 넣지 않고, 새로고침은 사람이 누를 때만 해요 (사용자 요청).
+- **오른쪽 아래에 새로고침 버튼이 늘 있어요 (사용자 요청).** 평소에는 흐리고, 새 버전이 올라오면 노랗게 켜져요. 모양과 동작은 `js/update.js`에만 있어요. 새 게임은 `index.html`에 `<div id="update" role="status"><span>새 버전이 나왔어요!</span><button>새로고침</button></div>` 한 줄을 넣고 `watchUpdates(…)`를 부르면 돼요. 버튼은 `data-screen`이 `hub`나 `title`일 때 보이고 `play`, `menu`, `pick`에서는 숨어요. 이 화면들의 아래쪽 56px은 버튼 자리로 비워 둬요.
 - 규칙 번호(`rules`)가 다른 두 사람은 한 방에서 만나도 시작하지 않고 새로고침 안내를 봐요. `sim.js`나 `net.js`가 바뀌면 자동으로 올라가요. 번호는 게임마다 따로예요. `main.js`에서 주고받는 메시지(`t: 'lob'`, `'start'`, `'s'` 등)의 형식이나 뜻을 바꿨다면 `node dev/release.mjs --rules=bite`처럼 게임 id를 붙여 올려요.
 - `vendor/`의 예전 버전 파일은 지우지 않아요. 열어 둔 예전 화면이 나중에 불러올 수 있어요.
 - Supabase는 다른 앱과 같이 쓰는 프로젝트예요. 채널 이름은 `cheekbite:`로 시작하게 해요.

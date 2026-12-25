@@ -356,7 +356,7 @@ function frame(now) {
   if (game && ['play', 'menu', 'result'].includes(screen)) {
     view.game(game.s, { role: game.role }); if (screen !== 'result') hud(view.t, dt); drawJoy();
     if (screen === 'result') resultPic($('#res-pic'), game.s, view.t);
-  } else { view.title(screen === 'title'); cards(view.t); }
+  } else { view.title(screen === 'title', screen === 'title' && $('#title .stack').getBoundingClientRect().top); cards(view.t); }
 }
 document.fonts?.load('20px Jua', '치웠어').catch(() => {});
 requestAnimationFrame(frame);

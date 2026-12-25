@@ -103,11 +103,6 @@ a.btn { text-align: center; text-decoration: none; }
 #foods i { position: absolute; top: -8px; right: -5px; width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid var(--line); background: var(--pink); color: #fff; font-style: normal; font-size: 14px; line-height: 20px; }
 #food-tip { min-height: 1.45em; font-size: 16px; }
 
-/* 새 버전 안내: 게임 중에는 숨겨요 */
-#update { display: none; position: fixed; z-index: 8; top: calc(8px + var(--sat)); left: 50%; translate: -50% 0; width: max-content; max-width: calc(100vw - 24px); align-items: center; gap: 10px; padding: 5px 6px 5px 16px; background: #fff; border: 3px solid var(--line); border-radius: 24px; box-shadow: 0 3px 0 rgba(90, 52, 54, .35); }
-[data-update] #update { display: flex; }
-[data-screen=play] #update, [data-screen=menu] #update, [data-screen=pick] #update { display: none; }
-#update button { min-height: 38px; padding: 4px 14px; border-radius: 18px; background: #ffe27a; }
 #toast { position: fixed; left: 50%; top: calc(66px + var(--sat)); translate: -50% 0; max-width: calc(100vw - 32px); padding: 9px 18px; background: var(--line); color: #fff; border-radius: 20px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; text-align: center; width: max-content; }
 #toast.on { opacity: 1; }
 @media (max-height: 620px) { .card { gap: 9px; padding: 14px 16px 12px; } .who canvas { height: 84px; } #res-pic { height: 120px; } h2 { font-size: 23px; } .btn { font-size: 21px; padding: 9px 14px; } }

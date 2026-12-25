@@ -299,9 +299,9 @@ export class View {
   }
 
   // ───────────── 첫 화면 ─────────────
-  title(logo) {
+  title(logo, floor) { // floor: 버튼이 시작하는 높이. 발이 버튼에 가리지 않게 그 위에 세워요
     const { g, vh, t } = this; this.backdrop();
-    const vw = this.wide ? this.vw * 0.55 : this.vw, s = Math.min(vw / 390, vh / (this.wide ? 420 : 760), 1.5), y = vh * (this.wide ? 0.86 : 0.56), turn = Math.floor(t / 5) % 2, A = turn ? 'crew' : 'man', B = turn ? 'man' : 'crew';
+    const vw = this.wide ? this.vw * 0.55 : this.vw, s = Math.min(vw / 390, vh / (this.wide ? 420 : 760), 1.5), top = Math.max(vh * 0.15, 84 * s), y0 = vh * (this.wide ? 0.86 : 0.56), y = floor && !this.wide ? Math.min(y0, Math.max(floor - 45 * s, top + 244 * s)) : y0, turn = Math.floor(t / 5) % 2, A = turn ? 'crew' : 'man', B = turn ? 'man' : 'crew';
     const c = (t % 1.7) / 1.7, gas = c < 0.72 ? c / 0.72 : 0, kick = c >= 0.72 ? 1 - (c - 0.72) / 0.28 : 0;
     ell(g, vw / 2, y + 8 * s, 176 * s, 34 * s); fs(g, '#ff9fae', C.line, 3 * s); ell(g, vw / 2, y + 7 * s, 158 * s, 26 * s); g.setLineDash([9 * s, 8 * s]); fs(g, null, '#fff', 2.4 * s); g.setLineDash([]);
     const px = vw / 2 - 78 * s, dx = vw / 2 + 92 * s + Math.sin(t * 1.3) * 10 * s;
@@ -312,7 +312,7 @@ export class View {
     const age = c >= 0.72 ? (c - 0.72) * 1.7 : (c + 0.28) * 1.7, fk = F[(c >= 0.72 ? n : n - 1 + F.length) % F.length];
     if (age < 1.15) drawGas(g, { k: fk, x: px + (36 + age * 78) * s, y: y - (34 + Math.sin(age * 2.2) * 34) * s, r: (17 + age * 13) * s, age, on: 0, out: age > 0.9 ? (age - 0.9) * 1.2 : 0, vx: 60, vy: -10, id: 1 }, t);
     if (!logo) return;
-    const top = Math.max(vh * 0.15, 84 * s), word = [...'방구 피하기'], sz = 62 * s, col = ['#ffb347', '#8fbf4d', '', '#ff7d8c', '#59c3b5', '#ff7d8c'];
+    const word = [...'방구 피하기'], sz = 62 * s, col = ['#ffb347', '#8fbf4d', '', '#ff7d8c', '#59c3b5', '#ff7d8c'];
     g.font = `${sz}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     const wd = word.map((ch) => (ch === ' ' ? 20 * s : 60 * s)), sum = wd.reduce((a, b) => a + b, 0); let x = vw / 2 - sum / 2;
     const pos = word.map((_, i) => { const cx = x + wd[i] / 2; x += wd[i]; return [cx, top + Math.sin(t * 2.4 + i * 0.7) * 5 * s, [-0.09, 0.06, 0, -0.05, 0.05, 0.08][i]]; });

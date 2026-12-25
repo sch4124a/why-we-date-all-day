@@ -304,9 +304,9 @@ export class View {
   }
 
   // ───────── 게임 첫 화면 ─────────
-  title(logo, gear) {
+  title(logo, gear, floor) { // floor: 버튼이 시작하는 높이. 발이 버튼에 가리지 않게 그 위에 세워요
     const { g, dpr, vh, t } = this; g.setTransform(dpr, 0, 0, dpr, 0, 0); this.drawSky();
-    const vw = this.wide ? this.vw * 0.55 : this.vw, k = Math.min(vw / W, vh / (this.wide ? 400 : 740), 1.6), base = this.wide ? vh - 24 : Math.min(vh * 0.6, vh - 262);
+    const vw = this.wide ? this.vw * 0.55 : this.vw, k = Math.min(vw / W, vh / (this.wide ? 400 : 740), 1.6), u = Math.min(vw / 390, vh / 740, 1.5), top = this.wide ? 40 * u : Math.max(46 * u, vh * 0.075), base0 = this.wide ? vh - 24 : Math.min(vh * 0.6, vh - 262), base = floor && !this.wide ? Math.min(base0, Math.max(floor - 15 * k, top + 145 * u + 132 * k)) : base0;
     const keep = [this.sw, this.k, this.cam, this.pairs]; this.sw = this.wide ? this.vw * 1.5 : this.vw; this.k = k; this.cam = t * 0.09; this.menus = this.show ||= [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ['omurice', 'jjajang', 'samgye', 'udon', 'bibimbap', 'jjolmyeon', 'kimchi', 'ramyeon'][i]);
     this.pairs = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [i + Math.floor(this.cam) - 2, [((i + Math.floor(this.cam)) * 3 + 80) % 8, ((i + Math.floor(this.cam)) * 5 + 83) % 8]]));
     g.save(); g.translate(vw / 2 - (W / 2) * k, base - FOOT * k); g.scale(k, k);
@@ -317,7 +317,6 @@ export class View {
     // 자꾸 바뀌는 속마음
     const n = Math.floor(t / 0.95), q = (t / 0.95) % 1, z = 1 + Math.max(0, 1 - q * 5) * 0.25; for (const [a, b, r] of [[-40, -98, 3], [-45, -106, 4.6]]) { ell(g, a, b, r, r); fs(g, '#fff', C.line, 2); } ell(g, -60, -132, 32, 26); fs(g, '#fff', C.line, 2.2); g.translate(-60, -132); g.scale(z, z); drawFood(g, this.show[(n * 3) % 8], 18, { t, mood: 'happy' }); g.restore();
     if (!logo) return;
-    const u = Math.min(vw / 390, vh / 740, 1.5), top = this.wide ? 40 * u : Math.max(46 * u, vh * 0.075);
     this.outlined('변덕쟁이 남자친구의', vw / 2, top, 30 * u, '#fff', '#fff'); this.outlined('변덕쟁이 남자친구의', vw / 2, top, 30 * u, '#ffe27a', 'rgba(0,0,0,0)');
     const rows = [['점심 메뉴를', 47, 54], ['맞춰라', 54, 112]], col = ['#ff7d8c', '#ffb347', '#59c3b5'];
     g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';

@@ -418,7 +418,7 @@ function frame(now) {
     view.game(game.s, { me: game.me });
     if (screen === 'result') ending($('#res-pic'), game.s, t);
   } else {
-    const w = gear(); view.title(screen === 'title', w);
+    const w = gear(); view.title(screen === 'title', w, screen === 'title' && $('#title .stack').getBoundingClientRect().top);
     if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const on = b.dataset.role === solo.role; portrait(b.firstElementChild, b.dataset.role, on ? t : t * 0.5, { on, fit: w[b.dataset.role] }); }
     if (screen === 'lobby') for (const r of ['man', 'crew']) portrait($(`#seat-${r} canvas`), r, t, { on: !!duo?.peer, fit: (r === duo?.role || duo?.peer) ? w[r] : null });
   }
