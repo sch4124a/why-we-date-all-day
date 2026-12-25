@@ -103,8 +103,13 @@ const CSS = `
 #sh .bud p { font-size: 15px; min-height: 2.8em; }
 #sh .seg { display: grid; grid-template-columns: 1fr 1fr; border: 3px solid #5a3436; border-radius: 16px; overflow: hidden; background: #fff; }
 #sh .seg button { min-height: 40px; } #sh .seg [aria-checked=true] { background: #ffe27a; }
-#sh .list { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-height: 0; padding: 3px 3px 6px; touch-action: pan-y; }
-#sh h3 { font-size: 16px; font-weight: 400; padding: 2px 4px 6px; } #sh .g + h3 { padding-top: 12px; }
+#sh .list { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-height: 0; padding: 3px 3px 0; touch-action: pan-y; }
+#sh .mine button { scroll-margin-bottom: 46px; }
+#sh .list section { border-radius: 20px; padding: 8px 8px 10px; background: #dff3f0; } #sh .list .buy { background: #ffefb4; border-top-left-radius: 0; border-top-right-radius: 0; padding-top: 2px; }
+#sh .to { position: sticky; bottom: 0; z-index: 1; margin-top: 10px; padding: 0; } #sh .to button { width: 100%; text-align: left; padding: 6px 12px 5px; background: #ffefb4; border-radius: 20px 20px 0 0; } /* 살 것이 아래에 더 있는 줄 알게 늘 보여요. 누르면 내려가요 */
+#sh h3 { font-size: 18px; font-weight: 400; padding: 0 4px; line-height: 1.3; } #sh h3 small { font-size: 14px; margin-left: 4px; opacity: .85; }
+#sh h3 + .g { margin-top: 6px; } #sh .g + .g { margin-top: 9px; }
+#sh .g .new { animation: shnew .7s ease-out; } @keyframes shnew { 0% { transform: scale(.7); } 45% { transform: scale(1.1); } 100% { transform: none; } }
 #sh .g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 #sh .g button { position: relative; min-width: 0; padding: 4px 2px 6px; display: grid; justify-items: center; align-content: start; gap: 1px; background: #fff; border: 3px solid #f3dcc0; border-radius: 17px; font-size: 13.5px; line-height: 1.2; }
 #sh .g canvas { width: 100%; height: 66px; display: block; } #sh .p { grid-template-columns: repeat(5, 1fr); gap: 5px; } #sh .p canvas { height: 44px; } #sh .p button { font-size: 12.5px; }
@@ -126,15 +131,17 @@ const CSS = `
 #pg[hidden] { display: none; } #pg * { box-sizing: border-box; margin: 0; }
 #pg .win { width: min(100%, 360px); margin: auto; background: #fff8ec; border: 4px solid #5a3436; border-radius: 30px; box-shadow: 0 7px 0 rgba(90, 52, 54, .35); }
 #pg .bd { grid-auto-rows: max-content; } #pg h2 { font-size: 24px; font-weight: 400; line-height: 1.2; }
-#pg table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 3px solid #5a3436; border-radius: 18px; overflow: hidden; }
-#pg caption { caption-side: top; text-align: left; font-size: 16px; padding: 0 4px 5px; }
-#pg th, #pg td { padding: 7px 11px; font-weight: 400; text-align: left; } #pg thead th { background: #ffe27a; font-size: 15px; } #pg tr + tr > *, #pg tbody > tr > * { border-top: 2px solid #f3dcc0; }
-#pg td { text-align: right; white-space: nowrap; font-size: 19px; color: #a3223a; } #pg thead th + th { text-align: right; } #pg .ex td, #pg .ex thead th + th { text-align: center; } #pg small { display: block; font-size: 14px; }
+#pg h3 { font-size: 18px; font-weight: 400; line-height: 1.25; text-align: center; margin: 3px 0 -5px; }
+#pg .tb { border: 3px solid #5a3436; border-radius: 20px; background: #fff; overflow: hidden; } /* 아이폰은 표 자체의 둥근 모서리를 자르지 못해서 바깥 상자가 잘라요 */
+#pg table { width: 100%; border-collapse: separate; border-spacing: 0; } #pg thead th:first-child { border-top-left-radius: 16px; } #pg thead th:last-child { border-top-right-radius: 16px; }
+#pg th, #pg td { padding: 7px 15px; font-weight: 400; text-align: left; } #pg thead th { background: #ffe27a; font-size: 15px; padding-block: 6px; } #pg tr + tr > *, #pg tbody > tr > * { border-top: 2px solid #f3dcc0; }
+#pg td { text-align: right; white-space: nowrap; font-size: 19px; color: #a3223a; } #pg thead th + th { text-align: right; } #pg .ex table { table-layout: fixed; } #pg .ex td, #pg .ex thead th + th { text-align: center; padding-inline: 4px; } #pg small { display: block; font-size: 14px; }
 #pg .day { background: #dff3f0; border-radius: 18px; padding: 9px 13px 11px; display: grid; gap: 6px; } #pg .bar { height: 14px; border: 2.5px solid #5a3436; border-radius: 9px; background: #fff; overflow: hidden; } #pg .bar i { display: block; height: 100%; background: #59c3b5; }
-#pg ul { padding: 0 0 0 1.1em; display: grid; gap: 4px; font-size: 15px; }
+#pg ul { padding: 0 4px 0 1.35em; display: grid; gap: 4px; font-size: 15px; }
+body:has(#pg:not([hidden])) #sh .c, body:has(#ac:not([hidden])) #sh .c { visibility: hidden; } /* 위에 창이 뜨면 테두리가 겹쳐 보이지 않게 샵은 잠깐 숨겨요 */
 #pg .b { font: inherit; width: 100%; font-size: 20px; padding: 8px 14px; min-height: 48px; color: #fff; border: 3.5px solid #5a3436; border-radius: 20px; background: #ff7d8c; box-shadow: inset 0 -5px 0 #e25a6d, 0 3px 0 #5a3436; text-shadow: 0 2px 0 rgba(90, 52, 54, .45); cursor: pointer; touch-action: manipulation; } #pg .b:active { transform: translateY(2px); }
 @media (max-height: 720px) { #sh .c { gap: 7px; padding: 9px 11px; } #sh .top { grid-template-columns: 78px 1fr; padding: 3px 10px 3px 4px; } #sh .me { width: 78px; height: 82px; } #sh .info { padding: 6px 10px 8px; } #sh .b { min-height: 42px; font-size: 18px; } #sh .how { min-height: 42px; } }
-@media (max-height: 540px) and (orientation: portrait) { #sh .info { gap: 4px; } #sh .info b { font-size: 17px; } #sh .info p { max-height: 3.5em; } }
+@media (max-height: 540px) and (orientation: portrait) { #sh .to { position: static; } #sh .info { gap: 4px; } #sh .info b { font-size: 17px; } #sh .info p { max-height: 3.5em; } }
 @media (orientation: landscape) and (max-height: 480px) { #sh .c { width: min(100%, 760px); grid-template: auto auto 1fr / 1fr 1.25fr; } #sh .hd { grid-column: 1 / -1; } #sh .top { grid-column: 1; } #sh .seg { grid-column: 2; grid-row: 2; align-self: start; } #sh .list { grid-column: 2; grid-row: 2 / 4; margin-top: 54px; } #sh .c.one .list { margin-top: 0; } #sh .info { grid-column: 1; grid-row: 3; align-content: start; overflow-y: auto; } }
 `;
 let styled = false;
@@ -149,12 +156,16 @@ function build() {
     <div class="hd"><h2 id="sh-t"></h2><span class="pt" role="status"></span><button type="button" class="x" aria-label="닫기"></button></div>
     <div class="top"><canvas class="me" aria-hidden="true"></canvas><div class="bud"><b style="font-weight:400"></b><div class="pips" aria-hidden="true">${'<i></i>'.repeat(BUDGET)}</div><p aria-live="polite"></p></div></div>
     <div class="seg" role="radiogroup" aria-label="누구 옷장"></div>
-    <div class="list"><h3>옷 한 벌</h3><div class="g w"></div><h3>소품 여러 개</h3><div class="g p"></div></div>
+    <div class="list">
+      <section class="mine"><h3>내 옷장 <small>옷 하나와 소품을 예산으로 입어요</small></h3><div class="g w"></div><div class="g p"></div></section>
+      <h3 class="to"><button type="button">포인트로 사기 <small>사면 내 옷장에 들어와요</small></button></h3>
+      <section class="buy"><div class="g w"></div><div class="g p"></div></section>
+    </div>
     <div class="info"><b></b><p></p><div class="act"><button type="button" class="how">포인트 모으는 법</button><button type="button" class="b"></button></div></div>
   </div>`;
   document.body.append(box);
   for (const w of ['man', 'girl']) { const b = el('button', '', NAME[w]); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.w = w; b.onclick = () => { who = w; choose(null); tiles(); }; $('.seg').append(b); }
-  $('.x').onclick = close; $('.info .b').onclick = act; $('.how').onclick = guide;
+  $('.x').onclick = close; $('.info .b').onclick = act; $('.how').onclick = guide; $('.to button').onclick = () => { const l = $('.list'), top = l.scrollTop + $('.buy').getBoundingClientRect().top - l.getBoundingClientRect().top - 44; l.scrollTo({ top, behavior: 'smooth' }); };
   box.addEventListener('pointerdown', (e) => { if (e.target === box) close(); });
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
   watchers.add(() => { if (!box.hidden) paint(); });
@@ -172,20 +183,35 @@ export function open(o = {}) {
 function close() { if (busy) return; box.hidden = true; cancelAnimationFrame(raf); back?.focus?.({ preventScroll: true }); }
 function loop() { raf = requestAnimationFrame(loop); person($('.me'), who, trying || kit(who), performance.now() / 1000, !!pick); }
 
+// 가진 것은 '내 옷장'에, 아직 없는 것은 '포인트로 사기'에. 산 것은 산 차례대로 내 옷장 맨 뒤에 와요.
+// 보이는 순서만 바꿔요. wardrobe.js의 순서는 통신에서 번호로 쓰니 그대로 둬요
+let shown = '';
+function arrange() {
+  const got = ls.get('got') || [], when = (x) => (x.price ? 1 + got.indexOf(x.id) + 0.5 : 0), all = goodsOf(who), mine = all.filter((x) => own(x.id)).sort((a, b) => when(a) - when(b)), rest = all.filter((x) => !own(x.id)), sig = who + mine.map((x) => x.id);
+  if (sig === shown) return;
+  shown = sig;
+  for (const [place, list] of [['.mine', mine], ['.buy', rest]]) for (const [cls, type] of [['.w', 'wear'], ['.p', 'prop']]) {
+    const g = $(`${place} ${cls}`), some = list.filter((x) => x.type === type);
+    g.append(...some.map((x) => box.querySelector(`[data-id="${x.id}"]`))); g.hidden = !some.length;
+  }
+  $('.buy').hidden = $('.to').hidden = !rest.length;
+}
 function tiles() { // 물건 칸 만들기
-  for (const [cls, type] of [['.w', 'wear'], ['.p', 'prop']]) $('.g' + cls).replaceChildren(...goodsOf(who).filter((x) => x.type === type).map((x) => {
+  for (const g of box.querySelectorAll('.g')) g.replaceChildren();
+  shown = ''; $('.mine .w').append(...goodsOf(who).map((x) => {
     const b = el('button'), cv = el('canvas'); b.type = 'button'; b.dataset.id = x.id;
     b.append(cv, el('span', '', x.name), el('small')); b.onclick = () => tap(x);
     return b;
   }));
-  $('.list').scrollTop = 0; paint();
+  paint(); $('.list').scrollTop = 0;
   requestAnimationFrame(() => { for (const x of goodsOf(who)) { const cv = box.querySelector(`[data-id="${x.id}"] canvas`); if (cv) x.type === 'wear' ? outfit(cv, who, x.k) : icon(cv, x.k); } });
 }
 const wearing = (x, k = kit(who)) => (x.type === 'wear' ? k.wear === x.k : k.props.includes(x.k));
 const put = (x, k = kit(who)) => (x.type === 'wear' ? { ...k, wear: x.k } : { ...k, props: k.props.includes(x.k) ? k.props.filter((p) => p !== x.k) : [...k.props, x.k] });
 function choose(x) { pick = x; trying = x && !wearing(x) ? put(x) : null; }
+const show = (x) => requestAnimationFrame(() => box.querySelector(`[data-id="${x.id}"]`)?.scrollIntoView({ block: 'nearest' })); // 설명이 길어지거나 자리를 옮겨도 고른 것이 보이게
 function tap(x) {
-  choose(x); requestAnimationFrame(() => box.querySelector(`[data-id="${x.id}"]`)?.scrollIntoView({ block: 'nearest' })); // 설명이 길어져도 고른 옷이 가려지지 않게
+  choose(x); show(x);
   if (own(x.id)) {
     const next = x.type === 'wear' && wearing(x) ? put(goodsOf(who)[0]) : put(x); // 입은 옷을 다시 누르면 벗어요
     if (costOf(who, next) <= BUDGET) { setKit(who, next); trying = null; }
@@ -205,6 +231,7 @@ function paint() {
   $('.bud b').textContent = `예산 ${BUDGET} 중 ${used} 썼어요`;
   [...$('.pips').children].forEach((i, n) => { i.className = n < used ? 'on' : n < want ? 'try' : ''; });
   $('.bud p').textContent = [wearOf(who, k.wear).name, ...k.props.map((p) => propOf(p).name)].join(', ');
+  arrange();
   for (const b of $('.seg').children) b.setAttribute('aria-checked', b.dataset.w === who);
   for (const x of goodsOf(who)) {
     const b = box.querySelector(`[data-id="${x.id}"]`); if (!b) continue;
@@ -228,14 +255,15 @@ async function act() {
   if (!x || busy) return;
   if (!Account.signedIn()) return Account.open(game || undefined);
   busy = true; paint(); $('.info .b').textContent = '사는 중…';
-  let msg = '';
+  let msg = '', bought = false;
   try {
-    wallet = await Account.call('playroom_buy', { item: x.id, price: x.price }); ls.set('wallet', wallet);
-    const next = put(x); // 예산이 되면 바로 입어요
-    if (!wearing(x) && costOf(who, next) <= BUDGET) { setKit(who, next); trying = null; }
-    msg = `${x.name} 샀어요!`;
+    wallet = await Account.call('playroom_buy', { item: x.id, price: x.price }); ls.set('wallet', wallet); ls.set('got', [...(ls.get('got') || []).filter((k) => k !== x.id), x.id]);
+    const next = put(x), over = costOf(who, next) - BUDGET; // 예산이 되면 바로 입어요
+    if (!wearing(x) && over <= 0) { setKit(who, next); trying = null; }
+    msg = over > 0 ? `${x.name} 샀어요! 내 옷장에 넣었어요. 입으려면 예산이 ${over} 모자라니 다른 것을 눌러서 빼 주세요.` : `${x.name} 샀어요! 내 옷장에 넣고 바로 입었어요.`; bought = true;
   } catch (e) { msg = e.message === 'login' ? '다시 로그인해 주세요.' : e.message === 'not enough points' ? '포인트가 모자라요.' : '잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'; }
   busy = false; changed(); $('.info p').textContent = msg;
+  if (bought) { box.querySelector(`[data-id="${x.id}"]`)?.classList.add('new'); show(x); }
 }
 
 // ───────────── 포인트 설명표 ─────────────
@@ -249,12 +277,14 @@ export function guide() {
       <header><h2 id="pg-t">포인트 모으는 법</h2><button type="button" class="x" aria-label="닫기"></button></header>
       <div class="bd">
         <div class="day"><span></span><div class="bar" aria-hidden="true"><i></i></div></div>
-        <table><thead><tr><th scope="col">언제</th><th scope="col">포인트</th></tr></thead><tbody>
+        <h3 id="pg-a">언제 쌓여요?</h3>
+        <div class="tb"><table aria-labelledby="pg-a"><thead><tr><th scope="col">이럴 때</th><th scope="col">포인트</th></tr></thead><tbody>
           ${row('처음 가입할 때', '한 번만 드려요', E.gift)}${row('한 판을 끝까지 하면', '', `+${E.play}`)}${row('그 판을 이기면', '', `+${E.win} 더`)}${row('친구와 둘이 하면', '', `+${E.duo} 더`)}
-        </tbody></table>
-        <table class="ex"><caption>그래서 한 판에 이만큼 쌓여요</caption><thead><tr><th scope="col">누구와</th><th scope="col">졌을 때</th><th scope="col">이겼을 때</th></tr></thead><tbody>
+        </tbody></table></div>
+        <h3 id="pg-b">한 판에 얼마나 쌓여요?</h3>
+        <div class="tb ex"><table aria-labelledby="pg-b"><thead><tr><th scope="col">누구와</th><th scope="col">졌을 때</th><th scope="col">이겼을 때</th></tr></thead><tbody>
           <tr><th scope="row">컴퓨터와</th><td>${E.play}</td><td>${E.play + E.win}</td></tr><tr><th scope="row">친구와</th><td>${E.play + E.duo}</td><td>${E.play + E.win + E.duo}</td></tr>
-        </tbody></table>
+        </tbody></table></div>
         <ul><li>모든 게임에서 똑같이 쌓여요.</li><li>하루에 ${E.day}포인트까지 쌓이고, 밤 12시에 새로 시작해요.</li><li>로그인해야 쌓여요. 로그인 전에 끝낸 판도 이 휴대폰에 적어 뒀다가 로그인하면 넣어 드려요.</li><li>중간에 그만둔 판은 안 쌓여요.</li></ul>
       </div>
       <footer><button type="button" class="b"></button></footer>
