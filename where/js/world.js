@@ -2,11 +2,11 @@
 // 세로 기준선 G는 인도의 윗변이에요. 자주 안 바뀌는 그림은 미리 구워 두고 이어 붙여요.
 import { C, rr, heart, ell, fs, line, text, petOf } from './art.js';
 import { drawPet, cloud } from '../../js/art.js';
-import { DOORS, DOOR } from './sim.js';
+import { DOORS, DOOR, LANES } from './sim.js';
 
 const TAU = Math.PI * 2;
-export const WALK_H = 126;
-export const laneY = (l) => 27 + l * 40;
+export const LANE_H = 37, WALK_H = 44 + (LANES - 1) * LANE_H;
+export const laneY = (l) => 26 + l * LANE_H;
 
 export const SKY = { town: ['#9fdcf2', '#d9f3fb', '#fdf3e4'], city: ['#ff9f8d', '#ffc796', '#ffe9c4'], cafe: ['#5e62a8', '#b486bd', '#ffb9b3'], sub: ['#f7f0e4', '#f7f0e4', '#f7f0e4'] };
 const PAVE = { town: ['#efe6da', '#e3d7c8', '#d9cbb9'], city: ['#f3dfcb', '#e8cfb8', '#dcbfa6'], cafe: ['#cfc3d8', '#c0b2cd', '#b3a4c2'], sub: ['#ece9e4', '#dedad3', '#d1ccc3'] };
@@ -93,12 +93,13 @@ export class World {
   }
   walk(g, place, W, H, G, d) { // 우리가 뛰는 인도
     this.tile(g, 'pave-' + place, 240, WALK_H + 8, 7, G, d, W, (q) => {
-      const P = PAVE[place]; q.fillStyle = '#c9c0c4'; q.fillRect(0, -7, 240, 7); q.fillStyle = C.line; q.fillRect(0, -7.6, 240, 1.8); q.fillRect(0, -1, 240, 1.6);
+      const P = PAVE[place], ROWS = Math.ceil(WALK_H / 18), M = laneY((LANES - 1) / 2) - 7; q.save(); q.beginPath(); q.rect(0, -8, 240, WALK_H + 9); q.clip(); q.fillStyle = '#c9c0c4'; q.fillRect(0, -7, 240, 7); q.fillStyle = C.line; q.fillRect(0, -7.6, 240, 1.8); q.fillRect(0, -1, 240, 1.6);
       q.fillStyle = P[0]; q.fillRect(0, 0.6, 240, WALK_H);
-      for (let r = 0; r < 7; r++) for (let i = 0; i < 8; i++) { if ((i * 5 + r * 3) % 4 === 0) { q.fillStyle = P[1]; q.fillRect(i * 30 + (r % 2) * 15, r * 18 + 1, 29, 17); } }
-      q.strokeStyle = P[1]; q.lineWidth = 1.2; for (let r = 1; r < 7; r++) { q.beginPath(); q.moveTo(0, r * 18 + 0.6); q.lineTo(240, r * 18 + 0.6); q.stroke(); } for (let r = 0; r < 7; r++) for (let i = 0; i < 9; i++) { q.beginPath(); q.moveTo(i * 30 + (r % 2) * 15, r * 18); q.lineTo(i * 30 + (r % 2) * 15, r * 18 + 18); q.stroke(); }
+      for (let r = 0; r < ROWS; r++) for (let i = 0; i < 8; i++) { if ((i * 5 + r * 3) % 4 === 0) { q.fillStyle = P[1]; q.fillRect(i * 30 + (r % 2) * 15, r * 18 + 1, 29, 17); } }
+      q.strokeStyle = P[1]; q.lineWidth = 1.2; for (let r = 1; r < ROWS; r++) { q.beginPath(); q.moveTo(0, r * 18 + 0.6); q.lineTo(240, r * 18 + 0.6); q.stroke(); } for (let r = 0; r < ROWS; r++) for (let i = 0; i < 9; i++) { q.beginPath(); q.moveTo(i * 30 + (r % 2) * 15, r * 18); q.lineTo(i * 30 + (r % 2) * 15, r * 18 + 18); q.stroke(); }
       if (place === 'sub') { q.fillStyle = '#ffd84d'; q.fillRect(0, 3, 240, 8); q.fillStyle = '#e8b93a'; for (let x = 4; x < 240; x += 8) { ell(q, x, 7, 1.5, 1.5); q.fill(); } }
-      else { q.fillStyle = place === 'cafe' ? '#d9b95e' : '#f7d774'; q.fillRect(0, 60, 240, 13); q.fillStyle = place === 'cafe' ? '#c7a54b' : '#ecc558'; for (let x = 0; x < 240; x += 15) for (const y of [62.4, 66, 69.6]) q.fillRect(x + 2, y, 11, 1.6); }
+      else { q.fillStyle = place === 'cafe' ? '#d9b95e' : '#f7d774'; q.fillRect(0, M, 240, 13); q.fillStyle = place === 'cafe' ? '#c7a54b' : '#ecc558'; for (let x = 0; x < 240; x += 15) for (const y of [2.4, 6, 9.6]) q.fillRect(x + 2, M + y, 11, 1.6); }
+      q.restore();
     });
     g.fillStyle = C.line; g.fillRect(0, G + WALK_H - 1, W, 2);
   }

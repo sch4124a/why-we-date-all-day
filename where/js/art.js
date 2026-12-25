@@ -415,4 +415,15 @@ export function nag(g, k, t, o = {}) {
     star(g, 0, -9, 17, t * 5); fs(g, '#ff5f74', C.line, 2.2); star(g, 0, -9, 9.5, t * 5); fs(g, '#ffd84d', null); g.restore();
   } else if (k === 'dove') for (let i = 0; i < 4; i++) dove(g, [-14, -3, 8, 17][i], [0, 5, -3, 4][i], t + i * 0.37, 1, true);
 }
+// 우산 자리: 여기를 지나는 동안 우산이 펴져서 잔소리를 막아요. 가운데가 원점, w는 반폭
+export function rug(g, w, t, on) {
+  rr(g, -w, -15, w * 2, 28, 13); fs(g, on ? '#c9f2e8' : '#dff6f0', '#59c3b5', 2.6); rr(g, -w + 5, -10.5, w * 2 - 10, 19, 9); g.setLineDash([7, 6]); g.lineDashOffset = -t * 14; fs(g, null, '#8ed8cc', 1.8); g.setLineDash([]);
+  for (const x of [-w * 0.58, 0, w * 0.58]) { g.save(); g.translate(x, 5 + Math.sin(t * 4 + x) * 0.8); umbrella(g, 9.5); g.restore(); }
+}
+export function umbrella(g, r) { // 손잡이 끝이 원점 근처, 위로 펴져요
+  line(g, [0, 0, 0, -r * 1.1], r * 0.3); line(g, [0, 0, 0, -r * 1.1], r * 0.13, '#ffe27a');
+  const y = -r * 0.75, top = () => { g.beginPath(); g.moveTo(-r, y); g.bezierCurveTo(-r * 0.95, y - r * 1.15, r * 0.95, y - r * 1.15, r, y); for (let i = 0; i < 4; i++) { const x = r - (i + 1) * r * 0.5; g.quadraticCurveTo(x + r * 0.25, y - r * 0.22, x, y); } g.closePath(); };
+  top(); fs(g, '#ff9fb2', null); g.save(); top(); g.clip(); g.fillStyle = '#fff'; for (const x of [-0.5, 0.25]) { g.beginPath(); g.moveTo(0, y - r); g.lineTo(x * r, y + 2); g.lineTo((x + 0.32) * r, y + 2); g.closePath(); g.fill(); } g.restore();
+  top(); fs(g, null, C.line, Math.max(1.5, r * 0.085)); ell(g, 0, y - r * 0.9, r * 0.08, r * 0.08); fs(g, C.line, null);
+}
 export { manHead, C, rr, heart, ell, fs, line, star };

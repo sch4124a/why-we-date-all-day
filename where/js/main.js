@@ -1,5 +1,5 @@
 import { how, finger, word, arrow } from '../../js/how.js';
-import { runner, girl, thing, nag } from './art.js';
+import { runner, girl, thing, nag, rug, umbrella } from './art.js';
 import { doorway } from './world.js';
 import * as Sim from './sim.js';
 import { AI } from './ai.js';
@@ -70,7 +70,7 @@ const HOW = [
   ['뽀글이는\n위아래로 피해요', (g, t) => { const p = (t * 0.6) % 2, up = p < 1, q = Math.min(1, (p % 1) * 5), y = 96 + (up ? 1 - q : q) * 26 - 8; g.save(); g.translate(152 - (p % 1) * 70, up ? 122 : 92); g.scale(0.72, 0.72); thing(g, { k: 'walk', v: 4 }, { t, walk: t * 9 }); g.restore(); g.save(); g.translate(52, y); g.scale(0.82, 0.82); runner(g, { t, walk: t * 12, run: 1, wear: '', fx: 0.62, mood: 'hurry' }); g.restore(); arrow(g, 22, 48, -Math.PI / 2, 0.8); arrow(g, 22, 82, Math.PI / 2, 0.8); }],
   ['여자친구는 줄을 톡!\n잔소리를 보내요', (g, t) => { const q = (t * 0.7) % 1; g.save(); g.translate(44, 122); g.scale(0.9, 0.9); girl(g, { t, wear: 'dress', mood: 'shout', fx: 0.6 }); g.restore(); g.save(); g.translate(150 - q * 26, 92); g.scale(0.95, 0.95); nag(g, 'msg', t); g.restore(); finger(g, 158, 88, 0.95, Math.max(0, 1 - q * 2)); }],
   ['노란 문이 보이면\n위로 폴짝!', (g, t) => { ride(g, 134, t); const q = (t * 0.5) % 1, j = Math.max(0, Math.min(1, (q - 0.62) / 0.2)); if (q < 0.84) { g.save(); g.translate(10 + Math.min(1, q / 0.8) * 124, 122 - j * 14 - Math.sin(j * 3.1) * 16); g.scale(0.8, 0.8); runner(g, { t, walk: t * 12, run: 1, wear: '', fx: 0.62, mood: 'hurry' }); g.restore(); } else word(g, '탔다!', 134, 48, 26, '#59c3b5'); arrow(g, 30, 52, -Math.PI / 2, 0.9); }],
-  ['안에서는\n숨바꼭질!', (g, t) => { const n = Math.floor(t * 0.8) % 3; [40, 100, 160].forEach((x, i) => { if (i === n) { g.save(); g.translate(x + 15, 112); g.scale(0.78, 0.78); runner(g, { t, run: 0, wear: '', fx: 0.4, mood: 'hurry' }); g.restore(); } view.passenger(['bear', 'bunny', 'panda'][i], ['paper', 'bag', 'gift'][i], x, 118, 0.86, i, t, 'train', g); }); word(g, '어디야?', 100, 20, 22); }],
+  ['우산 자리와\n손님 뒤는 안전해요', (g, t) => { const q = (t * 0.6) % 1, hit = q > 0.55; g.save(); g.translate(52, 116); g.scale(0.62, 0.8); rug(g, 66, t, 1); g.restore(); g.save(); g.translate(46, 118); g.scale(0.8, 0.8); g.save(); g.translate(8, -74); g.rotate(0.1); umbrella(g, 40); g.restore(); runner(g, { t, walk: t * 12, run: 1, wear: '', fx: 0.62, mood: 'idle' }); g.restore(); if (hit) word(g, '통!', 92, 24, 22, '#59c3b5'); g.globalAlpha = hit ? Math.max(0, 1 - (q - 0.55) * 4) : 1; g.save(); g.translate(hit ? 96 + (q - 0.55) * 40 : 126 - q * 54, hit ? 84 - (q - 0.55) * 60 : 84); g.scale(0.62, 0.62); nag(g, 'msg', t); g.restore(); g.globalAlpha = 1; g.save(); g.translate(172, 112); g.scale(0.72, 0.72); runner(g, { t, run: 0, wear: '', fx: 0.4, mood: 'relief' }); g.restore(); view.passenger('bunny', 'bag', 154, 120, 0.86, 1, t, 'train', g); }],
 ];
 function ride(g, x, t) { g.save(); g.fillStyle = '#59c3b5'; g.fillRect(0, 26, 200, 84); g.fillStyle = '#f3f6f7'; g.fillRect(0, 30, 200, 74); g.translate(x, 104); doorway(g, 52, 70, 1, t, true); g.restore(); }
 how($('#help .bd'), HOW);
@@ -90,7 +90,7 @@ function start(mode, me, seed) {
 let lock = null;
 async function keepAwake() { try { lock = await navigator.wakeLock?.request('screen'); } catch { lock = null; } }
 
-const SOUND = { go: 'go', jump: 'jump', bump: 'bump', send: 'send', wave: 'wave', nag: 'nag', boom: 'boom', dodge: 'dodge', mute: 'mute', board: 'board', miss: 'miss', hide: 'hide', gift: 'item' };
+const SOUND = { go: 'go', jump: 'jump', bump: 'bump', send: 'send', wave: 'wave', nag: 'nag', boom: 'boom', dodge: 'dodge', mute: 'mute', cover: 'item', block: 'mute', board: 'board', miss: 'miss', hide: 'hide', gift: 'item' };
 function onEvent(e) {
   const { s, me } = game;
   view.event(e, s, me);
@@ -100,7 +100,8 @@ function onEvent(e) {
   if (e.k === 'reveal') { sfx.drum(); const hit = e.hit; setTimeout(() => { hit ? sfx.caught() : sfx.safe(); if (hit) Snd.buzz([60, 40, 90]); }, 720); }
   if (me === 'man' && (e.k === 'bump' || e.k === 'boom')) Snd.buzz(60);
   if (me === 'man' && e.k === 'nag') Snd.buzz([30, 40, 30]);
-  if (me === 'man' && e.k === 'wave') tip('wave', '닿기 직전에 위나 아래로! 폴짝 넘어요');
+  if (me === 'man' && e.k === 'wave') tip('wave', '두 칸 옆으로 피하거나, 닿기 직전에 폴짝!');
+  if (me === 'man' && e.k === 'cover') tip('rug', '우산 자리에서는 잔소리를 막아요!');
 }
 // 여자친구 쪽 행동. 둘이 할 때는 남자친구 휴대폰으로 보내서 판정받아요
 function girlDo(a, l) {
@@ -265,7 +266,7 @@ addEventListener('hashchange', fromHash);
 const touch = { id: null, y: 0, end: 0, t: 0, dir: 0 }; // y: 손을 댄 자리, end: 움직인 뒤로 가장 멀리 간 자리, dir: 이번에 민 쪽
 const cv = $('#stage');
 const hiding = () => game?.s.phase === 'hide';
-function pickSpot(l) { if (l < 0 || l > 2) return; sfx.pick(); if (game.me === 'man') Sim.manSpot(game.s, l); else girlDo('spot', l); }
+function pickSpot(l) { if (l < 0 || l >= Sim.SPOTS) return; sfx.pick(); if (game.me === 'man') Sim.manSpot(game.s, l); else girlDo('spot', l); }
 function sendLane(l) { view.tap = { l, t: view.t }; girlDo('msg', l); }
 cv.addEventListener('pointerdown', (e) => {
   if (screen !== 'play') return;
@@ -293,7 +294,7 @@ const touchEnd = (e) => { // 짧게 휙 튕긴 것도 밀기로 봐요
 };
 cv.addEventListener('pointerup', touchEnd); cv.addEventListener('pointercancel', touchEnd);
 const press = (sel, f) => { const b = $(sel); b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (screen === 'play') f(); }); b.addEventListener('contextmenu', (e) => e.preventDefault()); };
-const nudge = (d) => { const h = game.s.hide; pickSpot(h.m === null ? 1 : (h.m + d + 3) % 3); };
+const nudge = (d) => { const h = game.s.hide; pickSpot(h.m === null ? 1 : (h.m + d + Sim.SPOTS) % Sim.SPOTS); };
 press('#btn-up', () => { hiding() ? nudge(-1) : (input.up = true); });
 press('#btn-down', () => { hiding() ? nudge(1) : (input.down = true); });
 press('#skill', () => girlDo('wave'));
@@ -301,7 +302,7 @@ for (const ev of ['gesturestart', 'dblclick']) document.addEventListener(ev, (e)
 document.addEventListener('touchmove', (e) => { if (screen === 'play') e.preventDefault(); }, { passive: false });
 addEventListener('keydown', (e) => {
   if (screen !== 'play' || e.repeat) return;
-  const c = e.code, man = game.me === 'man', n = ['Digit1', 'Digit2', 'Digit3'].indexOf(c);
+  const c = e.code, man = game.me === 'man', n = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].indexOf(c);
   if (c === 'Escape') return $('#btn-menu').onclick();
   if (n >= 0) hiding() ? pickSpot(n) : man || sendLane(n);
   else if (hiding() && man && ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(c)) nudge(/Left|KeyA/.test(c) ? -1 : 1);

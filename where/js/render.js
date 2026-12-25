@@ -1,7 +1,7 @@
 // 화면 그리기와 말풍선 문구
-import { track, offOf, laneOf, doorOff, progress, SEGS, KINDS, NAG_FROM, COUNT_TIME, HIDE_TIME, REVEAL_TIME, BOARD_TIME, WAIT_TIME, CAUGHT, MAX_CHARGE, waveCd } from './sim.js';
-import { C, rr, heart, ell, fs, line, star, text, runner, girl, girlHead, manHead, thing, barrier, item, nag, speech, dove, ITEM_INFO, JERSEY, petOf } from './art.js';
-import { World, WALK_H, laneY, train, bus, busStop, arch, interior } from './world.js';
+import { track, offOf, laneOf, doorOff, progress, SEGS, KINDS, NAG_FROM, COUNT_TIME, HIDE_TIME, REVEAL_TIME, BOARD_TIME, WAIT_TIME, CAUGHT, MAX_CHARGE, waveCd, LANES, SPOTS, RUG } from './sim.js';
+import { C, rr, heart, ell, fs, line, star, text, runner, girl, girlHead, manHead, thing, barrier, item, nag, speech, dove, ITEM_INFO, JERSEY, petOf, rug, umbrella } from './art.js';
+import { World, WALK_H, LANE_H, laneY, train, bus, busStop, arch, interior } from './world.js';
 import { drawPet, shadow, dizzyStars } from '../../js/art.js';
 
 const TAU = Math.PI * 2, CH = 0.82;
@@ -29,13 +29,13 @@ export class View {
     this.vw = innerWidth; this.vh = innerHeight; this.dpr = dpr; this.cv.width = Math.round(this.vw * dpr); this.cv.height = Math.round(this.vh * dpr);
     const sat = parseFloat(cs.getPropertyValue('--sat')) || 0, sab = parseFloat(cs.getPropertyValue('--sab')) || 0;
     this.wide = this.vh < 480 && this.vw > this.vh; // 가로로 눕힌 휴대폰
-    const k = (this.k = this.wide ? this.vh / 370 : Math.min(this.vw / 400, this.vh / 620, 1.7));
+    const k = (this.k = this.wide ? this.vh / 434 : Math.min(this.vw / 400, this.vh / 660, 1.7));
     this.W = this.vw / k; this.H = this.vh / k; this.top = sat / k;
     this.L = this.wide ? (parseFloat(cs.getPropertyValue('--sal')) || 0) / k : 0; this.R = this.wide ? (parseFloat(cs.getPropertyValue('--sar')) || 0) / k : 0; // 가로로 눕혔을 때 카메라 자리
     const hud = this.top + 60 / k; this.barY = this.wide ? this.top + 24 : hud + 9;
     if (this.wide) { this.panel = { x: this.W / 2 - 98 + this.L / 2, y: 44, w: 236, h: 100 }; this.G = this.H - WALK_H - 14; }
     else {
-      const cb = Math.min(118, this.H * 0.19) + sab / k, ph = clamp(this.H * 0.23, 112, 200), pw = Math.min(this.W - 20, 460);
+      const cb = Math.min(114, this.H * 0.168) + sab / k, ph = clamp(this.H * 0.2, 108, 190), pw = Math.min(this.W - 20, 460);
       this.panel = { x: (this.W - pw) / 2, y: this.barY + 20, w: pw, h: ph }; this.G = this.H - cb - WALK_H;
     }
     this.mx = this.W > 520 ? Math.min(this.W * 0.24, 210) + this.L * 0.5 : 82;
@@ -63,10 +63,11 @@ export class View {
       if (e.i === 'flower') { this.act('happy', 3.4); this.say('girl', pick(SAY.flower), 2.4); }
     }
     if (e.k === 'send') { this.act('shout', 0.9); this.say('girl', (this.lastNag = pick(SAY.nag)), 1.1); this.launch('msg', e.l + (e.sp - 1) / 2, e.sp); }
-    if (e.k === 'wave') { this.act('shout', 1.7); this.say('girl', '대체 언제와?!', 1.7); this.shake = 0.35; for (const l of [0, 1, 2]) this.launch('wave', l, 1); }
+    if (e.k === 'wave') { this.act('shout', 1.7); this.say('girl', '대체 언제와?!', 1.7); this.shake = 0.35; for (const l of [0, 1, 2]) this.launch('wave', e.l + l, 1); }
     if (e.k === 'gift') { this.label(ITEM_INFO[e.i], this.panel.x + this.panel.w * 0.66, this.panel.y + 34, '#ff5f74', 15); if (e.i === 'dove') this.launch('dove', s.man.lane, 1); }
     if (e.k === 'nag') { this.burst(x, y - 60, 'dust', 6, '#ffb3bd'); this.say('man', pick(SAY.reply), 1.5); setTimeout(() => this.say('girl', pick(SAY.back), 1.5), 900); }
     if (e.k === 'boom') { this.shake = 0.3; this.burst(x, y - 20, 'star', 8, '#ff5f74'); this.say('man', '헉! 미안해!', 1.2); }
+    if (e.k === 'block') { this.label('통!', x + 18, y - 112, '#59c3b5', 24); this.burst(x + 16, y - 92, 'heart', 6, '#ffb3bd'); }
     if (e.k === 'mute') { this.say('man', '♪ 라라라~', 1.1); this.burst(x, y - 70, 'dust', 5, '#bfe9d8'); }
     if (e.k === 'dodge') this.label('휙!', x - 4, y - 84, '#59c3b5', 19);
     if (e.k === 'board') { this.label('탔다!', x + 62, y - 104, '#59c3b5', 30); this.burst(x + 10, y - 50, 'star', 9, '#ffd84d'); }
@@ -146,25 +147,26 @@ export class View {
     const L = [], T = this.t, moving = s.phase === 'run' && m.spd > 20;
     if (seg.end === 'bus') { const x = mx + seg.len + 40 - s.d; if (x > -40 && x < W + 40) L.push({ y: G + 6, f: () => busStop(g, x, G, t) }); }
     for (const e of track(s.seed, s.seg)) {
-      const off = offOf(e, s.d), x = mx + off; if (x < -60) continue; if (x > W + 70) { if (e.x - s.d > 900) break; continue; }
+      const off = offOf(e, s.d), x = mx + off; if (x < (e.rug ? -110 : -60)) continue; if (x > W + 110) { if (e.x - s.d > 900) break; continue; }
+      if (e.rug) { const y = this.ly(e.lane), on = m.cover > 0 && Math.abs(e.x - s.d) < RUG + 30; L.push({ y: G - 1, f: () => { g.save(); g.translate(x, y); rug(g, RUG, t, on); g.restore(); } }); continue; }
       if (e.item) { if (s.got.includes(e.id)) continue; const y = this.ly(e.lane); L.push({ y: y - 1, f: () => { shadow(g, x, y, 11); g.save(); g.translate(x, y - 24 + Math.sin(t * 4 + e.id) * 3); g.globalAlpha = 0.45; ell(g, 0, 0, 20 + Math.sin(t * 6) * 1.5, 20 + Math.sin(t * 6) * 1.5); fs(g, '#fff6c9', null); g.globalAlpha = 1; item(g, e.k, t, { j: e.j }); g.restore(); } }); continue; }
       const l = laneOf(e, off), wow = this.bonk?.id === e.id, near = Math.abs(off) < 60;
       const one = (lane, k, extra) => { const y = this.ly(lane); L.push({ y, f: () => { if (k.k !== 'puddle') shadow(g, x + (extra || 0), y, KINDS[e.k].hw + 3); g.save(); g.translate(x + (extra || 0), y + (wow ? -Math.abs(Math.sin(this.bonk.t * 14)) * 7 * Math.max(0, 1 - this.bonk.t) : 0)); if (wow && KINDS[e.k].low) g.rotate(Math.sin(this.bonk.t * 20) * 0.3 * Math.max(0, 1 - this.bonk.t)); g.scale(CH, CH); thing(g, k, { t: T, walk: this.walkT * (1 + KINDS[e.k].f) + e.v, moving, wow: near }); g.restore(); if (wow) { g.globalAlpha = Math.max(0, 1 - this.bonk.t); text(g, '!', x + 12, y - 74, 20, '#ff5f74'); g.globalAlpha = 1; } } }); };
       if (e.k === 'couple') { one(l, { k: 'walk', v: e.v }); one(l + 1, { k: 'walk', v: e.v + 13 }, 4); L.push({ y: this.ly(l) + 1, f: () => { heart(g, x + 2, this.ly(l) - 74 + Math.sin(t * 4) * 3, 5); fs(g, '#ff8a98', C.line, 1.6); line(g, [x - 2, this.ly(l) - 14, x + 2, this.ly(l + 1) - 20], 6); line(g, [x - 2, this.ly(l) - 14, x + 2, this.ly(l + 1) - 20], 3, C.skin); } }); }
-      else if (e.k === 'bar') for (let i = 0; i < 3; i++) { const y = this.ly(i); L.push({ y, f: () => { shadow(g, x, y, 10); g.save(); g.translate(x, y); if (wow) g.rotate(Math.sin(this.bonk.t * 20) * 0.3 * Math.max(0, 1 - this.bonk.t)); barrier(g, t); g.restore(); if (i < 2) { line(g, [x, y - 22, x, y - 22 + 40], 5); line(g, [x, y - 22, x, y - 22 + 40], 2.4, i ? '#ffd84d' : '#ff8f4d'); } } }); }
+      else if (e.k === 'bar') for (let i = 0; i < 3; i++) { const y = this.ly(e.lane + i); L.push({ y, f: () => { shadow(g, x, y, 10); g.save(); g.translate(x, y); if (wow) g.rotate(Math.sin(this.bonk.t * 20) * 0.3 * Math.max(0, 1 - this.bonk.t)); barrier(g, t); g.restore(); if (i < 2) { line(g, [x, y - 22, x, y - 22 + LANE_H], 5); line(g, [x, y - 22, x, y - 22 + LANE_H], 2.4, i ? '#ffd84d' : '#ff8f4d'); } } }); }
       else one(l, e);
       if (e.k === 'rider' && off > 210) L.push({ y: this.ly(l) + 2, f: () => this.warn(Math.min(W - 24, x), this.ly(l) - 30, t) });
     }
     for (const q of s.nags) {
-      const x = mx + q.off; if (x > W + 60) { if (o.me === 'man' && q.k === 'msg') this.warnLane(q, t); continue; }
+      const x = mx + q.off; if (x > W + 60) { if (o.me === 'man' && q.k !== 'dove') this.warnLane(q, t); continue; }
       if (q.k === 'msg') { const y = this.ly(q.lane + (q.span - 1) / 2); L.push({ y: y + (q.span > 1 ? 20 : 1), f: () => { shadow(g, x, y, 22); g.save(); g.translate(x, y); nag(g, 'msg', t, { big: q.span > 1, txt: q.span > 1 ? '어디야?!!' : '어디야?' }); g.restore(); } }); }
-      else if (q.k === 'wave') { for (let i = 0; i < 3; i++) L.push({ y: this.ly(i), f: () => { g.save(); g.translate(x + i * 5, this.ly(i)); nag(g, 'wave', t, { i }); g.restore(); } }); L.push({ y: this.ly(0) - 1, f: () => { g.save(); g.translate(x + 30, this.ly(0) - 46); g.rotate(-0.08 + Math.sin(t * 24) * 0.03); this.outlined('대체 언제와?!', 0, 0, 25, '#ff5f74'); g.restore(); } }); }
+      else if (q.k === 'wave') { for (let i = 0; i < 3; i++) L.push({ y: this.ly(q.lane + i), f: () => { g.save(); g.translate(x + i * 5, this.ly(q.lane + i)); nag(g, 'wave', t, { i }); g.restore(); } }); L.push({ y: this.ly(q.lane) - 1, f: () => { g.save(); g.translate(x + 30, this.ly(q.lane) - 46); g.rotate(-0.08 + Math.sin(t * 24) * 0.03); this.outlined('대체 언제와?!', 0, 0, 25, '#ff5f74'); g.restore(); } }); }
       else L.push({ y: this.ly(q.lane), f: () => { g.save(); g.translate(x, this.ly(q.lane)); nag(g, 'dove', t); g.restore(); } });
     }
     if (seg.end === 'goal') { // 약속 장소와 여자친구
       const x = mx + seg.len - s.d; if (x < W + 120) {
         L.push({ y: G - 5, f: () => arch(g, x + 62, G, t, 'back') }, { y: G + WALK_H + 5, f: () => arch(g, x + 62, G, t, 'front') });
-        const win = s.phase === 'over' && s.winner === 'man', gy = this.ly(win ? s.man.y : 1);
+        const win = s.phase === 'over' && s.winner === 'man', gy = this.ly(win ? s.man.y : (LANES - 1) / 2);
         L.push({ y: gy - 0.5, f: () => { shadow(g, x + 34, gy, 16); g.save(); g.translate(x + 34 - (win ? 4 : 0), gy); g.scale(CH, CH); girl(g, { t, wear: s.girl.wear, props: s.girl.props, mood: win ? 'hug' : 'wait', fx: -0.8, blink: (t * 0.8) % 3 < 0.12 }); g.restore(); if (win) for (let i = 0; i < 4; i++) { const q = (t * 0.7 + i / 4) % 1; g.globalAlpha = 1 - q; heart(g, x + 18 + Math.sin(i * 2.1 + t) * 26, gy - 70 - q * 46, 6 + (i % 2) * 3); fs(g, '#ff8a98', C.line, 1.8); g.globalAlpha = 1; } } });
       }
     }
@@ -183,6 +185,7 @@ export class View {
     g.save(); g.translate(mx + board * (s.nags ? 6 : 0), y - m.z - Math.sin(Math.min(1, board * 1.25) * Math.PI) * 34 - board * 26); const k = CH * (1 - board * 0.18); g.scale(k, k);
     if (m.inv > 0 && m.stun <= 0 && m.reply <= 0 && s.phase === 'run') g.globalAlpha = 0.6 + 0.4 * Math.sin(t * 26);
     const over = s.phase === 'over', run = over ? 0 : s.phase === 'wait' || s.phase === 'count' ? 0 : clamp(m.spd / 180, 0, 1);
+    if (m.cover > 0 && m.stun <= 0) { const q = Math.min(1, m.cover / 0.2); g.save(); g.translate(8, -74); g.rotate(0.12 + Math.sin(t * 9) * 0.03); g.scale(q, q); umbrella(g, 40); g.restore(); } // 우산이 활짝. 얼굴을 가리지 않게 뒤에 그려요
     runner(g, { t, walk: this.walkT, run, wear: m.wear, props: m.props, air: m.z > 1 || board, stun: m.stun, reply: m.reply, boost: m.boost, mute: m.mute, flower: s.girl.calm > 0 || (over && s.winner === 'man'), fx: 0.62, mood: over ? (s.winner === 'man' ? 'hug' : 'sad') : s.phase === 'wait' ? 'sad' : s.phase === 'count' ? 'hurry' : s.time < 12 ? 'hurry' : '', blink: (t * 0.9) % 3 < 0.12 });
     if (m.stun > 0) { g.globalAlpha = 1; g.translate(0, -90); dizzyStars(g, t, 24); }
     g.restore(); g.globalAlpha = 1;
@@ -255,31 +258,31 @@ export class View {
   controls(s, o) {
     if (o.me !== 'girl') return;
     const { g, W, t } = this, gl = s.girl, ok = gl.charge >= 1 && gl.calm <= 0 && s.phase === 'run';
-    for (let l = 0; l < 3; l++) { const y = this.ly(l) - 13, hot = this.tap && this.tap.l === l ? Math.max(0, 1 - (t - this.tap.t) * 4) : 0; g.save(); g.translate(W - (this.wide ? 146 + this.R : 42), y); g.globalAlpha = ok ? 1 : 0.45; const k = 1 + hot * 0.25 + (ok ? Math.sin(t * 6 + l) * 0.025 : 0); g.scale(k, k); g.beginPath(); g.moveTo(-34, 0); g.lineTo(-23, -8); g.lineTo(-23, 8); g.closePath(); fs(g, '#ff7d8c', C.line, 2.2); rr(g, -26, -14, 60, 28, 14); fs(g, gl.mega && ok ? '#ffb347' : '#ff7d8c', C.line, 2.4); text(g, '어디야?', 4, 1, 14.5, '#fff'); g.restore(); }
+    for (let l = 0; l < LANES; l++) { const y = this.ly(l) - 13, hot = this.tap && this.tap.l === l ? Math.max(0, 1 - (t - this.tap.t) * 4) : 0; g.save(); g.translate(W - (this.wide ? 146 + this.R : 42), y); g.globalAlpha = ok ? 1 : 0.45; const k = 1 + hot * 0.25 + (ok ? Math.sin(t * 6 + l) * 0.025 : 0); g.scale(k, k); g.beginPath(); g.moveTo(-34, 0); g.lineTo(-23, -8); g.lineTo(-23, 8); g.closePath(); fs(g, '#ff7d8c', C.line, 2.2); rr(g, -26, -14, 60, 28, 14); fs(g, gl.mega && ok ? '#ffb347' : '#ff7d8c', C.line, 2.4); text(g, '어디야?', 4, 1, 14.5, '#fff'); g.restore(); }
     // 남은 잔소리
     const y = this.wide ? this.H - 34 : this.G + WALK_H + (this.H - this.G - WALK_H) * 0.42, x0 = 34 + this.L;
     rr(g, x0 - 22, y - 22, 132, 44, 22); fs(g, 'rgba(255,248,236,.94)', C.line, 2.6);
     for (let i = 0; i < MAX_CHARGE; i++) { const q = clamp(gl.charge - i, 0, 1), x = x0 + i * 40 + 4; g.save(); g.translate(x, y); g.globalAlpha = gl.calm > 0 ? 0.35 : 1; const shape = () => { g.beginPath(); g.ellipse(0, -1.5, 14, 11, 0, 0.7, TAU + 0.35); g.lineTo(-10, 13); g.closePath(); }; shape(); fs(g, '#f1e2cf', null); g.save(); shape(); g.clip(); g.fillStyle = q >= 1 ? '#ff7d8c' : '#ffc4ca'; g.fillRect(-16, 14 - 28 * q, 32, 30); g.restore(); shape(); fs(g, null, C.line, 2.2); text(g, '?', 0, -0.5, 15, q >= 1 ? '#fff' : C.line); g.restore(); }
     if (gl.calm > 0) { heart(g, x0 + 44, y, 11 + Math.sin(t * 8)); fs(g, '#ff8a98', C.line, 2); text(g, '사르르…', x0 + 44, y - 32, 14); }
   }
-  lane(yPx) { const y = yPx / this.k; if (y < this.G - 34 || y > this.G + WALK_H + 14) return -1; return clamp(Math.round((y - this.G - laneY(0) + 13) / 40), 0, 2); }
+  lane(yPx) { const y = yPx / this.k; if (y < this.G - 34 || y > this.G + WALK_H + 14) return -1; return clamp(Math.round((y - this.G - laneY(0) + 13) / LANE_H), 0, LANES - 1); }
   gift(xPx, yPx) { const a = this.giftAt; return !!a && Math.hypot(xPx / this.k - a.x, yPx / this.k - a.y) < 44; }
 
   // ───────────── 숨바꼭질: "어디야?" ─────────────
-  spots() { const { W, H } = this, p = this.panel, y0 = this.wide ? 0 : p.y + p.h * 0.5, fy = this.wide ? H - 50 : Math.min(H - 60, y0 + (H - y0) * 0.72), gap = Math.min(W * 0.31, 170); return { y0, fy, x: [0, 1, 2].map((i) => W / 2 + (i - 1) * gap), k: this.wide ? 1.35 : clamp(gap / 78, 1.35, 1.9) }; }
+  spots() { const { W, H } = this, p = this.panel, y0 = this.wide ? 0 : p.y + p.h * 0.5, fy = this.wide ? H - 50 : Math.min(H - 60, y0 + (H - y0) * 0.72), gap = Math.min(W * 0.236, 150); return { y0, fy, x: Array.from({ length: SPOTS }, (_, i) => W / 2 + (i - (SPOTS - 1) / 2) * gap), k: this.wide ? 1.35 : clamp(gap / 70, 1.3, 1.9) }; }
   spotAt(xPx, yPx) { const S = this.spots(), x = xPx / this.k, y = yPx / this.k; if (y < S.y0) return -1; let b = 0; S.x.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(S.x[b] - x)) b = i; }); return b; }
   hideScene(s, o) {
     const { g, W, H, t } = this, h = s.hide || {}, S = this.spots(), veh = SEGS[s.seg].veh, me = o.me, rev = s.phase === 'reveal', q = rev ? 1 - s.pt / REVEAL_TIME : 0;
     interior(g, veh, W, 0, H, S.fy, t);
-    const jig = Math.sin(t * 5) * 1.2, kinds = veh === 'train' ? ['bear', 'bunny', 'panda'] : ['tiger', 'penguin', 'cat'], hold = veh === 'train' ? ['paper', 'bag', 'phone'] : ['gift', 'paper', 'bag'];
+    const jig = Math.sin(t * 5) * 1.2, kinds = veh === 'train' ? ['bear', 'bunny', 'panda', 'tiger'] : ['tiger', 'penguin', 'cat', 'bear'], hold = veh === 'train' ? ['paper', 'bag', 'phone', 'gift'] : ['gift', 'paper', 'bag', 'phone'];
     const mine = me === 'man' ? h.m : null, shown = rev && q > 0.34;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < SPOTS; i++) {
       const x = S.x[i], here = (mine === i && !rev) || (rev && h.m === i && (me === 'man' || shown));
       const sel = !rev && (me === 'man' ? h.m : h.g) === i;
       if (sel) { g.globalAlpha = 0.6 + 0.25 * Math.sin(t * 8); ell(g, x, S.fy + 6, 52, 17); fs(g, '#ffe27a', '#ff7d8c', 3); g.globalAlpha = 1; }
       shadow(g, x, S.fy, 27 * S.k * 0.8);
       if (here) { // 뒤에 숨은 뽀글이
-        const out = shown ? Math.min(1, (q - 0.34) / 0.12) : 0, caught = rev && h.hit && shown; const side = i === 2 ? -1 : 1; g.save(); g.translate(x + side * (15 + out * 13) * S.k, S.fy - 4 - Math.abs(jig) * (rev ? 0 : 1) - (caught ? Math.abs(Math.sin(t * 14)) * 8 : 0)); g.scale(S.k * 0.86, S.k * 0.86);
+        const out = shown ? Math.min(1, (q - 0.34) / 0.12) : 0, caught = rev && h.hit && shown; const side = i === SPOTS - 1 ? -1 : 1; g.save(); g.translate(x + side * (15 + out * 13) * S.k, S.fy - 4 - Math.abs(jig) * (rev ? 0 : 1) - (caught ? Math.abs(Math.sin(t * 14)) * 8 : 0)); g.scale(S.k * 0.86, S.k * 0.86);
         runner(g, { t, run: 0, wear: s.man.wear, props: s.man.props, walk: 0, stun: caught ? 1 : 0, fx: 0.4 * side, mood: shown ? 'relief' : 'hurry', blink: t % 2 < 0.1 }); g.restore();
       }
       this.passenger(kinds[i], hold[i], x, S.fy + 3, S.k, i, t, veh);
@@ -300,7 +303,7 @@ export class View {
     else { rr(g, W - 208 - this.R, 60, 196, 34, 15); fs(g, '#fff8ec', C.line, 2.6); text(g, `${L[1]} ${Math.ceil(s.pt)}`, W - 110 - this.R, 78, 14.5); }
   }
   passenger(kind, hold, x, y, k, i, t, veh, g = this.g) {
-    const col = ['#ff9f8a', '#9db8f0', '#ffd16b', '#c9a6e8', '#8fc98a', '#f7a8c0'][i + (veh === 'bus' ? 3 : 0)], b = Math.sin(t * 2.2 + i) * 0.012;
+    const col = ['#ff9f8a', '#9db8f0', '#ffd16b', '#c9a6e8', '#8fc98a', '#f7a8c0'][(i + (veh === 'bus' ? 3 : 0)) % 6], b = Math.sin(t * 2.2 + i) * 0.012;
     g.save(); g.translate(x, y); g.scale(k, k); g.rotate(b);
     for (const s of [-1, 1]) { ell(g, s * 9, -3, 8, 5); fs(g, '#7a6a7c', C.line, 2); }
     g.beginPath(); g.moveTo(-17, -46); g.quadraticCurveTo(-27, -22, -23, -6); g.quadraticCurveTo(0, 0, 23, -6); g.quadraticCurveTo(27, -22, 17, -46); g.closePath(); fs(g, col, C.line, 2.4);
@@ -328,7 +331,7 @@ export class View {
     const L = me === 'man' ? ['약속 시간에 늦기 전에', '여자친구에게 달려가요!'] : ['남자친구가 있는 줄로', '"어디야?"를 보내요!'];
     if (!this.wide) { g.font = '24px Jua'; const w = g.measureText(L[1]).width + 40; rr(g, W / 2 - w / 2, cy - 112, w, 66, 22); fs(g, '#fff8ec', C.line, 3.4); text(g, L[0], W / 2, cy - 94, 16.5); text(g, L[1], W / 2, cy - 69, 23, '#d8455d'); }
     g.save(); g.translate(W / 2, cy); const k = 1.35 - 0.35 * Math.min(1, q * 5); g.scale(k, k); this.outlined(String(n), 0, 0, 76); g.restore();
-    const h = me === 'man' ? this.how : matchMedia('(pointer: coarse)').matches ? '줄을 톡 누르면 날아가요' : '1, 2, 3 키나 클릭으로 보내기, 스페이스로 큰소리';
+    const h = me === 'man' ? this.how : matchMedia('(pointer: coarse)').matches ? '줄을 톡 누르면 날아가요' : '숫자 키나 클릭으로 보내기, 스페이스로 큰소리';
     g.font = '16px Jua'; const w = g.measureText(h).width + 28; rr(g, W / 2 - w / 2, cy + 48, w, 32, 16); fs(g, 'rgba(90,52,54,.84)', null); text(g, h, W / 2, cy + 65, 16, '#fff');
   }
 
