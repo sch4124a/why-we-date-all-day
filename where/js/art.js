@@ -14,7 +14,7 @@ export const JERSEY = {
   blue: { c: '#3f7be0', d: '#2f62bd', a: '#ffd84d', shorts: '#2f4f95', stripe: 'v' },
   green: { c: '#35a667', d: '#26804d', a: '#ffffff', shorts: '#ffffff', stripe: 'h' },
   yellow: { c: '#ffd23f', d: '#e8b21f', a: '#2f8f5b', shorts: '#3f7be0' },
-  sky: { c: '#8fd0f5', d: '#6bb5e0', a: '#ffffff', shorts: '#3d3a4c', stripe: 'w' },
+  sky: { c: '#74bdec', d: '#5aa6d8', a: '#24386b', shorts: '#ffffff', stripe: 'w', sock: '#74bdec', shoe: '#24386b', num: '#24386b' }, // js/closet.js의 하늘 유니폼과 같은 색
   purple: { c: '#8a63d2', d: '#6d48b3', a: '#ffc2dd', shorts: '#4a3780', stripe: 'half' },
 };
 // 여자친구가 이 게임에서 풀어 내린 머리로 입는 옷. 나머지 승무원 옷은 공용 그림을 입어요
@@ -26,7 +26,7 @@ export function jerseyBody(g, id, path) {
   path(); fs(g, J.c, null);
   g.save(); path(); g.clip();
   if (J.stripe === 'v') { g.fillStyle = J.d; for (const x of [-13, -4.5, 4, 12.5]) g.fillRect(x - 1.5, -40, 4.2, 30); }
-  if (J.stripe === 'w') { g.fillStyle = J.a; for (const x of [-11.5, -3, 5.5, 14]) g.fillRect(x - 2, -40, 4.4, 30); }
+  if (J.stripe === 'w') { g.fillStyle = '#ffffff'; for (const x of [-11.5, -3, 5.5, 14]) g.fillRect(x - 2, -40, 4.4, 30); }
   if (J.stripe === 'h') { g.fillStyle = J.a; g.fillRect(-20, -30, 40, 6.5); }
   if (J.stripe === 'half') { g.fillStyle = J.a; g.fillRect(0, -40, 20, 30); }
   g.fillStyle = 'rgba(90,52,54,.12)'; g.fillRect(-20, -17.5, 40, 5);
@@ -36,7 +36,7 @@ export function jerseyBody(g, id, path) {
 
 function numberSeven(g, x, y, J) {
   g.font = `14px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  g.strokeStyle = C.line; g.lineWidth = 2.6; g.strokeText('7', x, y); g.fillStyle = '#fff'; g.fillText('7', x, y);
+  g.strokeStyle = J.num ? '#ffd66b' : C.line; g.lineWidth = 2.6; g.strokeText('7', x, y); g.fillStyle = J.num || '#fff'; g.fillText('7', x, y);
 }
 
 // ───────────────────────── 달리는 뽀글이 ─────────────────────────
@@ -77,8 +77,8 @@ export function runner(g, p) {
     const a = air ? (k ? 1.0 : -0.75) : Math.sin(w + (k ? 0 : Math.PI)) * 0.95 * amp;
     const b = air ? (k ? 0.1 : -1.5) : a - Math.max(0, Math.cos(w + (k ? 0 : Math.PI))) * 1.25 * amp;
     const d = run || air ? (fx < 0 ? -1 : 1) : 1;
-    const [ex, ey] = limb(g, s, -16, a * d, 6.2, b * d, 6.6, 6.4, J ? C.skin : S.leg, 5.6, J ? (J.a === '#ffffff' ? '#fff' : J.a) : S.leg);
-    g.save(); g.translate(ex, Math.min(ey, -2.4 + hop)); g.rotate(-b * 0.55 * d); if (has('shoes')) onFoot(g, d, 0.4, d); else { ell(g, 2 * d, 0.4, 6.2, 3.7); fs(g, p.boost > 0 ? '#ffb347' : J ? '#fff' : S.shoe, C.line, 1.8); if (J) line(g, [0.5 * d, -1.6, 3.4 * d, -1], 1.3, J.c); } g.restore();
+    const [ex, ey] = limb(g, s, -16, a * d, 6.2, b * d, 6.6, 6.4, J ? C.skin : S.leg, 5.6, J ? J.sock || J.a : S.leg);
+    g.save(); g.translate(ex, Math.min(ey, -2.4 + hop)); g.rotate(-b * 0.55 * d); if (has('shoes')) onFoot(g, d, 0.4, d); else { ell(g, 2 * d, 0.4, 6.2, 3.7); fs(g, p.boost > 0 ? '#ffb347' : J ? J.shoe || '#fff' : S.shoe, C.line, 1.8); if (J) line(g, [0.5 * d, -1.6, 3.4 * d, -1], 1.3, J.c); } g.restore();
   };
   const arm = (k) => { // 짧은 소매 + 맨팔
     const s = k ? 1 : -1;

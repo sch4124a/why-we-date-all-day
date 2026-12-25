@@ -408,7 +408,7 @@ export function crewHead(g, R, o = {}) {
 
 // ───────────────────────── 몸 ─────────────────────────
 
-function legs(g, walk, moving, shoe, leg, y0, w, sneak) {
+function legs(g, walk, moving, shoe, leg, y0, w, sneak, sock) {
   const a = moving ? Math.sin(walk) : 0;
   for (const s of [-1, 1]) {
     const lift = moving ? Math.max(0, s * a) * 6 : 0;
@@ -417,6 +417,7 @@ function legs(g, walk, moving, shoe, leg, y0, w, sneak) {
     g.lineCap = 'round';
     g.strokeStyle = C.line; g.lineWidth = 9; g.stroke();
     g.strokeStyle = leg; g.lineWidth = 6; g.stroke();
+    if (sock) { g.beginPath(); g.moveTo(x, -6.4 - lift); g.lineTo(x, -3 - lift); g.strokeStyle = sock; g.stroke(); }
     if (sneak) onFoot(g, x, -2.5 - lift, s); else { ell(g, x + s * 0.8, -2.5 - lift, 6, 4); fs(g, shoe, C.line, 1.8); }
   }
 }
@@ -471,7 +472,7 @@ export function drawMan(g, p) {
   g.rotate((p.dash ? (p.fx || 0) * 0.28 : 0) + tilt);
   g.scale(sq, 2 - sq);
   const suit = manSuit(p.wear), sleeve = suit?.sleeve || C.cream, hand = suit?.hand || C.skin;
-  legs(g, w, mv, suit?.shoe || C.white, suit?.leg || '#4b5a7a', -14, 7, has('shoes'));
+  legs(g, w, mv, suit?.shoe || C.white, suit?.leg || '#4b5a7a', -14, 7, has('shoes'), suit?.sock);
   g.translate(0, -hop);
   // 팔: 쫓을 때는 앞으로 만세
   const grab = p.mood === 'hunt' || p.dash, up = grab || p.mood === 'win' || p.la !== undefined || p.ra !== undefined;

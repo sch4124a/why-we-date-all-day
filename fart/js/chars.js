@@ -25,8 +25,9 @@ const LOOK = {
     lion: suit('#ffca5f', '#fff1cf', 'tuft', '#c97434'), bunny: suit('#fffaf6', '#ffffff', 'pom', '#ffd3d8'), bear: suit('#a9d8f2', '#4d9fd6', 'pom', '#4d9fd6'),
     bird: suit('#4fbcc4', '#f4fffd', 'feather', '#79d3d6'), leaf: suit('#a9d24f', '#e7f5bd', 'leaf', '#3fa65a'),
     red: kit('#e5484d', '#ffffff', '', '#c23238'), blue: kit('#3f7be0', '#ffd84d', 'stripe', '#2f62bd'), green: kit('#35a667', '#ffffff', 'band', '#27834f'),
-    yellow: kit('#ffd23f', '#2f8f5b', '', '#e8b321', '#2f8f5b'), sky: kit('#8fd0f5', '#ffffff', 'stripe', '#ffffff'), purple: kit('#8a63d2', '#ffffff', 'half', '#ffc2dd'),
+    yellow: kit('#ffd23f', '#2f8f5b', '', '#e8b321', '#2f8f5b'), sky: { ...kit('#74bdec', '#ffffff', 'stripe', '#ffffff'), shoe: '#24386b' }, purple: kit('#8a63d2', '#ffffff', 'half', '#ffc2dd'),
     duke: { kind: 'duke', top: '#39406b', arm: '#39406b', bot: '#39406b', leg: '#33324a', shoe: '#33324a', trim: '#e3eaf6' },
+    naebok: { kind: 'naebok', top: '#ee7470', arm: '#ee7470', bot: '#ee7470', leg: '#ee7470', shoe: C.skin, trim: '#fff0d6' },
   },
   crew: {
     '': uni(C.red, C.redDark, C.jade, '#ffd66b'), ruby: uni('#ea3b3d', '#ea3b3d', '#fff', C.redDark, { one: 1 }),
@@ -136,6 +137,10 @@ function bum(g, L, t, sq) {
     if (k === 'crop') { rr(g, -14.5, -18.5, 29, 6, 3); fs(g, C.skin, C.line, 1.8); }
     if (k === 'jacket') { rr(g, -15.5, -18.5, 31, 6.5, 3); fs(g, L.trim, C.line, 1.8); ln(g, [-14, -15.2, 14, -15.2], 1.4, L.top); }
     if (k === 'denim') for (const s of [-1, 1]) ln(g, [s * 8, -15, s * 3, -25], 3, L.bot);
+  } else if (k === 'naebok') { // 엉덩이에 단추 달린 덮개
+    B(); fs(g, L.bot, C.line, 2.3); ln(g, [-15, -14.4, 0, -11.8, 15, -14.4], 3, L.trim);
+    g.beginPath(); g.moveTo(-12.4, -7.6); g.quadraticCurveTo(0, -5, 12.4, -7.6); g.quadraticCurveTo(14, 6, 9, 9.6); g.quadraticCurveTo(0, 12.4, -9, 9.6); g.quadraticCurveTo(-14, 6, -12.4, -7.6); g.closePath(); fs(g, '#f58a85', '#d35752', 1.7);
+    for (const s of [-1, 1]) { ell(g, s * 9.4, -5, 1.7, 1.7); fs(g, L.trim, C.line, 1); } heart(g, 0, 2.4, 2.8); fs(g, L.trim, null);
   } else { // 치마: 동그란 종 모양
     const o = k === 'dress' || k === 'hanbok' ? 23.5 : 21.5;
     const bell = () => { g.beginPath(); g.moveTo(-14, -15); g.bezierCurveTo(-o * 1.05, -10, -o * 1.1, 4, -o, 12.5); g.quadraticCurveTo(-o * 0.5, 17.5, 0, 16.5); g.quadraticCurveTo(o * 0.5, 17.5, o, 12.5); g.bezierCurveTo(o * 1.1, 4, o * 1.05, -10, 14, -15); g.closePath(); };
