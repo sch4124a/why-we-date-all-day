@@ -11,8 +11,10 @@ const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // 개발할
 const can = !!sw && !!window.caches && (!local || /[?&]sw\b/.test(location.search) || !!sw.controller);
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const home = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; // 홈 화면 아이콘으로 열었는지
+const chrome = apple && !home && can && /CriOS/.test(navigator.userAgent); // 아이폰 크롬 탭. 크롬은 자기 저장 공간에 저장해서 그 탭에서 바로 돼요 (사용자 요청)
+const away = apple && !home && !chrome; // 아이폰 사파리나 다른 앱 안의 창: 홈 화면 앱의 저장 공간이 따로라서, 아이콘으로 열어야 진짜 준비예요
 
-let state = can ? 'wait' : 'no'; // wait: 저장하는 중, ok: 다 저장했어요, fail: 아직 다 못 받았어요, no: 저장할 수 없는 브라우저
+let state = !can ? 'no' : offline() && sw.controller ? 'ok' : 'wait'; // 인터넷 없이 열렸다면 이미 저장된 거예요. // wait: 저장하는 중, ok: 다 저장했어요, fail: 아직 다 못 받았어요, no: 저장할 수 없는 브라우저
 const set = (s) => { state = s; paint(); };
 async function mine() { const r = await sw.getRegistration(ROOT.href); return r?.scope === ROOT.href ? r : null; } // 같은 주소의 다른 앱 것과 헷갈리지 않게
 const until = (w) => new Promise((ok, no) => { // 다 저장하면 activated, 하나라도 못 받으면 redundant
@@ -32,6 +34,7 @@ async function save() {
       if (!r.active) await until(r.installing || r.waiting);
     }
     set((await ask(r.active)) ? 'ok' : 'fail');
+    if (state === 'ok' && !/Firefox\//.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {}); // 저장한 것을 브라우저가 지우지 않게 부탁해요 (파이어폭스는 허락 창이 떠서 빼요)
   } catch { set('fail'); }
   busy = false;
   if (state === 'fail' && !offline() && ++tries < 5) setTimeout(save, 20000 * tries); // 막 새로 올린 직후이거나 연결이 느릴 때
@@ -40,16 +43,21 @@ export function renew() { if (can) mine().then((r) => r?.update()).catch(() => {
 
 // ───────────── 첫 화면의 비행기 버튼과 안내 창 ─────────────
 const PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 13.6v-2.1L14 6.9V3.4a2 2 0 0 0-4 0v3.5l-7.5 4.6v2.1L10 11.4v5.3l-2.3 1.7V20l4.3-1.2 4.3 1.2v-1.6L14 16.7v-5.3z"/></svg>';
+const ADD = "공유 버튼에서 '홈 화면에 추가'를 눌러요";
 const SAY = { wait: '저장하는 중이에요. 잠깐만 그대로 두세요', ok: '다 했어요! 비행기 모드에서도 열려요', fail: '아직 다 못 받았어요. 인터넷이 될 때 다시 열어 주세요', no: '이 브라우저는 저장할 수 없어요. 사파리나 크롬으로 열어 주세요' };
 function paint() {
   const b = $('#fly-go'); if (!b) return;
-  const away = apple && !home, ok = state === 'ok' && !away; // 아이폰은 홈 화면 앱의 저장 공간이 사파리와 따로라서, 아이콘으로 열어야 진짜 준비예요
+  const ok = state === 'ok' && !away;
   b.classList.toggle('ok', ok || offline());
   b.lastChild.textContent = offline() ? '오프라인 놀이 중' : ok ? '비행기 준비 끝!' : !away && state === 'wait' ? '비행기 준비 중…' : '비행기에서 하기';
   const li = [$('#fly-home'), $('#fly-open'), $('#fly-save')];
-  li[0].hidden = li[1].hidden = !apple;
+  li[0].hidden = !apple; li[1].hidden = !apple || chrome;
+  if (chrome) { // 크롬에서는 저장이 먼저, 홈 화면은 원하는 사람만
+    li[0].before(li[2]); li[0].classList.add('more'); li[0].firstElementChild.textContent = '홈 화면 아이콘으로 하려면';
+    li[0].lastElementChild.textContent = '주소창 옆 ' + ADD.replace('눌러요', '누르고, 새 아이콘으로 미리 한 번 열어요');
+  } else li[0].lastElementChild.textContent = home ? ADD : (can ? '사파리의 ' : '사파리로 열고 ') + ADD;
   li[0].classList.toggle('done', home); li[1].classList.toggle('done', home); li[2].classList.toggle('done', ok);
-  li[2].lastElementChild.textContent = away ? '아이콘으로 열면 저절로 저장돼요' : SAY[state];
+  li[2].lastElementChild.textContent = away ? '아이콘으로 열면 저절로 저장돼요' : chrome && ok ? '다 했어요! 비행기 모드에서도 크롬으로 열면 돼요' : SAY[state];
 }
 
 let toastT = 0;
