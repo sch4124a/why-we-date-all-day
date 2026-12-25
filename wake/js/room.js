@@ -58,7 +58,7 @@ export function windowSky(g, q, t) {
 }
 
 // 벽시계. min이 null이면 지금 시간을 몰라요 (눈을 감고 있으니까)
-export function dial(g, R, min, t) { // 시계 얼굴. min이 null이면 물음표
+function dial(g, R, min, t) { // 시계 얼굴. min이 null이면 물음표
   ell(g, 0, 0, R, R); fs(g, '#ffd98a', C.line, 2.8); ell(g, 0, 0, R * 0.8, R * 0.8); fs(g, '#fffdf7', C.line, 2);
   for (let i = 0; i < 12; i++) { const a = (i * TAU) / 12; ell(g, Math.sin(a) * R * 0.66, Math.cos(a) * R * 0.66, i % 3 ? 1.1 : 2, i % 3 ? 1.1 : 2); fs(g, C.line, null); }
   if (min == null) { g.fillStyle = '#d8455d'; g.font = `${R * 0.95}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.rotate(Math.sin(t * 3) * 0.12); g.fillText('?', 0, R * 0.05); g.restore(); return; }

@@ -2,7 +2,7 @@
 // 세로 기준선 G는 인도의 윗변이에요. 자주 안 바뀌는 그림은 미리 구워 두고 이어 붙여요.
 import { C, rr, heart, ell, fs, line, text, petOf } from './art.js';
 import { drawPet, cloud } from '../../js/art.js';
-import { DOORS } from './sim.js';
+import { DOORS, DOOR } from './sim.js';
 
 const TAU = Math.PI * 2;
 export const WALK_H = 126;
@@ -146,10 +146,10 @@ export function doorway(g, w, h, open, t, glow) { // 문. 가운데가 원점, �
   if (glow) { g.globalAlpha = 0.5 + 0.5 * Math.sin(t * 9); rr(g, -w / 2 - 4, -h - 4, w + 8, h + 4, 6); fs(g, null, '#ffd84d', 3.4); g.globalAlpha = 1; }
 }
 
-// 지하철. p: 승강장에서 달린 거리(px), X: 남자친구의 화면 x
+// 지하철. p: 승강장에서 달린 거리(px), X: 남자친구의 화면 x, slide: 옆으로 미끄러진 정도
 export function train(g, X, p, G, t, o = {}) {
-  const { open = 1 } = o, by = G - 6;
-  g.save(); g.translate(X - p, by);
+  const { slide = 0, open = 1, shut = -DOOR } = o, by = G - 6;
+  g.save(); g.translate(X - p + slide, by);
   const x0 = DOORS[0] - 175, x1 = DOORS[3] + 130;
   g.fillStyle = 'rgba(40,25,35,.35)'; g.fillRect(x0, -3, x1 - x0, 6);
   rr(g, x0, -124, x1 - x0, 119, 12); fs(g, '#f3f6f7', C.line, 2.6); g.save(); rr(g, x0, -124, x1 - x0, 119, 12); g.clip(); g.fillStyle = '#59c3b5'; g.fillRect(x0, -48, x1 - x0, 9); g.fillStyle = '#ff9fb2'; g.fillRect(x0, -37, x1 - x0, 4); g.fillStyle = '#dfe6e9'; g.fillRect(x0, -124, x1 - x0, 10); g.restore();
@@ -157,7 +157,7 @@ export function train(g, X, p, G, t, o = {}) {
     const a = i ? DOORS[i - 1] + 40 : x0 + 40, b = i < DOORS.length ? DOORS[i] - 40 : x1 - 22; if (b - a < 50) continue;
     const n = Math.floor((b - a + 10) / 82); for (let k = 0; k < n; k++) { const x = a + ((b - a) - n * 82 + 10) / 2 + k * 82; rr(g, x, -103, 72, 46, 9); fs(g, '#cfeaf4', C.line, 2.2); g.save(); rr(g, x, -103, 72, 46, 9); g.clip(); g.save(); g.translate(x + 24 + (k % 2) * 24, -64); drawPet(g, petOf(i * 3 + k), 15, { t: t + i, eye: (i + k) % 3 ? 'dot' : 'sleep' }); g.restore(); g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.moveTo(x + 8, -103); g.lineTo(x + 20, -103); g.lineTo(x + 6, -57); g.lineTo(x - 6, -57); g.fill(); g.restore(); }
   }
-  DOORS.forEach((q, i) => { g.save(); g.translate(q, -5); doorway(g, 56, 92, open, t, !i && open > 0.9 && q - p < 260); g.restore(); });
+  DOORS.forEach((q) => { const off = q - p, c = off < shut ? Math.max(0, 1 - (shut - off) / 26) : 1; g.save(); g.translate(q, -5); doorway(g, 56, 92, open * c, t, open > 0.9 && off > shut && off < 210); g.restore(); });
   g.restore();
 }
 // 버스. off: 앞문까지의 거리

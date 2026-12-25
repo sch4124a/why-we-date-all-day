@@ -14,7 +14,7 @@ const play = (a, b, i, jersey = 'red', dress = 'dress', pm = [], pg = []) => {
 const kits = (i, a, b) => play('normal', 'normal', i, a.wear, b.wear, a.props, b.props);
 const row = (name, runs) => {
   const w = runs.filter((r) => r.s.winner === 'man'), av = (f) => (runs.reduce((q, r) => q + f(r), 0) / runs.length).toFixed(1);
-  console.log(`${name}: 남자 승률 ${Math.round((w.length / runs.length) * 100)}%, 남은 시간 ${av((r) => r.s.time)}초, 부딪힘 ${av((r) => r.s.stat.bump)}, 잔소리 ${av((r) => r.s.stat.nag)}, 피함 ${av((r) => r.s.stat.dodge)}, 들킴 ${av((r) => r.s.stat.caught)}, 한 판 ${av((r) => r.t)}초`);
+  console.log(`${name}: 남자 승률 ${Math.round((w.length / runs.length) * 100)}%, 남은 시간 ${av((r) => r.s.time)}초, 부딪힘 ${av((r) => r.s.stat.bump)}, 잔소리 ${av((r) => r.s.stat.nag)}, 피함 ${av((r) => r.s.stat.dodge)}, 놓친 차 ${av((r) => r.s.stat.miss)}, 들킴 ${av((r) => r.s.stat.caught)}, 한 판 ${av((r) => r.t)}초`);
 };
 for (const a of ['easy', 'normal', 'hard']) for (const b of ['easy', 'normal', 'hard']) row(`남 ${a} 대 여 ${b}`, Array.from({ length: N }, (_, i) => play(a, b, i)));
 if (process.argv[3]) {

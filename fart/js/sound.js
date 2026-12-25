@@ -46,5 +46,6 @@ const on = () => ac && ac.state === 'running' && !isMuted();
 export const fart = (k, p = 0.6, big = 0) => { if (!on()) return; FART[k]?.(p); if (big) brr(0.02, 0.9, [70, 58, 52, 60, 84], { vol: 0.5, cut: 520, flut: 0.7 }); };
 export const nom = () => { if (!on()) return; for (const a of [0, 0.13]) { hiss(a, 0.07, 1500, 900, 0.4, 1.5); brr(a, 0.05, [180, 130], { vol: 0.16, cut: 700, flut: 0 }); } };
 export const rumble = () => { if (!on()) return; brr(0, 0.9, [62, 90, 58, 110, 66, 84], { vol: 0.32, cut: 330, flut: 0.35 }); };
+export const wind = () => { if (on()) hiss(0, 0.7, 500, 3800, 0.45, 0.7); };
 export const sniff = () => { if (!on()) return; hiss(0, 0.16, 2600, 4200, 0.25, 1.2); hiss(0.2, 0.16, 2600, 4400, 0.25, 1.2); };
 export const boing = () => { if (on()) brr(0, 0.1, [200, 320], { vol: 0.14, cut: 1600, flut: 0 }); };

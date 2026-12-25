@@ -1,12 +1,12 @@
+import { drawDodger, drawPuffer } from './chars.js';
+import { drawGas } from './food.js';
+import { how, finger, button, arrow } from '../../js/how.js';
 import * as Sim from './sim.js';
 import { AI } from './ai.js';
 import { View, portrait, resultPic, fit, pic } from './view.js';
-import { drawDodger, drawPuffer } from './chars.js';
-import { drawGas } from './food.js';
 import * as Fx from './sound.js';
 import { NAME, ROLE, FOOD, SNACK, perkOf, other } from './data.js';
 import { heart, C } from '../../js/art.js';
-import { how, finger, button, arrow } from '../../js/how.js';
 import { Room, newCode } from '../../js/net.js';
 import * as Snd from '../../js/audio.js';
 import * as Account from '../../js/account.js';
@@ -20,13 +20,6 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('cheekbite:fart:' + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('cheekbite:fart:' + k, JSON.stringify(v)); } catch { /* 저장 못 해도 괜찮아요 */ } },
 };
-const gas = (g, k, x, y, r, t) => drawGas(g, { id: 1, k, x, y, r, age: 1, on: 0, out: 0, vx: 0, vy: 0 }, t);
-const HOW = [
-  ['뀌는 쪽은 뿡!\n세 번 맞히면 승리', (g, t) => { const q = (t * 0.7) % 1; g.save(); g.translate(56, 118); g.scale(1.02, 1.02); drawPuffer(g, { who: 'man', t, fx: 0.4, kick: q < 0.2 ? 1 - q * 5 : 0 }); g.restore(); g.globalAlpha = 1 - Math.max(0, q - 0.75) * 4; gas(g, 'beans', 104 + q * 58, 82 - q * 18, 14 + q * 18, t); }],
-  ['피하는 쪽은\n45초 버티면 승리', (g, t) => { const x = 128 + Math.sin(t * 1.8) * 36; for (const [a, b, r] of [[34, 38, 21], [78, 88, 15], [176, 28, 13]]) gas(g, 'potato', a, b + Math.sin(t * 2 + a) * 5, r, t + a); g.save(); g.translate(x, 122); g.scale(0.98, 0.98); drawDodger(g, { who: 'crew', t, moving: true, walk: t * 12, fx: Math.cos(t * 1.8), mood: 'scared' }); g.restore(); }],
-  ['끌어서 움직이고\n버튼을 톡!', (g, t) => { const p = t % 1.6; for (const s of [-1, 1]) arrow(g, 56 + s * 38, 50, s > 0 ? 0 : Math.PI, 0.95); finger(g, 56 + Math.sin(t * 2) * 20, 46, 1.15); button(g, 150, 62, p < 0.8 ? '뿡!' : '흡!', p < 0.8 ? '#ffa04d' : '#59c3b5', 33, p % 0.8 < 0.2 ? 1 : 0); finger(g, 158, 74 - (p % 0.8 < 0.2 ? 0 : 7), 1, p % 0.8 < 0.4 ? 1 - (p % 0.8) * 2.5 : 0); }],
-  ['먹는 음식마다\n방구가 달라요', (g, t) => { ['potato', 'beans', 'soda'].forEach((k, i) => pic(g, k, 40 + i * 60, 66 + Math.sin(t * 3 + i) * 5, 1.55, t)); }],
-];
 const shuffle = (a) => [...a].map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
 const MENU = { puff: Object.keys(Sim.FOODS), dodge: Sim.SNACKS };
 const TEXT = { puff: FOOD, dodge: SNACK };
@@ -63,6 +56,13 @@ for (const b of $$('[data-go]')) b.onclick = () => show(b.dataset.go);
 // ───────────── 혼자 하기 ─────────────
 function syncSolo() { for (const k of ['role', 'who', 'level']) for (const b of $$(`#solo [data-${k}]`)) b.setAttribute('aria-checked', b.dataset[k] === my[k]); }
 for (const k of ['role', 'who', 'level']) for (const b of $$(`#solo [data-${k}]`)) b.onclick = () => { my[k] = b.dataset[k]; save(); syncSolo(); };
+const gas = (g, k, x, y, r, t) => drawGas(g, { id: 1, k, x, y, r, age: 1, on: 0, out: 0, vx: 0, vy: 0 }, t);
+const HOW = [
+  ['뀌는 쪽은 뿡!\n세 번 맞히면 승리', (g, t) => { const q = (t * 0.7) % 1; g.save(); g.translate(56, 118); g.scale(1.02, 1.02); drawPuffer(g, { who: 'man', t, fx: 0.4, kick: q < 0.2 ? 1 - q * 5 : 0 }); g.restore(); g.globalAlpha = 1 - Math.max(0, q - 0.75) * 4; gas(g, 'beans', 104 + q * 58, 82 - q * 18, 14 + q * 18, t); }],
+  ['피하는 쪽은\n45초 버티면 승리', (g, t) => { const x = 128 + Math.sin(t * 1.8) * 36; for (const [a, b, r] of [[34, 38, 21], [78, 88, 15], [176, 28, 13]]) gas(g, 'potato', a, b + Math.sin(t * 2 + a) * 5, r, t + a); g.save(); g.translate(x, 122); g.scale(0.98, 0.98); drawDodger(g, { who: 'crew', t, moving: true, walk: t * 12, fx: Math.cos(t * 1.8), mood: 'scared' }); g.restore(); }],
+  ['끌어서 움직이고\n버튼을 톡!', (g, t) => { const p = t % 1.6; for (const s of [-1, 1]) arrow(g, 56 + s * 38, 50, s > 0 ? 0 : Math.PI, 0.95); finger(g, 56 + Math.sin(t * 2) * 20, 46, 1.15); button(g, 150, 62, p < 0.8 ? '뿡!' : '흡!', p < 0.8 ? '#ffa04d' : '#59c3b5', 33, p % 0.8 < 0.2 ? 1 : 0); finger(g, 158, 74 - (p % 0.8 < 0.2 ? 0 : 7), 1, p % 0.8 < 0.4 ? 1 - (p % 0.8) * 2.5 : 0); }],
+  ['먹는 음식마다\n방구가 달라요', (g, t) => { ['potato', 'beans', 'soda'].forEach((k, i) => pic(g, k, 40 + i * 60, 66 + Math.sin(t * 3 + i) * 5, 1.55, t)); }],
+];
 // 그림으로 보는 게임 방법
 how($('#help .bd'), HOW);
 syncSolo();
@@ -125,7 +125,7 @@ function startSolo() {
 // mode: solo(컴퓨터 상대) / duo. 심판은 피하는 쪽이 맡아요
 function start(mode, role, cfg, seed = 1 + ((Math.random() * 1e9) | 0)) {
   game = { s: Sim.newGame(seed, cfg), mode, role, mid: seed, ai: mode === 'solo' ? new AI(other(role), my.level) : null, level: mode === 'solo' ? my.level : null, net: null, lastEv: 0, remEv: 0, seen: 0, sendT: 0, paused: false, done: 0, lastTick: 0, ate: 0, noted: false };
-  Object.assign(view, { parts: [], pops: [], bubs: {}, rush: 0 });
+  Object.assign(view, { parts: [], pops: [], bubs: {}, rush: 0, wind: 0 });
   input.act = false; food = '';
   const b = $('#skill'); b.className = role; b.querySelector('span').textContent = role === 'puff' ? '뿡!' : '흡!'; b.setAttribute('aria-label', role === 'puff' ? '방구 뀌기' : '코 막기');
   Snd.music(true); keepAwake(); show('play');
@@ -142,7 +142,7 @@ function onEvent(e) {
   if (e.k === 'hold') Fx.sniff();
   if (e.k === 'hit') { view.lastHit = e.f; setTimeout(() => Fx.fart(e.f, 1, 1), 330); setTimeout(sfx.lose, 800); Snd.buzz([30, 60, 140]); }
   if (e.k === 'block') { sfx.mochi(); Snd.buzz(50); }
-  if (e.k === 'item') { sfx.item(); if (e.i === 'gogu') Fx.rumble(); }
+  if (e.k === 'item') { sfx.item(); if (e.i === 'fan') Fx.wind(); if (e.i === 'chili') Fx.rumble(); }
   if (e.k === 'rush') { sfx.ding(); }
 }
 

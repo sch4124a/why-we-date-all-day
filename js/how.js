@@ -25,6 +25,7 @@ export function how(box, list) {
   });
   box.replaceChildren(wrap);
   const frame = (now) => {
+    if (!wrap.isConnected) return; // 다른 그림으로 바뀌었어요
     requestAnimationFrame(frame); if (!wrap.offsetParent) return; // 보이는 동안만 움직여요
     for (const [cv, draw] of pics) {
       const w = cv.clientWidth, d = Math.min(devicePixelRatio || 1, 2.5), W = Math.round(w * d), H = Math.round(cv.clientHeight * d); if (!W) continue;

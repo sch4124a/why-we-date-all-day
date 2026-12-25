@@ -10,12 +10,12 @@ export const text = (g, s, x, y, size, col = C.line, align = 'center') => { g.fo
 
 // ───────────────────────── 유니폼 ─────────────────────────
 export const JERSEY = {
-  red: { name: '빨강', c: '#e5484d', d: '#c23338', a: '#ffffff', shorts: '#ffffff' },
-  blue: { name: '파랑', c: '#3f7be0', d: '#2f62bd', a: '#ffd84d', shorts: '#2f4f95', stripe: 'v' },
-  green: { name: '초록', c: '#35a667', d: '#26804d', a: '#ffffff', shorts: '#ffffff', stripe: 'h' },
-  yellow: { name: '노랑', c: '#ffd23f', d: '#e8b21f', a: '#2f8f5b', shorts: '#3f7be0' },
-  sky: { name: '하늘', c: '#8fd0f5', d: '#6bb5e0', a: '#ffffff', shorts: '#3d3a4c', stripe: 'w' },
-  purple: { name: '보라', c: '#8a63d2', d: '#6d48b3', a: '#ffc2dd', shorts: '#4a3780', stripe: 'half' },
+  red: { name: '빨강', eff: '발이 조금 더 빨라요', c: '#e5484d', d: '#c23338', a: '#ffffff', shorts: '#ffffff' },
+  blue: { name: '파랑', eff: '높이 뛰어서 사람도 넘어요', c: '#3f7be0', d: '#2f62bd', a: '#ffd84d', shorts: '#2f4f95', stripe: 'v' },
+  green: { name: '초록', eff: '부딪혀도 금방 일어나요', c: '#35a667', d: '#26804d', a: '#ffffff', shorts: '#ffffff', stripe: 'h' },
+  yellow: { name: '노랑', eff: '커피 힘이 오래가요', c: '#ffd23f', d: '#e8b21f', a: '#2f8f5b', shorts: '#3f7be0' },
+  sky: { name: '하늘', eff: '잔소리를 들어도 금방 털어요', c: '#8fd0f5', d: '#6bb5e0', a: '#ffffff', shorts: '#3d3a4c', stripe: 'w' },
+  purple: { name: '보라', eff: '옆줄 아이템도 끌어와요', c: '#8a63d2', d: '#6d48b3', a: '#ffc2dd', shorts: '#4a3780', stripe: 'half' },
 };
 // 여자친구가 이 게임에서 풀어 내린 머리로 입는 옷. 나머지 승무원 옷은 공용 그림을 입어요
 const DRESSES = ['dress', 'knit', 'denim', 'bear', 'hanbok', 'coat'];
@@ -34,6 +34,16 @@ export function jerseyBody(g, id, path) {
   path(); fs(g, null, C.line, 2.2);
 }
 
+// 옷장 그림이나 떠 있는 아이템으로 쓰는 유니폼 한 벌
+export function jerseyIcon(g, id, s = 1) {
+  const J = JERSEY[id];
+  g.save(); g.scale(s, s); g.translate(0, 25); g.lineJoin = 'round';
+  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * 9, -37); g.lineTo(k * 20, -30); g.lineTo(k * 16, -22); g.lineTo(k * 9, -26); g.closePath(); fs(g, J.stripe === 'half' && k > 0 ? J.a : J.c, C.line, 2.2); line(g, [k * 19.2, -29.6, k * 15.6, -22.4], 2.4, J.a === '#ffffff' || J.stripe === 'half' ? '#fff' : J.a); }
+  jerseyBody(g, id, () => { g.beginPath(); g.moveTo(-10, -37.5); g.quadraticCurveTo(0, -33, 10, -37.5); g.lineTo(12, -13); g.quadraticCurveTo(0, -10.5, -12, -13); g.closePath(); });
+  line(g, [-5, -36.4, 0, -33, 5, -36.4], 2.2, J.a);
+  numberSeven(g, 0, -23.5, J);
+  g.restore();
+}
 function numberSeven(g, x, y, J) {
   g.font = `14px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   g.strokeStyle = C.line; g.lineWidth = 2.6; g.strokeText('7', x, y); g.fillStyle = '#fff'; g.fillText('7', x, y);
@@ -61,6 +71,11 @@ function bouquet(g, x, y, a = 0, s = 1) {
     ell(g, fx, fy, 1.7, 1.7); fs(g, '#ffe27a', null);
   }
   line(g, [-3.6, 3.5, 0, 5.5, 3.6, 3.5], 2.2, '#ff7d8c'); g.restore();
+}
+function headphones(g, R) {
+  g.beginPath(); g.arc(0, -R * 0.1, R * 1.1, Math.PI * 1.08, Math.PI * 1.92); g.strokeStyle = C.line; g.lineWidth = R * 0.24; g.lineCap = 'round'; g.stroke();
+  g.strokeStyle = '#fff'; g.lineWidth = R * 0.12; g.stroke();
+  for (const s of [-1, 1]) { rr(g, s * R * 1.02 - R * 0.15, -R * 0.12, R * 0.3, R * 0.5, R * 0.14); fs(g, '#59c3b5', C.line, R * 0.085); }
 }
 
 // p: {t, walk, run, wear, props, air, stun, reply, boost, mute, flower, mood, fx, blink}
@@ -109,10 +124,11 @@ export function runner(g, p) {
   if (typing) phone(g, front[0] + 2, front[1] - 4, 0.25);
   // 얼굴
   const face = down ? { eye: 'dizzy', mo: 'eek' } : typing ? { eye: 'scared', mo: 'eek' } : m === 'win' || m === 'hug' ? { eye: 'happy', mo: 'smile' } : m === 'sad' ? { eye: 'cry', mo: 'sad' }
-    : m === 'relief' ? { eye: 'happy', mo: 'o' }  : p.boost > 0 ? { eye: 'sparkle', mo: 'open' } : air ? { eye: 'sparkle', mo: 'o' } : m === 'hurry' ? { eye: 'scared', mo: 'open' } : { eye: 'normal', mo: m === 'idle' ? 'cat' : 'o' };
+    : m === 'relief' ? { eye: 'happy', mo: 'o' } : p.mute > 0 ? { eye: 'happy', mo: 'cat' } : p.boost > 0 ? { eye: 'sparkle', mo: 'open' } : air ? { eye: 'sparkle', mo: 'o' } : m === 'hurry' ? { eye: 'scared', mo: 'open' } : { eye: 'normal', mo: m === 'idle' ? 'cat' : 'o' };
   g.translate(fx * 2.4, -56); g.rotate(-lean * 0.7 + (amp && !air ? Math.sin(w * 2) * 0.03 : 0));
   manHead(g, 23, { ...face, fx, fy: typing ? 0.9 : 0, blink: p.blink, t: amp ? t : t * 0.3, wear: J ? '' : p.wear });
   if (p.props?.length) onHead(g, 23, p.props, 'man', fx);
+  if (p.mute > 0) headphones(g, 23);
   if (!down && (m === 'hurry' || typing || (run > 0.5 && !m))) { // 땀방울
     g.fillStyle = '#8fd3f5';
     for (let i = 0; i < 2; i++) { const q = (t * 1.5 + i * 0.5) % 1; g.globalAlpha = 1 - q; g.beginPath(); g.ellipse(-(20 + q * 16) * (fx < 0 ? -1 : 1), -16 - i * 9 - Math.sin(q * 3) * 6, 2.4, 3.6, 0.9, 0, TAU); g.fill(); }
@@ -303,19 +319,38 @@ function puppy(g, t, walk) {
   ell(g, 1, -9.5, 10.5, 6.2); fs(g, '#fff6ea', C.line, 1.8);
   g.translate(-10, -15); drawPet(g, 'shiba', 7.6, { t }); line(g, [2, 8, 6, 7], 2.2, '#ff5f74'); g.restore();
 }
+function kickboard(g) {
+  line(g, [-13, -4, 13, -4], 6.4); line(g, [-13, -4, 13, -4], 3.2, '#7fd069'); line(g, [-13, -5, -17, -34], 5); line(g, [-13, -5, -17, -34], 2.2, '#f4f4f4');
+  line(g, [-22, -34, -12.5, -36], 4.6); for (const x of [-14, 13]) { ell(g, x, -3, 4, 4); fs(g, '#4d4450', C.line, 1.4); ell(g, x, -3, 1.3, 1.3); fs(g, '#fff', null); }
+}
+
 // 길 위의 물건과 사람. 발밑이 원점
 export function thing(g, e, o) {
   const { t, walk = 0, moving = true, wow = false } = o, v = e.v, eye = wow ? 'dot' : undefined;
   switch (e.k) {
     case 'walk': pal(g, { v, t, walk: walk + v, moving, eye }); break;
+    case 'stand': pal(g, { v, t, moving: false, hold: v % 4 === 0 ? 'phone' : v % 4 === 1 ? 'paper' : undefined, eye }); break;
     case 'phone': pal(g, { v, t, walk: walk * 0.6 + v, moving, hold: 'phone' }); { const q = (t * 0.8 + v) % 1; g.globalAlpha = 1 - q; text(g, '♪', -19 - q * 5, -58 - q * 14, 11, '#8a63d2'); g.globalAlpha = 1; } break;
     case 'dog': g.save(); g.translate(13, 0); const h = [-10, -17]; pal(g, { v: v & ~7 | 2, t, walk: walk + v, moving, eye }); line(g, [h[0], h[1], -18, -9, -27, -11], 1.8, '#ff5f74'); g.restore(); g.save(); g.translate(-14, 1); puppy(g, t, moving ? walk : 0); g.restore(); break;
+    case 'rider': kickboard(g); g.save(); g.translate(3, -5); pal(g, { v, t, moving: false, hold: 'none', eye: 'dot' }); limb(g, -9, -26, -0.9, 5.5, -1.5, 6, 6.6, CLOTH[(v >> 2) % CLOTH.length]); g.save(); g.translate(-1.5, -53); g.beginPath(); g.arc(0, 0, 16.5, Math.PI, 0); g.closePath(); fs(g, '#ff7d8c', C.line, 2.2); line(g, [-19, 0.5, 17, 0.5], 3.4); line(g, [-4, -15, -5, -2], 2, '#fff'); g.restore(); g.restore();
+      for (let i = 0; i < 3; i++) { const q = (t * 3 + i / 3) % 1; g.globalAlpha = 1 - q; line(g, [20 + q * 16, -12 - i * 13, 32 + q * 16, -12 - i * 13], 2.4, '#fff'); } g.globalAlpha = 1; break;
     case 'stall': stall(g, t, v); break;
     case 'sign': line(g, [-8, -2, -5, -36], 4.4); line(g, [9, -2, 6, -36], 4.4); g.save(); g.rotate(-0.03); rr(g, -12.5, -46, 25, 38, 4); fs(g, ['#ffe27a', '#ffb3bd', '#bfe9d8'][v % 3], C.line, 2.2); rr(g, -9.5, -43, 19, 32, 2.6); fs(g, '#fffaf0', null); const w = [['오늘', '커피', '반값'], ['빵', '갓', '구움'], ['떡', '볶', '이']][v % 3]; w.forEach((s, i) => text(g, s, 0, -37 + i * 10, 8.6, i === 1 ? '#d8455d' : C.line)); g.restore(); break;
+    case 'pillar': rr(g, -12, -112, 24, 112, 3); fs(g, '#e9dfd2', C.line, 2.4); g.fillStyle = '#d6c8b6'; g.fillRect(4, -110, 6.6, 108); rr(g, -12, -34, 24, 12, 0); fs(g, '#59c3b5', C.line, 1.6); rr(g, -14, -8, 28, 8, 2); fs(g, '#c9b8a4', C.line, 2); break;
     case 'cone': rr(g, -10, -4, 20, 5, 2); fs(g, '#e8743c', C.line, 1.9); g.beginPath(); g.moveTo(-7, -4); g.lineTo(-2, -23); g.quadraticCurveTo(0, -25, 2, -23); g.lineTo(7, -4); g.closePath(); fs(g, '#ff8f4d', C.line, 1.9); g.beginPath(); g.moveTo(-5.2, -11); g.lineTo(5.2, -11); g.lineTo(3.7, -16.4); g.lineTo(-3.7, -16.4); g.closePath(); fs(g, '#fff', null); ell(g, -1.8, -8, 0.9, 1.2); fs(g, C.line, null); ell(g, 2, -8, 0.9, 1.2); fs(g, C.line, null); break;
     case 'puddle': g.beginPath(); g.ellipse(0, 0, 21, 7, 0, 0, TAU); fs(g, '#9fd8f2', '#6bb5e0', 2); ell(g, 9, 2.6, 9, 4); fs(g, '#9fd8f2', null); ell(g, -6, -1.6, 7, 2); fs(g, 'rgba(255,255,255,.8)', null); ell(g, 7, 1.6, 3, 1); fs(g, 'rgba(255,255,255,.8)', null); break;
+    case 'scoot': g.save(); g.translate(0, -3); g.rotate(0.02); g.scale(1, 0.5); line(g, [-20, 2, 12, 4], 8); line(g, [-20, 2, 12, 4], 4.4, '#7fd069'); g.restore(); line(g, [10, -4, 19, -14], 5); line(g, [10, -4, 19, -14], 2.2, '#f4f4f4'); line(g, [14, -17, 23, -11], 4.4); for (const x of [-17, 11]) { ell(g, x, -4, 4.6, 4.2); fs(g, '#4d4450', C.line, 1.4); ell(g, x, -4, 1.5, 1.4); fs(g, '#fff', null); } break;
+    case 'bags': for (const [x, y, r, c] of [[-6, 0, 8.6, '#fffdf6'], [7, 1, 7.6, '#ffe9ef']]) { g.beginPath(); g.moveTo(x - r, y); g.quadraticCurveTo(x - r * 1.1, y - r * 1.4, x - 2, y - r * 1.7); g.lineTo(x + 2, y - r * 1.7); g.quadraticCurveTo(x + r * 1.1, y - r * 1.4, x + r, y); g.closePath(); fs(g, c, C.line, 1.9); line(g, [x - 4, y - r * 2, x, y - r * 1.7, x + 4, y - r * 2.05], 1.9); } line(g, [-9, -6, -6, -4.4, -3, -6], 1.3); ell(g, -9, -8, 0.9, 1.1); fs(g, C.line, null); ell(g, -3, -8, 0.9, 1.1); fs(g, C.line, null); break;
     case 'doves': for (let i = 0; i < 4; i++) dove(g, [-13, -3, 7, 15][i], [-1, 3, -2, 4][i], t + i * 0.7, 1, false); break;
+    case 'bar': break; // 줄마다 따로 그려요
+    case 'case': rr(g, -9, -21, 18, 18, 4); fs(g, ['#ff9f8a', '#9db8f0', '#ffd16b'][v % 3], C.line, 2); line(g, [-4, -21, -4, -28, 4, -28, 4, -21].slice(0, 4), 2); line(g, [4, -21, 4, -28], 2); line(g, [-4.6, -28, 4.6, -28], 3); for (const x of [-4, 0, 4]) line(g, [x, -18, x, -6], 1.3, 'rgba(90,52,54,.35)'); for (const x of [-6, 6]) { ell(g, x, -1.8, 2, 2); fs(g, '#4d4450', null); } heart(g, 0, -12, 3); fs(g, '#fff', null); break;
+    case 'wet': g.beginPath(); g.moveTo(-10, 0); g.lineTo(-3, -24); g.lineTo(3, -24); g.lineTo(10, 0); g.closePath(); fs(g, '#ffd84d', C.line, 2); text(g, '!', 0, -12, 14); break;
   }
+}
+export function barrier(g, t) { // 공사 중 칸막이 (한 줄치)
+  for (const s of [-1, 1]) line(g, [0, -3, s * 7, 1], 4);
+  g.save(); g.transform(0.35, 0, -0.18, 1, 0, 0); rr(g, -14, -20, 28, 11, 3); fs(g, '#ffd84d', C.line, 2.4); g.fillStyle = C.line; for (const x of [-9, 0, 9]) { g.beginPath(); g.moveTo(x - 4, -10); g.lineTo(x, -19); g.lineTo(x + 4, -19); g.lineTo(x, -10); g.fill(); } g.restore();
+  ell(g, 0, -24, 3.2, 3.2); fs(g, Math.sin(t * 10) > 0 ? '#ff5f74' : '#ffb3bd', C.line, 1.6);
 }
 function stall(g, t, v) { // 붕어빵 수레
   for (const x of [-18, 18]) { ell(g, x, -4, 5, 5); fs(g, '#4d4450', C.line, 1.6); ell(g, x, -4, 1.7, 1.7); fs(g, '#fff', null); }
@@ -339,13 +374,26 @@ export function dove(g, x, y, t, s = 1, fly = false) {
   g.restore();
 }
 
-// 길에 떨어진 커피
-export function coffee(g) {
+// ───────────────────────── 아이템 ─────────────────────────
+export function item(g, k, t, o = {}) {
   g.save(); g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(-8, -7); g.lineTo(8, -7); g.lineTo(6, 11); g.quadraticCurveTo(0, 13, -6, 11); g.closePath(); fs(g, '#c98e5f', C.line, 2); g.beginPath(); g.moveTo(-7.6, -4); g.lineTo(7.6, -4); g.lineTo(7.2, 0); g.lineTo(-7.2, 0); g.closePath(); fs(g, '#fff0dc', null);
-  for (const [x, y] of [[-3, 3], [2.6, 5]]) { rr(g, x - 2.2, y - 2.2, 4.4, 4.4, 1); fs(g, 'rgba(255,255,255,.6)', null); } rr(g, -9.5, -10.4, 19, 4, 2); fs(g, '#fff', C.line, 1.8); line(g, [2, -10, 5, -19], 4); line(g, [2, -10, 5, -19], 1.9, '#59c3b5');
+  if (k === 'coffee') {
+    g.beginPath(); g.moveTo(-8, -7); g.lineTo(8, -7); g.lineTo(6, 11); g.quadraticCurveTo(0, 13, -6, 11); g.closePath(); fs(g, '#c98e5f', C.line, 2); g.beginPath(); g.moveTo(-7.6, -4); g.lineTo(7.6, -4); g.lineTo(7.2, 0); g.lineTo(-7.2, 0); g.closePath(); fs(g, '#fff0dc', null);
+    for (const [x, y] of [[-3, 3], [2.6, 5]]) { rr(g, x - 2.2, y - 2.2, 4.4, 4.4, 1); fs(g, 'rgba(255,255,255,.6)', null); } rr(g, -9.5, -10.4, 19, 4, 2); fs(g, '#fff', C.line, 1.8); line(g, [2, -10, 5, -19], 4); line(g, [2, -10, 5, -19], 1.9, '#59c3b5');
+  } else if (k === 'buds') {
+    rr(g, -10, -8, 20, 17, 7); fs(g, '#fff', C.line, 2); line(g, [-10, -1, 10, -1], 1.4); ell(g, 0, 3, 1.4, 1.4); fs(g, '#59c3b5', null);
+    for (const s of [-1, 1]) { ell(g, s * 5, -10, 4, 4); fs(g, '#fff', C.line, 1.8); line(g, [s * 6.6, -9, s * 6.8, -4], 3.8); line(g, [s * 6.6, -9, s * 6.8, -4], 1.8, '#fff'); }
+  } else if (k === 'flower') bouquet(g, 0, 0, 0, 1.15);
+  else if (k === 'jersey') jerseyIcon(g, o.j, 0.68);
+  else if (k === 'boba') {
+    g.beginPath(); g.moveTo(-9, -9); g.lineTo(9, -9); g.lineTo(6.6, 12); g.quadraticCurveTo(0, 14, -6.6, 12); g.closePath(); fs(g, '#f0c9a0', C.line, 2); for (const [x, y] of [[-4, 9], [0, 10.4], [4, 9], [-2, 6], [2.4, 6.2]]) { ell(g, x, y, 1.9, 1.9); fs(g, '#6a4030', null); }
+    g.beginPath(); g.arc(0, -9, 9.4, Math.PI, 0); g.closePath(); fs(g, 'rgba(255,255,255,.75)', C.line, 1.9); line(g, [1, -12, 4, -24], 5); line(g, [1, -12, 4, -24], 2.6, '#ff8a98');
+  } else if (k === 'mega') {
+    g.rotate(-0.2 + Math.sin(t * 8) * 0.06); g.beginPath(); g.moveTo(-9, -4); g.lineTo(9, -12); g.lineTo(9, 10); g.lineTo(-9, 4); g.closePath(); fs(g, '#ff7d8c', C.line, 2); rr(g, -14, -5, 7, 10, 3); fs(g, '#fff', C.line, 1.8); line(g, [-6, 5, -4, 12], 5); line(g, [-6, 5, -4, 12], 2.4, '#fff'); ell(g, 9, -1, 3, 11); fs(g, '#ffd9df', C.line, 1.8);
+  } else if (k === 'dove') dove(g, 1, 9, t, 1.3);
   g.restore();
 }
+export const ITEM_INFO = { coffee: '커피: 슝!', buds: '이어폰: 잔소리가 안 들려요', flower: '꽃다발: 여자친구가 사르르', boba: '버블티: 잔소리 가득!', mega: '확성기: 다음 잔소리가 두 줄!', dove: '비둘기 친구들 출동!' };
 
 // ───────────────────────── 잔소리 ─────────────────────────
 export function speech(g, s, x, y, size, o = {}) { // 말풍선. 꼬리는 (tx, ty) 쪽으로
@@ -359,12 +407,12 @@ export function speech(g, s, x, y, size, o = {}) { // 말풍선. 꼬리는 (tx, 
 }
 export function nag(g, k, t, o = {}) {
   if (k === 'msg') { // 날아오는 "어디야?" 말풍선 (화난 눈썹)
-    const s = 1 + Math.sin(t * 16) * 0.04; g.save(); g.translate(0, -34); g.scale(s, s);
+    const s = 1 + Math.sin(t * 16) * 0.04; g.save(); g.translate(0, -34); g.scale(s * (o.big ? 1.25 : 1), s * (o.big ? 1.25 : 1));
     for (let i = 0; i < 3; i++) line(g, [34 + ((t * 90 + i * 9) % 14), -8 + i * 8, 46 + ((t * 90 + i * 9) % 14), -8 + i * 8], 2.6, 'rgba(255,125,140,.75)');
-    speech(g, '어디야?', 0, 0, 17, { fill: '#ff7d8c', col: '#fff', tx: -34, ty: 9 }); g.restore();
+    speech(g, o.txt || '어디야?', 0, 0, 17, { fill: '#ff7d8c', col: '#fff', tx: -34, ty: 9 }); g.restore();
   } else if (k === 'wave') { // 바닥을 구르는 큰소리 (한 줄치)
     g.save(); const s = 1 + Math.sin(t * 22 + (o.i || 0)) * 0.08; g.scale(s, s);
     star(g, 0, -9, 17, t * 5); fs(g, '#ff5f74', C.line, 2.2); star(g, 0, -9, 9.5, t * 5); fs(g, '#ffd84d', null); g.restore();
-  }
+  } else if (k === 'dove') for (let i = 0; i < 4; i++) dove(g, [-14, -3, 8, 17][i], [0, 5, -3, 4][i], t + i * 0.37, 1, true);
 }
 export { manHead, C, rr, heart, ell, fs, line, star };

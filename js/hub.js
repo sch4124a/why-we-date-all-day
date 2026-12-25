@@ -66,7 +66,7 @@ export const GAMES = [
     },
   },
   {
-    id: 'wake', name: '일어나 이 뙈지야!', sub: '19분 20초만 더 잘래~', href: 'wake/', ready: true,
+    id: 'wake', name: '일어나 이 뙈지야!', sub: '7분 14초만 더 잘래~', href: 'wake/', ready: true,
     pic(g, t) {
       const on = t % 3 > 1.9, line = (w, c = C.line) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
       rr(g, 6, 34, 70, 48, 14); g.fillStyle = '#d3e6fb'; g.fill(); line(2.2);

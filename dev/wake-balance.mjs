@@ -11,9 +11,9 @@ function play(a, b, cfg, i) {
   return s;
 }
 function row(name, a, b, cfg = {}) {
-  let w = 0, left = 0, secs = 0, hit = 0, tries = 0, tick = 0;
-  for (let i = 0; i < N; i++) { const s = play(a, b, cfg, i); if (s.winner === 'man') { w++; left += s.sleep; } else secs += S.ROUND - s.time; hit += s.hits; tries += s.tries; tick += s.tick; }
-  console.log(`${name}: 남자 승률 ${Math.round((w / N) * 100)}%, 이길 때 남은 잠 ${S.mmss(left / (w || 1))}, 깨운 시간 ${(secs / (N - w || 1)).toFixed(0)}초, 문제 ${(tries / N).toFixed(1)}개 정답 ${Math.round((hit / tries) * 100)}%, 간지럼 ${S.mmss(tick / N)}`);
+  let w = 0, left = 0, secs = 0, all = 0;
+  for (let i = 0; i < N; i++) { const s = play(a, b, cfg, i); all += s.round; if (s.winner === 'man') { w++; left += s.wake; } else secs += s.round - s.time; }
+  console.log(`${name}: 남자 승률 ${Math.round((w / N) * 100)}%, 버틸 시간 ${(all / N).toFixed(0)}초, 버텼을 때 눈금 ${(left / (w || 1)).toFixed(0)}, 깨운 시간 ${(secs / (N - w || 1)).toFixed(0)}초`);
 }
 if (what === 'level') for (const a of ['easy', 'normal', 'hard']) for (const b of ['easy', 'normal', 'hard']) row(`남 ${a} 대 여 ${b}`, a, b);
 else {

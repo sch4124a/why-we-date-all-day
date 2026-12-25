@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
 <!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
-<script>window.BUILD = { v: 'eba4f71834', rules: 6 };</script>
-<script type="importmap">{"imports":{"./js/account.js":"./js/account.js?v=eba4f71834","./js/ai.js":"./js/ai.js?v=eba4f71834","./js/art.js":"./js/art.js?v=eba4f71834","./js/audio.js":"./js/audio.js?v=eba4f71834","./js/closet.js":"./js/closet.js?v=eba4f71834","./js/config.js":"./js/config.js?v=eba4f71834","./js/gift.js":"./js/gift.js?v=eba4f71834","./js/goods.js":"./js/goods.js?v=eba4f71834","./js/how.js":"./js/how.js?v=eba4f71834","./js/hub.js":"./js/hub.js?v=eba4f71834","./js/items.js":"./js/items.js?v=eba4f71834","./js/main.js":"./js/main.js?v=eba4f71834","./js/net.js":"./js/net.js?v=eba4f71834","./js/outfits.js":"./js/outfits.js?v=eba4f71834","./js/props.js":"./js/props.js?v=eba4f71834","./js/rank.js":"./js/rank.js?v=eba4f71834","./js/render.js":"./js/render.js?v=eba4f71834","./js/scenes.js":"./js/scenes.js?v=eba4f71834","./js/shop.js":"./js/shop.js?v=eba4f71834","./js/sim.js":"./js/sim.js?v=eba4f71834","./js/update.js":"./js/update.js?v=eba4f71834","./js/wardrobe.js":"./js/wardrobe.js?v=eba4f71834","./js/win.js":"./js/win.js?v=eba4f71834"}}</script>
-<link rel="stylesheet" href="style.css?v=eba4f71834">
-<script type="module" src="js/main.js?v=eba4f71834"></script>
+<script>window.BUILD = { v: '76e590c4da', rules: 7 };</script>
+<script type="importmap">{"imports":{"./js/account.js":"./js/account.js?v=76e590c4da","./js/ai.js":"./js/ai.js?v=76e590c4da","./js/art.js":"./js/art.js?v=76e590c4da","./js/audio.js":"./js/audio.js?v=76e590c4da","./js/closet.js":"./js/closet.js?v=76e590c4da","./js/config.js":"./js/config.js?v=76e590c4da","./js/gift.js":"./js/gift.js?v=76e590c4da","./js/goods.js":"./js/goods.js?v=76e590c4da","./js/how.js":"./js/how.js?v=76e590c4da","./js/hub.js":"./js/hub.js?v=76e590c4da","./js/items.js":"./js/items.js?v=76e590c4da","./js/main.js":"./js/main.js?v=76e590c4da","./js/net.js":"./js/net.js?v=76e590c4da","./js/outfits.js":"./js/outfits.js?v=76e590c4da","./js/props.js":"./js/props.js?v=76e590c4da","./js/rank.js":"./js/rank.js?v=76e590c4da","./js/render.js":"./js/render.js?v=76e590c4da","./js/scenes.js":"./js/scenes.js?v=76e590c4da","./js/shop.js":"./js/shop.js?v=76e590c4da","./js/sim.js":"./js/sim.js?v=76e590c4da","./js/update.js":"./js/update.js?v=76e590c4da","./js/wardrobe.js":"./js/wardrobe.js?v=76e590c4da","./js/win.js":"./js/win.js?v=76e590c4da"}}</script>
+<link rel="stylesheet" href="style.css?v=76e590c4da">
+<script type="module" src="js/main.js?v=76e590c4da"></script>
 <!-- build:end -->
 </head>
 <body>
@@ -65,8 +65,8 @@
     <header><h2>누구로 할까요?</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
     <div class="bd">
       <div class="who" role="radiogroup" aria-label="캐릭터">
-        <button role="radio" data-role="man"><canvas></canvas><b>뽀글이</b><small>볼을 앙!</small></button>
-        <button role="radio" data-role="crew"><canvas></canvas><b>승무원</b><small>볼을 지켜요!</small></button>
+        <button role="radio" data-role="man"><canvas></canvas><b>뽀글이</b><small>볼을 깨물러 가요</small></button>
+        <button role="radio" data-role="crew"><canvas></canvas><b>승무원</b><small>볼을 지켜요</small></button>
       </div>
       <div class="fit"></div>
       <div class="maps" role="radiogroup" aria-label="맵 고르기"></div>
@@ -127,12 +127,14 @@
       <canvas id="res-pic"></canvas>
       <p id="res-sub"></p>
       <p id="res-score" hidden></p>
+      <div class="maps" role="radiogroup" aria-label="맵 고르기"></div>
       <button class="link" id="res-log"></button>
     </div>
     <footer>
       <button class="btn pink" id="again">한 판 더!</button>
       <div class="row">
         <button class="btn mini" id="res-swap">역할 바꾸기</button>
+        <button class="btn mini" id="res-fit">차려입기</button>
         <button class="btn mini" id="res-home">처음으로</button>
       </div>
     </footer>
@@ -155,8 +157,7 @@
 <section id="help" class="screen sheet" hidden>
   <div class="card win">
     <header><h2>이렇게 놀아요</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
-    <div class="bd">
-    </div>
+    <div class="bd"></div>
     <footer>
       <button class="btn pink" data-go="title">알겠어요</button>
     </footer>

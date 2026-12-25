@@ -1,5 +1,5 @@
-// 이 게임에만 나오는 그림: 쓰레기, 빨래, 봉투, 가구. 모두 코드로 그려요.
-import { C, ell, fs, line, rr, heart, drawCoffee } from '../../js/art.js';
+// 이 게임에만 나오는 그림: 쓰레기, 빨래, 봉투, 아이템, 로봇청소기, 고양이와 강아지, 가구. 모두 코드로 그려요.
+import { C, ell, fs, line, rr, heart, star, drawCoffee, drawPet, shadow } from '../../js/art.js';
 
 const TAU = Math.PI * 2;
 const poly = (g, p) => { g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); };
@@ -59,19 +59,22 @@ const WEAR = [
   (g) => { rr(g, -11, 2, 22, 25, 8); fs(g, '#c9b3ea', C.line, 2); ell(g, -7.5, 2, 3.6, 3.6); fs(g, '#c9b3ea', C.line, 1.8); ell(g, 7.5, 2, 3.6, 3.6); fs(g, '#c9b3ea', C.line, 1.8); dots(g, 0, 12, 1.7, true); }, // 곰돌이 담요
 ];
 export const CLOTH = ['#ff9fb2', '#7ea6dc', '#ffe27a', '#a9e2d6', '#a5142f', '#ffffff', '#e0403f', '#c9b3ea'];
-export function cloth(g, k, t = 0) {
-  g.save(); g.lineCap = g.lineJoin = 'round'; g.rotate(Math.sin(t * 1.7 + k) * 0.07); WEAR[k % 8](g);
+export function cloth(g, k, t = 0, wet = 0) {
+  g.save(); g.lineCap = g.lineJoin = 'round'; g.rotate(Math.sin(t * 1.7 + k) * (wet > 0 ? 0.025 : 0.07)); WEAR[k % 8](g);
   for (const d of [-5, 5]) { rr(g, d - 1.7, -4.4, 3.4, 8, 1.3); fs(g, '#ffd84d', C.line, 1.1); } // 집게
   g.restore();
 }
+export function drop(g, x, y, s, a = 1) { g.save(); g.globalAlpha *= a; g.beginPath(); g.moveTo(x, y - s * 1.7); g.quadraticCurveTo(x + s * 1.3, y, x, y + s * 0.6); g.quadraticCurveTo(x - s * 1.3, y, x, y - s * 1.7); fs(g, '#8fd3f5', C.line, s * 0.28); g.restore(); }
+// 차곡차곡 갠 빨래 (아래 가운데가 원점)
 export function stack(g, n, t = 0) {
   const two = n > 3, w = two ? 17 : 24; // 많으면 두 줄로 나눠서 얼굴을 가리지 않아요
   for (let i = 0; i < n; i++) { const j = two ? i >> 1 : i, x = (two ? (i % 2 ? 9 : -9) : 0) + Math.sin(t * 3 + j * 0.5) * j * 0.22, y = -6 - j * 5; rr(g, x - w / 2, y, w, 6.2, 2.8); fs(g, CLOTH[(i * 3) % 8], C.line, 1.6); line(g, [x + 1, y + 3, x + w / 2 - 3, y + 3], 1, 'rgba(90,52,54,.4)'); }
 }
-// 빨래 한 아름
-export function heap(g, n) {
+// 한 아름 젖은 빨래
+export function heap(g, n, t = 0) {
   const P = [[-7, 0], [7, 0], [0, -5], [-12, -5], [12, -5], [-5, -10], [6, -10]];
   for (let i = 0; i < Math.min(n, P.length); i++) { const [x, y] = P[i]; ell(g, x, y, 8, 6.4, i * 0.7); fs(g, CLOTH[(i * 5 + 1) % 8], C.line, 1.7); line(g, [x - 4, y + 1, x, y - 2, x + 4, y + 1], 1.1, 'rgba(90,52,54,.45)'); }
+  if (n > 0) for (let i = 0; i < 2; i++) { const q = (t * 1.3 + i * 0.5) % 1; drop(g, i ? 8 : -8, 8 + q * 14, 2.4, 1 - q); }
 }
 // 쓰레기봉투. f: 0~1 얼마나 찼는지 (아래 가운데가 원점)
 export function bag(g, f, t = 0) {
@@ -80,9 +83,41 @@ export function bag(g, f, t = 0) {
   poly(g, [-3, -h, -7, -h - 6, 0, -h - 3, 7, -h - 6, 3, -h]); fs(g, '#a6d684', C.line, 1.7); dots(g, 0, -h * 0.42, 1 + f * 0.8);
 }
 
-export const coffee = (g, t = 0) => { g.lineCap = g.lineJoin = 'round'; drawCoffee(g, 0.95, t); };
+// ───────────── 아이템 (가운데가 원점, 폭 30쯤) ─────────────
+export function robot(g, t = 0, a = 0) {
+  ell(g, 0, 2, 15, 10.5); fs(g, '#8e97a8', C.line, 2); ell(g, 0, -1.5, 15, 10.5); fs(g, '#fff', C.line, 2.2); ell(g, 0, -2.5, 9.4, 6); fs(g, '#d8f3ee', C.line, 1.4); dots(g, 0, -3.6, 1.3);
+  for (const s of [-1, 1]) line(g, [s * 13 + Math.cos(t * 16) * 2, 6, s * 18 + Math.cos(t * 16) * 3, 8 + Math.sin(t * 16) * 2], 1.7);
+}
+const ITEM = {
+  coffee: (g, t) => drawCoffee(g, 1, t),
+  buds(g) { for (const s of [-1, 1]) { g.save(); g.translate(s * 6.5, 0); g.rotate(s * -0.2); rr(g, -2.4, -2, 4.8, 13, 2.4); fs(g, '#fff', C.line, 1.8); ell(g, s * 1, -5, 5.6, 5.4); fs(g, '#fff', C.line, 1.9); ell(g, s * 2.6, -5, 1.9, 2.4); fs(g, '#8d97a8', null); g.restore(); } g.fillStyle = '#ff7d8c'; g.font = '11px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♪', 0, -12); },
+  party(g, t) { g.save(); g.rotate(Math.sin(t * 5) * 0.08); poly(g, [-10, -4, 10, -4, 8, 13, -8, 13]); fs(g, '#ff7d8c', C.line, 2); for (const x of [-4.6, 2]) { g.fillStyle = '#fff'; g.fillRect(x, -3, 3, 15); } for (const [x, y] of [[-7, -6], [0, -9], [7, -6], [-3, -5], [4, -5]]) { ell(g, x, y, 4.4, 4); fs(g, '#fff3cf', C.line, 1.5); } g.restore(); }, // 팝콘
+  mega(g, t) { g.save(); g.rotate(-0.25 + Math.sin(t * 6) * 0.05); poly(g, [-8, -4, 8, -11, 8, 9, -8, 3]); fs(g, '#ff7d8c', C.line, 2); ell(g, 8.5, -1, 3.6, 10.4); fs(g, '#ffd9df', C.line, 2); rr(g, -12, -4.4, 5, 8, 2); fs(g, '#fff', C.line, 1.8); rr(g, -5, 3, 4.6, 8, 2); fs(g, '#fff', C.line, 1.7); g.restore(); },
+  robot: (g, t) => robot(g, t),
+  sun(g, t) { for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + t * 0.7; line(g, [Math.cos(a) * 12, Math.sin(a) * 12, Math.cos(a) * 16, Math.sin(a) * 16], 3.4, '#ff9f43'); } ell(g, 0, 0, 10.4, 10.4); fs(g, '#ffd84d', C.line, 2); dots(g, 0, -1, 1.7); },
+  pile(g, t) { rr(g, -13, -1, 26, 13, 5); fs(g, '#ffd9a8', C.line, 2); g.save(); g.translate(0, -3); g.scale(0.82, 0.82); heap(g, 5, t); g.restore(); rr(g, -13, 2, 26, 10, 4); fs(g, '#ffc98a', C.line, 2); dots(g, 0, 5.5, 1.3); },
+};
+export function item(g, k, t = 0, s = 1) { g.save(); g.scale(s, s); g.lineCap = g.lineJoin = 'round'; ITEM[k](g, t); g.restore(); }
+export const ITEM_SAY = { coffee: '커피다! 슝슝', buds: '이어폰 끼면 안 들려~', party: '팝콘 파티!', mega: '다음 "치웠어?"는 온 집에!', robot: '로봇청소기 출동!', sun: '햇살에 몽땅 보송보송', pile: '빨래 한 아름 더!' };
+
+// ───────────── 고양이와 강아지 ─────────────
+export function runner(g, kind, t, dir, carry) { // 발밑이 원점, dir: 1이면 오른쪽
+  const col = kind === 'cat' ? '#d9d2de' : '#eeb06e', w = t * 16;
+  g.save(); g.scale(dir, 1); shadow(g, 0, 0, 17); g.translate(0, -Math.abs(Math.sin(w)) * 5);
+  for (const [x, p] of [[-10, 0], [-5, 2], [6, 1], [11, 3]]) { line(g, [x, -9, x + Math.sin(w + p) * 5, -1], 7); line(g, [x, -9, x + Math.sin(w + p) * 5, -1], 4, col); }
+  line(g, [-14, -14, -24, -20, -22, -30 + Math.sin(w) * 3], 7); line(g, [-14, -14, -24, -20, -22, -30 + Math.sin(w) * 3], 4, col);
+  ell(g, 0, -13, 16, 8.6); fs(g, col, C.line, 2);
+  g.translate(15, -23); g.scale(dir, 1); drawPet(g, kind, 11.5, { eye: 'dot', t });
+  if (carry) { g.translate(dir * 9, 8); carry(g); }
+  g.restore();
+}
 
 // ───────────── 가구 ─────────────
+export function bin(g, f, t = 0) { // 쓰레기통 (발밑이 원점). f: 방금 비웠을 때 통통
+  shadow(g, 0, 0, 21); g.save(); g.scale(1 + f * 0.1, 1 - f * 0.12);
+  poly(g, [-17, -32, 17, -32, 14, 1, -14, 1]); fs(g, '#7fcfc0', C.line, 2.6); line(g, [-9, -28, -7.6, -3], 1.6, '#5fb3a4'); line(g, [9, -28, 7.6, -3], 1.6, '#5fb3a4'); dots(g, 0, -17, 2.3);
+  g.save(); g.translate(0, -34); g.rotate(-f * 0.5); rr(g, -20, -5, 40, 9, 4); fs(g, '#a5e2d6', C.line, 2.4); rr(g, -6, -10, 12, 6, 3); fs(g, '#a5e2d6', C.line, 2); g.restore(); g.restore();
+}
 export function table(g, [x, y, w, h], t) { // 낮은 상과 게임기
   g.save(); g.fillStyle = 'rgba(90,52,54,.16)'; rr(g, x - 3, y + 6, w + 6, h, 16); g.fill();
   for (const a of [10, w - 16]) { rr(g, x + a, y + h - 14, 7, 14, 3); fs(g, '#c98a55', C.line, 2); }
@@ -107,3 +142,4 @@ export function drawer(g, x, y, open) { // 서랍장
   for (let i = 0; i < 3; i++) { const o = i === 1 ? open * 7 : 0; rr(g, 6, -66 + i * 22 + o, 64, 19, 5); fs(g, '#ffdcae', C.line, 2); heart(g, 38, -57 + i * 22 + o, 3.6); fs(g, '#ff7d8c', C.line, 1.2); }
   rr(g, 46, -92, 20, 18, 5); fs(g, '#fff', C.line, 2); ell(g, 56, -96, 9, 8); fs(g, '#86c96a', C.line, 2); g.restore();
 }
+export { star };

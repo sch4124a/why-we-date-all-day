@@ -66,7 +66,7 @@ const GAMES = {
   wake: {
     name: '뙈지야!', roles: { man: '뽀글이', girl: '여자친구' },
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
-    best: { man: (t) => (t?.best_score ? `맞혀서 ${Math.floor(t.best_score / 60)}분 ${t.best_score % 60}초 더 잠` : '더 자기 도전!'), girl: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 깨우기 도전!') },
+    best: { man: (t) => (t?.best_streak ? `${t.best_streak}번 연달아 더 자기 성공` : '더 자기 도전!'), girl: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 깨우기 도전!') },
   },
 };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
