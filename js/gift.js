@@ -10,7 +10,7 @@ const CSS = `
 #gf { position: fixed; inset: 0; z-index: 9; display: flex; justify-content: center; align-items: center; overflow: hidden; background: rgba(90, 52, 54, .42); color: #5a3436; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); font: 17px/1.4 Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; }
 #gf[hidden], #gf [hidden] { display: none !important; } #gf * { box-sizing: border-box; margin: 0; }
 body:has(#gf:not([hidden])) :is(#sh .c, #ac .c, #pg .win) { visibility: hidden; }
-#gf .win { width: min(100%, 360px); margin: auto; background: #fff8ec; border: 4px solid #5a3436; border-radius: 30px; box-shadow: 0 7px 0 rgba(90, 52, 54, .35); }
+#gf .win { outline: none; width: min(100%, 360px); margin: auto; background: #fff8ec; border: 4px solid #5a3436; border-radius: 30px; box-shadow: 0 7px 0 rgba(90, 52, 54, .35); }
 #gf h2 { font-size: 24px; font-weight: 400; line-height: 1.2; } #gf h3 { font-size: 16px; font-weight: 400; }
 #gf :where(button:not(.x)) { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; } #gf button:focus-visible, #gf input:focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
 #gf .bd { text-align: center; grid-auto-rows: max-content; } #gf :is(.have, .big, .sub, .say) { text-wrap: balance; } #gf .pop svg { margin-top: 12px; }
@@ -56,7 +56,7 @@ function build() {
   if (box) return;
   document.head.append(el('style', '', CSS));
   box = el('section'); box.id = 'gf'; box.hidden = true;
-  box.innerHTML = `<div class="win" role="dialog" aria-modal="true" aria-labelledby="gf-t">
+  box.innerHTML = `<div class="win" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="gf-t">
     <header><h2 id="gf-t"></h2><button type="button" class="x" aria-label="닫기"></button></header>
     <div class="bd">
       <div class="ask">
@@ -82,7 +82,7 @@ function build() {
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
   Shop.watch(() => { if (!box.hidden && step !== 'done' && step !== 'news') paint(); });
 }
-function show(s) { build(); if (box.hidden) back = document.activeElement; step = s; busy = false; say(''); box.hidden = false; paint(); $('.bd').scrollTop = 0; $('.x').focus({ preventScroll: true }); }
+function show(s) { build(); if (box.hidden) back = document.activeElement; step = s; busy = false; say(''); box.hidden = false; paint(); $('.bd').scrollTop = 0; $(s === 'news' ? '.win' : '.x').focus({ preventScroll: true }); } // 저절로 뜬 창은 ✕에 테두리가 보이지 않게
 function close() { if (busy) return; if (step === 'news') seen(); box.hidden = true; back?.focus?.({ preventScroll: true }); }
 function say(t, bad) { $('.say').textContent = t; $('.say').classList.toggle('bad', !!bad); }
 function set(n) { amount = Math.max(GIFT.unit, Math.min(n, can())); key = uuid(); say(''); paint(); }
