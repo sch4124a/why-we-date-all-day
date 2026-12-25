@@ -62,7 +62,7 @@ export function kitOf(kind) {
 }
 
 // ───────────────────────── 여자친구 외출복 ─────────────────────────
-export const LADY = { dress: '#e2d7c5', cardi: '#cabaa0', fold: '#c0b198', light: '#f6f0e5', strap: '#c9824e' }; // 미시룩 색. 방구 피하기(fart/js/chars.js)도 같이 써요
+export const LADY = { dress: '#e2d7c5', fold: '#c0b198', light: '#f6f0e5', strap: '#c9824e' }; // 미시룩 색. 방구 피하기(fart/js/chars.js)도 같이 써요
 export const sandal = (g, x, y, s, col) => { line(g, [x + s * 0.8 - 4.4, y + 0.3, x + s * 0.8, y + 1.5, x + s * 0.8 + 4.4, y + 0.3], 2.3, col); }; // 발등에 걸치는 샌들 끈
 const DAY = {
   dress: { sleeve: '#ff9fb2', hand: SKIN, shoe: '#ff5f74', leg: '#f6cdb6', short: true, body(g) { // 분홍 원피스
@@ -99,13 +99,12 @@ const DAY = {
     for (const y of [-24, -17]) for (const s of [-1, 1]) { ell(g, s * 4, y, 1.5, 1.5); fs(g, '#fff', C.line, 0.9); }
     rr(g, -10, -38, 20, 7.4, 3.6); fs(g, '#fff', C.line, 1.7); rr(g, 3, -33, 6.4, 11, 2.6); fs(g, '#fff', C.line, 1.5);
   } },
-  lady: { sleeve: LADY.cardi, hand: SKIN, shoe: SKIN, strap: LADY.strap, leg: '#f6cdb6', body(g) { // 미시룩: 발목까지 똑 떨어지는 무지 롱 원피스에 같은 색 짧은 가디건, 체인 가방, 샌들 (사용자가 보내 준 사진 느낌). 노출이나 몸매 강조 없이 우아하게 그려요
+  lady: { sleeve: SKIN, hand: SKIN, shoe: SKIN, strap: LADY.strap, leg: '#f6cdb6', body(g) { // 미시룩: 발목까지 똑 떨어지는 무지 민소매 롱 원피스에 체인 가방, 샌들 (사용자가 보내 준 사진 느낌, 가디건은 빼 달라고 했어요). 노출이나 몸매 강조 없이 우아하게 그려요
     const cut = () => { g.beginPath(); g.moveTo(-9.6, -36); g.quadraticCurveTo(-11.2, -29, -9.6, -23); g.bezierCurveTo(-11.4, -16, -11.2, -10, -12.2, -5.4); g.quadraticCurveTo(0, -2.6, 12.2, -5.4); g.bezierCurveTo(11.2, -10, 11.4, -16, 9.6, -23); g.quadraticCurveTo(11.2, -29, 9.6, -36); g.closePath(); };
     g.save(); cut(); g.fillStyle = LADY.dress; g.fill(); g.clip(); line(g, [12, -24, 10.6, -14, 11.4, -2], 4, LADY.fold); g.restore();
     line(g, [-4.6, -20, -5.6, -13, -5.2, -7], 1.2, LADY.fold); line(g, [3.6, -17, 4.6, -11, 4.2, -6.4], 1.2, LADY.fold); line(g, [-8.6, -19, -9.2, -13, -9, -8.6], 1.4, LADY.light); // 길게 떨어지는 주름
     cut(); fs(g, null, C.line, 2.2);
     g.beginPath(); g.moveTo(-5.4, -36.6); g.quadraticCurveTo(0, -30.6, 5.4, -36.6); g.closePath(); fs(g, SKIN, LADY.fold, 1.4);
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 5, -36.4); g.quadraticCurveTo(s * 4.6, -28, s * 7, -22.4); g.quadraticCurveTo(s * 9.6, -21.4, s * 11.6, -22.6); g.quadraticCurveTo(s * 12.6, -30, s * 9.8, -36.2); g.closePath(); fs(g, LADY.cardi, C.line, 1.7); } // 짧은 가디건
     line(g, [-8, -35, -11.6, -26, -13, -17], 2.8); g.save(); g.setLineDash([1.6, 1.5]); line(g, [-8, -35, -11.6, -26, -13, -17], 1.5, '#f2dc9a'); g.restore(); // 체인 가방. 보조배터리(오른쪽 허리)와 겹치지 않게 왼쪽에 메요
     rr(g, -19, -17.6, 11.4, 8.6, 2.8); fs(g, '#fff7e6', C.line, 1.8); line(g, [-18, -14.4, -13.3, -12.4, -8.6, -14.4], 1.1, '#d9c7a4'); ell(g, -13.3, -12.6, 1.2, 1.2); fs(g, '#ffd66b', C.line, 0.7);
   } },

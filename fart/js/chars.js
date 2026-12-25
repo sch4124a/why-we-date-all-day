@@ -39,7 +39,7 @@ const LOOK = {
     denim: { kind: 'denim', top: '#fff', arm: '#ffe27a', bot: '#6f9bd8', leg: '#6f9bd8', shoe: '#fff', trim: '#ffe27a' },
     bear: { ...suit('#b98563', '#f3d9bd', 'pom', '#8d6044') },
     hanbok: { kind: 'hanbok', top: '#fff3c9', arm: '#fff3c9', bot: '#ff7d8c', leg: '#fff', shoe: '#e0403f', trim: '#e0403f' },
-    lady: { kind: 'lady', top: LADY.cardi, arm: LADY.cardi, bot: LADY.dress, leg: '#f6cdb6', shoe: '#ffe3cf', strap: LADY.strap, trim: LADY.fold },
+    lady: { kind: 'lady', top: LADY.dress, arm: '#ffe3cf', bot: LADY.dress, leg: '#f6cdb6', shoe: '#ffe3cf', strap: LADY.strap, trim: LADY.fold },
     coat: { kind: 'coat', top: '#7fcfc0', arm: '#7fcfc0', bot: '#7fcfc0', leg: '#6b5160', shoe: '#8a5a44', trim: '#fff' },
   },
 };
