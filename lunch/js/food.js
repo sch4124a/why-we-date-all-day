@@ -195,10 +195,10 @@ const FOOD = {
     face(g, 0, 8, 1.05, m); steam(g, t, -17);
   },
   boom(g, t) { // 꽝: 새까맣게 탄 냄비
-    g.save(); for (const [d, k] of [[-7, 0], [6, 0.45]]) { const q = (t * 0.4 + k) % 1; g.globalAlpha = (1 - q) * 0.85; ell(g, d + Math.sin(q * 6) * 2, -12 - q * 8, 3.4 + q * 3, 3 + q * 2.6); fs(g, '#a597ad', null); } g.restore();
-    for (const s of [-1, 1]) { ell(g, s * 20.6, 1, 4.2, 3.2); g.strokeStyle = C.line; g.lineWidth = 4.4; g.stroke(); g.strokeStyle = '#7b6f86'; g.lineWidth = 1.8; g.stroke(); }
-    g.beginPath(); g.moveTo(-19, -4); g.lineTo(-17, 13); g.quadraticCurveTo(0, 19, 17, 13); g.lineTo(19, -4); g.closePath(); fs(g, '#574c62'); ell(g, 0, -4, 19, 6); fs(g, '#6b5f78'); ell(g, 0, -3.6, 15.6, 4.2); fs(g, '#2f2836', C.line, 1.1);
-    for (const [x, y, r] of [[-7, -5, 4], [1, -6.4, 4.8], [8, -4.8, 3.8]]) { ell(g, x, y, r, r * 0.8); fs(g, '#3d3345', C.line, 1.1); }
+    g.save(); for (const [d, k] of [[-7, 0], [6, 0.45]]) { const q = (t * 0.4 + k) % 1; g.globalAlpha = (1 - q) * 0.85; ell(g, d + Math.sin(q * 6) * 2, -12 - q * 8, 3.4 + q * 3, 3 + q * 2.6); fs(g, '#aaa7ac', null); } g.restore();
+    for (const s of [-1, 1]) { ell(g, s * 20.6, 1, 4.2, 3.2); g.strokeStyle = C.line; g.lineWidth = 4.4; g.stroke(); g.strokeStyle = '#a19ea4'; g.lineWidth = 1.8; g.stroke(); }
+    g.beginPath(); g.moveTo(-19, -4); g.lineTo(-17, 13); g.quadraticCurveTo(0, 19, 17, 13); g.lineTo(19, -4); g.closePath(); fs(g, '#7a777d'); ell(g, 0, -4, 19, 6); fs(g, '#97949a'); ell(g, 0, -3.6, 15.6, 4.2); fs(g, '#2b292d', C.line, 1.1);
+    for (const [x, y, r] of [[-7, -5, 4], [1, -6.4, 4.8], [8, -4.8, 3.8]]) { ell(g, x, y, r, r * 0.8); fs(g, '#3b383d', C.line, 1.1); }
     g.lineCap = 'round'; for (const d of [-6, 6]) for (const a of [-1, 1]) { g.beginPath(); g.moveTo(d - 2.2, 5.4 - a * 2.2); g.lineTo(d + 2.2, 5.4 + a * 2.2); g.strokeStyle = '#fff'; g.lineWidth = 1.7; g.stroke(); }
     curve(g, [-3, 11.6, 0, 8.4, 3, 11.6], 1.6, '#fff');
   },

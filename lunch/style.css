@@ -102,7 +102,7 @@ h3 { font-size: 20px; font-weight: 400; margin-bottom: -6px; }
 .cd.up > span { transform: rotateY(180deg); }
 .cd i { position: absolute; inset: 0; border: 2.5px solid var(--line); border-radius: 14px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; align-content: center; box-shadow: 0 3px 0 rgba(90, 52, 54, .45); }
 .cd .bk { background: #ff9fab; } .cd .bk::before { content: ''; position: absolute; inset: 3px; border: 2px solid #ffd3d9; border-radius: 9px; }
-.cd .fr { transform: rotateY(180deg); background: var(--bg); } .cd .fr::before { content: ''; position: absolute; inset: 0; border: 3.5px solid var(--eg); border-radius: 11px; }
+.cd .fr { transform: rotateY(180deg); background: var(--bg); } .cd .fr::before { content: ''; position: absolute; inset: 0; border: 3.5px solid var(--eg); border-radius: 11px; } .cd .boom { color: #fff; }
 .cd canvas { --ic: calc(min(var(--ch) * .74, var(--cw) * .9) - 6px); position: relative; width: var(--ic); height: var(--ic); }
 .cd em { position: relative; font-style: normal; font-size: max(10px, min(var(--cw) * .2, var(--ch) * .24, 14px)); line-height: 1; letter-spacing: -.04em; white-space: nowrap; }
 .my .cd:not(.open) { pointer-events: auto; } .my .cd:not(.open) .bk { background: #ff8b9a; } #board:not(.my) .cd:not(.up) .bk { background: #f3aab3; }

@@ -78,7 +78,7 @@ how($('#help .bd'), [
   ['남친은 중식,\n여친은 다른 음식!', (g, t) => { who(g, 'man', 52, 126, 0.8, { t, fx: 0.4, eye: 'sparkle', mo: 'open' }); who(g, 'crew', 148, 126, 0.8, { t, fx: -0.4, eye: 'happy', mo: 'smile' }); const n = Math.floor(t * 1.1); food(g, ['jjajang', 'tangsu', 'mandu'][n % 3], 52, 25, 19, t, 'happy'); food(g, ['pizza', 'kimbap', 'sushi', 'bibimbap'][n % 4], 148, 25, 19, t, 'happy'); }],
   ['세 번 틀리면 져요\n꽝은 바로 져요!', (g, t) => {
     const c = t % 5, a = turned(c, 1), b = turned(c, 3), x = c < 2.4 ? 44 : 104; if (b < 1) for (let i = 0; i < 3; i++) { const lost = i === 2 && a === 1; heart(g, 72 + i * 28, 15, lost ? 8 : 10.5); fs(g, lost ? '#e6d8cc' : '#ff5f74', lost ? '#cdb39c' : C.line, 2); }
-    cardPic(g, 40, 68, 50, 'pizza', a, t); cardPic(g, 100, 68, 50 + 6 * b, 'boom', b, t); cardPic(g, 160, 68, 50, 'mandu', 0, t); if (c < 3.4) finger(g, x, 80, 0.8, (c > 0.8 && c < 1.4) || c > 2.8 ? 1 : 0); if (b === 1) word(g, '꽝!', 100, 18, 23, '#9a7bd0');
+    cardPic(g, 40, 68, 50, 'pizza', a, t); cardPic(g, 100, 68, 50 + 6 * b, 'boom', b, t); cardPic(g, 160, 68, 50, 'mandu', 0, t); if (c < 3.4) finger(g, x, 80, 0.8, (c > 0.8 && c < 1.4) || c > 2.8 ? 1 : 0); if (b === 1) word(g, '꽝!', 100, 18, 23, '#ffd84d');
   }],
   ['이긴 사람이 원하는\n음식을 먹으러 가요', (g, t) => { g.save(); g.translate(76, 122); g.scale(0.86, 0.86); couple(g, { link: true, man: { t, x: -24, moving: true, walk: t * 9, eye: 'normal', mo: 'cat', fx: 0.6 }, crew: { t, x: 24, moving: true, walk: t * 9 + 1, eye: 'happy', mo: 'open', fx: 0.6, puff: 0.4 } }); g.restore(); food(g, 'pizza', 160, 74, 27, t, 'happy'); bubble(g, '내가 이겼다!', 100, 20, 16); star(g, 182, 40, 7, t * 2); fs(g, '#ffd84d', C.line, 1.4); }],
 ]);
@@ -184,7 +184,7 @@ let cards = [], uiKey = '';
 function buildBoard() { // 판마다 카드를 새로 깔아요
   const { s, me } = game, box = $('#board'); uiKey = '';
   cards = s.deck.map((id, i) => {
-    const b = el('button', 'cd'), q = el('span'), bk = el('i', 'bk'), fr = el('i', 'fr'), [bg, eg] = cardTint(id);
+    const b = el('button', 'cd'), q = el('span'), bk = el('i', 'bk'), fr = el('i', id === 'boom' ? 'fr boom' : 'fr'), [bg, eg] = cardTint(id);
     b.style.setProperty('--i', i); fr.style.setProperty('--bg', bg); fr.style.setProperty('--eg', eg);
     bk.append(el('canvas')); fr.append(el('canvas'), el('em', '', S.FOOD_NAME[id])); q.append(bk, fr); b.append(q); b.onclick = () => choose(i); return b;
   });

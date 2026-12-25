@@ -15,8 +15,8 @@ const pick = (a) => a[(Math.random() * a.length) | 0];
 export const TINT = {
   cn: ['#ffe2d6', '#d23a3a'], kr: ['#eef5e0', '#7fb257'], jp: ['#e4edf9', '#4f7fc0'], ws: ['#fff3d4', '#eaa52f'], sn: ['#ffe9f2', '#e58ab4'],
 };
-// 카드 색: [바탕, 테두리]. 중식은 모두 빨강, 중식이 아닌 음식은 모두 파랑 (사용자 결정). 꽝만 보라예요
-const CARD = { man: ['#ffd5ca', '#dd4a3f'], crew: ['#d6e9fc', '#4a93dc'], '': ['#cfc3da', '#8b7a9c'] };
+// 카드 색: [바탕, 테두리]. 중식은 모두 빨강, 중식이 아닌 음식은 모두 파랑 (사용자 결정). 꽝은 검정이에요 (사용자 결정)
+const CARD = { man: ['#ffd5ca', '#dd4a3f'], crew: ['#d6e9fc', '#4a93dc'], '': ['#1c1a1d', '#454147'] };
 export const cardTint = (id) => CARD[ownerOf(id)];
 const SHOP_NAME = { cn: '중식당', kr: '한식당', jp: '일식당', ws: '양식당', sn: '분식집' };
 const SAY = {
@@ -68,7 +68,7 @@ export class View {
       setTimeout(() => this.say(w, pick(SAY[w][e.r]), e.r === 'boom' ? 2 : 1.3), 260);
       if (e.r === 'good') this.burst(w, 'star', 9, '#ffd84d');
       if (e.r === 'bad') m(other(w), 'glad');
-      if (e.r === 'boom') { this.shake = 0.6; this.burst(w, 'dust', 12, '#8b7a9c'); m(other(w), 'o', 1.6); }
+      if (e.r === 'boom') { this.shake = 0.6; this.burst(w, 'dust', 12, '#5f5b62'); m(other(w), 'o', 1.6); }
     }
     if (e.k === 'end') { const l = other(e.winner); m(e.winner, 'win', 99); m(l, 'lose', 99); this.say(e.winner, SAY[e.winner].win[0], 1.5); setTimeout(() => { if (this.mood[l]?.k === 'lose') this.say(l, SAY[l].lose[0], 1.6); }, 1500); this.burst(e.winner, 'heart', 10, '#ff8a98'); }
   }
@@ -121,7 +121,7 @@ export class View {
     }
     this.drawParts();
     const cy = 58 + (sh - 58) * (this.beside ? 0.16 : s.phase === 'end' ? 0.26 : 0.42);
-    if (s.phase === 'end') { g.save(); g.translate(sw / 2, this.beside ? sh * 0.44 : sh - 28); const z = ease((s.pd - s.pt) / 0.3); g.scale(z, z); const [w, z2, c] = { boom: ['꽝!', 38, '#9a7bd0'], out: ['하트 끝!', 34, '#ff5f74'], all: ['다 찾았다!', 34, '#ffb347'] }[s.how]; this.outlined(w, 0, 0, Math.min(z2, sw * 0.08), c); g.restore(); }
+    if (s.phase === 'end') { g.save(); g.translate(sw / 2, this.beside ? sh * 0.44 : sh - 28); const z = ease((s.pd - s.pt) / 0.3); g.scale(z, z); const [w, z2, c] = { boom: ['꽝!', 38, '#ffd84d'], out: ['하트 끝!', 34, '#ff5f74'], all: ['다 찾았다!', 34, '#ffb347'] }[s.how]; this.outlined(w, 0, 0, Math.min(z2, sw * 0.08), c); g.restore(); }
     if (faceUp(s, me)) { const n = Math.max(1, Math.ceil(s.pt)), q = s.pt % 1; this.outlined(`${n}`, sw / 2, cy + 6, 46 + (n <= 3 ? q * 14 : 0), n <= 3 ? '#ff5f74' : '#ffb347'); }
     for (const who of ['man', 'crew']) if (this.bubs[who]) this.bubble(P, who, this.bubs[who], cy);
   }
