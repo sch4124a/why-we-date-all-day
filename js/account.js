@@ -205,6 +205,10 @@ const CSS = `
 #ac input { width: 100%; min-width: 0; font: 20px Jua, sans-serif; color: #5a3436; background: #fff; border: 3px solid #5a3436; border-radius: 18px; padding: 10px 14px; user-select: text; -webkit-user-select: text; }
 #ac input::placeholder { color: #a08a7c; }
 #ac .tip { font-size: 15px; }
+#ac .idrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 10px; }
+#ac .idrow button { min-height: 40px; padding: 2px 12px 4px; font-size: 15px; background: #fff; border: 3px solid #5a3436; border-radius: 15px; }
+#ac .b.no { background: #fff; color: #5a3436; text-shadow: none; box-shadow: inset 0 -5px 0 #f1e2cf, 0 4px 0 #5a3436; }
+#ac .b.no:active { box-shadow: inset 0 -3px 0 #f1e2cf, 0 1px 0 #5a3436; }
 #ac .keep { display: flex; justify-content: center; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #ac .keep input { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 28px; padding: 0; border-radius: 10px; display: grid; place-items: center; cursor: pointer; }
 #ac .keep input:checked { background: #59c3b5; }
@@ -244,18 +248,23 @@ const HTML = `
       </form>
     </div>
     <div class="in" hidden>
-      <p class="tip uid"></p>
+      <div class="idrow"><p class="tip uid"></p><button type="button" class="renick">닉네임 바꾸기</button></div>
       <div class="seg games" role="radiogroup" aria-label="게임 고르기"></div>
       <div class="two"></div>
       <div class="three"></div>
       <ul></ul>
     </div>
+    <form class="nick" id="ac-n" hidden>
+      <input name="newnick" autocomplete="off" spellcheck="false" maxlength="10" placeholder="새 닉네임 (1~10자)" aria-label="새 닉네임, 한 글자에서 열 글자">
+      <p class="tip">랭킹에도 새 닉네임으로 보여요. 아이디와 기록은 그대로예요.</p>
+    </form>
     <div class="foot"><button type="button" class="logout">로그아웃</button><button type="button" class="drop">계정 지우기</button><a target="_blank" rel="noopener">개인정보 안내</a></div>
   </div>
   <footer>
     <p class="say" role="status" aria-live="polite"></p>
     <button class="b go" form="ac-f"></button>
     <div class="pair" hidden><button type="button" class="b rank">랭킹 보기</button><button type="button" class="b ok">좋아요</button></div>
+    <div class="pair nick" hidden><button type="button" class="b no">취소</button><button class="b" form="ac-n">바꾸기</button></div>
   </footer>
 </div>`;
 let box = null;
@@ -272,12 +281,15 @@ function build() {
   $('.games').hidden = Object.keys(GAMES).length < 2;
   $('.rank').onclick = () => import('./rank.js').then((R) => R.open(tab), () => say('인터넷 연결을 확인해 주세요.', true));
   $('.logout').onclick = logout; $('.drop').onclick = drop;
+  $('.renick').onclick = () => { renaming = true; paint(); $('[name=newnick]').value = mine[tab]?.name || ''; $('[name=newnick]').focus(); };
+  $('.no').onclick = () => { renaming = false; paint(); }; $('#ac-n').onsubmit = rename;
   $('.x').onclick = close;
   $('.ok').onclick = () => { close(); if (fresh) import('./shop.js').then((m) => m.open()); }; // 막 가입했으면 선물 포인트로 하나 골라 보게
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape' && !busy) close(); });
 }
 let back = null;
 let fresh = false; // 방금 가입했는지
+let renaming = false; // 닉네임을 바꾸는 중인지
 function close() { box.hidden = true; back?.focus?.(); }
 const label = () => (signedIn() ? '내 기록' : '로그인');
 export function mount(place) {
@@ -286,7 +298,7 @@ export function mount(place) {
   slots.push(b); place.replaceChildren(b);
 }
 export function open(game = tab) {
-  build(); fresh = false; back = document.activeElement; tab = GAMES[game] ? game : 'bite'; box.hidden = false; paint();
+  build(); fresh = renaming = false; back = document.activeElement; tab = GAMES[game] ? game : 'bite'; box.hidden = false; paint();
   if (signedIn()) load(game);
 }
 async function load(game) {
@@ -301,6 +313,9 @@ function paint() {
   const inn = !!user || (!!jar.getItem(AUTH) && !sbP), n = waiting().length;
   $('.in').hidden = !inn; $('.out').hidden = inn; $('.pair').hidden = !inn; $('.go').hidden = inn; $('.logout').hidden = $('.drop').hidden = !inn;
   say(''); armed = 0; $('.drop').textContent = '계정 지우기'; $('.ok').textContent = fresh ? '샵에서 하나 고르기' : '좋아요'; $('.rank').hidden = !!fresh;
+  renaming &&= inn; for (const e of $$('.nick')) e.hidden = !renaming;
+  if (renaming) { $('.in').hidden = $('.pair').hidden = $('.foot').hidden = true; $('#ac-t').textContent = '닉네임 바꾸기'; return; }
+  $('.foot').hidden = false;
   if (!inn) {
     $('#ac-t').textContent = '기록 남기기';
     $('.wait').textContent = (joining ? `가입하면 ${EARN.gift}포인트를 선물로 드려요. 샵에서 하나 살 수 있어요.` : '') + (n ? ` 이 휴대폰에서 한 ${n}판도 같이 넣어 드려요.` : joining ? '' : '한 계정에 두 캐릭터 기록이 모두 남아요.');
@@ -312,7 +327,7 @@ function paint() {
   const me = mine[tab], G = GAMES[tab], T = me?.tally || {};
   $('#ac-t').textContent = me ? `${me.name}의 기록` : '기록을 가져오는 중…';
   const login = user?.user_metadata?.login;
-  $('.uid').hidden = !login; $('.uid').textContent = `아이디 ${login}`;
+  $('.uid').hidden = !login; $('.uid').textContent = `아이디 ${login}`; $('.renick').hidden = !me;
   for (const b of $$('[data-game]')) b.setAttribute('aria-checked', b.dataset.game === tab);
   const wins = (a, b) => (me ? `${a || 0}판 ${b || 0}승` : '…');
   $('.two').hidden = !Object.keys(G.roles).length;
@@ -347,6 +362,8 @@ const WHY = {
   invalid_credentials: '아이디나 비밀번호가 달라요.',
   over_request_rate_limit: '너무 여러 번 했어요. 조금 뒤에 다시 해 주세요.',
 };
+const NICK = /^[\p{L}\p{N}_ ]{1,10}$/u;
+const oops = (x) => WHY[x.code] || WHY[x.message] || (x instanceof TypeError || x.message === 'load' || x.name === 'AuthRetryableFetchError' ? '인터넷 연결을 확인해 주세요.' : '잘 안 됐어요. 잠시 뒤에 다시 해 주세요.');
 async function submit(e) {
   e.preventDefault();
   if (busy) return;
@@ -354,7 +371,7 @@ async function submit(e) {
   const id = text('username').toLowerCase(), name = text('nickname'), password = passIn.value;
   if (!/^[a-z0-9_]{4,16}$/.test(id)) return say(WHY.id, true);
   if (password.length < 8 || new TextEncoder().encode(password).length > 72) return say(WHY.password, true);
-  if (joining && !/^[\p{L}\p{N}_ ]{1,10}$/u.test(name)) return say(WHY.name, true);
+  if (joining && !NICK.test(name)) return say(WHY.name, true);
   wait(true); say(joining ? '가입하는 중…' : '로그인하는 중…'); once(!$('.keep input').checked);
   try {
     const sb = await supa();
@@ -365,7 +382,7 @@ async function submit(e) {
     await welcome();
   } catch (x) {
     wait(false);
-    say(WHY[x.code] || WHY[x.message] || (x instanceof TypeError || x.message === 'load' || x.name === 'AuthRetryableFetchError' ? '인터넷 연결을 확인해 주세요.' : '잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'), true);
+    say(oops(x), true);
   }
 }
 // 오래 안 와도 브라우저가 저장한 것을 지우지 않게 부탁해 둬요 (파이어폭스는 허락 창이 떠서 빼요)
@@ -376,6 +393,21 @@ async function welcome() {
   try { n = await flush(tab); } catch { ok = false; /* 기록은 휴대폰에 남아 있으니 다음에 보내요 */ }
   wait(false); paint();
   say(!ok ? '로그인했어요. 기록은 잠시 뒤에 다시 열어 주세요.' : fresh ? `반가워요! 가입 선물 ${EARN.gift}포인트를 받았어요.${n ? ` 이 휴대폰에서 한 ${n}판도 넣었어요.` : ''}` : n ? `반가워요! 이 휴대폰에서 한 ${n}판을 넣었어요.` : '반가워요!');
+}
+
+// 닉네임은 계정 정보의 name에 있어요. 내 기록과 랭킹이 모두 그 값을 읽어서 여기만 바꾸면 돼요
+async function rename(e) {
+  e.preventDefault();
+  if (busy) return;
+  const name = $('[name=newnick]').value.normalize('NFC').trim();
+  if (!NICK.test(name)) return say(WHY.name, true);
+  wait(true); say('바꾸는 중…');
+  try {
+    const { error } = await (await supa()).auth.updateUser({ data: { name } });
+    if (error) throw error;
+    for (const k in mine) mine[k].name = name;
+    renaming = false; document.activeElement?.blur?.(); wait(false); paint(); say('닉네임을 바꿨어요!'); tellAll();
+  } catch (x) { wait(false); say(oops(x), true); }
 }
 
 // ───────────── 나가기 ─────────────
