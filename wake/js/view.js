@@ -204,7 +204,7 @@ export class View {
     g.save(); g.rotate(-0.05); g.fillStyle = C.line; g.fillRect(-vw, -bh / 2 - 4 * q, vw * 2, 6 * q); g.fillRect(-vw, bh / 2 - 2 * q, vw * 2, 6 * q); g.restore();
     const side = (1 - inn) * vw * 0.6, up = girl ? Math.abs(Math.sin(t * 7)) * 8 * q : 0, z = out3((el - 0.75) / 0.2), T = girl ? '벌떡!' : '쿨쿨…';
     g.save(); g.translate(-78 * q - side, 34 * q - up); g.rotate(girl ? 0 : 0.16); manHead(g, 50 * q, { wear: s.man.wear, t, eye: girl ? 'scared' : 'closed', mo: girl ? 'eek' : 'cat', fx: 0.3 }); g.restore();
-    g.save(); g.translate(84 * q + side, 38 * q); g.rotate(girl ? 0 : -0.16); crewHead(g, 48 * q, { wear: s.girl.wear, t, eye: girl ? 'happy' : 'closed', mo: girl ? 'tongue' : 'smile', puff: 0.5, fx: -0.3 }); g.restore();
+    g.save(); g.translate(84 * q + side, 38 * q); g.rotate(girl ? 0 : -0.16); crewHead(g, 48 * q, { wear: s.girl.wear, props: s.girl.props, t, eye: girl ? 'happy' : 'closed', mo: girl ? 'tongue' : 'smile', puff: 0.5, fx: -0.3 }); g.restore();
     if (!girl) for (let i = 0; i < 3; i++) { const u = (t * 0.4 + i / 3) % 1; g.globalAlpha = Math.sin(u * Math.PI); this.outlined('Z', (8 + i * 14) * q, (10 - u * 90) * q, (18 + i * 5) * q, '#8d9ae0'); g.globalAlpha = 1; }
     if (z > 0) { g.save(); g.translate(0, -78 * q); g.scale(z * (1.3 - 0.3 * z), z); this.outlined(T, 0, 0, 46 * q, girl ? '#ff7d8c' : '#8d9ae0'); g.restore(); }
     g.restore();
@@ -263,7 +263,7 @@ export function resultPic(cv, s, t) {
     g.save(); g.translate(42, 0); shadow(g, 0, 0, 17); drawCrew(g, { t, puff: 0.4, wear: s.girl.wear, props: s.girl.props, fx: -0.3, mood: 'win' }); g.restore();
   } else { // 결국 둘이 같이 쿨쿨
     rr(g, -100, -84, 200, 62, 24); fs(g, '#d3e6fb', C.line, 2.6);
-    g.save(); g.translate(-34, -52); g.rotate(0.12); manHead(g, 27, { eye: 'closed', mo: 'cat', wear: s.man.wear, t: 0 }); g.restore(); g.save(); g.translate(34, -50); g.rotate(-0.12); crewHead(g, 26, { eye: 'closed', mo: 'smile', wear: s.girl.wear, t: 0, puff: 0.5 }); g.restore();
+    g.save(); g.translate(-34, -52); g.rotate(0.12); manHead(g, 27, { eye: 'closed', mo: 'cat', wear: s.man.wear, t: 0 }); g.restore(); g.save(); g.translate(34, -50); g.rotate(-0.12); crewHead(g, 26, { eye: 'closed', mo: 'smile', wear: s.girl.wear, props: s.girl.props, t: 0, puff: 0.5 }); g.restore();
     g.save(); g.beginPath(); g.moveTo(-108, -26); g.quadraticCurveTo(0, -36 - Math.sin(t * 1.7) * 2, 108, -26); g.lineTo(112, 14); g.lineTo(-112, 14); g.closePath(); fs(g, '#ffd6dd', C.line, 2.6); g.clip(); for (let i = 0; i < 6; i++) { g.save(); g.translate(-90 + i * 36, -6 + (i % 2) * 6); if (i % 2) { heart(g, 0, 0, 5); fs(g, '#fff', null); } else pig(g, 9, { col: '#ffc0cb', lw: 1.3, line: '#e88a9b' }); g.restore(); } g.restore();
     for (let i = 0; i < 3; i++) { const u = (t * 0.35 + i / 3) % 1; g.globalAlpha = Math.sin(u * Math.PI); g.fillStyle = '#8d9ae0'; g.font = `${15 + u * 9}px ${FONT}`; g.textAlign = 'center'; g.fillText('Z', 4 + u * 26 + i * 6, -84 - u * 30); } g.globalAlpha = 1;
   }

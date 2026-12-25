@@ -21,7 +21,7 @@ export function person(g, who, p) {
   if (p.up) arms();
   g.translate((p.fx || 0) * 1.5, man ? -56 : -54);
   g.rotate(-(p.lean || 0) * 0.55);
-  const o = { eye: p.eye || 'normal', mo: p.mo || (man ? 'cat' : 'smile'), fx: p.fx || 0, fy: p.fy || 0, blink: p.blink, t: p.moving ? t : t * 0.3, chew: p.chew, drool: p.drool, puff: p.puff || 0, wear: p.wear };
+  const o = { eye: p.eye || 'normal', mo: p.mo || (man ? 'cat' : 'smile'), fx: p.fx || 0, fy: p.fy || 0, blink: p.blink, t: p.moving ? t : t * 0.3, chew: p.chew, drool: p.drool, puff: p.puff || 0, wear: p.wear, props: p.props };
   (man ? manHead : crewHead)(g, 23, o);
   if (p.props?.length) onHead(g, 23, p.props, who, p.fx || 0);
   if (p.sweat) { // 식은땀 뻘뻘

@@ -233,7 +233,6 @@ export function girl(g, p) {
     if (has('shoes')) onFoot(g, x, -2.6 - lift * 0.6, s); else { ell(g, x + s, -2.6 - lift * 0.6, 6, 4); fs(g, shoe, C.line, 1.8); }
   }
   g.translate(0, -hop);
-  if (!S) { g.save(); g.translate(fx * 1.5, -54); hairBack(g, 23, d, t); g.restore(); }
   const bare = d === 'dress' || d === 'denim', sleeve = S ? S.sleeve : SLEEVE[d];
   const arm = (s, a, b, l2 = 7) => { const [x, y] = limb(g, s * 10.5, -30, a, 5.8, b, l2, 7.6, sleeve, bare ? 5.2 : 7.2, bare ? C.skin : sleeve); ell(g, x, y, 3.7, 3.7); fs(g, S ? S.hand : C.skin, C.line, 1.6); if (s > 0 && has('watch')) { g.save(); g.translate(x, y); g.rotate(-b); onWrist(g, -4); g.restore(); } return [x, y]; };
   const armsUp = m === 'happy' || m === 'hug';
@@ -247,7 +246,7 @@ export function girl(g, p) {
   const face = m === 'shout' ? { eye: 'squeeze', mo: 'open', brow: 1, puff: 0.5, red: 0.8 } : m === 'angry' ? { eye: 'normal', mo: 'sad', brow: 1, puff: 1, red: 0.7 } : m === 'hunt' ? { eye: 'normal', mo: 'cat', brow: 0.8, puff: 0.4 }
     : m === 'sulk' ? { eye: 'closed', mo: 'sad', brow: 0.7, puff: 1.2, red: 0.4 } : m === 'happy' || m === 'hug' ? { eye: 'happy', mo: 'smile', puff: 0.4 } : m === 'bored' ? { eye: 'normal', mo: 'chew', brow: 0.4, puff: 0.7 } : { eye: 'normal', mo: 'smile' };
   g.translate(fx * 1.5, -54); if (m === 'shout') g.rotate(Math.sin(t * 34) * 0.03);
-  S ? crewFace(g, 23, { ...face, wear: d, fx, fy: p.fy || 0, t: t * 0.3, blink: p.blink }) : girlHead(g, 23, { ...face, hair: false, dress: d, fx, fy: p.fy || 0, t, blink: p.blink });
+  crewFace(g, 23, { ...face, wear: d, props: p.props, fx, fy: p.fy || 0, t: t * 0.3, blink: p.blink });
   if (p.props?.length) onHead(g, 23, p.props, 'girl', fx);
   if (m === 'angry' || m === 'shout') { // 화났다는 표시와 콧김
     g.save(); g.translate(17, -21); const q = 1 + Math.sin(t * 12) * 0.12; g.scale(q, q); g.strokeStyle = '#e5484d'; g.lineWidth = 2.6; g.lineCap = 'round';

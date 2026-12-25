@@ -18,6 +18,10 @@ export const PROPS = [
   { k: 'watch', name: '커플 시계', price: 80, cost: 3 },
 ];
 
+// 여자친구 머리 모양 (사용자 요청). 값도 예산도 힘도 없는 꾸미기예요. 차림의 props에 같이 담겨서 모든 게임과 친구 화면에 그대로 전해져요
+export const HAIRS = [{ k: '', name: '묶은 머리' }, { k: 'hair-long', name: '푼 생머리' }, { k: 'hair-curl', name: '푼 뽀글머리' }];
+export const hairOf = (props) => HAIRS.find((h) => h.k && props?.includes(h.k))?.k || '';
+
 // ───────────── 게임마다 나는 효과 ─────────────
 // 샵의 모든 옷과 소품은 모든 게임에서 효과가 있어야 해요. 하나라도 빠지면 dev/release.mjs가 올리지 못하게 막아요 (gaps).
 // 새 게임은 POWER와 SAY와 TIPS에, 새 물건은 게임마다 한 줄씩 더해요.
@@ -140,18 +144,20 @@ export const propOf = (k) => PROPS.find((p) => p.k === k);
 export const wearId = (who, k) => `${side(who)}-${k}`; // 산 옷은 'man-lion'처럼 남아요. 소품은 둘이 같이 쓰니 이름 그대로
 
 export const EMPTY = { wear: '', props: [] };
-export const costOf = (who, kit) => wearOf(who, kit.wear).cost + kit.props.reduce((n, k) => n + propOf(k).cost, 0);
+export const costOf = (who, kit) => wearOf(who, kit.wear).cost + kit.props.reduce((n, k) => n + (propOf(k)?.cost || 0), 0);
 
 // 저장했거나 상대가 보낸 차림을 규칙에 맞게 고쳐요: 모르는 것과 예산을 넘는 것은 빼요. own(물건 id)을 주면 가진 것만 남겨요
 export function check(who, kit, own = () => true) {
   const w = wearOf(who, String(kit?.wear || '')), out = { wear: own(wearId(who, w.k)) ? w.k : '', props: [] };
   for (const p of PROPS) if (Array.isArray(kit?.props) && kit.props.includes(p.k) && own(p.k) && costOf(who, out) + p.cost <= BUDGET) out.props.push(p.k);
+  const hair = side(who) === 'girl' && Array.isArray(kit?.props) && hairOf(kit.props); if (hair) out.props.push(hair);
   return out;
 }
 // 컴퓨터 상대의 차림. 힘이 나는 옷이면 fx로 골라 낼 수 있어요
 export function randomKit(who, rand = Math.random, ok = () => true) {
   const list = wears(who).filter((o) => o.k && ok(o)), kit = { wear: list[(rand() * list.length) | 0]?.k || '', props: [] };
   for (const p of [...PROPS].map((x) => [rand(), x]).sort((a, b) => a[0] - b[0])) if (costOf(who, kit) + p[1].cost <= BUDGET) kit.props.push(p[1].k);
+  kit.props.push(HAIRS[(rand() * HAIRS.length) | 0].k); // 컴퓨터 여자친구는 머리도 그때그때 달라요 (check가 뽀글이 것은 빼요)
   return check(who, kit);
 }
 export function tipOf(game, who, id) {

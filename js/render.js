@@ -195,7 +195,7 @@ export class View {
       g.save(); g.translate(0, cy - ch / 2);
       const w = Math.min(this.vw, 900);
       g.translate((this.vw - w) / 2, 0);
-      drawBiteScene(g, w, ch, q, t, 3 - s.lives, s.lives <= 0, { man: this.wearOf(man), crew: this.wearOf(crew) });
+      drawBiteScene(g, w, ch, q, t, 3 - s.lives, s.lives <= 0, { man: this.wearOf(man), crew: this.wearOf(crew), props: crew.props });
       g.restore();
     }
   }

@@ -27,7 +27,7 @@
 
 - **새 게임은 새 폴더에 별도 페이지로 만들어요.** `<id>/index.html`(안에 `<!-- build:start -->`, `<!-- build:end -->` 표시), `<id>/style.css`, `<id>/js/main.js`가 기본이고, 규칙과 접속 코드가 있으면 `<id>/js/sim.js`, `<id>/js/net.js`로 이름 지어요. 그래야 release가 규칙 번호를 알아서 올려요. 첫 화면으로 돌아가는 링크(`../`)도 넣어요.
 - 첫 화면 카드는 `js/hub.js`의 `GAMES`에 한 줄 더하면 생겨요. 아직 만드는 중이면 `ready: false`로 둬요.
-- 같이 쓰는 파일: `js/art.js`(캐릭터 그림), `js/wardrobe.js`(옷 목록), `js/outfits.js`와 `js/closet.js`(옷 그림), `js/props.js`(소품 그림), `js/goods.js`(샵 물건과 예산 규칙), `js/shop.js`(샵 화면), `js/gift.js`(포인트 선물하기), `js/audio.js`, `js/account.js`(로그인과 기록), `js/rank.js`(랭킹), `js/net.js`의 `Room`, `js/update.js`(새 버전 안내), `js/how.js`(그림으로 보는 게임 방법), `js/config.js`, `fonts/`. 여기를 바꾸면 모든 게임에 영향이 있으니, 한 게임에만 필요한 것은 그 게임 폴더에 둬요.
+- 같이 쓰는 파일: `js/art.js`(캐릭터 그림), `js/wardrobe.js`(옷 목록), `js/outfits.js`와 `js/closet.js`(옷 그림), `js/hair.js`(여자친구가 푼 머리 그림), `js/props.js`(소품 그림), `js/goods.js`(샵 물건과 예산 규칙), `js/shop.js`(샵 화면), `js/gift.js`(포인트 선물하기), `js/audio.js`, `js/account.js`(로그인과 기록), `js/rank.js`(랭킹), `js/net.js`의 `Room`, `js/update.js`(새 버전 안내), `js/how.js`(그림으로 보는 게임 방법), `js/config.js`, `fonts/`. 여기를 바꾸면 모든 게임에 영향이 있으니, 한 게임에만 필요한 것은 그 게임 폴더에 둬요.
 - 옷과 소품은 `drawMan(g, { wear: 'lion', props: ['shoes'] })`, `drawCrew(g, { wear: 'navy' })`처럼 이름(k)으로 입혀요. 옷 목록과 볼깨물기 아이템(`sim.js`의 `KINDS`)은 통신에서 번호로 쓰니 순서를 바꾸지 말고 뒤에만 더해요.
 - 루트의 `js/main.js`, `sim.js`, `ai.js`, `render.js`는 볼깨물기 전용이에요. 다른 게임에서 불러 쓰지 않아요.
 - 2명 접속은 `new Room(code, cb, '<id>')`로 게임 id를 넘겨요. 채널이 나뉘어서 방 번호가 같아도 섞이지 않아요. 볼깨물기만 id 없이 불러요.
@@ -94,6 +94,14 @@
 4. **샵의 모든 옷과 소품이 그 게임에서도 효과를 내게 해요 (사용자 결정).** `js/goods.js`의 `POWER`에 옷마다 힘의 이름을, `SAY`에 그 힘의 설명을, `TIPS`에 소품 설명을 게임 id로 적고, 규칙(`sim.js`)은 `POWER.<id>`를 읽어서 실제로 효과를 내요. 설명은 샵 창에 물건마다 늘 보이니 '외우는 시간 +2초'처럼 15자 안팎으로 짧게, 힘이 여러 개여도 30자 안쪽으로 적어요. 하나라도 빠지면 `node dev/release.mjs`가 어떤 물건이 빠졌는지 알려 주고 멈춰요.
 5. 포인트는 `Account.note`로 기록을 남기면 서버가 알아서 쌓아요 (끝까지 하면 10, 이기면 10 더, 둘이 하면 10 더, 하루 300까지). 가입하면 선물 100포인트를 한 번 받아요 (사용자 요청: 간단한 것 하나는 바로 살 수 있게). 그러니 100포인트 아래인 물건을 늘 남겨 둬요.
    - 사람이 보는 설명표는 `Shop.guide()`이고 숫자는 `js/goods.js`의 `EARN`이에요. 서버 규칙을 바꾸면 여기도 같이 바꿔요.
+
+### 여자친구 머리 모양 (사용자 요청)
+
+묶은 머리, 푼 생머리, 푼 뽀글머리 가운데 골라요. 값도 예산도 힘도 없는 꾸미기이고, 차려입기 창에서 고르면 모든 게임에서 같이 바뀌어요.
+
+- 목록은 `js/goods.js`의 `HAIRS`, 그림은 `js/hair.js`. 차림의 `props`에 `'hair-long'`이나 `'hair-curl'`로 같이 담겨서 규칙이나 통신은 고칠 것이 없어요. 규칙(`sim.js`)에서는 읽지 않아요.
+- 여자친구를 그릴 때는 `drawCrew`에도, 얼굴만 그리는 `crewHead`에도 `wear`와 함께 **`props`를 꼭 넘겨요.** 빠뜨리면 그 화면에서만 묶은 머리로 보여요.
+- 랭킹 서버는 옷 이름만 내보내서 `'crop+long'`처럼 뒤에 붙여 보내요 (12자까지라 옷 이름은 7자 안쪽으로 지어요).
 
 ### 포인트 선물하기 (사용자 요청)
 

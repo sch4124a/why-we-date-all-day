@@ -133,11 +133,11 @@ function draw(now) {
     const r = cv.getBoundingClientRect(), w = Math.round(r.width * d), h = Math.round(r.height * d);
     if (!w) continue;
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    const g = cv.getContext('2d'), s = r.height / 138, man = p.who === 'man', wear = wearOf(p.who, p.wear || '').k;
+    const g = cv.getContext('2d'), s = r.height / 138, man = p.who === 'man', [wk, hair] = (p.wear || '').split('+'), wear = wearOf(p.who, wk).k; // 'crop+long'처럼 옷 뒤에 머리 모양이 붙어 와요
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.scale(d, d); g.lineCap = g.lineJoin = 'round';
     g.translate(r.width / 2, r.height - 8 * s); g.scale(s, s); shadow(g, 0, 0, 17);
     if (i === 0) g.translate(0, -Math.abs(Math.sin(t * 4)) * 5);
-    (man ? drawMan : drawCrew)(g, { t, wear, mood: i === 0 ? (man ? 'win' : 'happy') : '', fx: [0, 0.35, -0.35][i], puff: 0.3, blink: (t + i) % 3 < 0.12 });
+    (man ? drawMan : drawCrew)(g, { t, wear, props: hair ? [`hair-${hair}`] : [], mood: i === 0 ? (man ? 'win' : 'happy') : '', fx: [0, 0.35, -0.35][i], puff: 0.3, blink: (t + i) % 3 < 0.12 });
     if (i === 0) crown(g, man ? -92 : -98);
   }
   raf = requestAnimationFrame(draw);

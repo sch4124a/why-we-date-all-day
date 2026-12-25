@@ -285,7 +285,7 @@ export class View {
     for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU + t * 0.15; g.fillStyle = i % 2 ? 'rgba(255,255,255,.65)' : 'rgba(255,255,255,0)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * vw * 1.4, Math.sin(a) * vw * 1.4); g.lineTo(Math.cos(a + 0.13) * vw * 1.4, Math.sin(a + 0.13) * vw * 1.4); g.fill(); } g.restore();
     g.save(); g.rotate(-0.05); g.fillStyle = C.line; g.fillRect(-vw, -bh / 2 - 4 * q, vw * 2, 6 * q); g.fillRect(-vw, bh / 2 - 2 * q, vw * 2, 6 * q); g.restore();
     const side = (1 - inn) * vw * 0.6;
-    g.save(); g.translate(-110 * q - side, 34 * q); crewHead(g, 47 * q, { wear: s.girl.wear, t, eye: !done ? 'normal' : man ? 'cry' : 'happy', mo: !done ? 'o' : man ? 'sad' : 'tongue', puff: 0.5, fx: 0.5 }); g.restore();
+    g.save(); g.translate(-110 * q - side, 34 * q); crewHead(g, 47 * q, { wear: s.girl.wear, props: s.girl.props, t, eye: !done ? 'normal' : man ? 'cry' : 'happy', mo: !done ? 'o' : man ? 'sad' : 'tongue', puff: 0.5, fx: 0.5 }); g.restore();
     g.save(); g.translate(112 * q + side, 36 * q); manHead(g, 45 * q, { wear: s.man.wear, t, eye: !done ? 'normal' : man ? 'happy' : 'cry', mo: !done ? 'cat' : man ? 'cat' : 'sad', fx: -0.5 }); g.restore();
     this.outlined('치웠어?', -112 * q - side, -78 * q, 25 * q, '#ff7d8c');
     if (done) { const z = clamp((el - 1.55) / 0.1, 0, 1); g.save(); g.translate(108 * q, -78 * q); g.scale(z * (1.3 - 0.3 * z) || 0.01, z || 0.01); this.outlined(man ? '안 치웠어~' : '치웠어!', 0, 0, 25 * q, man ? '#ff9f43' : '#59c3b5'); g.restore(); }
@@ -354,7 +354,7 @@ export function meter(cv, s, t, bump) {
   const q = fit(cv); if (!q) return; const { g, w, h } = q, n = count(s), man = n > s.goal, x0 = 25, x1 = w - 6, max = s.goal * 2, X = (v) => x0 + 20 + (x1 - x0 - 24) * clamp(v / max, 0, 1), y = h / 2 + 3, col = man ? '#ffab5c' : '#6fd0c0';
   rr(g, x0, y - 13, x1 - x0, 26, 13); fs(g, '#fff8ec', C.line, 3); g.save(); rr(g, x0 + 1.5, y - 11.5, x1 - x0 - 3, 23, 11.5); g.clip(); g.fillStyle = col; g.fillRect(x0, y - 13, X(n) - x0, 26); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x0, y - 9, X(n) - x0, 5); g.restore();
   const gx = X(s.goal) + (X(1) - X(0)) / 2; line(g, [gx, y - 21, gx, y + 12], 2.6); g.beginPath(); g.moveTo(gx, y - 22); g.lineTo(gx + 15, y - 17); g.lineTo(gx, y - 11); g.closePath(); fs(g, '#ff5f74', C.line, 1.8); // 이 깃발을 넘으면 남친 승
-  g.save(); g.translate(23, y + 1); const z = 1 + bump * 0.6; g.scale(z, z); (man ? manHead : crewHead)(g, 15.5, { t: 0, eye: 'happy', wear: (man ? s.man : s.girl).wear }); g.restore();
+  g.save(); g.translate(23, y + 1); const z = 1 + bump * 0.6; g.scale(z, z); (man ? manHead : crewHead)(g, 15.5, { t: 0, eye: 'happy', wear: (man ? s.man : s.girl).wear, props: (man ? s.man : s.girl).props }); g.restore();
   g.font = `19px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#fff8ec'; g.lineWidth = 5; g.strokeText(`${n}`, 47, y + 1); g.fillStyle = C.line; g.fillText(`${n}`, 47, y + 1);
   g.font = `13px ${FONT}`; g.textAlign = 'right'; g.lineWidth = 4; const T = `목표 ${s.goal}`; g.strokeText(T, x1 - 9, y + 1); g.fillText(T, x1 - 9, y + 1);
 }

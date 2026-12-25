@@ -4,6 +4,8 @@
 import { hoodBack, hoodFront, manSuit, crewHat, hasHat, crewSuit } from './outfits.js';
 import { dayHat } from './closet.js';
 import { onFoot, onWrist, onHip, onHead } from './props.js';
+import { hairBehind, curlyBangs, hairPin } from './hair.js';
+import { hairOf } from './goods.js';
 
 const TAU = Math.PI * 2;
 
@@ -297,20 +299,21 @@ export function manHead(g, R, o = {}) {
 
 // ───────────────────────── 승무원 ─────────────────────────
 
+// o.props에 머리 모양(goods.js의 HAIRS)이 있으면 묶은 머리 대신 푼 머리로 그려요. 얼굴만 따로 그릴 때도 wear와 함께 props를 넘겨요
 export function crewHead(g, R, o = {}) {
   const { eye = 'normal', mo = 'smile', fx = 0, fy = 0, blink = false, t = 0, puff = 0, bitten = 0, stretch = 0, jig = 0, wear = '' } = o;
-  const lw = R * 0.085;
+  const lw = R * 0.085, hair = hairOf(o.props);
   g.lineJoin = 'round';
   // 똥머리 (빨간 리본)
   const bx = -fx * R * 0.18, by = -R * 1.2 + Math.sin(t * 9) * R * 0.03;
-  if (!hasHat(wear)) {
+  if (!hair && !hasHat(wear)) {
     ell(g, bx, by, R * 0.46, R * 0.4); fs(g, C.hairW, C.line, lw);
     line(g, [bx - R * 0.2, by - R * 0.1, bx, by - R * 0.3, bx + R * 0.22, by - R * 0.08], lw * 0.8, C.hairWLight);
   }
   // 뒷머리
-  ell(g, -fx * R * 0.05, -R * 0.12, R * 1.04, R * 0.98); fs(g, C.hairW, C.line, lw);
-  // 귀 + 진주 귀걸이
-  for (const s of [-1, 1]) {
+  if (hair) hairBehind(g, R, hair, fx, t); else { ell(g, -fx * R * 0.05, -R * 0.12, R * 1.04, R * 0.98); fs(g, C.hairW, C.line, lw); }
+  // 귀 + 진주 귀걸이 (머리를 풀면 가려져요)
+  if (!hair) for (const s of [-1, 1]) {
     ell(g, s * R * 0.97 - fx * R * 0.1, R * 0.1, R * 0.14, R * 0.17); fs(g, C.skin, C.line, lw);
     ell(g, s * R * 1.0 - fx * R * 0.1, R * 0.3, R * 0.07, R * 0.07); fs(g, '#fffdf6', C.line, lw * 0.5);
   }
@@ -372,6 +375,7 @@ export function crewHead(g, R, o = {}) {
     fs(g, C.hairW, C.line, lw * 0.7);
   }
   const px = R * 0.42 + fx * R * 0.1;
+  if (hair === 'hair-curl') curlyBangs(g, R, fx); else {
   g.beginPath();
   g.moveTo(-R * 1.0, -R * 0.08);
   g.bezierCurveTo(-R * 1.12, -R * 0.95, -R * 0.45, -R * 1.13, 0, -R * 1.11);
@@ -383,8 +387,11 @@ export function crewHead(g, R, o = {}) {
   line(g, [-R * 0.66, -R * 0.62, -R * 0.4, -R * 0.88, -R * 0.02, -R * 0.93], lw * 1.2, C.hairWLight);
   line(g, [-R * 0.5, -R * 0.36, -R * 0.05, -R * 0.42, px - R * 0.12, -R * 0.68], lw * 0.7, C.hairWLight);
   line(g, [R * 0.62, -R * 0.78, R * 0.74, -R * 0.68, R * 0.8, -R * 0.52], lw * 0.9, C.hairWLight);
+  }
   if (hasHat(wear)) { crewHat(g, R, wear, fx); return; }
+  if (hair && wear !== 'bear' && wear !== 'coat') hairPin(g, R);
   dayHat(g, R, wear);
+  if (hair) return;
   // 빨간 리본
   g.save();
   g.translate(bx, -R * 1.0);
@@ -553,7 +560,7 @@ export function drawCrew(g, p) {
   g.rotate(-tilt * 1.4);
   crewHead(g, 23, {
     ...face, wear: p.wear, fx: p.fx || 0, fy: p.fy || 0, blink: p.blink, t: mv ? t : t * 0.3,
-    puff: p.puff || 0, bitten: p.bitten || 0, jig: mv ? Math.sin(w * 2) : 0,
+    puff: p.puff || 0, bitten: p.bitten || 0, jig: mv ? Math.sin(w * 2) : 0, props: p.props,
   });
   if (p.props?.length) onHead(g, 23, p.props, 'girl', p.fx || 0);
   if (cover) { // 두 손으로 볼 감싸기
@@ -722,7 +729,7 @@ export function drawBiteScene(g, w, h, k, t, bitten, last, wear = {}) {
   g.save();
   g.translate(gx + (1 - ease) * w * 0.6 + (snap ? Math.sin(t * 40) * 2 * s : 0), gy);
   g.rotate(-pull * 0.08);
-  crewHead(g, R, { eye: snap ? 'cry' : 'squeeze', mo: snap ? 'sad' : 'eek', t, stretch: st, bitten: snap ? bitten : bitten - 1, puff: 0.6, wear: wear.crew });
+  crewHead(g, R, { eye: snap ? 'cry' : 'squeeze', mo: snap ? 'sad' : 'eek', t, stretch: st, bitten: snap ? bitten : bitten - 1, puff: 0.6, wear: wear.crew, props: wear.props });
   g.restore();
   // 뽀글이
   const mouthX = gx - R * (1.0 + st) - R * 0.1;
