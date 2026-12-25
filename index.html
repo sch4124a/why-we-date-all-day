@@ -65,8 +65,8 @@
     <header><h2>누구로 할까요?</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
     <div class="bd">
       <div class="who" role="radiogroup" aria-label="캐릭터">
-        <button role="radio" data-role="man"><canvas></canvas><b>뽀글이</b><small>볼을 깨물러 가요</small></button>
-        <button role="radio" data-role="crew"><canvas></canvas><b>승무원</b><small>볼을 지켜요</small></button>
+        <button role="radio" data-role="man"><canvas></canvas><b>뽀글이</b><small>볼을 앙!</small></button>
+        <button role="radio" data-role="crew"><canvas></canvas><b>승무원</b><small>볼을 지켜요!</small></button>
       </div>
       <div class="fit"></div>
       <div class="maps" role="radiogroup" aria-label="맵 고르기"></div>
@@ -127,14 +127,12 @@
       <canvas id="res-pic"></canvas>
       <p id="res-sub"></p>
       <p id="res-score" hidden></p>
-      <div class="maps" role="radiogroup" aria-label="맵 고르기"></div>
       <button class="link" id="res-log"></button>
     </div>
     <footer>
       <button class="btn pink" id="again">한 판 더!</button>
       <div class="row">
         <button class="btn mini" id="res-swap">역할 바꾸기</button>
-        <button class="btn mini" id="res-fit">차려입기</button>
         <button class="btn mini" id="res-home">처음으로</button>
       </div>
     </footer>
@@ -158,39 +156,6 @@
   <div class="card win">
     <header><h2>이렇게 놀아요</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
     <div class="bd">
-      <ul class="how">
-        <li><b>움직이기</b> 화면 아무 데나 대고 끌어요.</li>
-        <li><b>뽀글이</b> 60초 안에 볼을 3번 깨물면 이겨요. <em>앙!</em> 버튼으로 돌진해요. 벽에 부딪히면 어질어질해요.</li>
-        <li><b>승무원</b> 60초 동안 볼을 지키면 이겨요. <em>쏙!</em> 버튼을 쓰는 순간에는 안 물려요.</li>
-      </ul>
-      <h3>아이템</h3>
-      <ul class="how items">
-        <li><canvas data-item="coffee"></canvas><span><b>커피</b> 잠깐 빨라져요</span></li>
-        <li><canvas data-item="mochi"></canvas><span><b>찹쌀떡</b> 승무원 볼 대신 한 번 물려 줘요</span></li>
-        <li><canvas data-item="tart"></canvas><span><b>에그타르트</b> 기술이 금방 다시 차요</span></li>
-        <li><canvas data-item="candy"></canvas><span><b>요술 사탕</b> 뽀글이는 커지고 승무원은 작아져요</span></li>
-        <li><canvas data-item="bubble"></canvas><span><b>비눗방울</b> 상대가 방울에 갇혀요</span></li>
-        <li><canvas data-item="banana"></canvas><span><b>바나나</b> 상대가 껍질을 밟으면 미끄덩</span></li>
-        <li><canvas data-item="box"></canvas><span><b>옷 상자</b> 입고 있는 동안 힘이 나요</span></li>
-      </ul>
-      <h3>옷 상자에서 나오는 옷</h3>
-      <ul class="how">
-        <li><b>뽀글이</b> 사자는 긴 돌진, 토끼는 빠르기, 곰은 튼튼, 파랑새는 날기, 잎사귀는 숨기.</li>
-        <li><b>승무원</b> 빨간 원피스는 긴 피하기, 까만 모자는 빠르기, 하늘색 제복은 날기, 뱃살 크롭티는 튕겨내기.</li>
-      </ul>
-      <h3>차려입기</h3>
-      <ul class="how">
-        <li><b>예산</b> 옷과 소품을 예산 10 안에서 골라 입고 시작해요. 둘 다 예산이 같아서 공평해요.</li>
-        <li><b>입고 온 옷</b> 45초와 15초가 남았을 때 잠깐 힘이 나요.</li>
-        <li><b>가장 센 옷</b> 하늘 유니폼과 남색 제복은 세 가지 힘이 한꺼번에, 시작할 때도 나요. 샵에서만 살 수 있어요.</li>
-        <li><b>포인트</b> 로그인하고 게임하면 쌓여요. 첫 화면의 샵에서 새 옷과 소품을 살 수 있어요.</li>
-      </ul>
-      <h3>맵</h3>
-      <ul class="how">
-        <li><b>비행기</b> 난기류가 오면 둘 다 옆으로 밀려요.</li>
-        <li><b>캠퍼스</b> 첫눈이 오면 바닥이 미끌미끌해요.</li>
-        <li><b>야시장</b> 가운데 길로 딩딩 트램이 지나가요.</li>
-      </ul>
     </div>
     <footer>
       <button class="btn pink" data-go="title">알겠어요</button>

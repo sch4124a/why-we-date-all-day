@@ -43,7 +43,7 @@ export class AI {
     const g = { dodge: c, farts: s.farts.filter((f) => !f.out && f.age > L.react).map((f) => ({ ...f })) };
     const path = [];
     for (let i = 0; i < Math.round(11 * L.far); i++) { stepFarts(g, 0.1); path.push(g.farts.filter((f) => !f.out).map((f) => [f.x, f.y, f.r])); }
-    const sp = speedOf(c, 'dodge') * L.mul, R = bodyR(c) + 5, safe = c.inv > 0.3 || c.pin > 0.3;
+    const sp = speedOf(c, 'dodge') * L.mul, R = bodyR(c) + 5, safe = c.inv > 0.3;
     const it = s.items.filter((i) => i.z === 'dodge' && i.t > 0).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
     let best = 1e9, stay = 0;
     for (const [dx, dy] of DIRS) {

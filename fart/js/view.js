@@ -24,7 +24,7 @@ const POP = { potato: '뿌우웅~', beans: '뽕뽕뽕!', egg: '부르르륵', so
 export class View {
   constructor(canvas) {
     this.cv = canvas; this.g = canvas.getContext('2d');
-    this.t = 0; this.parts = []; this.pops = []; this.bubs = {}; this.shake = 0; this.wind = 0; this.talk = 3; this.pet = 0; this.rush = 0;
+    this.t = 0; this.parts = []; this.pops = []; this.bubs = {}; this.shake = 0; this.talk = 3; this.pet = 0; this.rush = 0;
     this.resize();
   }
   resize() {
@@ -86,7 +86,7 @@ export class View {
     const { g, t } = this;
     g.save(); rr(g, 28, 18, 80, 66, 8); g.clip(); for (const [i, y] of [30, 58].entries()) { const p = (((t * (7 + i * 4) + i * 60) % 140) + 140) % 140; cloud(g, 6 + p, y + 6, 0.5); } g.restore();
     ln(g, [68, 18, 68, 84], 2.4); ln(g, [28, 52, 108, 52], 2.4);
-    const blow = this.wind > 0 ? Math.sin(t * 20) * 5 : Math.sin(t * 1.5) * 1.2;
+    const blow = Math.sin(t * 1.5) * 1.2;
     for (const s of [-1, 1]) { g.beginPath(); g.moveTo(68 + s * 48, 12); g.lineTo(68 + s * 22, 12); g.quadraticCurveTo(68 + s * 30 + blow, 50, 68 + s * 42 + blow, 92); g.lineTo(68 + s * 50, 92); g.closePath(); fs(g, '#ffb9c0', C.line, 2.2); }
     rr(g, 14, 8, 108, 7, 3.5); fs(g, '#fff6ea', C.line, 2.2);
     // 소파 위 강아지와 고양이
@@ -112,13 +112,13 @@ export class View {
     if (e.k === 'hit') { this.bubs = {}; this.pops = []; this.shake = 0.3; }
     if (e.k === 'after') this.say('dodge', pick(LINES.after), 1.5);
     if (e.k === 'block') { this.burst(e.x, e.y, 'heart', 12, '#ffd9df'); this.say('dodge', pick(LINES.block), 1.3); }
-    if (e.k === 'item') { this.burst(e.x, e.y - 8, 'heart', 8, e.r === 'puff' ? '#ffb347' : '#7fdcc0'); this.say(e.r, ITEM[e.i], 1.7); if (e.i === 'fan') this.wind = 0.9; }
+    if (e.k === 'item') { this.burst(e.x, e.y - 8, 'heart', 8, e.r === 'puff' ? '#ffb347' : '#7fdcc0'); this.say(e.r, ITEM[e.i], 1.7); }
     if (e.k === 'spawn') this.burst(e.x, e.y - 8, 'dust', 6, '#fff');
     if (e.k === 'rush') this.rush = 2;
   }
   step(dt, s) {
     this.t += dt;
-    for (const k of ['shake', 'wind', 'pet', 'rush']) this[k] = Math.max(0, this[k] - dt);
+    for (const k of ['shake', 'pet', 'rush']) this[k] = Math.max(0, this[k] - dt);
     for (const p of this.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.k === 'dust' ? -20 : 150) * dt; p.vx *= 1 - dt * 2; }
     this.parts = this.parts.filter((p) => p.t < p.d);
     for (const p of this.pops) p.t += dt; this.pops = this.pops.filter((p) => p.t < 0.95);
@@ -158,7 +158,6 @@ export class View {
     }
     g.globalAlpha = 1;
     for (const p of this.pops) { const q = Math.min(1, p.t / 0.1), a = Math.min(1, (0.95 - p.t) * 4); g.save(); g.globalAlpha = a; g.translate(p.x, p.y - p.t * 12); g.rotate(p.r); g.scale(q * (1.2 - 0.2 * q), q); this.outlined(p.text, 0, 0, p.size, p.col); g.restore(); }
-    if (this.wind > 0) { g.save(); rr(g, 5, 5, W - 10, H - 10, 38); g.clip(); for (let i = 0; i < 9; i++) { const q = 1 - this.wind / 0.9, y = 130 + i * 44, x = -120 + ((q * 1.5 + i * 0.13) % 1.3) * 560; g.globalAlpha = 0.85 * (1 - q); ln(g, [x, y, x + 50, y - 12, x + 110, y], 4, '#fff'); } g.restore(); }
     if (o.role && (s.phase === 'count' || (s.phase === 'play' && s.time > s.round - 5))) this.marker(s[o.role]);
     for (const r of ['puff', 'dodge']) if (this.bubs[r]) this.bubble(s[r], this.bubs[r], r);
 
@@ -189,13 +188,12 @@ export class View {
     const blink = (t * 0.9 + (r === 'puff' ? 0 : 1.3)) % 3 < 0.12;
     if (r === 'puff') {
       drawPuffer(g, { who: c.who, wear: c.wear, props: c.props, t, moving: v > 16, walk: c.walk, fx: c.fx, gas: s.phase === 'play' ? c.gas : s.phase === 'count' ? 0.5 : 0.1, kick: c.kick, mood: over ? (won ? 'win' : 'sad') : '', blink });
-      if (c.chili > 0) for (const d of [-1, 0, 1]) { const q = (t * 2.4 + d * 0.3 + 1) % 1; g.globalAlpha = 1 - q; ell(g, d * 15, -92 - q * 16, 4 * (1 - q) + 1, 6 * (1 - q) + 1); fs(g, d ? '#ff9f43' : '#ff5f45', null); g.globalAlpha = 1; }
       if (c.jumbo > 0) pic(g, 'gogu', 27, -84 + Math.sin(t * 5) * 2, 0.62, t);
     } else {
       const near = s.farts.some((f) => !f.out && Math.hypot(f.x - c.x, f.y - bodyY(c)) < f.r + 62);
-      const mood = over ? (won ? 'win' : 'sad') : c.inv > 1.15 && s.phase === 'play' && s.lives < 3 ? 'sick' : near && c.pin <= 0 ? 'scared' : v < 16 && s.phase === 'play' && c.pin > 0 ? 'happy' : '';
+      const mood = over ? (won ? 'win' : 'sad') : c.inv > 1.15 && s.phase === 'play' && s.lives < 3 ? 'sick' : near ? 'scared' : '';
       if (c.inv > 0 && s.phase === 'play') g.globalAlpha = 0.62 + 0.38 * Math.sin(t * 22);
-      drawDodger(g, { who: c.who, wear: c.wear, props: c.props, t, moving: v > 16, walk: c.walk, fx: c.fx, hold: c.hold > 0, pin: c.pin > 0 && (c.pin > 0.8 || Math.sin(t * 24) > 0), mood, blink });
+      drawDodger(g, { who: c.who, wear: c.wear, props: c.props, t, moving: v > 16, walk: c.walk, fx: c.fx, hold: c.hold > 0, mood, blink });
       g.globalAlpha = 1;
       if (mood === 'sick') { g.save(); g.translate(0, -90); dizzyStars(g, t, 23); g.restore(); }
       if (c.hold > 0) { ell(g, 0, -44, 38 + Math.sin(t * 18) * 1.5, 52); g.setLineDash([8, 7]); g.lineDashOffset = -t * 40; fs(g, 'rgba(190,240,255,.28)', '#6fc9e6', 2.6); g.setLineDash([]); }

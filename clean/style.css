@@ -62,9 +62,6 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 #lobby-msg { min-height: 1.45em; }
 #res-pic { width: 100%; height: 170px; display: block; }
 #res-sub { white-space: pre-line; } #res-score { font-size: 20px; }
-.how { list-style: none; padding: 0; text-align: left; display: grid; gap: 9px; font-size: 16px; }
-.how b { font-weight: 400; background: #ffe27a; border-radius: 8px; padding: 1px 7px; }
-.how em { font-style: normal; color: #c93f57; }
 
 #hud { position: fixed; top: calc(8px + var(--sat)); left: 0; right: 0; margin: auto; width: min(100%, 560px); padding: 0 10px 0 6px; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; pointer-events: none; }
 #meter { width: 100%; height: 54px; display: block; }
@@ -79,10 +76,8 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
   border: 4px solid var(--line); background: conic-gradient(rgba(90, 52, 54, .45) calc(var(--q) * 360deg), transparent 0), var(--pink); box-shadow: 0 5px 0 var(--line); color: #fff; font-size: 31px; display: grid; place-content: center; justify-items: center; line-height: 1.05;
 }
 #skill.girl { font-size: 23px; background: conic-gradient(rgba(90, 52, 54, .45) calc(var(--q) * 360deg), transparent 0), var(--mint); }
-#skill.living.man { font-size: 28px; background: conic-gradient(rgba(90, 52, 54, .45) calc(var(--q) * 360deg), transparent 0), #5db8e2; }
-#skill.room.man { background: conic-gradient(rgba(90, 52, 54, .2) calc(var(--q) * 360deg), transparent 0), #ff9f43; }
+#skill.man { background: #ff9f43; }
 #skill span { -webkit-text-stroke: 5px var(--line); paint-order: stroke fill; }
-#skill em { font: 12px/1 sans-serif; letter-spacing: 1px; color: var(--line); } #skill em:empty { display: none; }
 #skill.off { filter: grayscale(.8) brightness(.9); }
 #skill:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
 #skill.ready { animation: ready .9s infinite alternate ease-in-out; }

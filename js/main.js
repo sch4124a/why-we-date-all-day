@@ -4,6 +4,7 @@ import { View, portrait } from './render.js';
 import { Room, newCode } from './net.js';
 import * as Snd from './audio.js';
 import { drawMochi } from './art.js';
+import { how, man, girl, finger, button, word, arrow } from './how.js';
 import { drawThumb } from './scenes.js';
 import { drawItem } from './items.js';
 import { watchUpdates, refresh } from './update.js';
@@ -93,13 +94,17 @@ function syncPicks() {
   for (const b of $$('.maps button')) b.setAttribute('aria-checked', b.dataset.map === nowMap());
   for (const f of syncFits) f();
 }
-// 맵과 아이템 그림은 화면에 처음 보일 때 한 번만 그려요
+// 맵 그림은 화면에 처음 보일 때 한 번만 그려요
 function drawPics(again = false) {
   for (const b of $$(`#${screen} .maps button`)) if (again || !b.dataset.drawn) { if (drawThumb(b.firstElementChild, b.dataset.map)) b.dataset.drawn = '1'; }
-  for (const cv of $$(`#${screen} canvas[data-item]`)) if (!cv.width || cv.width !== 80) {
-    cv.width = cv.height = 80; const g = cv.getContext('2d'); g.translate(40, 43); drawItem(g, cv.dataset.item, 0.6, 2.05);
-  }
 }
+// 그림으로 보는 게임 방법
+how($('#help .bd'), [
+  ['뽀글이는 볼을\n세 번 앙!', (g, t) => { const q = Math.max(0, Math.sin(t * 2.6)); girl(g, 62, 122, 1.02, { t, fx: 0.4, mood: q > 0.5 ? 'ouch' : 'scared', puff: 0.8 }); man(g, 142 - q * 22, 122, 1.02, { t, fx: -0.8, mood: 'hunt', moving: true, walk: t * 11, dash: q > 0.5 }); if (q > 0.5) word(g, '앙!', 106, 24, 28); }],
+  ['승무원은 60초\n도망치면 승리!', (g, t) => { const q = (t * 0.6) % 1; man(g, 40, 122, 0.95, { t, fx: 0.8, mood: 'sad' }); girl(g, 96 + q * 62, 122, 1.02, { t, fx: 0.9, mood: 'win', moving: true, walk: t * 13 }); for (let i = 0; i < 3; i++) { g.globalAlpha = 0.6 - i * 0.18; g.beginPath(); g.arc(78 + q * 62 - i * 13, 118 - i * 3, 5 - i, 0, 7); g.fillStyle = '#fff'; g.fill(); } g.globalAlpha = 1; }],
+  ['끌어서 움직이고\n버튼을 톡!', (g, t) => { const a = Math.sin(t * 2) * 20, p = t % 1.6; for (const s of [-1, 1]) arrow(g, 56 + s * 38, 50, s > 0 ? 0 : Math.PI, 0.95); finger(g, 56 + a, 46, 1.15); button(g, 150, 62, '앙!', '#ff7d8c', 33, p < 0.25 ? 1 : 0); finger(g, 158, 74 - (p < 0.25 ? 0 : 7), 1, p < 0.5 ? 1 - p * 2 : 0); }],
+  ['커피는 쌩쌩\n떡은 볼 대신 냠!', (g, t) => { g.save(); g.translate(56, 70); drawItem(g, 'coffee', t, 3.1); g.restore(); g.save(); g.translate(144, 70); drawItem(g, 'mochi', t, 3.3); g.restore(); }],
+]);
 syncSolo();
 $('#solo-start').onclick = () => start('solo', solo.role);
 
@@ -125,9 +130,7 @@ function onEvent(e) {
   if (e.k === 'bonk') { sfx.bonk(); if (me === 'man') Snd.buzz(60); }
   if (e.k === 'go') sfx.go();
   if (e.k === 'bite') { setTimeout(sfx.chomp, 330); setTimeout(sfx.stretch, 420); setTimeout(sfx.squeak, 480); setTimeout(sfx.pop, 1330); Snd.buzz([40, 60, 120]); game.bitten = true; }
-  if (e.k === 'item') { (e.i === 'box' ? sfx.dress : e.i === 'candy' ? (e.who === 'man' ? sfx.grow : sfx.shrink) : e.i === 'bubble' ? sfx.bubble : sfx.item)(); }
-  if (e.k === 'slip') { sfx.slip(); if (e.who === me) Snd.buzz(60); }
-  if (e.k === 'pop') sfx.pop();
+  if (e.k === 'item') { sfx.item(); }
   if (e.k === 'bump') { sfx.bonk(); if (e.who === me) Snd.buzz(40); }
   if (e.k === 'boing') {
     sfx.boing(); Snd.buzz(50);
@@ -205,7 +208,6 @@ $('#res-swap').onclick = () => {
 };
 $('#res-home').onclick = goHome;
 $('#res-log').onclick = () => Account.open('bite');
-$('#res-fit').onclick = () => Shop.open({ game: 'bite', who: nowRole() });
 Account.mount($('#account')); Shop.badge($('#shop')); Rank.badge($('#rank'));
 function goHome() { game = null; Snd.music(false); if (duo) leave(); show('title'); }
 
@@ -412,7 +414,7 @@ function hud(t) {
     $('#lives').setAttribute('aria-label', `남은 볼 ${s.lives}개`);
   }
   const b = $('#skill'), q = c.cd / Sim.SKILL[me].cd;
-  b.style.setProperty('--cd', q.toFixed(3)); b.classList.toggle('ready', q <= 0 && s.phase === 'play'); b.classList.toggle('zip', c.zip > 0);
+  b.style.setProperty('--cd', q.toFixed(3)); b.classList.toggle('ready', q <= 0 && s.phase === 'play');
 }
 function drawJoy() {
   if (joy.id === null || screen !== 'play') return;

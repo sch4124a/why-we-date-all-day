@@ -58,26 +58,17 @@ export function windowSky(g, q, t) {
 }
 
 // 벽시계. min이 null이면 지금 시간을 몰라요 (눈을 감고 있으니까)
-export function wallClock(g, x, y, R, min, t, bump = 0) {
-  g.save(); g.translate(x, y); g.scale(1 + bump * 0.14, 1 + bump * 0.14);
+export function dial(g, R, min, t) { // 시계 얼굴. min이 null이면 물음표
   ell(g, 0, 0, R, R); fs(g, '#ffd98a', C.line, 2.8); ell(g, 0, 0, R * 0.8, R * 0.8); fs(g, '#fffdf7', C.line, 2);
   for (let i = 0; i < 12; i++) { const a = (i * TAU) / 12; ell(g, Math.sin(a) * R * 0.66, Math.cos(a) * R * 0.66, i % 3 ? 1.1 : 2, i % 3 ? 1.1 : 2); fs(g, C.line, null); }
-  if (min == null) { g.fillStyle = '#d8455d'; g.font = `${R * 0.95}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.rotate(Math.sin(t * 3) * 0.12); g.fillText('?', 0, R * 0.05); g.restore(); }
-  else { const h = ((min / 60) % 12) * (TAU / 12), m = (min % 60) * (TAU / 60); g.lineCap = 'round'; line(g, [0, 0, Math.sin(h) * R * 0.36, -Math.cos(h) * R * 0.36], 3.6); line(g, [0, 0, Math.sin(m) * R * 0.58, -Math.cos(m) * R * 0.58], 2.4, '#d8455d'); ell(g, 0, 0, 2.6, 2.6); fs(g, C.line, null); }
-  g.restore();
+  if (min == null) { g.fillStyle = '#d8455d'; g.font = `${R * 0.95}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.rotate(Math.sin(t * 3) * 0.12); g.fillText('?', 0, R * 0.05); g.restore(); return; }
+  const h = ((min / 60) % 12) * (TAU / 12), m = (min % 60) * (TAU / 60); g.lineCap = 'round'; line(g, [0, 0, Math.sin(h) * R * 0.36, -Math.cos(h) * R * 0.36], 3.6); line(g, [0, 0, Math.sin(m) * R * 0.58, -Math.cos(m) * R * 0.58], 2.4, '#d8455d'); ell(g, 0, 0, 2.6, 2.6); fs(g, C.line, null);
+}
+export function wallClock(g, x, y, R, min, t, bump = 0) {
+  g.save(); g.translate(x, y); g.scale(1 + bump * 0.14, 1 + bump * 0.14); dial(g, R, min, t); g.restore();
   const txt = min == null ? '?:??' : hhmm(Math.round(min)); g.font = `17px ${FONT}`; const w = g.measureText(txt).width + 18; rr(g, x - w / 2, y + R - 3, w, 22, 11); fs(g, min == null ? '#fff' : '#ffe27a', C.line, 2.2); g.fillStyle = C.line; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, x, y + R + 9);
 }
 
-// 알람 시계. on: 울리는 중
-export function alarm(g, x, y, on, t) {
-  g.save(); g.translate(x, y); if (on) { g.rotate(Math.sin(t * 60) * 0.14); g.translate(0, -Math.abs(Math.sin(t * 24)) * 5); }
-  for (const s of [-1, 1]) { line(g, [s * 9, 14, s * 13, 20], 4); ell(g, s * 11, -15, 8, 6, s * 0.6); fs(g, '#ffd84d', C.line, 2.2); }
-  line(g, [0, -20, 0, -14], 3); ell(g, on ? Math.sin(t * 60) * 5 : 0, -21, 3, 3); fs(g, '#ff7d8c', C.line, 1.6);
-  ell(g, 0, 0, 17, 17); fs(g, '#ff7d8c', C.line, 2.6); ell(g, 0, 0, 12, 12); fs(g, '#fffdf7', C.line, 1.8);
-  for (const s of [-1, 1]) { if (on) { line(g, [s * 6.4, -4, s * 3, -1.4, s * 6.4, 1], 1.7); } else line(g, [s * 4.6 - 2, -1.4, s * 4.6, 0.4, s * 4.6 + 2, -1.4], 1.5); } ell(g, 0, 5, on ? 3 : 1.6, on ? 3.4 : 1.2); fs(g, on ? '#8d2436' : C.line, null);
-  g.restore();
-  if (on) for (const s of [-1, 1]) for (const d of [0, 1]) { const r = 27 + d * 8 + Math.sin(t * 30) * 2; g.beginPath(); g.arc(x, y - 4, r, s > 0 ? -0.6 : Math.PI - 0.6, s > 0 ? 0.6 : Math.PI + 0.6); g.strokeStyle = '#ff5f74'; g.lineWidth = 3.4 - d; g.stroke(); }
-}
 
 // 돼지 무늬 이불. y: 가운데, len: 길이, wob: 꿈틀거림
 export function quilt(g, y, len, t, wob = 0, hands = null) {

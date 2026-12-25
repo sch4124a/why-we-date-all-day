@@ -1,6 +1,7 @@
 import * as Sim from './sim.js';
 import { AI } from './ai.js';
 import { View, portrait, thumb, resultPic, meter } from './view.js';
+import { trash } from './stuff.js';
 import * as Fx from './sound.js';
 import { C } from '../../js/art.js';
 import { Room, newCode } from '../../js/net.js';
@@ -8,6 +9,7 @@ import * as Snd from '../../js/audio.js';
 import * as Account from '../../js/account.js';
 import * as Shop from '../../js/shop.js';
 import { watchUpdates, refresh } from '../../js/update.js';
+import { how, man, girl, finger, button, bubble, word, arrow } from '../../js/how.js';
 
 const ID = 'clean';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -17,8 +19,18 @@ const store = {
   set(k, v) { try { localStorage.setItem('cheekbite:clean:' + k, JSON.stringify(v)); } catch { /* 저장 못 해도 괜찮아요 */ } },
 };
 const NAME = { man: '뽀글이', girl: '여자친구' }, MAP = { room: '방', living: '거실' };
-const DO = { room: { man: '쓰레기 만들기', girl: '쓰레기 치우기' }, living: { man: '빨래 널기', girl: '빨래 개기' } };
+const DO = { man: '어지르기', girl: '치우기' };
 const other = (r) => (r === 'man' ? 'girl' : 'man');
+
+// 게임 방법은 그림 네 장
+const HOW = [
+  ['뽀글이는 휙! 휙!\n어질러요', (g, t) => { const q = (t * 1.1) % 1, n = Math.floor(t * 1.1); [[128, 112, 0], [170, 104, 3], [150, 88, 5]].forEach(([x, y, k]) => put(g, k, x, y)); man(g, 58, 120, 0.98, { t, fx: 0.4, la: 0.9, ra: q < 0.25 ? -2 : -1.1 }); g.save(); g.translate(82 + q * 92, 74 - Math.sin(q * 3.1) * 34 + q * 26); g.rotate(q * 6); trash(g, n % 8, 0.95); g.restore(); }],
+  ['여자친구는\n지나가면 쏙!', (g, t) => { const x = 20 + ((t * 0.32) % 1) * 170; [64, 104, 144, 180].forEach((X, i) => { if (X > x + 8) put(g, [0, 4, 7, 2][i], X, 112); else if (x - X < 34) word(g, '쏙!', X, 60, 22, '#59c3b5'); }); girl(g, x, 118, 0.98, { t, moving: true, walk: t * 12, fx: 0.7 }); }],
+  ['끌어서 움직이고\n버튼을 톡!', (g, t) => { const p = t % 1.6; for (const s of [-1, 1]) arrow(g, 56 + s * 38, 50, s > 0 ? 0 : Math.PI, 0.95); finger(g, 56 + Math.sin(t * 2) * 20, 46, 1.15); button(g, 150, 62, p < 0.8 ? '휙!' : '치웠어?', p < 0.8 ? '#ff9f43' : '#59c3b5', 34, p % 0.8 < 0.2 ? 1 : 0); finger(g, 158, 76 - (p % 0.8 < 0.2 ? 0 : 7), 1, p % 0.8 < 0.4 ? 1 - (p % 0.8) * 2.5 : 0); }],
+  ['"치웠어?"에 걸리면\n얼음!', (g, t) => { girl(g, 52, 122, 0.95, { t, fx: 0.6, mood: 'scared', la: 2.2, ra: -2.2 }); man(g, 148, 122, 0.95, { t: 0, mood: 'sad', la: 2.6, ra: -2.6 }); bubble(g, '치웠어?!', 60, 18, 18, '#fff'); for (const d of [-1, 0, 1]) { g.save(); g.translate(148 + d * 13, 22 + Math.abs(d) * 4 + Math.sin(t * 9) * 1.5); g.rotate(d * 0.4); word(g, '!', 0, 0, 22); g.restore(); } }],
+];
+function put(g, k, x, y) { g.save(); g.translate(x, y); trash(g, k, 0.95); g.restore(); }
+how($('#help .bd'), HOW);
 
 const view = new View($('#stage'));
 const input = { x: 0, y: 0, act: false };
@@ -35,7 +47,7 @@ function show(id) {
   for (const s of $$('.screen')) s.hidden = s.id !== id;
   $('#hud').hidden = !(id === 'play' || id === 'menu');
   $('#skill').hidden = id !== 'play';
-  if (id !== 'play') { joy.id = null; input.x = input.y = 0; }
+  if (id !== 'play') { joy.id = null; input.x = input.y = 0; hold = false; }
 }
 let toastT = 0;
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
@@ -48,6 +60,7 @@ for (const b of $$('[data-go]')) b.onclick = () => show(b.dataset.go);
 
 // ───────────── 고르기 ─────────────
 const role = () => (duo ? duo.role : my.role), map = () => (duo ? duo.map : my.map);
+for (const r of Sim.ROLES) $(`#solo [data-role=${r}] small`).textContent = DO[r];
 const syncFits = $$('.fit').map((el) => Shop.mount(el, { game: ID, who: role }));
 for (const box of $$('.maps')) for (const m of Object.keys(MAP)) {
   const b = document.createElement('button'), cv = document.createElement('canvas'), n = document.createElement('b'), s = document.createElement('small');
@@ -58,7 +71,6 @@ for (const box of $$('.maps')) for (const m of Object.keys(MAP)) {
 function syncPick() {
   for (const k of ['role', 'level']) for (const b of $$(`#solo [data-${k}]`)) b.setAttribute('aria-checked', b.dataset[k] === my[k]);
   for (const b of $$('.maps button')) b.setAttribute('aria-checked', b.dataset.map === map());
-  for (const r of Sim.ROLES) $(`#solo [data-role=${r}] small`).textContent = DO[my.map][r];
   for (const f of syncFits) f();
 }
 for (const k of ['role', 'level']) for (const b of $$(`#solo [data-${k}]`)) b.onclick = () => { my[k] = b.dataset[k]; save(); syncPick(); };
@@ -70,8 +82,8 @@ function startSolo() { const foe = other(my.role); start('solo', my.role, my.map
 function start(mode, r, mp, cfg, seed = 1 + ((Math.random() * 1e9) | 0)) {
   game = { s: Sim.newGame(seed, mp, cfg), mode, role: r, mid: seed, ai: mode === 'solo' ? new AI(other(r), my.level) : null, level: mode === 'solo' ? my.level : null, net: null, lastEv: 0, remEv: 0, sendT: 0, paused: false, done: 0, lastTick: 0, sentShot: 0, sentSk: 0, noted: false, lostT: 0 };
   view.reset(); view.banner = null; input.act = false; skillKey = '';
-  const b = $('#skill'), txt = r === 'girl' ? '치웠어?' : mp === 'room' ? '휙!' : '탈탈!';
-  b.className = `${r} ${mp}`; b.querySelector('span').textContent = txt; b.setAttribute('aria-label', r === 'girl' ? '치웠냐고 물어보기' : mp === 'room' ? '쓰레기 던지기' : '물 털기');
+  const b = $('#skill'), txt = r === 'girl' ? '치웠어?' : '휙!';
+  b.className = r; b.firstElementChild.textContent = txt; b.setAttribute('aria-label', txt);
   $('#clock').textContent = Sim.ROUND; Snd.music(true, false, mp === 'room' ? 'plane' : 'campus'); keepAwake(); show('play');
 }
 let lock = null;
@@ -82,19 +94,11 @@ function onEvent(e) {
   const { s, role: r } = game;
   view.event(e, s);
   if (e.k === 'go') sfx.go();
-  if (e.k === 'toss') { Fx.toss(e.c); if (r === 'man') Snd.buzz(20 + e.c * 10); }
-  if (e.k === 'pick' || e.k === 'fold') { Fx.pick(s.girl.n); if (r === 'girl') Snd.buzz(8); }
-  if (e.k === 'dump' || e.k === 'store') { Fx.dump(e.c); if (r === 'girl') Snd.buzz(30); }
-  if (e.k === 'suck') Fx.pick(6);
-  if (e.k === 'hang') { Fx.hang(); if (r === 'man') Snd.buzz(8); }
-  if (e.k === 'load') Fx.splash();
-  if (e.k === 'nag') { Fx.yell(e.m); if (e.h === 1) { setTimeout(sfx.bonk, 260); if (r === 'man') Snd.buzz([40, 40, 80]); } }
+  if (e.k === 'toss') { Fx.toss(); if (r === 'man') Snd.buzz(15); }
+  if (e.k === 'pick') { Fx.pick(((s.done - 1) % 8) + 1); if (r === 'girl') Snd.buzz(8); }
+  if (e.k === 'nag') { Fx.yell(); if (e.h) { setTimeout(sfx.bonk, 260); if (r === 'man') Snd.buzz([40, 40, 80]); } }
   if (e.k === 'roar') { sfx.grow(); sfx.bonk(); }
-  if (e.k === 'shake') Fx.splash();
-  if (e.k === 'wet') { sfx.squeak(); if (r === 'girl') Snd.buzz([30, 40, 60]); }
-  if (e.k === 'belly') sfx.boing();
-  if (e.k === 'item') { sfx.item(); if (e.i === 'robot') Fx.vacuum(); if (e.i === 'sun') sfx.snow(); }
-  if (e.k === 'pet') s.map === 'room' ? Fx.meow() : Fx.bark();
+  if (e.k === 'item') sfx.item();
   if (e.k === 'rush') sfx.ding();
   if (e.k === 'over') { sfx.ding(); Snd.music(false); }
 }
@@ -102,6 +106,7 @@ function onEvent(e) {
 const DT = 1 / 60;
 function tick() {
   const G = game, { s, role: r, mode } = G, foe = other(r), phase = s.phase;
+  if (hold && r === 'man') input.act = true; // 꾹 누르고 있으면 계속 휙!
   Sim.stepChar(s, r, input, DT);
   if (mode === 'solo') Sim.stepChar(s, foe, G.ai.step(s, DT), DT); else if (G.net) Sim.followNet(s, foe, G.net, DT);
   judge() ? Sim.stepRules(s, DT) : Sim.stepTimers(s, DT);
@@ -131,22 +136,20 @@ function tick() {
 }
 
 function result() {
-  const { s, role: r, mode } = game, won = s.winner === r, n = Sim.count(s), room = s.map === 'room', what = room ? '쓰레기' : '널린 빨래', gap = Math.abs(n - s.goal);
+  const { s, role: r, mode } = game, won = s.winner === r, n = Sim.count(s), room = s.map === 'room', gap = Math.abs(n - s.goal);
   $('#res-title').textContent = s.winner === 'girl' ? '치웠어!' : '안 치웠어!';
-  $('#res-sub').textContent = `${what} ${n}개, 목표는 ${s.goal}개\n${won ? (gap <= 1 ? '아슬아슬하게 이겼어요!' : '이겼어요!') : gap <= 1 ? '아깝다, 딱 한 끗!' : '다시 도전!'}`;
+  $('#res-sub').textContent = `${room ? '쓰레기' : '빨래'} ${n}개! ${gap <= 1 ? (won ? '아슬아슬하게 이겼어요' : '아깝다, 딱 한 끗!') : won ? '내가 이겼어요' : '다시 도전!'}`;
   $('#res-score').hidden = !duo; if (duo) $('#res-score').textContent = `나 ${duo.score.me} : ${duo.score.you} 친구`;
   lock?.release?.().catch(() => {}); lock = null;
   if (!game.noted) {
     game.noted = true; $('#res-log').disabled = !!duo;
     Account.note({ game: ID, duo: !!game.wasDuo || mode === 'duo', role: r, level: mode === 'duo' ? null : game.level, map: s.map, won, score: r === 'man' ? s.made : s.done, secs: Sim.ROUND }, $('#res-log'));
   }
-  $('#res-map').textContent = `${s.map === 'room' ? '거실' : '방'}에서 하기`;
   show('result');
 }
 $('#res-log').onclick = () => Account.open(ID);
 const again = () => { if (!duo) return startSolo(); if (!duo.peer) return openLobby(); askStart(); };
 $('#again').onclick = again;
-$('#res-map').onclick = () => { const m = (game?.s.map || map()) === 'room' ? 'living' : 'room'; if (!duo) { my.map = m; save(); syncPick(); return startSolo(); } if (!duo.peer) return openLobby(); want({ map: m }); askStart(); };
 $('#res-swap').onclick = () => {
   if (!duo) { my.role = other(my.role); save(); syncPick(); return show('solo'); }
   if (duo.peer) want({ role: other(duo.role) });
@@ -197,7 +200,7 @@ function onPeer(p, why) {
     duo.fresh = false; duo.score = { me: 0, you: 0 }; tellKit();
     if (screen === 'result') toast('친구가 돌아왔어요!');
   } else if (game && game.mode === 'duo' && !game.done) { // 하던 판은 컴퓨터가 이어받기
-    const { s } = game; s.seen.man = s.man.sk; s.seen.girl = s.girl.sk;
+    const { s } = game; s.seen = s.girl.sk;
     Object.assign(game, { mode: 'solo', wasDuo: true, level: 'normal', ai: new AI(other(game.role), 'normal') });
     toast(why === 'bye' ? '친구가 나가서 컴퓨터가 이어서 해요' : '친구 연결이 끊겨서 컴퓨터가 이어서 해요', 3500);
   } else if (screen === 'result') toast('친구가 나갔어요');
@@ -244,11 +247,11 @@ function onMsg(m) {
       const now = performance.now(); if (!lead && !busy() && now - (duo.lostT || 0) > 1000 && m.m !== game?.mid) { duo.lostT = now; duo.room.send({ t: 'lost' }); }
       return;
     }
-    if (!Array.isArray(m.c) || m.c.length < 8 || !m.c.every(Number.isFinite)) return;
+    if (!Array.isArray(m.c) || m.c.length < 7 || !m.c.every(Number.isFinite)) return;
     const { s } = game;
     game.net = Sim.unpackChar(m.c);
     if (game.role === 'girl' && Array.isArray(m.h)) {
-      if (s.phase === 'play') for (const h of m.h) if ([h.n, h.x, h.y].every(Number.isFinite) && Array.isArray(h.p) && h.p.length <= 6 && h.p.every((q) => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite))) Sim.addShot(s, h);
+      if (s.phase === 'play') for (const h of m.h) if ([h.n, h.x, h.y].every(Number.isFinite) && Array.isArray(h.p) && h.p.length === 3 && h.p.every(Number.isFinite)) Sim.addShot(s, h);
     } else if (game.role === 'man' && m.r) {
       Sim.applyRules(s, m.r);
       for (const e of m.r.e) if (e.n > game.remEv) { game.remEv = e.n; Sim.applyEvent(s, e); onEvent(e); }
@@ -305,7 +308,9 @@ const joyEnd = (e) => {
   joy.id = null; input.x = input.y = 0;
 };
 stage.addEventListener('pointerup', joyEnd); stage.addEventListener('pointercancel', joyEnd);
-$('#skill').addEventListener('pointerdown', (e) => { e.preventDefault(); if (ready()) input.act = true; });
+let hold = false;
+$('#skill').addEventListener('pointerdown', (e) => { e.preventDefault(); hold = true; if (ready()) input.act = true; });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, (e) => { if (e.target.closest?.('#skill') || e.pointerId !== joy.id) hold = false; });
 $('#skill').addEventListener('contextmenu', (e) => e.preventDefault());
 for (const ev of ['gesturestart', 'dblclick']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
 document.addEventListener('touchmove', (e) => { if (screen === 'play') e.preventDefault(); }, { passive: false });
@@ -318,7 +323,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape') $('#btn-menu').onclick();
 });
 addEventListener('keyup', (e) => { if (keys.delete(e.code)) keyMove(); });
-addEventListener('blur', () => { keys.clear(); keyMove(); });
+addEventListener('blur', () => { keys.clear(); keyMove(); hold = false; });
 
 // ───────────── 그리기 루프 ─────────────
 let rz = 0; const onResize = () => { clearTimeout(rz); rz = setTimeout(() => view.resize(), 60); };
@@ -329,11 +334,10 @@ function hud(t, dt) {
   if (n !== lastN) { lastN = n; bump = 0.3; } bump = Math.max(0, bump - dt);
   meter($('#meter'), s, t, bump);
   const sec = Math.ceil(s.time), key = `${sec}|${n}|${s.phase}`;
-  if (key !== hudKey) { hudKey = key; $('#clock').textContent = sec; $('#clock').classList.toggle('hot', sec <= 10 && s.phase === 'play'); $('#meter').setAttribute('aria-label', `${s.map === 'room' ? '쓰레기' : '널린 빨래'} ${n}개, 목표 ${s.goal}개`); }
-  const b = $('#skill'), live = s.phase === 'play', toss = r === 'man' && s.map === 'room';
-  b.style.setProperty('--q', toss ? (c.ammo >= Sim.ammoMax(c) ? 0 : 1 - (c.ammo % 1)).toFixed(2) : Math.min(1, c.cd / Sim.skillCd(s, r)).toFixed(2));
-  const k = `${live && Sim.canSkill(s, r)}|${toss ? Math.floor(c.ammo) : ''}|${c.stun > 0}`;
-  if (k !== skillKey) { skillKey = k; b.classList.toggle('ready', live && Sim.canSkill(s, r)); b.classList.toggle('off', c.stun > 0); b.querySelector('em').textContent = toss ? '●'.repeat(Math.floor(c.ammo)) + '○'.repeat(Math.max(0, Sim.ammoMax(c) - Math.floor(c.ammo))) : ''; }
+  if (key !== hudKey) { hudKey = key; $('#clock').textContent = sec; $('#clock').classList.toggle('hot', sec <= 10 && s.phase === 'play'); $('#meter').setAttribute('aria-label', `${s.map === 'room' ? '쓰레기' : '빨래'} ${n}개, 목표 ${s.goal}개`); }
+  const b = $('#skill'), on = s.phase === 'play' && Sim.canSkill(s, r), k = `${on}|${c.stun > 0}`;
+  b.style.setProperty('--q', r === 'man' ? 0 : Math.min(1, c.cd / Sim.skillCd(s, r)).toFixed(2)); // 휙!은 금방 차니 눈금이 없어요
+  if (k !== skillKey) { skillKey = k; b.classList.toggle('ready', on && r === 'girl'); b.classList.toggle('off', c.stun > 0); }
 }
 function drawJoy() {
   if (joy.id === null || screen !== 'play') return;

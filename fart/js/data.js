@@ -25,9 +25,6 @@ export const SNACK = {
   cotton: ['솜사탕', '아이템이 졸졸 따라와요'],
   bungeo: ['붕어빵', '아이템 효과가 오래가요'],
 };
-export const ITEM = {
-  coffee: '발이 빨라졌어요!', mochi: '찹쌀떡이 지켜 줘요!', pin: '빨래집게! 냄새가 안 나요', fan: '선풍기로 싹 날렸어요!',
-  gogu: '군고구마! 왕방구 충전', chili: '고추! 배가 부글부글',
-};
+export const ITEM = { coffee: '쌩쌩!', mochi: '떡이 지켜 줘요!', gogu: '왕방구 충전!' };
 // 옷마다 나는 효과 (sim.js의 PERKS). 표와 샵 설명은 js/goods.js에 있어요
 export const perkOf = (who, id) => POWER.fart[side(who)][id] || POWER.fart[side(who)][''];

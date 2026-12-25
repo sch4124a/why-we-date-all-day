@@ -1,20 +1,19 @@
 // 화면 그리기: 침대에서 자는 뽀글이, 깨우는 여자친구, 말풍선, 정답판, 끝나는 장면, 첫 화면
-import { W, H, BX, SPOTS, GRAB, ROUND, CAP, covered, grabR, quiltLen, mmss, span, hour } from './sim.js';
-import { C, ell, fs, line, rr, heart, star, cloud, shadow, drawMan, drawCrew, drawPet, manHead, crewHead, varsity } from '../../js/art.js';
+import { W, H, BX, SPOTS, ROUND, CAP, covered, quiltLen, mmss, span, hour } from './sim.js';
+import { C, ell, fs, line, rr, heart, star, cloud, shadow, drawMan, drawCrew, manHead, crewHead, varsity } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
 import { onHead } from '../../js/props.js';
-import { bake, bed, windowSky, wallClock, alarm, quilt, quiltBall, pig, BEDX } from './room.js';
+import { bake, bed, windowSky, dial, wallClock, quilt, quiltBall, pig, BEDX } from './room.js';
 
 const TAU = Math.PI * 2, FONT = 'Jua, "Apple SD Gothic Neo", sans-serif', HEAD = { x: BX, y: 176, R: 48 }, GX = 344, GK = 1.72;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), pick = (a) => a[(Math.random() * a.length) | 0], out3 = (q) => 1 - Math.pow(1 - clamp(q, 0, 1), 3);
-export const ALARM_AT = { x: 343, y: 96 };
 
 const SAY = {
   man: ['우웅… 3분 40초만~', '딱 8분 8초만~', '이불이 날 안 놔줘~', '쿨쿨… 꿀꿀…', '5분 5초만 진짜로~', '꿈에서 치킨 먹는 중…', '눈은 떴어… 마음으로', '13분 13초만~ 음냐'],
   girl: ['일어나 이 뙈지야!', '해가 벌써 중천이야!', '밥 다 식는다~', '눈 떠, 눈!', '몇 분만은 아까 끝났어!', '뙈지야~ 꿀꿀아~'],
   tickle: ['푸흡!', '아하하!', '거긴 안 돼~', '간지러!', '으히히!'],
-  hug: ['잡았다~ 같이 자자', '5분만 안고 있을래', '따뜻하다~'],
+  hug: ['잡았다~ 같이 자자', '따뜻하다~'],
   hugged: ['어… 나도 졸려…', '놔줘~ (따뜻해)', '이러면 안 되는데…'],
 };
 
@@ -62,19 +61,14 @@ export class View {
   say(r, text, d = 1.5) { this.bubs[r] = { text, t: 0, d }; }
   event(e, s) {
     const hem = s.man.y - quiltLen(s) / 2;
-    if (e.k === 'reach') this.wob = 0.75;
-    if (e.k === 'stir') { this.wob = 0.75; this.pop(BX - 70, hem - 6, '꿈틀!', '#ffb347', 20); }
-    if (e.k === 'miss') { this.pop(BX, hem - 18, '허우적~', '#a9b8d6', 18); }
-    if (e.k === 'hug') { this.hugT = 0.3; this.burst(BX, hem, 'heart', 12, '#ff9fb2'); this.pop(BX, hem + 52, '덥석!', '#ff5f74', 32); this.say('man', e.told ? '술술~ 다 들었어' : pick(SAY.hug), 1.7); this.say('girl', e.told ? '앗, 말해 버렸다!' : pick(SAY.hugged), 1.7); }
-    if (e.k === 'wind') { this.say('girl', '하나, 둘…', 0.8); this.wob = 0.7; }
-    if (e.k === 'yank') { this.fly = 0.0001; this.flyY = e.y; this.shake = 0.3; this.pop(W / 2, 236, '확!', '#ff5f74', 46); this.say('girl', '일어나 이 뙈지야!!', 1.7); this.say('man', pick(['추워~!', '내 이불…!', '으아아 추워!']), 1.6); this.burst(BX, e.y, 'dust', 12, '#fff'); }
-    if (e.k === 'alarm') { this.pop(ALARM_AT.x - 14, ALARM_AT.y + 48, '따르릉!', '#ff5f74', 24); this.shake = 0.15; }
-    if (e.k === 'off') { this.pop(ALARM_AT.x - 10, ALARM_AT.y + 40, '톡!', '#59c3b5', 24); this.say('man', '조금 이따 다시~', 1.2); }
-    if (e.k === 'cat') { const p = SPOTS[e.i]; this.burst(p.x, p.y, 'dust', 8, '#fff'); this.pop(p.x + 60, p.y - 20, '냐~', '#a78bd8', 20); }
-    if (e.k === 'bye') this.pop(BX + 70, SPOTS[e.i].y - 20, '냐앙!', '#a78bd8', 18);
-    if (e.k === 'bet') delete this.bubs.man;
-    if (e.k === 'right') { this.board = { ok: 1, v: e.v, m: e.t }; this.boardT = 0; this.flash = 0.6; this.burst(BX, 170, 'star', 12, '#ffe27a'); this.say('man', `${span(e.v)} 더~`, 2); this.say('girl', pick(['뭐야, 어떻게 알았어?!', '자는 척이었어?!', '으으 분하다!']), 2); }
-    if (e.k === 'wrong') { this.board = { ok: 0, v: e.v, m: e.t }; this.boardT = 0; this.flash = -0.6; this.shake = 0.25; this.burst(BX, 170, 'dust', 10, '#fff'); this.say('man', pick(['헉, 벌써?!', '거짓말…!', '꿈이 아니었어?!']), 2); this.say('girl', `${span(e.v)} 안에 일어나!`, 2.2); }
+    if (e.k === 'right') { // 덥석! 안고 더 자기
+      this.board = { ok: 1, v: e.v, m: e.t }; this.boardT = 0; this.flash = 0.6; this.burst(BX, hem, 'heart', 14, '#ff9fb2'); this.pop(BX, hem + 56, '덥석!', '#ff5f74', 34);
+      this.say('man', pick(SAY.hug), 2); this.say('girl', pick(SAY.hugged), 2);
+    }
+    if (e.k === 'wrong') { // 이불이 휙!
+      this.board = { ok: 0, v: e.v, m: e.t }; this.boardT = 0; this.flash = -0.6; this.shake = 0.3; this.fly = 0.0001; this.flyY = e.y; this.burst(BX, e.y, 'dust', 12, '#fff'); this.pop(W / 2, 250, '휙!', '#ff5f74', 46);
+      this.say('man', pick(['추워~!', '내 이불…!', '거짓말…!']), 1.8); this.say('girl', '일어나 이 뙈지야!!', 2.2);
+    }
     if (e.k === 'last') this.banner = { text: '10초 남았어요!', t: 0, d: 1.6 };
     if (e.k === 'over') { this.bubs = {}; this.overT = this.t; this.board = null; if (e.w === 'girl') this.shake = 0.4; }
   }
@@ -106,8 +100,6 @@ export class View {
     g.drawImage(this.floor(), 0, 0, W, H);
     windowSky(g, s.phase === 'count' ? 0 : 1 - s.time / ROUND, t);
     const known = me !== 'man' || s.q?.st === 'show' || over; wallClock(g, 226, 38, 25, known ? this.clock : null, t, known && s.q?.st === 'show' ? 1 : 0);
-    alarm(g, ALARM_AT.x, ALARM_AT.y, s.alarm > 0, t);
-    if (s.alarm > 0 && me === 'man') this.arrow(ALARM_AT.x, ALARM_AT.y - 40);
     this.spots(s, me);
     this.sleeper(s, t);
     this.girl(s, t);
@@ -126,7 +118,6 @@ export class View {
     if (s.phase === 'play' && s.time > ROUND - 0.8) this.big(me === 'man' ? '더 잘래~' : '일어나!', (ROUND - s.time) / 0.8);
     if (over) this.over(s);
   }
-  arrow(x, y) { const { g, t } = this; g.save(); g.translate(x, y + Math.sin(t * 9) * 4); g.beginPath(); g.moveTo(0, 13); g.lineTo(-11, 0); g.lineTo(-4.5, 0); g.lineTo(-4.5, -11); g.lineTo(4.5, -11); g.lineTo(4.5, 0); g.lineTo(11, 0); g.closePath(); fs(g, '#ff7d8c', '#fff', 4.5); fs(g, '#ff7d8c', C.line, 1.8); g.restore(); }
 
   // 자는 뽀글이와 이불
   sleeper(s, t) {
@@ -146,10 +137,10 @@ export class View {
     }
     // 몸
     g.save(); g.translate(BX, 306); g.scale(2.3, 2.6); suit ? suit.body(g, t, 0) : varsity(g); g.restore();
-    const grab = M.grab > 0 && M.grab <= GRAB.win, open = hem > 206; // 어깨가 보이는지
+    const open = hem > 206; // 어깨가 보이는지
     const sx = 28, sy = 226;
     if (bare) for (const d of [-1, 1]) limb(g, BX + d * sx, sy, BX - d * 12, 256 + d * 5, 17, sleeve, hand, { short, by: 22, bx: d * 24 });
-    else if (open && !hug && !grab) for (const d of [-1, 1]) limb(g, BX + d * sx, sy, BX + d * 52, hem + 3, 17, sleeve, hand, { short, by: 0, bx: d * 12, nohand: true });
+    else if (open && !hug) for (const d of [-1, 1]) limb(g, BX + d * sx, sy, BX + d * 52, hem + 3, 17, sleeve, hand, { short, by: 0, bx: d * 12, nohand: true });
     // 얼굴
     const st = s.q?.st, right = st === 'show' && s.q.ok, wrong = st === 'show' && !s.q.ok, low = s.sleep < 240 && !over;
     const face = woke ? { eye: 'normal', mo: 'o' } : over ? { eye: 'happy', mo: 'cat' } : hug ? { eye: 'happy', mo: 'cat' } : hot ? { eye: 'squeeze', mo: 'open' } : bare ? { eye: 'squeeze', mo: 'eek' } : wrong ? { eye: 'scared', mo: 'eek' } : right ? { eye: 'happy', mo: 'cat' } : low && t % 1.7 < 0.5 ? { eye: 'normal', mo: 'eek' } : { eye: 'closed', mo: 'o' };
@@ -157,61 +148,50 @@ export class View {
     manHead(g, HEAD.R, { ...face, wear: M.wear, t: hot ? t : t * 0.3 }); if (M.props.length) onHead(g, HEAD.R, M.props, 'man', 0);
     if (face.eye === 'closed') { const r = 4 + (Math.sin(t * 1.7) + 1) * 5.4; ell(g, 9 + r * 0.8, 17 + r * 0.55, r, r); fs(g, 'rgba(190,230,250,.8)', '#7fb6d6', 1.8); ell(g, 9 + r * 0.45, 17 + r * 0.2, r * 0.24, r * 0.18, -0.6); fs(g, '#fff', null); } // 콧물 방울
     g.restore();
-    if (s.cat && !['face'].includes(s.cat.k)) this.cat(s, t, covered(s, s.cat.k));
     g.restore();
     // 이불
-    const wob = this.wob > 0 ? this.wob * 1.4 : hot ? 0.5 : G.wind > 0 ? 0.8 : 0;
+    const wob = this.wob > 0 ? this.wob * 1.4 : hot ? 0.5 : 0;
     if (woke) quiltBall(g, 60, 424, t, 1.05);
     else if (!bare) {
       if (this.fly > 0) this.fly = 0;
-      const wind = G.wind > 0 ? Math.sin(t * 30) * 3 : 0; quilt(g, M.y + wind, len, t, wob, hug || grab ? null : hand);
-      if (hug || grab) { // 이불 속에서 두 팔이 쑥
-        const tx = hug ? G.x : clamp(G.on ? G.x : BX, BX - 50, BX + 60), ty = hug ? G.y : clamp(G.on ? G.y : hem - 40, hem - 62, hem + len + 34), up = ty < M.y, y0 = up ? hem + 6 : hem + len - 8;
-        for (const d of [-1, 1]) limb(g, BX + d * 50, y0, tx + d * (hug ? 15 : 24), ty + (up ? -4 : 4), 18, sleeve, hand, { short, bx: d * 30, by: 0 });
+      quilt(g, M.y, len, t, wob, hug ? null : hand);
+      if (hug) { // 이불 속에서 두 팔이 쑥
+        const up = G.y < M.y, y0 = up ? hem + 6 : hem + len - 8;
+        for (const d of [-1, 1]) limb(g, BX + d * 50, y0, G.x + d * 15, G.y + (up ? -4 : 4), 18, sleeve, hand, { short, bx: d * 30, by: 0 });
       }
     } else { const q = clamp(this.fly / 0.45, 0, 1), e = out3(q); quiltBall(g, BX + (356 - BX) * e, this.flyY + (404 - this.flyY) * e - Math.sin(q * Math.PI) * 110, t, 1.1); }
-    if (s.cat?.k === 'face') this.cat(s, t, covered(s, 'face'));
     if (hot && G.spot) for (const d of [-1, 1]) { const p = SPOTS[G.spot]; g.save(); g.translate(p.x + d * 72, p.y - 8); g.rotate(d * 0.2 + Math.sin(t * 20) * 0.1); this.outlined(d < 0 ? '간질' : '간질', 0, 0, 13 + G.heat * 7, G.heat > 0.8 ? '#ff5f74' : '#ffb347'); g.restore(); }
-  }
-  cat(s, t, under) {
-    const { g } = this, p = SPOTS[s.cat.k], y = p.y + (s.cat.k === 'face' ? -50 : 0), hap = s.cat.p > 0;
-    g.save(); g.translate(p.x, y); if (s.cat.t < 1) g.globalAlpha = 0.6 + 0.4 * Math.sin(t * 22);
-    line(g, [34, 10, 58, 14 + Math.sin(t * 4) * 6, 54, -8 + Math.sin(t * 4) * 6], 12); line(g, [34, 10, 58, 14 + Math.sin(t * 4) * 6, 54, -8 + Math.sin(t * 4) * 6], 7, '#d9d2de');
-    ell(g, 4, 6, 42, 23); fs(g, '#d9d2de', C.line, 2.6); ell(g, 0, 14, 26, 10); fs(g, '#fff', null); g.translate(-22, -6); drawPet(g, 'cat', 19, { t, eye: hap ? 'wow' : 'sleep' }); g.restore();
-    if (hap) { g.save(); g.translate(p.x + 30, y - 32); heart(g, 0, 0, 7 + Math.sin(t * 12) * 1.5); fs(g, '#ff7d8c', C.line, 1.6); g.restore(); }
   }
   // 이불 밖으로 나온 곳을 알려 줘요
   spots(s, me) {
-    if (s.phase === 'over') return; const { g, t } = this;
+    if (s.phase === 'over' || (me === 'man' && s.girl.stun > 0)) return; const { g, t } = this;
     for (const k in SPOTS) {
       if (covered(s, k)) continue; const p = SPOTS[k], on = s.girl.spot === k && s.man.giggle > 0;
       g.globalAlpha = on ? 0.8 : 0.42 + Math.sin(t * 5) * 0.12; ell(g, p.x, p.y, p.rx + 36, p.ry + 6); fs(g, me === 'girl' ? '#ffe27a' : '#ffc2cb', null); g.globalAlpha = 1;
     }
-    if (me === 'man' && s.phase === 'play' && s.man.cd <= 0 && s.bare <= 0) { const r = grabR(s); g.setLineDash([5, 9]); g.lineDashOffset = -t * 14; ell(g, BX, s.man.y, r / 0.7, r); fs(g, 'rgba(255,125,140,.06)', 'rgba(226,90,109,.38)', 2); g.setLineDash([]); }
   }
 
   // 침대 옆의 여자친구
   girl(s, t) {
-    const { g } = this, c = s.girl, over = s.phase === 'over', fy = this.gy || 360, st = s.q?.st, hug = c.stun > 0 && !over, wind = c.wind > 0, tick = s.man.giggle > 0 && c.on, suit = crewSuit(c.wear), sleeve = suit?.sleeve || C.red, hand = suit?.hand || C.skin, short = suit?.short;
-    const lean = hug ? -0.32 : wind ? 0.12 : c.on ? -0.1 : 0, x = GX + (hug ? -22 : 0);
+    const { g } = this, c = s.girl, over = s.phase === 'over', fy = this.gy || 360, st = s.q?.st, hug = c.stun > 0 && !over, tick = s.man.giggle > 0 && c.on, suit = crewSuit(c.wear), sleeve = suit?.sleeve || C.red, hand = suit?.hand || C.skin, short = suit?.short;
+    const lean = hug ? -0.32 : c.on ? -0.1 : 0, x = GX + (hug ? -22 : 0);
     const bob = tick ? Math.abs(Math.sin(t * 13)) * 3 : 0;
     shadow(g, x, fy, 28);
     g.save(); g.translate(x, fy - bob); g.rotate(lean); g.scale(GK, GK);
     const p = { t, wear: c.wear, props: c.props, fx: -0.55, fy: 0.3, blink: (t * 0.9 + 1.3) % 3 < 0.12, puff: 0.4 };
-    p.mood = over ? (s.winner === 'girl' ? 'win' : 'happy') : hug ? 'happy' : wind ? 'scared' : st === 'show' ? (s.q.ok ? 'cover' : 'win') : tick ? 'taunt' : st === 'guess' ? 'taunt' : '';
-    const free = !over && p.mood !== 'win' && p.mood !== 'cover' && (c.on || wind || hug || c.x < 296); if (free) { p.la = 1.25; p.ra = wind ? 1.5 : tick ? -0.9 : -0.4; }
+    p.mood = over ? (s.winner === 'girl' ? 'win' : 'happy') : hug ? 'happy' : st === 'show' ? (s.q.ok ? 'cover' : 'win') : tick ? 'taunt' : st === 'guess' ? 'taunt' : '';
+    const free = !over && p.mood !== 'win' && p.mood !== 'cover' && (c.on || hug || c.x < 296); if (free) { p.la = 1.25; p.ra = tick ? -0.9 : -0.4; }
     drawCrew(g, p); g.restore();
     if (!free) return;
     // 어깨에서 손끝까지 쭈욱
     const a = lean, lx = (-11.5 - Math.sin(1.25) * 11) * GK, ly = (-29 + Math.cos(1.25) * 11) * GK, x0 = x + lx * Math.cos(a) - ly * Math.sin(a), y0 = fy - bob + lx * Math.sin(a) + ly * Math.cos(a), far = Math.hypot(c.x - x0, c.y - y0) > 16;
     if (far) limb(g, x0, y0, c.x, c.y, 13.5, sleeve, hand, { short, by: 14, wig: hug ? undefined : t * (tick ? 26 : 5) });
-    if (wind) limb(g, x0 + 10, y0 + 6, c.x + 26, c.y + 2, 13.5, sleeve, hand, { short, by: 20 });
   }
 
   // 말풍선: 고른 시간과 여자친구의 말은 문제를 푸는 동안 계속 떠 있어요
   talkLines(s) {
     const q = s.q, st = q?.st, live = s.phase === 'play', man = this.bubs.man, girl = this.bubs.girl, fy = this.gy || 360;
-    const m = man || (live && ['ask', 'guess'].includes(st) && q.bet >= 0 ? { text: `${span(q.bets[q.bet])}만~`, t: 1, d: 9 } : null);
+    const m = man || (live && ['ask', 'guess'].includes(st) && q.bet ? { text: `${span(q.bet)}만~`, t: 1, d: 9 } : null);
     const w = live && st === 'guess' && q.say >= 0 && !(girl && s.girl.stun > 0) ? { text: `지금 ${hour(q.times[q.say])}이야!`, t: q.id === this.saidId ? 1 : 0.06, d: 9, hot: 1 } : girl; if (st === 'guess') this.saidId = q.id;
     if (m) this.bubble(104, 106, m, 40); if (w) this.bubble(GX - 14, Math.max(140, fy - 98 * GK), w, 0);
   }
@@ -224,7 +204,7 @@ export class View {
   }
   // 정답판
   result(b) {
-    const { g, t } = this, q = Math.min(1, this.boardT / 0.16), z = q * (1.25 - 0.25 * q), A = b.ok ? '딩동댕!' : '땡!', B = `지금은 ${hour(b.m)}`, D = b.ok ? `${span(b.v)} 더 자요~` : `${span(b.v)} 안에 일어나야 해요`;
+    const { g, t } = this, q = Math.min(1, this.boardT / 0.16), z = q * (1.25 - 0.25 * q), A = b.ok ? '딩동댕!' : '땡!', B = `지금은 ${hour(b.m)}`, D = b.ok ? `${span(b.v)} 더 자요~` : `${span(b.v)} 안에 일어나!`;
     g.save(); g.translate(158, 60); g.rotate(Math.sin(t * 5) * 0.012); g.scale(z, z); rr(g, -143, -47, 286, 98, 26); fs(g, b.ok ? '#e3f6d5' : '#ffe0e4', C.line, 4);
     this.outlined(A, 0, -26, 27, b.ok ? '#59c3b5' : '#ff5f74'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = C.line; g.font = `19px ${FONT}`; g.fillText(B, 0, 4); g.font = `20px ${FONT}`; g.fillStyle = b.ok ? '#2c8a7d' : '#c22e48'; g.fillText(D, 0, 31); g.restore();
   }
@@ -238,7 +218,7 @@ export class View {
   }
   count(s, role) {
     const { g } = this, pt = Math.min(s.pt, 3), n = Math.max(1, Math.ceil(pt - 0.001)), q = 1 - (pt - Math.floor(pt - 0.001)), cx = this.ox + (W * this.k) / 2, cy = this.oy + H * this.k * 0.6;
-    const T = role === 'man' ? ['해가 중천에 뜰 때까지', '70초만 더 자면 승리!'] : ['남은 잠이 0이 되면', '벌떡! 깨우면 승리!'], h = role === 'man' ? '이불을 위아래로 끌어서 막아요' : '이불 밖으로 나온 곳을 문질러요';
+    const T = role === 'man' ? ['끝까지 버티면 승리', '더 잘래~'] : ['남은 잠이 0이 되면 승리', '깨우자!'], h = role === 'man' ? '이불을 끌어서 막아요' : '이불 밖을 문질문질!';
     g.font = `25px ${FONT}`; const w = g.measureText(T[1]).width + 44, k = Math.min(1, (W * this.k - 24) / w);
     g.save(); g.translate(cx, cy - 104 * k); g.scale(k, k); rr(g, -w / 2, -40, w, 76, 24); fs(g, '#fff8ec', C.line, 3.5); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = C.line; g.font = `17px ${FONT}`; g.fillText(T[0], 0, -20); g.fillStyle = '#d8455d'; g.font = `25px ${FONT}`; g.fillText(T[1], 0, 10); g.restore();
     g.save(); g.translate(cx, cy + 72 * k); g.scale(k, k); g.font = `17px ${FONT}`; const hw = g.measureText(h).width + 30; rr(g, -hw / 2, -17, hw, 34, 17); fs(g, 'rgba(90,52,54,.86)', null); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(h, 0, 1); g.restore();
@@ -295,7 +275,7 @@ export function fit(cv) {
   const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height); g.lineCap = g.lineJoin = 'round'; return { g, w: r.width, h: r.height };
 }
-function nap(g, wear, props, t, live) { // 베개를 베고 이불 덮은 얼굴. 원점은 얼굴 가운데
+export function nap(g, wear, props, t, live) { // 베개를 베고 이불 덮은 얼굴. 원점은 얼굴 가운데
   g.save(); rr(g, -46, -30, 92, 58, 20); fs(g, '#d3e6fb', C.line, 2.4); g.save(); g.rotate(Math.sin(t * 0.9) * 0.04); manHead(g, 27, { eye: 'closed', mo: 'o', wear, t: 0 }); if (props?.length) onHead(g, 27, props, 'man', 0); if (live) { const r = 2.6 + (Math.sin(t * 1.7) + 1) * 3.2; ell(g, 6 + r * 0.8, 10 + r * 0.5, r, r); fs(g, 'rgba(190,230,250,.8)', '#7fb6d6', 1.3); } g.restore();
   g.beginPath(); g.moveTo(-50, 27); g.quadraticCurveTo(0, 19, 50, 27); g.lineTo(54, 60); g.lineTo(-54, 60); g.closePath(); fs(g, '#ffd6dd', C.line, 2.4); g.save(); g.clip(); g.fillStyle = '#fffaf2'; g.fillRect(-60, 15, 120, 14); line(g, [-60, 30, 0, 24, 60, 30], 1.6); g.restore();
   for (const s of [-1, 1]) { ell(g, s * 25, 26, 6.4, 5.6); fs(g, manSuit(wear)?.hand || C.skin, C.line, 1.9); } g.restore();
@@ -326,3 +306,5 @@ export function gauge(cv, s, t, bump) {
   g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#fff8ec'; g.fillStyle = C.line; const T = mmss(s.sleep); g.font = `21px ${FONT}`; g.textAlign = 'right'; g.lineWidth = 5; g.strokeText(T, x1 - 11, y + 1.5); g.fillText(T, x1 - 11, y + 1.5);
   g.font = `14px ${FONT}`; g.textAlign = 'left'; g.lineWidth = 4; g.strokeText('남은 잠', 45, y + 1); g.fillText('남은 잠', 45, y + 1);
 }
+// 카드 속 작은 시계. min이 null이면 물음표
+export function face(cv, min, t) { const q = fit(cv); if (!q) return; const { g, w, h } = q, R = Math.min(w, h) / 2 - 2; g.translate(w / 2, h / 2); g.scale(R / 25, R / 25); dial(g, 25, min, t); }

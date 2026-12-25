@@ -1,4 +1,4 @@
-import { W, H, FLOOR, MAPS, BITE_TIME, COUNT_TIME, SKILL, HOLD, LAST, OUTFITS, power, can, perk, tramX, TRAM } from './sim.js';
+import { W, H, FLOOR, MAPS, BITE_TIME, COUNT_TIME, SKILL, OUTFITS, power, can, tramX, TRAM } from './sim.js';
 import { C, ell, rr, cloud, shadow, heart, drawMan, drawCrew, dizzyStars, drawMochi, drawBiteScene } from './art.js';
 import { SCENES, petsOf, prop, drawTram } from './scenes.js';
 import { drawItem } from './items.js';
@@ -19,7 +19,6 @@ const LINES = {
   yum: ['말랑해!', '꿀맛!', '냠냠'],
   mochi: ['어? 떡이네?', '이건 찹쌀떡…'],
   bonk: ['쿵!', '아야야…'],
-  slip: ['미끄덩~!', '어어어~?'],
   boing: ['통!', '배가 말랑해…'],
 };
 const EV = {
@@ -28,10 +27,7 @@ const EV = {
   tram: ['딩딩! 트램이 지나가요~', '트램 조심하세요!'],
 };
 // 아이템을 주웠을 때 뜨는 글자: [뽀글이, 승무원]
-const NOTE = {
-  coffee: ['커피! 쌩쌩', '커피! 쌩쌩'], mochi: ['냠! 떡이다', '볼 대신 찹쌀떡!'], tart: ['에그타르트! 기술 빨리', '에그타르트! 기술 빨리'],
-  candy: ['왕뽀글이로 변신!', '쪼꼬미로 변신!'], bubble: ['방울방울~ 갇혀라!', '방울방울~ 갇혀라!'], banana: ['냠! 껍질 조심~', '냠! 껍질 조심~'],
-};
+const NOTE = { coffee: ['쌩쌩!', '쌩쌩!'], mochi: ['냠! 떡이다', '볼 대신 떡!'] };
 const pick = (a) => a[(Math.random() * a.length) | 0];
 
 export class View {
@@ -39,14 +35,14 @@ export class View {
     this.cv = canvas; this.g = canvas.getContext('2d');
     this.t = 0; this.parts = []; this.bubs = {}; this.shake = 0; this.tilt = 0; this.talk = 2;
     this.sky = Array.from({ length: 9 }, (_, i) => ({ x: (i * 0.37) % 1, y: (i * 0.618) % 1, s: 0.6 + ((i * 7) % 5) * 0.22, v: 0.012 + ((i * 3) % 4) * 0.006 }));
-    this.size = { man: 1, crew: 1 }; this.lift = { man: 0, crew: 0 }; this.notes = []; this.snow = 0;
+    this.lift = { man: 0, crew: 0 }; this.notes = []; this.snow = 0;
     this.map = 'plane'; this.pets = petsOf('plane');
     this.resize();
   }
   // 새 판 시작: 맵을 바꾸고 화면 효과를 비워요
   reset(map) {
     this.parts = []; this.bubs = {}; this.notes = []; this.snow = 0; this.tilt = 0;
-    this.size = { man: 1, crew: 1 }; this.lift = { man: 0, crew: 0 };
+    this.lift = { man: 0, crew: 0 };
     this.map = map; this.pets = petsOf(map); this.bakeCabin();
   }
   resize() {
@@ -91,19 +87,15 @@ export class View {
     if (e.k === 'bump') { const c = s[e.who]; this.burst(c.x, c.y - 20, 'star', 5, '#ffd84d'); this.say(e.who, '으쌰!', 0.7); }
     if (e.k === 'bite') { this.bubs = {}; this.notes = []; this.shake = 0.3; this.pets.forEach((p) => { p.wow = 3; p.hop = Math.random() * 0.4 + 0.3; }); }
     if (e.k === 'item') {
-      this.burst(e.x, e.y - 8, 'heart', 7, e.i === 'mochi' ? '#ffb3c0' : e.i === 'box' ? '#ffd84d' : '#59b5a8');
-      const O = e.i === 'box' && OUTFITS[e.who][e.o], who = e.who === 'man' ? 0 : 1;
-      if (O) { this.burst(s[e.who].x, s[e.who].y - 40, 'star', 12, '#fff'); this.note(e.x, e.y, O.name + '!', O.tip); } else if (NOTE[e.i]) this.note(e.x, e.y, NOTE[e.i][who]);
+      this.burst(e.x, e.y - 8, 'heart', 7, e.i === 'mochi' ? '#ffb3c0' : '#59b5a8');
+      if (NOTE[e.i]) this.note(e.x, e.y, NOTE[e.i][e.who === 'man' ? 0 : 1]);
     }
-    if (e.k === 'kit') { const c = s[e.who], O = OUTFITS[e.who][e.o]; this.burst(c.x, c.y - 40, 'star', 12, '#fff'); if (O) this.note(c.x, c.y - 30, O.name + '!', O.tip); }
     if (e.k === 'mochi') { this.burst(e.x, e.y - 40, 'heart', 12, '#ffd9df'); this.say('man', pick(LINES.mochi), 1.5); this.say('crew', '휴~', 1.2); }
-    if (e.k === 'slip') { this.burst(e.x, e.y - 4, 'star', 7, '#ffdc4a'); this.say(e.who, pick(LINES.slip), 1); }
-    if (e.k === 'pop') { this.burst(e.x, e.y - 40, 'dust', 14, '#bfe6ff'); this.say('crew', '뽁! 살았다', 1); }
     if (e.k === 'boing') { this.burst(e.x, e.y - 24, 'heart', 12, '#ffb7c5'); this.say('crew', '볼록 배 공격!', 1.2); this.say('man', pick(LINES.boing), 1.2); this.shake = 0.2; this.belly = 0.5; }
     if (e.k === 'turb') this.say('crew', EV[e.m]?.[1] || '', 1.6);
     if (e.k === 'afterbite') { this.say('crew', pick(LINES.bitten), 1.5); this.say('man', pick(LINES.yum), 1.3); }
   }
-  note(x, y, text, sub) { this.notes.push({ x, y, text, sub, t: 0 }); if (this.notes.length > 3) this.notes.shift(); }
+  note(x, y, text) { this.notes.push({ x, y, text, t: 0 }); if (this.notes.length > 3) this.notes.shift(); }
 
   step(dt, s) {
     this.t += dt;
@@ -112,14 +104,12 @@ export class View {
     this.parts = this.parts.filter((p) => p.t < p.d);
     for (const k in this.bubs) { const b = this.bubs[k]; b.t += dt; if (b.t > b.d) delete this.bubs[k]; }
     for (const n of this.notes) n.t += dt;
-    this.notes = this.notes.filter((n) => n.t < (n.sub ? 2.1 : 1.3));
+    this.notes = this.notes.filter((n) => n.t < 1.3);
     this.belly = Math.max(0, (this.belly || 0) - dt);
     if (!s) return;
     const ease = 1 - Math.exp(-dt * 9);
     for (const who of ['man', 'crew']) {
-      const c = s[who];
-      this.size[who] += ((c.mag > 0 ? (who === 'man' ? 1.36 : 0.62) : 1) - this.size[who]) * ease;
-      this.lift[who] += ((c.bub > 0 ? 15 : power(c) === 'fly' ? 26 : 0) - this.lift[who]) * ease;
+      const c = s[who]; this.lift[who] += ((power(c) === 'fly' && c.dash > 0 ? 26 : 0) - this.lift[who]) * ease; // 파랑새 옷은 앙!과 쏙!으로 폴짝 날아요
     }
     const blow = s.turb.on > 0 && (s.phase === 'play' || s.phase === 'bite');
     this.snow += ((this.map === 'campus' && blow ? 1 : 0) - this.snow) * Math.min(1, dt * 1.6);
@@ -136,8 +126,7 @@ export class View {
       else if (d > 230 && Math.random() < 0.5) this.say('crew', pick(LINES.taunt), 1.3);
     }
     for (const c of [man, crew]) {
-      if ((c.boost > 0 || can(c, 'fast')) && Math.random() < dt * 14) this.parts.push({ x: c.x, y: c.y - 4, vx: 0, vy: -10, k: 'dust', col: '#fff', t: 0, d: 0.4, s: 4 });
-      if (c.zip > 0 && Math.random() < dt * 10) this.parts.push({ x: c.x + (Math.random() - 0.5) * 40, y: c.y - 20 - Math.random() * 50, vx: 0, vy: -30, k: 'star', col: '#ffd84d', t: 0, d: 0.5, s: 3 });
+      if ((c.boost > 0 && Math.random() < dt * 14) || (can(c, 'fast') && Math.hypot(c.vx, c.vy) > 60 && Math.random() < dt * 4)) this.parts.push({ x: c.x, y: c.y - 4, vx: 0, vy: -10, k: 'dust', col: '#fff', t: 0, d: 0.4, s: 4 });
       if (power(c) === 'hide' && Math.hypot(c.vx, c.vy) > 40 && Math.random() < dt * 5) this.parts.push({ x: c.x, y: c.y - 10, vx: (Math.random() - 0.5) * 40, vy: -40, k: 'leaf', col: '#5cbf5f', t: 0, d: 0.7, s: 4 });
     }
     for (const p of this.pets) if (Math.hypot(p.x - crew.x, p.y + 11 - crew.y) < 50 && p.hop <= 0 && Math.random() < dt * 2) { p.hop = 0.35; p.wow = 0.9; }
@@ -158,12 +147,12 @@ export class View {
     if (this.snow > 0.02) this.drawSnowFloor();
 
     const { man, crew } = s, d = Math.hypot(man.x - crew.x, man.y - crew.y), tx = tramX(s);
-    const behind = [man, crew, ...s.items].filter((c) => !c.who || power(c) !== 'fly');
-    const list = s.items.map((it) => ({ y: it.k === 'peel' ? 0 : it.y + 6, f: () => this.item(it) }));
+    const behind = [man, crew, ...s.items];
+    const list = s.items.map((it) => ({ y: it.y + 6, f: () => this.item(it) }));
     MAPS[this.map].solids.forEach((b, i) => list.push({ y: b.y + b.h + b.r, f: () => prop(g, b, t, this.pets.filter((p) => p.si === i), behind) }));
     if (tx !== null) list.push({ y: TRAM.y1, f: () => drawTram(g, tx, s.turb.dx, t) });
     // 날아다닐 때는 가구 위로 보여요
-    const at = (c) => c.y + (power(c) === 'fly' ? 60 : 0);
+    const at = (c) => c.y + (this.lift[c.who] > 2 ? 60 : 0);
     list.push({ y: at(man), f: () => this.man(s, man, d, o) }, { y: at(crew), f: () => this.crew(s, crew, d, o) });
     list.sort((a, b) => a.y - b.y).forEach((e) => e.f());
     if (this.snow > 0.02) this.drawSnowfall();
@@ -199,57 +188,35 @@ export class View {
       g.restore();
     }
   }
-  // 지금 보이는 옷: 상자에서 나온 옷이 먼저, 없으면 샵에서 골라 입고 온 옷
-  wearOf(c) { return OUTFITS[c.who][c.wt > 0 ? c.wear : c.base]?.k || ''; }
+  wearOf(c) { return OUTFITS[c.who][c.base]?.k || ''; }
   item(it) {
     const { g, t } = this;
     if (it.t < 2.5 && Math.sin(it.t * 18) < -0.2) return;
-    if (it.k === 'peel') { // 누가 놓은 껍질인지 바닥 색으로 알려 줘요
-      ell(g, it.x, it.y, 16, 8); g.fillStyle = it.o === 1 ? 'rgba(255,125,140,.42)' : 'rgba(70,185,170,.42)'; g.fill();
-      g.save(); g.translate(it.x, it.y); drawItem(g, 'peel', t); g.restore();
-      return;
-    }
     shadow(g, it.x, it.y + 6, 11);
-    g.save(); g.translate(it.x, it.y - 6 + Math.sin(t * 4 + it.id) * 2.5); drawItem(g, it.k, t + it.id, it.k === 'box' ? 1.12 : 1); g.restore();
+    g.save(); g.translate(it.x, it.y - 6 + Math.sin(t * 4 + it.id) * 2.5); drawItem(g, it.k, t + it.id, 1.12); g.restore();
   }
-  // 발밑 고리(옷이 얼마나 남았는지), 그림자, 뜨기, 크기, 미끄러지며 돌기까지 하고 그릴 준비를 해요
+  // 그림자와 뜨기를 하고 그릴 준비를 해요
   place(c, r) {
-    const { g, t } = this, size = this.size[c.who], up = this.lift[c.who], bob = up > 1 ? Math.sin(t * 5) * 3 : 0;
-    if (c.wt > 0) {
-      const q = Math.min(1, c.wt / (power(c) === 'ace' ? HOLD[c.who].ace : LAST[c.who].wear * perk(c, 'clover')));
-      g.lineWidth = 3.4; g.strokeStyle = 'rgba(255,255,255,.75)'; ell(g, c.x, c.y, 22, 9.5); g.stroke();
-      g.strokeStyle = c.who === 'man' ? '#ff7d8c' : '#3fb3a4'; g.beginPath(); g.ellipse(c.x, c.y, 22, 9.5, 0, -Math.PI / 2, -Math.PI / 2 + q * TAU); g.stroke();
-    }
-    shadow(g, c.x, c.y, r * size * (1 - up * 0.012));
-    g.save(); g.translate(c.x, c.y - up - bob); g.scale(CHAR * size, CHAR * size);
-    if (c.slip > 0) { g.translate(0, -38); g.rotate(Math.sin(c.slip * 11) * 0.55); g.translate(0, 38); }
-  }
-  bubbleAround(c) {
-    if (c.bub <= 0) return;
-    const { g, t } = this, w = 1 + Math.sin(t * 7) * 0.03;
-    ell(g, 0, -44, 46 * w, 54 / w); g.fillStyle = 'rgba(176,226,255,.38)'; g.fill(); g.strokeStyle = '#5b8fb9'; g.lineWidth = 2.6; g.stroke();
-    g.beginPath(); g.ellipse(0, -44, 35 * w, 43 / w, 0, Math.PI * 1.08, Math.PI * 1.42); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke();
-    g.beginPath(); g.ellipse(0, -44, 37 * w, 45 / w, 0, 0.2, 0.9); g.strokeStyle = 'rgba(255,150,200,.8)'; g.lineWidth = 3; g.stroke();
+    const { g } = this, up = this.lift[c.who];
+    shadow(g, c.x, c.y, r * (1 - up * 0.012));
+    g.save(); g.translate(c.x, c.y - up); g.scale(CHAR, CHAR);
   }
   man(s, c, d, o) {
     const { g, t } = this, v = Math.hypot(c.vx, c.vy), wear = this.wearOf(c);
-    if (power(c) === 'hide' && s.phase === 'play') g.globalAlpha = o.me === 'man' ? 0.6 : c.dash > 0 || d < 60 ? 0.55 : 0.13;
+    if (power(c) === 'hide' && s.phase === 'play' && o.me !== 'man' && c.dash <= 0) g.globalAlpha = Math.max(0.3, Math.min(1, 1.6 - d / 110)); // 잎사귀 옷은 멀리서 흐릿해요
     this.place(c, 16);
-    const dizzy = (c.stun > 0 || c.slip > 0) && !(c.stun > 0.75 && s.crew.inv > 1.4);
-    const mood = s.phase === 'over' ? (s.winner === 'man' ? 'win' : 'sad') : c.stun > 0.75 && s.crew.inv > 1.4 ? 'chew' : d < 130 && s.crew.inv <= 0.4 && c.bub <= 0 ? 'hunt' : '';
-    const fly = power(c) === 'fly';
-    drawMan(g, { t, wear, props: c.props, moving: v > 16 || fly || c.bub > 0, walk: fly || c.bub > 0 ? t * 14 : c.walk, fx: c.fx, fy: c.fy, dash: c.dash > 0, stun: dizzy || c.bonk > 0, mood: fly && !mood ? 'win' : mood, blink: (t * 0.9) % 3 < 0.12 });
+    const dizzy = c.stun > 0 && !(c.stun > 0.75 && s.crew.inv > 1.4);
+    const mood = s.phase === 'over' ? (s.winner === 'man' ? 'win' : 'sad') : c.stun > 0.75 && s.crew.inv > 1.4 ? 'chew' : d < 130 && s.crew.inv <= 0.4 ? 'hunt' : '';
+    drawMan(g, { t, wear, props: c.props, moving: v > 16, walk: c.walk, fx: c.fx, fy: c.fy, dash: c.dash > 0, stun: dizzy || c.bonk > 0, mood, blink: (t * 0.9) % 3 < 0.12 });
     if (dizzy || c.bonk > 0) { g.save(); g.translate(0, wear ? -100 : -92); dizzyStars(g, t, 24); g.restore(); }
-    this.bubbleAround(c);
     g.restore(); g.globalAlpha = 1;
   }
   crew(s, c, d, o) {
-    const { g, t } = this, v = Math.hypot(c.vx, c.vy), wear = this.wearOf(c), pw = power(c);
+    const { g, t } = this, v = Math.hypot(c.vx, c.vy), wear = this.wearOf(c), fly = this.lift.crew > 2;
     this.place(c, 15);
-    const mood = s.phase === 'over' ? (s.winner === 'crew' ? 'win' : 'cover') : c.slip > 0 ? 'ouch' : pw === 'belly' ? 'taunt' : c.inv > 1.2 && !c.shield && s.phase === 'play' ? 'cover' : d < 120 ? 'scared' : o.taunt || this.bubs.crew?.text === '메롱~' ? 'taunt' : v < 16 ? 'happy' : '';
+    const mood = s.phase === 'over' ? (s.winner === 'crew' ? 'win' : 'cover') : c.inv > 1.2 && !c.shield && s.phase === 'play' ? 'cover' : d < 120 ? 'scared' : o.taunt || this.bubs.crew?.text === '메롱~' ? 'taunt' : v < 16 ? 'happy' : '';
     if (c.inv > 0 && s.phase === 'play') g.globalAlpha = 0.62 + 0.38 * Math.sin(t * 22);
-    const fly = pw === 'fly' || c.bub > 0;
-    if (pw === 'fly') for (const k of [-1, 1]) { // 등에 달린 작은 날개
+    if (fly) for (const k of [-1, 1]) { // 등에 달린 작은 날개
       g.save(); g.translate(k * 9, -30); g.scale(k, 1); g.rotate(-0.25 + Math.sin(t * 18) * 0.35);
       for (const [x, y, r] of [[17, 5, 7], [14, 0, 8], [10, -5, 8]]) { ell(g, x, y, r + 4, r * 0.55, -0.2); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = C.line; g.lineWidth = 1.7; g.stroke(); }
       g.restore();
@@ -266,7 +233,6 @@ export class View {
       g.fillStyle = 'rgba(255,190,205,.22)'; g.fill(); g.strokeStyle = 'rgba(255,140,165,.8)'; g.lineWidth = 2.5; g.setLineDash([7, 6]); g.lineDashOffset = -t * 20; g.stroke(); g.setLineDash([]);
       g.save(); g.translate(28, -84 + Math.sin(t * 5) * 2); drawMochi(g, 0.85, t); g.restore();
     }
-    this.bubbleAround(c);
     g.restore();
   }
   drawSnowFloor() {
@@ -283,18 +249,14 @@ export class View {
     g.restore();
   }
   drawNote(n) {
-    const { g } = this, end = n.sub ? 2.1 : 1.3, pop = Math.min(1, n.t / 0.14) * Math.min(1, (end - n.t) / 0.2);
-    g.font = `17px ${FONT}`; const w1 = g.measureText(n.text).width; g.font = `13.5px ${FONT}`;
-    const w = Math.max(w1, n.sub ? g.measureText(n.sub).width : 0) + 24, h = n.sub ? 46 : 28;
+    const { g } = this, pop = Math.min(1, n.t / 0.14) * Math.min(1, (1.3 - n.t) / 0.2);
+    g.font = `17px ${FONT}`; const w = g.measureText(n.text).width + 24, h = 28;
     const x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, n.x)), y = Math.max(h / 2 + 4, Math.min(H - h / 2 - 6, n.y + 26 + h / 2));
     g.save(); g.translate(x, y); g.scale(pop, pop);
     rr(g, -w / 2, -h / 2, w, h, 13); g.fillStyle = '#ffe27a'; g.fill(); g.strokeStyle = C.line; g.lineWidth = 2.2; g.stroke();
-    g.fillStyle = C.line; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `17px ${FONT}`; g.fillText(n.text, 0, n.sub ? -9 : 1);
-    if (n.sub) { g.font = `13.5px ${FONT}`; g.fillText(n.sub, 0, 11); }
-    g.restore();
+    g.fillStyle = C.line; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n.text, 0, 1); g.restore();
   }
-  headY(c) { return c.y - this.lift[c.who] - 100 * CHAR * this.size[c.who]; }
+  headY(c) { return c.y - this.lift[c.who] - 100 * CHAR; }
   marker(c) {
     const { g, t } = this, y = this.headY(c) - 8 + Math.sin(t * 6) * 3;
     g.font = `15px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';

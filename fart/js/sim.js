@@ -35,7 +35,8 @@ export const PERKS = ['fast', 'quick', 'long', 'magnet', 'gift'];
 // 공통 소품은 옷보다 작게 도와줘요: 운동화(빠르기), 보조배터리(버튼), 클로버(아이템 운), 반창고(맞은 뒤 회복), 시계(시간)
 export const PROPS = ['shoes', 'battery', 'clover', 'band', 'watch'];
 
-export const DROPS = { dodge: ['coffee', 'mochi', 'pin', 'fan'], puff: ['gogu', 'chili'] };
+// 바닥에 떨어지는 아이템은 세 가지뿐이에요 (사용자 요청: 처음처럼 쉽게). 커피는 빨라지고, 찹쌀떡은 대신 맞고, 군고구마는 왕방구
+export const DROPS = { dodge: ['coffee', 'mochi'], puff: ['gogu'] };
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const has = (c, f) => c.foods.includes(f), prop = (c, k) => c.props.includes(k);
@@ -44,7 +45,7 @@ const newChar = (o, x, y) => ({
   who: o.who, foods: o.foods, wear: o.wear || '', props: o.props || [], perk: o.perk || null,
   x, y, vx: 0, vy: 0, fx: 0, walk: 0,
   gas: 0.2, shot: 0, jumbo: 0, kick: 0, hold: 0, cd: 0, // 조종하는 쪽이 관리
-  boost: 0, shield: 0, inv: 0, pin: 0, chili: 0, // 심판이 관리
+  boost: 0, shield: 0, inv: 0, // 심판이 관리
 });
 
 // cfg: { puff: {who, foods, wear, props, perk}, dodge: {...} }
@@ -94,7 +95,7 @@ export function stepChar(s, role, inp, dt) {
   if (mag > 1) { ix /= mag; iy /= mag; }
   c.cd = Math.max(0, c.cd - dt); c.hold = Math.max(0, c.hold - dt); c.kick = Math.max(0, c.kick - dt * 3);
   if (role === 'puff') {
-    if (live) c.gas = Math.min(1, c.gas + (dt / GAS_TIME) * (c.chili > 0 ? 2.1 : 1) * (s.time <= RUSH ? 1.3 : 1) * (hasPower(c.perk, 'quick') ? 1.14 : 1) * (prop(c, 'battery') ? 1.07 : 1));
+    if (live) c.gas = Math.min(1, c.gas + (dt / GAS_TIME) * (s.time <= RUSH ? 1.3 : 1) * (hasPower(c.perk, 'quick') ? 1.14 : 1) * (prop(c, 'battery') ? 1.07 : 1));
     if (inp.act && live && canPuff(c)) puff(s);
   } else if (inp.act && live && canHold(c)) {
     c.hold = HOLD * (has(c, 'yogurt') ? 1.7 : 1); c.cd = holdCd(c) + c.hold;
@@ -170,7 +171,7 @@ const stretch = (c) => (hasPower(c.perk, 'long') ? 1.4 : 1) * (has(c, 'bungeo') 
 
 export function stepRules(s, dt) {
   const { puff: P, dodge: D } = s;
-  for (const c of [P, D]) for (const k of ['boost', 'inv', 'pin', 'chili']) dec(c, k, dt);
+  for (const c of [P, D]) for (const k of ['boost', 'inv']) dec(c, k, dt);
   if (s.phase === 'eat') { if ((s.pt -= dt) <= 0) { s.phase = 'count'; s.pt = COUNT_TIME; } return; }
   if (s.phase === 'count') { if ((s.pt -= dt) <= 0) { s.phase = 'play'; s.pt = 0; emit(s, 'go'); } return; }
   if (s.phase === 'hit') {
@@ -212,7 +213,7 @@ export function stepRules(s, dt) {
   }
 
   // 킁킁… 맞았다!
-  if (D.inv > 0 || D.pin > 0 || D.hold > 0) return;
+  if (D.inv > 0 || D.hold > 0) return;
   const R = bodyR(D), by = bodyY(D);
   const f = s.farts.find((q) => !q.out && Math.hypot(q.x - D.x, q.y - by) < q.r * 0.8 + R);
   if (!f) return;
@@ -229,16 +230,12 @@ export function use(s, role, k) {
   const c = s[role], m = stretch(c);
   if (k === 'coffee') c.boost = 3.6 * m;
   if (k === 'mochi') c.shield = Math.min(2, c.shield + 1);
-  if (k === 'pin') c.pin = 3.2 * m;
-  if (k === 'fan') sweep(s);
   if (k === 'gogu') { c.gas = 1; c.jumbo = hasPower(c.perk, 'long') ? 3 : 2; }
-  if (k === 'chili') c.chili = 4 * m;
 }
-export function sweep(s) { for (const f of s.farts) if (!f.out) f.out = 0.01; }
 
 // 뀌는 쪽 휴대폰용: 판정 없이 시계와 방구만 흐르게
 export function stepTimers(s, dt) {
-  for (const c of [s.puff, s.dodge]) for (const k of ['boost', 'inv', 'pin', 'chili']) dec(c, k, dt);
+  for (const c of [s.puff, s.dodge]) for (const k of ['boost', 'inv']) dec(c, k, dt);
   if (s.phase === 'play') { dec(s, 'time', dt); stepFarts(s, dt); } else dec(s, 'pt', dt);
   for (const it of s.items) it.t -= dt;
 }
@@ -249,7 +246,7 @@ const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100
 export const packChar = (c) => [r1(c.x), r1(c.y), r1(c.vx), r1(c.vy), r2(c.gas), c.shot, c.jumbo, r2(c.hold), r2(c.cd)];
 export const unpackChar = (a) => ({ x: a[0], y: a[1], vx: a[2], vy: a[3], gas: a[4], shot: a[5], jumbo: a[6], hold: a[7], cd: a[8], age: 0 });
 export function packRules(s) {
-  const f = (c) => [r2(c.boost), c.shield, r2(c.inv), r2(c.pin), r2(c.chili)];
+  const f = (c) => [r2(c.boost), c.shield, r2(c.inv)];
   return {
     p: s.phase, pt: r2(s.pt), t: r2(s.time), l: s.lives, w: s.winner, u: f(s.puff), d: f(s.dodge), n: s.dodged, g: s.got,
     i: s.items.filter((i) => i.t > 0).map((i) => [i.id, i.k, i.z === 'puff' ? 1 : 0, r1(i.x), r1(i.y), r1(i.t)]),
@@ -259,7 +256,7 @@ export function packRules(s) {
 export function applyRules(s, r) {
   if (r.p !== 'play') s.farts = [];
   s.phase = r.p; s.pt = r.pt; s.time = r.t; s.lives = r.l; s.winner = r.w; s.dodged = r.n; s.got = r.g;
-  for (const [c, v] of [[s.puff, r.u], [s.dodge, r.d]]) [c.boost, c.shield, c.inv, c.pin, c.chili] = v;
+  for (const [c, v] of [[s.puff, r.u], [s.dodge, r.d]]) [c.boost, c.shield, c.inv] = v;
   s.items = r.i.map(([id, k, z, x, y, t]) => ({ id, k, z: z ? 'puff' : 'dodge', x, y, t }));
   s.seed = r.sd; s.nextItem = r.ni; s.itemId = r.ii;
 }
@@ -267,7 +264,6 @@ export function applyRules(s, r) {
 export function applyEvent(s, e) {
   if (e.k === 'hit') { s.farts = []; s.puff.gas = rest(s.puff); s.puff.vx = 0; }
   if (e.k === 'block') { const f = s.farts.find((q) => q.id === e.id); if (f && !f.out) f.out = 0.01; }
-  if (e.k === 'item' && e.r === 'dodge' && e.i === 'fan') sweep(s);
   if (e.k === 'item' && e.r === 'puff' && e.i === 'gogu') use(s, 'puff', 'gogu');
 }
 // 상대 캐릭터를 부드럽게 따라가기
@@ -280,6 +276,6 @@ export function followNet(s, role, net, dt) {
   c.kick = Math.max(0, c.kick - dt * 3);
   c.shot = net.shot; c.jumbo = net.jumbo;
   c.hold = Math.max(0, net.hold - net.age); c.cd = Math.max(0, net.cd - net.age);
-  c.gas = s.phase === 'play' ? Math.min(1, net.gas + (net.age / GAS_TIME) * (c.chili > 0 ? 2.1 : 1)) : net.gas;
+  c.gas = s.phase === 'play' ? Math.min(1, net.gas + net.age / GAS_TIME) : net.gas;
   keepIn(c, role); animate(c, dt);
 }

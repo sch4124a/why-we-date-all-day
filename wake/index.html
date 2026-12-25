@@ -29,17 +29,15 @@
 
 <header id="hud" hidden>
   <canvas id="gauge" role="img" aria-label="남은 잠"></canvas>
-  <div id="clock" role="timer">70</div>
+  <div id="clock" role="timer">60</div>
   <button id="btn-menu" class="round" aria-label="메뉴"><i class="pause"></i></button>
 </header>
 <div id="panel" hidden>
   <p id="ask" aria-live="polite"></p>
   <div id="hand">
-    <button class="pcard" data-i="0"><b></b><small></small></button>
-    <button class="pcard" data-i="1"><b></b><small></small></button>
-    <button class="pcard" data-i="2"><b></b><small></small></button>
+    <button class="pcard"><canvas aria-hidden="true"></canvas><b></b><small></small></button>
+    <button class="pcard"><canvas aria-hidden="true"></canvas><b></b><small></small></button>
   </div>
-  <button id="skill" aria-label="기술 쓰기"><span></span></button>
 </div>
 
 <section id="title" class="screen">
@@ -148,19 +146,7 @@
 <section id="help" class="screen sheet" hidden>
   <div class="card win">
     <header><h2>이렇게 놀아요</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
-    <div class="bd">
-      <ul class="how">
-        <li><b>이기는 법</b> <em>남은 잠이 0이 되면 여자친구</em>, 해가 중천에 뜰 때까지 <em>70초를 버티면 뽀글이</em>가 이겨요.</li>
-        <li><b>간지럼</b> 여자친구는 이불 밖으로 나온 볼, 배, 발을 문질러요. 뽀글이는 짧은 이불을 위아래로 끌어서 막아요.</li>
-        <li><b>몇 시게?</b> 뽀글이가 <em>"19분 20초만~"</em>을 고르면 여자친구가 시간을 말해요. 진짜일 수도, 거짓말일 수도 있어요.</li>
-        <li><b>맞히면</b> 고른 만큼 더 자요. <em>틀리면</em> 남은 잠이 확 줄어요. 길게 고를수록 크게 따고 크게 잃어요.</li>
-        <li><b>소리 힌트</b> 뽀글이에게만 들려요. 확실히 아닌 시간 하나를 지워 줘요.</li>
-        <li><b>동시에!</b> 고르는 동안 간지럼을 태우면 생각할 시간이 빨리 줄고, 뽀글이가 안아 버리면 여자친구가 답을 하나 불어요.</li>
-        <li><b>버튼</b> 뽀글이는 가까운 손을 <em>덥석!</em>, 여자친구는 <em>이불 확!</em> 이불이 꿈틀하면 얼른 손을 떼요.</li>
-        <li><b>알람과 고양이</b> 알람이 울리면 뽀글이가 시계를 톡 눌러 꺼요. 고양이가 누운 자리는 쓰다듬어야 비켜 줘요.</li>
-        <li><b>차려입기</b> 옷과 소품을 예산 10 안에서 골라요. 저마다 작은 효과가 있어요. 로그인하고 게임하면 쌓이는 포인트로 샵에서 더 살 수 있어요.</li>
-      </ul>
-    </div>
+    <div class="bd"></div>
     <footer>
       <button class="btn pink" data-go="title">알겠어요</button>
     </footer>

@@ -160,14 +160,7 @@ export function head(g, who, R, o = {}) {
   }
   if (o.cheeks) for (const s of [-1, 1]) { ell(g, X + s * R * 0.62, R * 0.5, R * 0.3, R * 0.26); fs(g, '#ffc9bd', C.line, R * 0.07); ell(g, X + s * R * 0.7, R * 0.4, R * 0.07, R * 0.045, s * 0.5); fs(g, '#fff', null); }
 }
-export function clothespin(g, x, y, s = 1, rot = 0) {
-  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
-  for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 1, -10); g.lineTo(d * 6.4, -10); g.lineTo(d * 5, 3); g.lineTo(d * 3.6, 10); g.lineTo(d * 0.6, 10); g.closePath(); fs(g, d < 0 ? '#ffd84d' : '#ffc42e', C.line, 1.8); }
-  rr(g, -6.4, -3.4, 12.8, 4, 2); fs(g, '#fff', C.line, 1.5);
-  g.restore();
-}
-
-// 피하는 사람 (앞모습). p: {who, wear, props, t, moving, walk, fx, mood, hold, pin, blink}
+// 피하는 사람 (앞모습). p: {who, wear, props, t, moving, walk, fx, mood, hold, blink}
 export function drawDodger(g, p) {
   const L = lookOf(p.who, p.wear), t = p.t || 0, mv = p.moving, w = p.walk || 0, m = p.mood || '', man = p.who === 'man', has = (k) => p.props?.includes(k);
   const hop = mv ? Math.abs(Math.sin(w)) * 3 : m === 'win' ? Math.abs(Math.sin(t * 7)) * 6 : Math.sin(t * 3) * 0.8, tilt = m === 'sick' ? Math.sin(t * 6) * 0.08 : mv ? Math.sin(w) * 0.05 : 0;
@@ -185,7 +178,6 @@ export function drawDodger(g, p) {
     : m === 'scared' ? { eye: 'scared', mo: 'eek' } : m === 'happy' ? { eye: 'happy', mo: 'smile' } : m === 'chew' ? { eye: 'happy', mo: 'chew', chew: 1, puff: 1 } : { eye: 'normal', mo: man ? 'cat' : 'smile' };
   g.translate((p.fx || 0) * 1.5, -55); g.rotate(-tilt * 1.4);
   head(g, p.who, 23, { ...face, wear: p.wear, props: p.props, fx: p.fx || 0, blink: p.blink, t: mv ? t : t * 0.3, puff: face.puff || 0.2 });
-  if (p.pin) clothespin(g, (p.fx || 0) * 4.4, 10.5, 0.74, Math.sin(t * 8) * 0.08);
   if (hold) { // 코 막기
     const x = (p.fx || 0) * 4.2; ln(g, [-15, 27, -14, 14, x - 2, 9], 9.4); ln(g, [-15, 27, -14, 14, x - 2, 9], 6, L.kind === 'kit' || L.kind === 'crop' ? C.skin : L.arm);
     ell(g, x, 7.4, 5, 4.6); fs(g, L.paw || C.skin, C.line, 1.8); ln(g, [x - 1.6, 4.4, x - 1, 8], 1.3); ln(g, [x + 1.6, 4.4, x + 1.6, 8], 1.3);

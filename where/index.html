@@ -38,7 +38,7 @@
   <button id="btn-up"><i></i>위로</button>
   <button id="btn-down"><i></i>아래로</button>
 </div>
-<p id="swipe" hidden aria-hidden="true"><i></i>아무 데나 위아래로 밀어요</p>
+<p id="swipe" hidden aria-hidden="true"><i></i>위아래로 밀어요</p>
 <button id="skill" hidden aria-label="대체 언제와?!"><span>대체<br>언제와</span></button>
 
 <section id="title" class="screen">
@@ -48,8 +48,8 @@
     <button class="btn pink" data-go="solo">혼자 하기<small>컴퓨터랑 한 판</small></button>
     <button class="btn mint" data-go="duo">둘이 하기<small>링크로 부르기</small></button>
     <div class="row">
-      <button class="btn mini" data-shop="both">샵</button>
-      <button class="btn mini" data-go="help">어떻게 해요?</button>
+      <button class="btn mini" id="shop">샵</button>
+      <button class="btn mini" data-go="help">놀이 방법</button>
       <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
     </div>
   </div>
@@ -60,8 +60,8 @@
     <header><h2>누구로 할까요?</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
     <div class="bd">
       <div class="who" role="radiogroup" aria-label="캐릭터">
-        <button role="radio" data-role="man"><canvas></canvas><b>뽀글이</b><small>잔소리를 피해 달려요</small></button>
-        <button role="radio" data-role="girl"><canvas></canvas><b>여자친구</b><small>"어디야?"를 보내요</small></button>
+        <button role="radio" data-role="man"><canvas></canvas><b>뽀글이</b><small>달리기</small></button>
+        <button role="radio" data-role="girl"><canvas></canvas><b>여자친구</b><small>잔소리하기</small></button>
       </div>
       <div class="fit"></div>
       <div class="seg" role="radiogroup" aria-label="컴퓨터 실력">
@@ -121,7 +121,6 @@
     <div class="bd">
       <canvas id="res-pic"></canvas>
       <p id="res-sub"></p>
-      <p id="res-stat"></p>
       <p id="res-score" hidden></p>
       <button class="link" id="res-log"></button>
     </div>
@@ -129,7 +128,6 @@
       <button class="btn pink" id="again">한 판 더!</button>
       <div class="row">
         <button class="btn mini" id="res-swap">역할 바꾸기</button>
-        <button class="btn mini" data-shop="me">차려입기</button>
         <button class="btn mini" id="res-home">처음으로</button>
       </div>
     </footer>
@@ -154,16 +152,6 @@
   <div class="card win">
     <header><h2>이렇게 놀아요</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
     <div class="bd">
-      <ul class="how">
-        <li><b>뽀글이</b> <em>위로, 아래로</em> 두 가지만 하면 돼요. 폴짝 뛰며 줄을 옮겨서 사람을 피하고, 낮은 물건은 뛰는 동안 넘어요.</li>
-        <li><b>조작 고르기</b> 화면을 미는 <em>밀기</em>와 화살표를 누르는 <em>버튼</em> 중에 골라요. 하다가 멈춤 창에서 바꿔도 돼요.</li>
-        <li><b>뛰어 타기</b> 노란 문이 보이면 맨 윗줄로 가서, 문 앞에서 한 번 더 위로!</li>
-        <li><b>여자친구</b> 뽀글이가 갈 줄을 톡 눌러 <em>"어디야?"</em>를 보내요. 맞으면 답장하느라 느려져요.</li>
-        <li><b>대체 언제와?!</b> 세 줄을 한꺼번에 덮쳐요. 뽀글이는 닿기 직전에 위나 아래로 움직이면 폴짝 넘어요.</li>
-        <li><b>숨바꼭질</b> 지하철과 버스에서는 누구 뒤에 숨었는지 맞혀요. 들키면 3초를 잃어요.</li>
-        <li><b>차려입기</b> 옷과 소품을 예산 10 안에서 골라요. 저마다 힘이 달라요. 로그인하고 게임하면 쌓이는 포인트로 샵에서 더 살 수 있어요.</li>
-        <li><b>유니폼 줍기</b> 길에서 유니폼을 주우면 바로 갈아입고 그 힘이 더해져요.</li>
-      </ul>
     </div>
     <footer>
       <button class="btn pink" data-go="title">알겠어요</button>
