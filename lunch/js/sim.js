@@ -2,7 +2,7 @@
 // 카드 25장(중식 12장, 다른 음식 12장, 꽝 1장)을 잠깐 보고 뒤집어요. 번갈아 한 장씩 골라서 남자친구는 중식을, 여자친구는 중식이 아닌 음식을 찾아요.
 // 많이 찾은 쪽이 이기고 동점이면 여자친구가 이겨요. 꽝을 고르면 바로 져요. 남자친구가 이기면 중식을, 여자친구가 이기면 가장 많이 찾은 종류를 먹으러 가요.
 // 할 일은 언제나 카드 한 장 누르기뿐이에요. 게임 안 아이템이나 다른 버튼을 더하지 않아요 (사용자 요청: 쉽고 귀엽게).
-import { check, hasPower, POWER, side } from '../../js/goods.js';
+import { check, POWER, side } from '../../js/goods.js';
 
 export const COLS = 5, SIZE = 25, TURNS = 7; // 한 사람이 고르는 횟수
 export const T = { intro: 3, look: 8, hide: 1.1, pick: 6, open: 1.4, boom: 2.4, end: 2.8, go: 3.6, over: 99 };
@@ -24,9 +24,10 @@ export const kindOf = (id) => KIND_OF[id] || 'boom';
 export const ownerOf = (id) => (id === 'boom' ? '' : KIND_OF[id] === 'cn' ? 'man' : 'crew'); // 누가 찾는 카드인지
 export const other = (who) => (who === 'man' ? 'crew' : 'man');
 
-// 옷마다 나는 힘. 어느 옷에 어떤 힘이 있는지와 샵 설명은 js/goods.js의 POWER.lunch에 있어요
-export const can = (s, who, k) => hasPower(POWER.lunch[side(who)][s.wear[who]], k);
-const has = (s, who, k) => s.prop[who].includes(k);
+// 옷과 소품의 힘은 세 가지뿐이에요 (사용자 결정): again 틀렸을 때 기회, look 외우는 시간, pick 고르는 시간.
+// 옷의 힘과 샵 설명은 js/goods.js의 POWER.lunch, 소품은 아래 표. 바꾸면 goods.js의 TIPS.lunch도 같이 바꿔요
+const PROP = { shoes: 'again1', battery: 'pick2', clover: 'look1', band: 'pick1', watch: 'look1' };
+export const more = (s, who, k) => [POWER.lunch[side(who)][s.wear[who]], ...s.prop[who].map((p) => PROP[p])].join(' ').split(' ').reduce((n, e) => n + (e.startsWith(k) ? +e.slice(k.length) : 0), 0);
 
 export function rnd(s) { // 작은 난수 생성기 (mulberry32)
   s.seed = (s.seed + 0x6d2b79f5) | 0;
@@ -43,29 +44,23 @@ export function newGame(seed = (Math.random() * 1e9) | 0, gear = {}) {
     seed, phase: 'intro', pt: T.intro, pd: T.intro, time: 0, rev: 1, wear: { man: gm.wear, crew: gc.wear }, prop: { man: gm.props, crew: gc.props },
     deck: [], open: Array(SIZE).fill(0), look: {}, turn: 'man', n: 0, k: 0, // n: 지금까지 지난 차례, k: 고르기가 몇 번째 열렸는지
     score: { man: 0, crew: 0 }, got: { man: [], crew: [] }, // got: 차례마다 찾은 카드 번호, 못 찾았으면 -1
-    safe: {}, again: {}, miss: { man: 0, crew: 0 }, hint: -1, last: null, winner: null, how: '', kind: '', food: '', ev: [], evn: 0,
+    again: {}, last: null, winner: null, // again: 남은 '한 번 더' 기회
+    how: '', kind: '', food: '', ev: [], evn: 0,
   };
   const cards = [...KIND.cn.foods, ...Object.values(KIND).flatMap((v) => v.foods), 'boom'];
   while (cards.length) s.deck.push(cards.splice(Math.floor(rnd(s) * cards.length), 1)[0]);
-  for (const w of ['man', 'crew']) {
-    s.look[w] = T.look + (can(s, w, 'look') ? 1.5 : 0) + (has(s, w, 'shoes') ? 0.6 : 0) - (can(s, other(w), 'hush') ? 1 : 0);
-    s.safe[w] = +can(s, w, 'safe'); s.again[w] = +can(s, w, 'again');
-  }
+  for (const w of ['man', 'crew']) { s.look[w] = T.look + more(s, w, 'look'); s.again[w] = more(s, w, 'again'); }
   return s;
 }
 export function emit(s, k, d = {}) { s.rev++; s.ev.push({ n: ++s.evn, k, ...d }); if (s.ev.length > 10) s.ev.shift(); }
 function go(s, phase, d = T[phase]) { s.phase = phase; s.pt = s.pd = d; s.rev++; }
 
-export const pickTime = (s, w) => T.pick + (can(s, w, 'think') ? 2 : 0) + (has(s, w, 'battery') ? 1 : 0) - (can(s, other(w), 'rush') ? 1.2 : 0) - (has(s, other(w), 'watch') ? 0.8 : 0);
-// 이 사람 눈에 카드가 앞면으로 보이나 (외우는 시간은 옷에 따라 사람마다 조금 달라요)
-export const faceUp = (s, who) => s.phase === 'look' && s.pd - s.pt < s.look[who];
+export const pickTime = (s, w) => T.pick + more(s, w, 'pick');
+// 이 사람 눈에 카드가 앞면으로 보이나. 더 외우는 사람은 먼저 보기 시작하고, 끝나는 때는 둘이 똑같아요 (다 외우고 기다리는 동안 잊어버리지 않게)
+export const faceUp = (s, who) => s.phase === 'look' && s.pt <= s.look[who];
 export const mine = (s, who) => s.deck.map((id, i) => i).filter((i) => !s.open[i] && ownerOf(s.deck[i]) === who);
 
-function turn(s) {
-  const w = s.turn, t = s.n >> 1; s.k++; s.hint = -1;
-  go(s, 'pick', pickTime(s, w));
-  if ((t === 3 && can(s, w, 'mid')) || (t === TURNS - 1 && can(s, w, 'late')) || (s.miss[w] >= 2 && has(s, w, 'band'))) { const m = mine(s, w); if (m.length) s.hint = pick(s, m); }
-}
+function turn(s) { s.k++; go(s, 'pick', pickTime(s, s.turn)); }
 function next(s) {
   s.n++; if (s.n >= TURNS * 2) return end(s, s.score.man > s.score.crew ? 'man' : 'crew', 'count'); // 동점이면 더 여러 가지를 외운 여자친구 승 (사용자 결정)
   s.turn = other(s.turn); turn(s);
@@ -74,12 +69,10 @@ function next(s) {
 export function act(s, who, k, v) {
   if (k !== 'pick' || s.phase !== 'pick' || s.turn !== who || !Array.isArray(v) || v[1] !== s.k) return false;
   const i = v[0], id = Number.isInteger(i) && s.deck[i]; if (!id || s.open[i]) return false;
-  s.open[i] = 1; s.hint = -1; let r = ownerOf(id) === who ? 'good' : 'bad', more = 0;
-  if (id === 'boom') { // 꽝은 바로 져요. 옷이나 네잎클로버가 지켜 주면 차례만 지나가요
-    r = s.safe[who] || (has(s, who, 'clover') && rnd(s) < 0.5) ? 'safe' : 'boom'; s.safe[who] = 0;
-  }
-  if (r === 'good') { s.score[who]++; s.got[who].push(i); s.miss[who] = 0; } else if (r === 'bad' && s.again[who]) { s.again[who] = 0; more = 1; } else if (r !== 'boom') { s.got[who].push(-1); s.miss[who]++; }
-  s.last = { i, who, r, more };
+  const r = id === 'boom' ? 'boom' : ownerOf(id) === who ? 'good' : 'bad', again = r === 'bad' && s.again[who] > 0; // 꽝은 언제나 바로 져요
+  s.open[i] = 1;
+  if (r === 'good') { s.score[who]++; s.got[who].push(i); } else if (again) s.again[who]--; else if (r === 'bad') s.got[who].push(-1);
+  s.last = { i, who, r, more: +again };
   go(s, r === 'boom' ? 'boom' : 'open'); emit(s, 'flip', s.last);
   return true;
 }
@@ -101,7 +94,7 @@ export function step(s, dt, hold = '') {
   if (s.phase === 'intro') go(s, 'look', Math.max(s.look.man, s.look.crew));
   else if (s.phase === 'look') go(s, 'hide');
   else if (s.phase === 'hide') turn(s);
-  else if (s.phase === 'pick') { s.got[s.turn].push(-1); s.miss[s.turn]++; s.hint = -1; emit(s, 'pass', { who: s.turn }); next(s); }
+  else if (s.phase === 'pick') { s.got[s.turn].push(-1); emit(s, 'pass', { who: s.turn }); next(s); }
   else if (s.phase === 'open') s.last.more ? turn(s) : next(s);
   else if (s.phase === 'boom') end(s, other(s.last.who), 'boom');
   else if (s.phase === 'end') go(s, 'go');

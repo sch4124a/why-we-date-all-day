@@ -100,7 +100,7 @@ function onEvent(e) {
   const { s, me } = game; view.event(e);
   if (e.k === 'flip') {
     sfx.pop(); const at = (ms, f) => setTimeout(() => { if (game?.s === s) f(); }, ms);
-    if (e.r === 'good') at(260, sfx.item); if (e.r === 'bad') at(260, sfx.shrink); if (e.r === 'safe') at(260, sfx.boing);
+    if (e.r === 'good') at(260, sfx.item); if (e.r === 'bad') at(260, sfx.shrink);
     if (e.r === 'boom') at(260, () => { sfx.bonk(); sfx.rumble(); Snd.buzz([60, 50, 120]); });
   }
   if (e.k === 'pass') { sfx.dashC(); toast(e.who === me ? '시간이 지나서 차례가 넘어갔어요' : `${SHORT[e.who]} 차례가 그냥 지나갔어요`, 1500); }
@@ -194,10 +194,10 @@ function paint() { // 카드 그림은 크기가 바뀔 때만 다시 그려요
 }
 function guide(s, me) {
   const mine = s.turn === me, who = SHORT[s.turn], L = s.last, name = L && S.FOOD_NAME[s.deck[L.i]];
-  if (s.phase === 'look') return S.faceUp(s, me) ? (me === 'man' ? '중식 자리를 외워요!' : '중식 말고 다른 음식을 외워요!') : `${SHORT[other(me)]}이 조금 더 외우고 있어요`;
+  if (s.phase === 'look') return S.faceUp(s, me) ? (me === 'man' ? '중식 자리를 외워요!' : '중식 말고 다른 음식을 외워요!') : `${SHORT[other(me)]}이 ${s.look[other(me)] - s.look[me]}초 먼저 봐요. 곧 나도!`;
   if (s.phase === 'hide') return '카드가 뒤집혀요~';
-  if (s.phase === 'pick') return !mine ? `${who}이 고르고 있어요` : s.hint >= 0 ? '반짝이는 카드가 내 음식이에요!' : `${s.n >> 1 === S.TURNS - 1 ? '마지막 차례!' : '내 차례!'} ${me === 'man' ? '중식을 골라요' : '중식 말고 골라요'}`;
-  if (s.phase === 'open') return L.r === 'good' ? `${name}! ${mine ? '한 장 찾았어요' : who + '이 찾았어요'}` : L.r === 'safe' ? '꽝이지만 한 번은 괜찮아요!' : L.more ? `${name}? ${mine ? '한 번 더 골라요!' : who + '이 한 번 더 골라요'}` : `앗, ${name}! 못 찾았어요`;
+  if (s.phase === 'pick') return !mine ? `${who}이 고르고 있어요` : `${s.n >> 1 === S.TURNS - 1 ? '마지막 차례!' : '내 차례!'} ${me === 'man' ? '중식을 골라요' : '중식 말고 골라요'}`;
+  if (s.phase === 'open') return L.r === 'good' ? `${name}! ${mine ? '한 장 찾았어요' : who + '이 찾았어요'}` : L.more ? `${name}? ${mine ? '한 번 더 골라요!' : who + '이 한 번 더 골라요'}` : `앗, ${name}! 못 찾았어요`;
   if (s.phase === 'boom') return `꽝! ${who}이 탄 냄비를 골랐어요`;
   if (s.phase === 'end') return s.how === 'boom' ? `${SHORT[s.winner]} 승리!` : s.score.man === s.score.crew ? '동점이면 여친 승리!' : `${SHORT[s.winner]}이 더 많이 찾았어요!`;
   return me === 'man' ? '오늘은 중식이 당겨요!' : '중식은 이제 질렸어요!';
@@ -209,7 +209,7 @@ function panel() {
   const all = s.phase === 'end', box = $('#board'); box.className = [my && 'my', ['look', 'hide', 'end'].includes(s.phase) && 'wave'].filter(Boolean).join(' '); $('#goal').hidden = s.phase !== 'intro';
   cards.forEach((b, i) => {
     const w = s.got.man.includes(i) ? 'man' : s.got.crew.includes(i) ? 'crew' : '', open = !!s.open[i];
-    b.className = ['cd', (up || open || all) && 'up', open && 'open', w && `got-${w}`, open && !w && s.deck[i] !== 'boom' && 'miss', (s.phase === 'open' || s.phase === 'boom') && s.last.i === i && 'now', my && s.hint === i && 'hint', my && s.deck[i] === 'boom' && !open && S.can(s, me, 'smell') && 'smell', game.sent === s.k && game.pick === i && !open && 'sent'].filter(Boolean).join(' ');
+    b.className = ['cd', (up || open || all) && 'up', open && 'open', w && `got-${w}`, open && !w && s.deck[i] !== 'boom' && 'miss', (s.phase === 'open' || s.phase === 'boom') && s.last.i === i && 'now', game.sent === s.k && game.pick === i && !open && 'sent'].filter(Boolean).join(' ');
     b.setAttribute('aria-label', up || open || all ? S.FOOD_NAME[s.deck[i]] : `카드 ${i + 1}`); b.disabled = open || !my;
   });
   for (const w of ['man', 'crew']) {
@@ -346,7 +346,7 @@ function frame(now) {
   if (game && ['play', 'menu', 'result'].includes(screen)) {
     const s = game.s;
     if (screen !== 'result') { panel(); if (cards[0]?.querySelector('canvas').clientWidth !== inkW) paint(); $('#bar i').style.transform = `scaleX(${s.phase === 'look' || s.phase === 'pick' ? Math.max(0, s.pt / s.pd) : 0})`; }
-    view.game(s);
+    view.game(s, game.me);
     if (screen === 'result') ending($('#res-pic'), game.s, t);
   } else {
     const w = gear(); view.title(screen === 'title', w, screen === 'title' && $('#title .stack').getBoundingClientRect().top);

@@ -1,6 +1,6 @@
 // 식탁 앞의 두 사람, 먹으러 가는 길, 첫 화면 그림. 규칙(sim)은 읽기만 해요.
 // 골목 좌표: 가로 390, 세로 440. GY가 가게 바닥선, FOOT이 두 사람 발밑.
-import { KIND, kindOf, other } from './sim.js';
+import { KIND, faceUp, kindOf, other } from './sim.js';
 import { drawFood, drawLid, face } from './food.js';
 import { couple, person, ell, fs, line, star, heart, rr, C } from './people.js';
 import { cloud, shadow, drawPet, PET_KINDS } from '../../js/art.js';
@@ -18,8 +18,8 @@ export const TINT = {
 };
 const SHOP_NAME = { cn: '중식당', kr: '한식당', jp: '일식당', ws: '양식당', sn: '분식집' };
 const SAY = {
-  man: { turn: ['난 중식!', '짜장면~', '어디더라?'], good: ['찾았다!', '중식 최고!', '야호!'], bad: ['앗, 아니네', '어라?', '여기 아닌데…'], pass: ['으, 시간이!'], safe: ['휴, 살았다!'], boom: ['으악!'], glad: ['내 덕분이지~', '땡큐~'], win: ['중식이다!'], lose: ['내 짜장면…'] },
-  crew: { turn: ['중식 말고!', '어디였지?', '음, 여기?'], good: ['찾았다!', '역시 나야!', '좋았어!'], bad: ['또 중식?!', '아이참~', '여기 아닌데…'], pass: ['앗, 시간이!'], safe: ['휴, 살았다!'], boom: ['꺄악!'], glad: ['고마워~', '히히'], win: ['오늘은 내 맘!'], lose: ['또 중식이야?'] },
+  man: { turn: ['난 중식!', '짜장면~', '어디더라?'], good: ['찾았다!', '중식 최고!', '야호!'], bad: ['앗, 아니네', '어라?', '여기 아닌데…'], pass: ['으, 시간이!'], boom: ['으악!'], glad: ['내 덕분이지~', '땡큐~'], win: ['중식이다!'], lose: ['내 짜장면…'] },
+  crew: { turn: ['중식 말고!', '어디였지?', '음, 여기?'], good: ['찾았다!', '역시 나야!', '좋았어!'], bad: ['또 중식?!', '아이참~', '여기 아닌데…'], pass: ['앗, 시간이!'], boom: ['꺄악!'], glad: ['고마워~', '히히'], win: ['오늘은 내 맘!'], lose: ['또 중식이야?'] },
 };
 
 // 카드 한 장 (게임 방법 그림에 써요). q: 0 뒷면, 1 앞면
@@ -93,18 +93,17 @@ export class View {
   pose(s, who) {
     const t = this.t, ph = s.phase, side = who === 'man' ? 1 : -1, my = s.turn === who, md = this.mood[who]?.k;
     const p = { t, wear: s.wear[who], props: s.prop[who], la: 0.35, ra: -0.35, fx: 0.3 * side, fy: 0.2, eye: 'normal', mo: who === 'man' ? 'cat' : 'smile', blink: ((t + (my ? 0 : 1.3)) * 0.85) % 3 < 0.12, puff: 0.15 };
-    if (ph === 'look') { p.eye = 'sparkle'; p.fy = 0.9; p.fx = Math.sin(t * 2.3 + side) * 0.7; p.mo = 'o'; }
+    if (faceUp(s, who)) { p.eye = 'sparkle'; p.fy = 0.9; p.fx = Math.sin(t * 2.3 + side) * 0.7; p.mo = 'o'; }
     if (ph === 'pick') { if (my) { p.fy = 0.9; p.fx = Math.sin(t * 1.7) * 0.7; p.mo = 'o'; p.sweat = s.pt < 2; } else p.fx = 0.7 * side; }
     if (md === 'good' || md === 'win') { p.eye = 'happy'; p.mo = 'open'; p.la = 2; p.ra = -2; p.up = 1; p.fy = 0; p.puff = 0.5; }
     if (md === 'glad') { p.eye = 'happy'; p.mo = who === 'man' ? 'tongue' : 'smile'; }
     if (md === 'bad') { p.eye = 'squeeze'; p.mo = 'eek'; p.fy = 0; }
-    if (md === 'safe') { p.eye = 'closed'; p.mo = 'o'; p.sweat = 1; }
     if (md === 'boom') { p.eye = 'dizzy'; p.mo = 'eek'; p.la = 2; p.ra = -2; p.up = 1; p.fy = 0; }
     if (md === 'o') { p.eye = 'scared'; p.mo = 'o'; p.fx = 0.8 * side; }
     if (md === 'lose') { p.eye = 'cry'; p.mo = 'sad'; }
     return p;
   }
-  game(s) {
+  game(s, me) {
     if (s.phase === 'go' || s.phase === 'over') return this.walk(s);
     const { g, dpr, t, sw, sh } = this, P = this.spot();
     g.setTransform(dpr, 0, 0, dpr, 0, 0); this.drawSky();
@@ -121,7 +120,7 @@ export class View {
     this.drawParts();
     const cy = 58 + (sh - 58) * (this.beside ? 0.16 : s.phase === 'end' ? 0.26 : 0.42);
     if (s.phase === 'end') { g.save(); g.translate(sw / 2, this.beside ? sh * 0.44 : sh - 28); const z = ease((s.pd - s.pt) / 0.3); g.scale(z, z); s.how === 'boom' ? this.outlined('꽝!', 0, 0, 38, '#9a7bd0') : this.outlined(`${s.score.man} : ${s.score.crew}`, 0, 0, 36, '#ffb347'); g.restore(); }
-    if (s.phase === 'look') { const n = Math.max(1, Math.ceil(s.pt)), q = s.pt % 1; this.outlined(`${n}`, sw / 2, cy + 6, 46 + (n <= 3 ? q * 14 : 0), n <= 3 ? '#ff5f74' : '#ffb347'); }
+    if (faceUp(s, me)) { const n = Math.max(1, Math.ceil(s.pt)), q = s.pt % 1; this.outlined(`${n}`, sw / 2, cy + 6, 46 + (n <= 3 ? q * 14 : 0), n <= 3 ? '#ff5f74' : '#ffb347'); }
     for (const who of ['man', 'crew']) if (this.bubs[who]) this.bubble(P, who, this.bubs[who], cy);
   }
   drawParts() {
