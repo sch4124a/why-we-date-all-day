@@ -147,7 +147,7 @@ export function newGame(seed = 1 + ((Math.random() * 1e9) | 0), gearM = null, ge
   const M = check('man', gearM), G = check('girl', gearG), limit = LIMIT + (has(M, 'watch') ? 1 : 0) - (has(G, 'watch') ? 1 : 0);
   return {
     seed, phase: 'count', pt: COUNT_TIME, time: limit, limit, winner: null, seg: 0, d: 0, got: [],
-    man: { lane: 1, y: 1, z: 0, vz: 0, spd: 0, stun: 0, reply: 0, boost: 0, mute: 0, inv: 0, base: M.wear, wear: M.wear, props: M.props }, // base: 처음 옷, wear: 지금 보이는 옷
+    man: { lane: 1, y: 1, z: 0, vz: 0, spd: 0, stun: 0, reply: 0, boost: 0, mute: 0, inv: 0, wish: 0, base: M.wear, wear: M.wear, props: M.props }, // base: 처음 옷, wear: 지금 보이는 옷
     girl: { charge: 1, wave: 5, mega: 0, calm: 0, wear: G.wear, props: G.props, gift: null, next: 6, gid: 1 },
     nags: [], nid: 1, hide: null, rs: (seed ^ 0x5bd1e995) | 0,
     stat: { bump: 0, nag: 0, dodge: 0, caught: 0, item: 0, miss: 0 },
@@ -158,8 +158,8 @@ function rnd(s) { const f = rng(s.rs); const v = f(); s.rs = (s.rs + 0x6d2b79f5)
 export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.ev.length > 14) s.ev.shift(); }
 
 export const canJump = (s) => s.man.z <= 0 && s.man.stun <= 0 && s.phase === 'run';
-const J = { v: 270, g: 900 }, JB = { v: 345, g: 800 }; // 보통 폴짝, 높이뛰기
-export const grav = (m) => (can(m, 'jump') ? JB : J);
+const J = { v: 250, g: 960 }, JB = { v: 345, g: 800 }; // 보통 폴짝, 높이뛰기
+export const grav = (m) => { const q = can(m, 'jump'); return { v: mix(J.v, JB.v, q), g: mix(J.g, JB.g, q) }; };
 export const waveCd = (g) => mix(11, 8, gcan(g, 'wave'));
 const chargeRate = (g) => 1 / mix(2.3, 1.75, gcan(g, 'charge')) * (has(g, 'battery') ? 1.14 : 1);
 const nagSpeed = (g) => mix(365, 440, gcan(g, 'zip')) * (has(g, 'shoes') ? 1.07 : 1);
@@ -214,11 +214,13 @@ function moveMan(s, dt) {
 }
 const overlap = (y, lane, span) => y > lane - 0.6 && y < lane + span - 1 + 0.6;
 
-// 한 걸음. inp: {up, down, jump} (누른 순간만 true). 판정은 남자친구 쪽 휴대폰이 맡아요
+// 한 걸음. inp: {up, down} (누른 순간만 true). 판정은 남자친구 쪽 휴대폰이 맡아요
+// 조작은 위와 아래 둘뿐이에요 (사용자 요청). 움직이면 저절로 폴짝 뛰어서, 떠 있는 동안 낮은 물건과 "대체 언제와?!"를 넘어요.
+// 맨 윗줄에서 위, 맨 아랫줄에서 아래를 누르면 제자리에서 뛰어요
 export function step(s, inp, dt) {
   const m = s.man, g = s.girl, seg = SEGS[s.seg];
-  const up = inp.up, down = inp.down; let jump = inp.jump;
-  inp.up = inp.down = inp.jump = false;
+  const up = inp.up, down = inp.down;
+  inp.up = inp.down = false;
   if (s.phase === 'over') { moveMan(s, dt); return; }
   if (s.phase === 'count') { s.pt -= dt; if (s.pt <= 0) { s.phase = 'run'; s.pt = 0; emit(s, 'go'); } return; }
   if (s.phase === 'board') { s.pt -= dt; moveMan(s, dt); if (s.pt <= 0) nextSeg(s); return; }
@@ -259,9 +261,9 @@ export function step(s, inp, dt) {
   // 달리기
   const door = doorOff(s), atDoor = door !== null && Math.abs(door) < DOOR && m.y < 0.45;
   s.swift = Math.max(0, (s.swift || 0) - dt); if (up || down) s.swift = 0.55; // 방금 줄을 바꿨으면 아슬아슬하게 피한 것
-  if (up) { if (m.lane > 0) m.lane--; else if (door !== null && door < 150) jump = true; }
-  if (down && m.lane < 2) m.lane++;
-  if (jump && canJump(s)) { m.vz = grav(m).v; m.z = 0.01; emit(s, 'jump'); }
+  m.wish = Math.max(0, m.wish - dt);
+  if (up || down) { m.wish = 0.16; m.lane = Math.max(0, Math.min(2, m.lane + (down ? 1 : 0) - (up ? 1 : 0))); } // 조금 일찍 눌러도 땅에 닿자마자 뛰어요
+  if (m.wish > 0 && canJump(s)) { m.wish = 0; m.vz = grav(m).v; m.z = 0.01; emit(s, 'jump'); }
   moveMan(s, dt);
   s.d += m.spd * dt;
   if (atDoor && m.z > 0) { s.phase = 'board'; s.pt = BOARD_TIME; s.nags = []; emit(s, 'board', { v: seg.end }); return; }

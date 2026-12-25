@@ -10,7 +10,7 @@ export const LEVELS = {
 export class AI {
   constructor(who, level = 'normal', rand = Math.random) {
     this.who = who; this.L = LEVELS[level]; this.rand = rand;
-    this.inp = { up: false, down: false, jump: false }; this.next = 0; this.skip = new Set(); this.seen = new Set(); this.spotT = 0; this.seg = -1;
+    this.inp = { up: false, down: false }; this.next = 0; this.skip = new Set(); this.seen = new Set(); this.spotT = 0; this.seg = -1;
   }
   // 남자친구면 입력을 돌려주고, 여자친구면 직접 잔소리를 보내요
   step(s, dt) {
@@ -48,32 +48,37 @@ export class AI {
     for (const a of A) if (!this.seen.has(a.id)) { this.seen.add(a.id); if (this.rand() < L.slip) this.skip.add(a.id); } // 가끔은 못 봐요
     const live = A.filter((a) => !this.skip.has(a.id));
     const door = doorOff(s);
-    // 폴짝
-    if (canJump(s)) {
-      if (door !== null && m.y < 0.4 && Math.abs(door) < DOOR * 0.7) I.jump = true;
-      for (const a of live) {
-        if (!a.low || m.y < a.lane - 0.6 || m.y > a.lane + a.span - 0.4) continue;
-        const v = a.nag ? 365 : Math.max(60, m.spd) * a.v, t = (a.off - a.hw) / v;
-        if (t > 0.02 && t < 0.2) I.jump = true;
-      }
-    }
-    if ((this.next -= dt) > 0) return;
-    this.next = L.think * (0.7 + this.rand() * 0.6);
-    let best = m.lane, bc = 1e9;
-    for (let l = 0; l < 3; l++) {
+    const cost = (l, hop) => { // 그 줄로 가면 얼마나 곤란한지. hop: 지금 뛰는 중이라 가까운 낮은 것은 괜찮아요
       let c = Math.abs(l - m.lane) * 7 + (l === 1 ? 0 : 3);
       for (const a of live) {
         const inLane = l >= a.lane && l < a.lane + a.span;
         if (a.item) { if (inLane && a.off > 20) c -= 16; continue; }
         const near = 1 - Math.max(0, a.off) / (L.see + 40);
-        if (inLane) c += (a.low ? 14 : 100) * near;
+        if (inLane && !(hop && a.low && a.off < 70)) c += (a.low ? 30 : 100) * near;
         const mid = l !== m.lane && [m.lane, l].some((q) => q !== m.lane && a.now !== undefined && Math.abs(a.now - q) < 0.7);
         if (mid && a.off < 46 && a.off > -30) c += 160;
       }
       if (door !== null && door < 230) c += l * 34;
-      if (c < bc) { bc = c; best = l; }
+      return c;
+    };
+    const go = (l) => { if (l < m.lane || (l === m.lane && !l)) I.up = true; else I.down = true; }; // 같은 줄이면 제자리에서 뛰기 (끝줄에서만 돼요)
+    // 문에 뛰어들기, 낮은 것과 큰소리 뛰어넘기
+    if (canJump(s)) {
+      if (door !== null && m.lane === 0 && Math.abs(door) < DOOR * 0.7) { I.up = true; return; }
+      for (const a of live) {
+        if (!a.low || m.y < a.lane - 0.6 || m.y > a.lane + a.span - 0.4) continue;
+        const v = a.nag ? 365 : Math.max(60, m.spd) * a.v, t = (a.off - a.hw) / v;
+        if (t < 0.02 || t > 0.2) continue;
+        const can = [0, 1, 2].filter((l) => Math.abs(l - m.lane) < 2 && (l !== 1 || m.lane !== 1));
+        go(can.reduce((p, l) => (cost(l, 1) < cost(p, 1) ? l : p)));
+        this.next = L.think; return;
+      }
     }
-    if (best < m.lane) I.up = true; else if (best > m.lane) I.down = true;
+    if ((this.next -= dt) > 0) return;
+    this.next = L.think * (0.7 + this.rand() * 0.6);
+    let best = m.lane, bc = 1e9;
+    for (let l = 0; l < 3; l++) { const c = cost(l); if (c < bc) { bc = c; best = l; } }
+    if (best !== m.lane) go(best);
   }
 
   nag(s, dt) {

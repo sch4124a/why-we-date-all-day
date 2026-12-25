@@ -21,10 +21,10 @@
 <link rel="apple-touch-icon" href="../img/icon-180.png">
 <link rel="preload" href="../fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
 <!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
-<script>window.BUILD = { v: 'ddceae2bff', rules: 4 };</script>
-<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=ddceae2bff","../js/ai.js":"../js/ai.js?v=ddceae2bff","../js/art.js":"../js/art.js?v=ddceae2bff","../js/audio.js":"../js/audio.js?v=ddceae2bff","../js/closet.js":"../js/closet.js?v=ddceae2bff","../js/config.js":"../js/config.js?v=ddceae2bff","../js/goods.js":"../js/goods.js?v=ddceae2bff","../js/hub.js":"../js/hub.js?v=ddceae2bff","../js/items.js":"../js/items.js?v=ddceae2bff","../js/main.js":"../js/main.js?v=ddceae2bff","../js/net.js":"../js/net.js?v=ddceae2bff","../js/outfits.js":"../js/outfits.js?v=ddceae2bff","../js/props.js":"../js/props.js?v=ddceae2bff","../js/rank.js":"../js/rank.js?v=ddceae2bff","../js/render.js":"../js/render.js?v=ddceae2bff","../js/scenes.js":"../js/scenes.js?v=ddceae2bff","../js/shop.js":"../js/shop.js?v=ddceae2bff","../js/sim.js":"../js/sim.js?v=ddceae2bff","../js/update.js":"../js/update.js?v=ddceae2bff","../js/wardrobe.js":"../js/wardrobe.js?v=ddceae2bff","../js/win.js":"../js/win.js?v=ddceae2bff","./js/ai.js":"./js/ai.js?v=ddceae2bff","./js/art.js":"./js/art.js?v=ddceae2bff","./js/audio.js":"./js/audio.js?v=ddceae2bff","./js/main.js":"./js/main.js?v=ddceae2bff","./js/render.js":"./js/render.js?v=ddceae2bff","./js/sim.js":"./js/sim.js?v=ddceae2bff","./js/world.js":"./js/world.js?v=ddceae2bff"}}</script>
-<link rel="stylesheet" href="style.css?v=ddceae2bff">
-<script type="module" src="js/main.js?v=ddceae2bff"></script>
+<script>window.BUILD = { v: 'ec28fb1da3', rules: 5 };</script>
+<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=ec28fb1da3","../js/ai.js":"../js/ai.js?v=ec28fb1da3","../js/art.js":"../js/art.js?v=ec28fb1da3","../js/audio.js":"../js/audio.js?v=ec28fb1da3","../js/closet.js":"../js/closet.js?v=ec28fb1da3","../js/config.js":"../js/config.js?v=ec28fb1da3","../js/goods.js":"../js/goods.js?v=ec28fb1da3","../js/hub.js":"../js/hub.js?v=ec28fb1da3","../js/items.js":"../js/items.js?v=ec28fb1da3","../js/main.js":"../js/main.js?v=ec28fb1da3","../js/net.js":"../js/net.js?v=ec28fb1da3","../js/outfits.js":"../js/outfits.js?v=ec28fb1da3","../js/props.js":"../js/props.js?v=ec28fb1da3","../js/rank.js":"../js/rank.js?v=ec28fb1da3","../js/render.js":"../js/render.js?v=ec28fb1da3","../js/scenes.js":"../js/scenes.js?v=ec28fb1da3","../js/shop.js":"../js/shop.js?v=ec28fb1da3","../js/sim.js":"../js/sim.js?v=ec28fb1da3","../js/update.js":"../js/update.js?v=ec28fb1da3","../js/wardrobe.js":"../js/wardrobe.js?v=ec28fb1da3","../js/win.js":"../js/win.js?v=ec28fb1da3","./js/ai.js":"./js/ai.js?v=ec28fb1da3","./js/art.js":"./js/art.js?v=ec28fb1da3","./js/audio.js":"./js/audio.js?v=ec28fb1da3","./js/main.js":"./js/main.js?v=ec28fb1da3","./js/render.js":"./js/render.js?v=ec28fb1da3","./js/sim.js":"./js/sim.js?v=ec28fb1da3","./js/world.js":"./js/world.js?v=ec28fb1da3"}}</script>
+<link rel="stylesheet" href="style.css?v=ec28fb1da3">
+<script type="module" src="js/main.js?v=ec28fb1da3"></script>
 <!-- build:end -->
 </head>
 <body>
@@ -35,10 +35,11 @@
   <button id="btn-menu" class="round" aria-label="메뉴"><i class="pause"></i></button>
 </header>
 <div id="pad" hidden>
-  <button id="btn-up" aria-label="윗줄로"><i></i></button>
-  <button id="btn-down" aria-label="아랫줄로"><i></i></button>
+  <button id="btn-up"><i></i>위로</button>
+  <button id="btn-down"><i></i>아래로</button>
 </div>
-<button id="skill" hidden aria-label="폴짝"><span></span></button>
+<p id="swipe" hidden aria-hidden="true"><i></i>아무 데나 위아래로 밀어요</p>
+<button id="skill" hidden aria-label="대체 언제와?!"><span>대체<br>언제와</span></button>
 
 <section id="title" class="screen">
   <h1 class="sr">어디야? 대체 언제와?</h1>
@@ -68,6 +69,7 @@
         <button role="radio" data-level="normal">보통맛</button>
         <button role="radio" data-level="hard">매운맛</button>
       </div>
+      <div class="ctl"><span>조작</span><div class="seg" role="radiogroup" aria-label="뽀글이 조작"><button role="radio" data-ctl="swipe">밀기</button><button role="radio" data-ctl="button">버튼</button></div></div>
     </div>
     <footer>
       <button class="btn pink" id="solo-start">시작!</button>
@@ -98,6 +100,7 @@
         <div id="seat-girl"><canvas></canvas><b>여자친구</b><small></small></div>
       </div>
       <div class="fit"></div>
+      <div class="ctl"><span>조작</span><div class="seg" role="radiogroup" aria-label="뽀글이 조작"><button role="radio" data-ctl="swipe">밀기</button><button role="radio" data-ctl="button">버튼</button></div></div>
       <p id="lobby-msg" aria-live="polite"></p>
     </div>
     <footer>
@@ -136,6 +139,7 @@
 <section id="menu" class="screen sheet" hidden>
   <div class="card win">
     <header><h2 id="menu-title">잠깐 쉬어요</h2><button class="x" data-click="#resume" aria-label="닫기"></button></header>
+    <div class="bd"><div class="ctl"><span>조작</span><div class="seg" role="radiogroup" aria-label="뽀글이 조작"><button role="radio" data-ctl="swipe">밀기</button><button role="radio" data-ctl="button">버튼</button></div></div></div>
     <footer>
       <button class="btn pink" id="resume">계속하기</button>
       <div class="row">
@@ -151,10 +155,11 @@
     <header><h2>이렇게 놀아요</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
     <div class="bd">
       <ul class="how">
-        <li><b>뽀글이</b> 위아래로 밀거나 화살표로 줄을 바꿔 사람을 피하고, <em>폴짝!</em>으로 낮은 물건을 넘어요.</li>
-        <li><b>뛰어 타기</b> 문이 보이면 맨 윗줄로 가서 문 앞에서 폴짝!</li>
+        <li><b>뽀글이</b> <em>위로, 아래로</em> 두 가지만 하면 돼요. 폴짝 뛰며 줄을 옮겨서 사람을 피하고, 낮은 물건은 뛰는 동안 넘어요.</li>
+        <li><b>조작 고르기</b> 화면을 미는 <em>밀기</em>와 화살표를 누르는 <em>버튼</em> 중에 골라요. 하다가 멈춤 창에서 바꿔도 돼요.</li>
+        <li><b>뛰어 타기</b> 노란 문이 보이면 맨 윗줄로 가서, 문 앞에서 한 번 더 위로!</li>
         <li><b>여자친구</b> 뽀글이가 갈 줄을 톡 눌러 <em>"어디야?"</em>를 보내요. 맞으면 답장하느라 느려져요.</li>
-        <li><b>대체 언제와?!</b> 세 줄을 한꺼번에 덮쳐요. 뽀글이는 폴짝 뛰어야 피해요.</li>
+        <li><b>대체 언제와?!</b> 세 줄을 한꺼번에 덮쳐요. 뽀글이는 닿기 직전에 위나 아래로 움직이면 폴짝 넘어요.</li>
         <li><b>숨바꼭질</b> 지하철과 버스에서는 누구 뒤에 숨었는지 맞혀요. 들키면 3초를 잃어요.</li>
         <li><b>차려입기</b> 옷과 소품을 예산 10 안에서 골라요. 저마다 힘이 달라요. 로그인하고 게임하면 쌓이는 포인트로 샵에서 더 살 수 있어요.</li>
         <li><b>유니폼 줍기</b> 길에서 유니폼을 주우면 바로 갈아입고 그 힘이 더해져요.</li>

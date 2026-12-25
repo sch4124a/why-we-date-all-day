@@ -328,7 +328,7 @@ export class View {
     const L = me === 'man' ? ['약속 시간에 늦기 전에', '여자친구에게 달려가요!'] : ['남자친구가 있는 줄로', '"어디야?"를 보내요!'];
     if (!this.wide) { g.font = '24px Jua'; const w = g.measureText(L[1]).width + 40; rr(g, W / 2 - w / 2, cy - 112, w, 66, 22); fs(g, '#fff8ec', C.line, 3.4); text(g, L[0], W / 2, cy - 94, 16.5); text(g, L[1], W / 2, cy - 69, 23, '#d8455d'); }
     g.save(); g.translate(W / 2, cy); const k = 1.35 - 0.35 * Math.min(1, q * 5); g.scale(k, k); this.outlined(String(n), 0, 0, 76); g.restore();
-    const h = me === 'man' ? (matchMedia('(pointer: coarse)').matches ? '위아래로 밀면 줄을 바꿔요' : '위아래 키로 줄 바꾸기, 스페이스로 폴짝') : matchMedia('(pointer: coarse)').matches ? '줄을 톡 누르면 날아가요' : '1, 2, 3 키나 클릭으로 보내기, 스페이스로 큰소리';
+    const h = me === 'man' ? this.how : matchMedia('(pointer: coarse)').matches ? '줄을 톡 누르면 날아가요' : '1, 2, 3 키나 클릭으로 보내기, 스페이스로 큰소리';
     g.font = '16px Jua'; const w = g.measureText(h).width + 28; rr(g, W / 2 - w / 2, cy + 48, w, 32, 16); fs(g, 'rgba(90,52,54,.84)', null); text(g, h, W / 2, cy + 65, 16, '#fff');
   }
 

@@ -19,7 +19,8 @@ const store = {
 const gear = () => ({ man: Shop.kit('man'), girl: Shop.kit('girl') });
 
 const view = new View($('#stage'));
-const input = { up: false, down: false, jump: false };
+const input = { up: false, down: false }; // 뽀글이의 조작은 이 둘뿐이에요
+let ctl = store.get('ctl', 'swipe', ['swipe', 'button']); // 밀기식, 버튼식. 고른 것이 휴대폰에 남아요 (사용자 요청)
 let screen = 'title';
 let game = null; // {s, mode:'solo'|'host'|'guest', me, ai, lastEv, sendT, paused, done}. host는 남자친구를 맡은 쪽 (판정 담당)
 let duo = null; // {room, peer, role, gear(상대 차림), score:{me,you}}
@@ -31,7 +32,9 @@ function show(id) {
   for (const s of $$('.screen')) s.hidden = s.id !== id;
   const play = id === 'play';
   $('#hud').hidden = !(play || id === 'menu');
-  $('#skill').hidden = !play; $('#pad').hidden = !play || game?.me !== 'man';
+  const man = play && game?.me === 'man';
+  $('#skill').hidden = !play || man; $('#pad').hidden = !man || ctl !== 'button'; $('#swipe').hidden = !man || ctl !== 'swipe';
+  if (id === 'menu') $('#menu .bd').hidden = game.me !== 'man';
   if (!play) touch.id = null;
 }
 let toastT = 0;
@@ -41,10 +44,16 @@ for (const b of $$('.mute')) b.onclick = () => { Snd.setMuted(!Snd.isMuted()); s
 syncMute();
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, Snd.unlock, { passive: true });
 document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.closest('#pad') && b.id !== 'skill') sfx.tap(); });
+function syncCtl() {
+  for (const b of $$('[data-ctl]')) b.setAttribute('aria-checked', b.dataset.ctl === ctl);
+  view.how = !matchMedia('(pointer: coarse)').matches ? '위아래 방향키로 움직여요' : ctl === 'swipe' ? '화면을 위아래로 밀어요' : '위, 아래 버튼을 눌러요';
+}
+for (const b of $$('[data-ctl]')) b.onclick = () => { ctl = b.dataset.ctl; store.set('ctl', ctl); syncCtl(); };
+syncCtl();
 for (const b of $$('[data-go]')) b.onclick = () => show(b.dataset.go);
 
 // ───────────── 혼자 하기 ─────────────
-function syncSolo() { for (const b of $$('#solo [data-role]')) b.setAttribute('aria-checked', b.dataset.role === solo.role); for (const b of $$('#solo [data-level]')) b.setAttribute('aria-checked', b.dataset.level === solo.level); syncFits(); }
+function syncSolo() { for (const b of $$('#solo [data-role]')) b.setAttribute('aria-checked', b.dataset.role === solo.role); for (const b of $$('#solo [data-level]')) b.setAttribute('aria-checked', b.dataset.level === solo.level); $('#solo .ctl').hidden = solo.role !== 'man'; syncFits(); }
 for (const b of $$('#solo [data-role]')) b.onclick = () => { solo.role = b.dataset.role; store.set('role', solo.role); syncSolo(); };
 for (const b of $$('#solo [data-level]')) b.onclick = () => { solo.level = b.dataset.level; store.set('level', solo.level); syncSolo(); };
 // ───────────── 차림 ─────────────
@@ -62,8 +71,7 @@ function start(mode, me, seed) {
   const s = Sim.newGame(seed, both.man, both.girl);
   game = { s, mode, me, mid: seed ?? 0, ai: mode === 'solo' ? new AI(them, solo.level) : null, lastEv: 0, sendT: 0, paused: false, done: 0, lastTick: 0, spot: null };
   view.parts = []; view.bub = {}; view.fly = []; view.mood = { k: 'wait', t: 0 }; view.iris = 0; view.was = ''; view.done = 0; view.bonk = null;
-  input.up = input.down = input.jump = false;
-  const b = $('#skill'); b.className = me; b.firstElementChild.innerHTML = me === 'man' ? '폴짝!' : '대체<br>언제와'; b.setAttribute('aria-label', me === 'man' ? '폴짝 뛰기' : '대체 언제와?!');
+  input.up = input.down = false;
   $('#res-score').hidden = true; clockKey = '';
   Snd.music(true); keepAwake(); show('play');
 }
@@ -80,6 +88,7 @@ function onEvent(e) {
   if (e.k === 'reveal') { sfx.drum(); const hit = e.hit; setTimeout(() => { hit ? sfx.caught() : sfx.safe(); if (hit) Snd.buzz([60, 40, 90]); }, 720); }
   if (me === 'man' && (e.k === 'bump' || e.k === 'boom')) Snd.buzz(60);
   if (me === 'man' && e.k === 'nag') Snd.buzz([30, 40, 30]);
+  if (me === 'man' && e.k === 'wave') tip('wave', '닿기 직전에 위나 아래로! 폴짝 넘어요');
 }
 // 여자친구 쪽 행동. 둘이 할 때는 남자친구 휴대폰으로 보내서 판정받아요
 function girlDo(a, l) {
@@ -91,6 +100,9 @@ function girlDo(a, l) {
   } else Sim.girlAct(G.s, a, l);
 }
 
+// 처음 두 번만 보여 주는 도움말
+function tip(k, msg) { const n = +store.get('tip-' + k, 0); if (n < 2) { store.set('tip-' + k, n + 1); toast(msg, 2200); } }
+
 const DT = 1 / 60;
 let doorN = '';
 function tick() {
@@ -99,14 +111,13 @@ function tick() {
   else {
     let inp = input;
     if (mode === 'solo') { const a = G.ai.step(s, DT); if (me === 'girl') inp = a; }
-    if (me === 'man' && s.phase === 'run' && (input.up || input.down)) sfx.lane();
     Sim.step(s, inp, DT);
     for (const e of s.ev) if (e.n > G.lastEv) { G.lastEv = e.n; onEvent(e); }
   }
   // 초읽기 소리와 문 닫히는 소리
   const sec = Math.ceil(s.phase === 'count' ? s.pt : s.time);
   if (sec !== G.lastTick) { G.lastTick = sec; if (s.phase === 'count' && sec > 0) sfx.count(); if (s.phase === 'run') { if (sec <= 10 && sec > 0) sfx.tick(); Snd.music(true, sec <= 14); } }
-  const d = Sim.doorOff(s); if (d !== null && d < 240 && s.phase === 'run') { const k = s.seg + ':' + Math.round((s.d + d) / 60); if (Sim.SEGS[s.seg].end === 'train' ? k !== doorN : !doorN.startsWith(s.seg + ':')) { doorN = k; sfx.door(); } }
+  const d = Sim.doorOff(s); if (d !== null && d < 240 && s.phase === 'run') { const k = s.seg + ':' + Math.round((s.d + d) / 60); if (Sim.SEGS[s.seg].end === 'train' ? k !== doorN : !doorN.startsWith(s.seg + ':')) { doorN = k; sfx.door(); if (me === 'man') tip('door', '노란 문 앞에서 위로! 뛰어 타요'); } }
   if (mode === 'host' && duo?.room) {
     G.sendT -= DT;
     if (G.sendT <= 0 || s.phase !== phase || s.seg !== secWas) { G.sendT = 1 / duo.room.hz; duo.room.send({ t: 's', m: G.mid, r: Sim.pack(s) }); }
@@ -215,7 +226,7 @@ function onMsg(m) {
 }
 function syncLobby() {
   if (!duo) return;
-  syncFits();
+  syncFits(); $('#lobby .ctl').hidden = duo.role !== 'man';
   $('#room-code').textContent = duo.room?.code || '';
   if (duo.room && duo.peer) try { sessionStorage.setItem(duo.key, duo.role); } catch { /* 무시 */ }
   for (const r of ['man', 'girl']) { const el = $('#seat-' + r), mine = r === duo.role; el.classList.toggle('mine', mine); el.classList.toggle('empty', !mine && !duo.peer); el.querySelector('small').textContent = mine ? '나' : duo.peer ? '상대' : '기다리는 중'; }
@@ -239,7 +250,7 @@ function fromHash() { const m = /^#(\d{5})$/.exec(location.hash); if (m && duo?.
 addEventListener('hashchange', fromHash);
 
 // ───────────── 조작 ─────────────
-const touch = { id: null, x: 0, y: 0, t: 0, moved: false };
+const touch = { id: null, y: 0, end: 0, t: 0, dir: 0 }; // y: 손을 댄 자리, end: 움직인 뒤로 가장 멀리 간 자리, dir: 이번에 민 쪽
 const cv = $('#stage');
 const hiding = () => game?.s.phase === 'hide';
 function pickSpot(l) { if (l < 0 || l > 2) return; sfx.pick(); if (game.me === 'man') Sim.manSpot(game.s, l); else girlDo('spot', l); }
@@ -249,24 +260,31 @@ cv.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   if (hiding()) return pickSpot(view.spotAt(e.clientX, e.clientY));
   if (game.me === 'girl') { if (view.gift(e.clientX, e.clientY)) return girlDo('gift'); const l = view.lane(e.clientY); if (l >= 0) sendLane(l); return; }
-  if (touch.id !== null) return;
+  if (touch.id !== null || ctl !== 'swipe') return;
   cv.setPointerCapture?.(e.pointerId);
-  Object.assign(touch, { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false });
+  Object.assign(touch, { id: e.pointerId, y: e.clientY, end: e.clientY, t: performance.now(), dir: 0 });
 });
+// 아무리 길게 밀어도 한 번에 한 칸. 손을 떼지 않고 반대로 되돌려 밀면 또 움직여요
+const swipe = (dir, y) => { touch.dir = dir; touch.end = y; input.up = dir < 0; input.down = dir > 0; };
 cv.addEventListener('pointermove', (e) => {
   if (e.pointerId !== touch.id) return;
-  const dy = e.clientY - touch.y;
-  if (Math.abs(dy) < 26) return;
-  touch.y = e.clientY; touch.moved = true;
-  if (dy < 0) input.up = true; else input.down = true;
+  const y = e.clientY;
+  if (!touch.dir) { if (Math.abs(y - touch.y) >= 22) swipe(Math.sign(y - touch.y), y); return; }
+  if ((y - touch.end) * touch.dir > 0) touch.end = y;
+  if ((touch.end - y) * touch.dir >= 40) swipe(-touch.dir, y);
 });
-const touchEnd = (e) => { if (e.pointerId !== touch.id) return; if (e.type === 'pointerup' && !touch.moved && performance.now() - touch.t < 260 && !hiding()) input.jump = true; touch.id = null; }; // 톡 치면 폴짝
+const touchEnd = (e) => { // 짧게 휙 튕긴 것도 밀기로 봐요
+  if (e.pointerId !== touch.id) return;
+  const dy = e.clientY - touch.y;
+  if (e.type === 'pointerup' && !touch.dir && Math.abs(dy) >= 10 && performance.now() - touch.t < 300) swipe(Math.sign(dy), e.clientY);
+  touch.id = null;
+};
 cv.addEventListener('pointerup', touchEnd); cv.addEventListener('pointercancel', touchEnd);
 const press = (sel, f) => { const b = $(sel); b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (screen === 'play') f(); }); b.addEventListener('contextmenu', (e) => e.preventDefault()); };
 const nudge = (d) => { const h = game.s.hide; pickSpot(h.m === null ? 1 : (h.m + d + 3) % 3); };
 press('#btn-up', () => { hiding() ? nudge(-1) : (input.up = true); });
 press('#btn-down', () => { hiding() ? nudge(1) : (input.down = true); });
-press('#skill', () => { if (game.me === 'man') input.jump = true; else girlDo('wave'); });
+press('#skill', () => girlDo('wave'));
 for (const ev of ['gesturestart', 'dblclick']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
 document.addEventListener('touchmove', (e) => { if (screen === 'play') e.preventDefault(); }, { passive: false });
 addEventListener('keydown', (e) => {
@@ -277,7 +295,7 @@ addEventListener('keydown', (e) => {
   else if (hiding() && man && ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(c)) nudge(/Left|KeyA/.test(c) ? -1 : 1);
   else if (man && (c === 'ArrowUp' || c === 'KeyW')) input.up = true;
   else if (man && (c === 'ArrowDown' || c === 'KeyS')) input.down = true;
-  else if (c === 'Space') man ? (input.jump = true) : girlDo('wave');
+  else if (!man && c === 'Space') girlDo('wave');
   else if (!man && c === 'KeyG') girlDo('gift');
   else return;
   e.preventDefault();
@@ -293,7 +311,7 @@ function hud() {
   if (String(sec) !== clockKey) { clockKey = String(sec); $('#clock span').textContent = sec; $('#clock').classList.toggle('hot', sec <= 12 && s.phase !== 'over'); }
   const b = $('#skill'), q = me === 'girl' ? (s.girl.calm > 0 ? 1 : s.girl.wave / Sim.waveCd(s.girl)) : 0;
   b.style.setProperty('--cd', Math.min(1, q).toFixed(3)); b.classList.toggle('ready', me === 'girl' && q <= 0 && s.phase === 'run');
-  b.style.visibility = s.phase === 'hide' || s.phase === 'reveal' || s.phase === 'over' ? 'hidden' : ''; $('#pad').style.visibility = b.style.visibility;
+  b.style.visibility = s.phase === 'hide' || s.phase === 'reveal' || s.phase === 'over' ? 'hidden' : ''; $('#pad').style.visibility = $('#swipe').style.visibility = b.style.visibility;
 }
 let last = performance.now(), acc = 0, floor = 0;
 function frame(now) {

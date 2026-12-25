@@ -56,7 +56,8 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 .seg button { padding: 10px 4px; min-height: 44px; }
 .seg [aria-checked=true] { background: #ffe27a; }
 
-/* 옷장 */
+/* 뽀글이 조작 고르기 */
+.ctl { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
 
 .or { font-size: 15px; }
 #duo-join { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
@@ -80,20 +81,24 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 .round { justify-self: end; width: 46px; height: 46px; border-radius: 50%; background: var(--cream); border: 3.5px solid var(--line); display: grid; place-items: center; pointer-events: auto; }
 .pause { width: 14px; height: 15px; border: solid var(--line); border-width: 0 5px; }
 
-/* 오른쪽 아래 큰 버튼: 남자는 폴짝, 여자는 큰소리 */
+/* 여자친구의 큰소리 버튼 */
 #skill {
   --cd: 0; position: fixed; right: max(16px, calc(50vw - 270px)); bottom: calc(14px + var(--sab)); width: 92px; height: 92px; border-radius: 50%; touch-action: none;
-  border: 4px solid var(--line); background: conic-gradient(rgba(90, 52, 54, .5) calc(var(--cd) * 360deg), transparent 0), var(--mint); box-shadow: 0 5px 0 var(--line); color: #fff; font-size: 26px; line-height: 1.08; text-shadow: 0 2px 0 rgba(90, 52, 54, .55);
+  border: 4px solid var(--line); background: conic-gradient(rgba(90, 52, 54, .5) calc(var(--cd) * 360deg), transparent 0), #ff5f74; box-shadow: 0 5px 0 var(--line); color: #fff; font-size: 21px; line-height: 1.08; text-shadow: 0 2px 0 rgba(90, 52, 54, .55);
 }
-#skill.girl { font-size: 21px; background: conic-gradient(rgba(90, 52, 54, .5) calc(var(--cd) * 360deg), transparent 0), #ff5f74; }
 #skill:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
 #skill.ready { animation: ready .9s infinite alternate ease-in-out; }
 @keyframes ready { to { scale: 1.05; } }
-#pad { position: fixed; left: max(16px, calc(50vw - 270px)); bottom: calc(14px + var(--sab)); display: flex; gap: 10px; }
-#pad button { width: 72px; height: 80px; border: 4px solid var(--line); border-radius: 26px; background: var(--cream); box-shadow: 0 5px 0 var(--line); display: grid; place-items: center; touch-action: none; }
+/* 뽀글이의 버튼 둘: 왼쪽은 위로, 오른쪽은 아래로 */
+#pad { position: fixed; left: 0; right: 0; margin: auto; width: min(100% - 28px, 440px); bottom: calc(14px + var(--sab)); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#pad button { height: 92px; border: 4px solid var(--line); border-radius: 28px; background: var(--cream); box-shadow: 0 5px 0 var(--line); display: grid; place-content: center; justify-items: center; gap: 5px; font-size: 19px; line-height: 1; touch-action: none; }
 #pad button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); background: #ffe27a; }
-#pad i { width: 0; height: 0; border: solid transparent; border-width: 0 15px 19px; border-bottom-color: var(--line); border-radius: 5px; }
+#pad i { width: 0; height: 0; border: solid transparent; border-width: 0 19px 24px; border-bottom-color: var(--line); border-radius: 5px; }
 #pad #btn-down i { transform: rotate(180deg); }
+#swipe { position: fixed; left: 50%; translate: -50% 0; bottom: calc(26px + var(--sab)); width: max-content; display: flex; align-items: center; gap: 10px; padding: 9px 18px 8px; border-radius: 22px; background: rgba(90, 52, 54, .5); color: #fff; font-size: 16px; pointer-events: none; animation: bye 1s 9s forwards; }
+#swipe i { width: 14px; height: 24px; background: #fff; clip-path: polygon(50% 0, 100% 34%, 0 34%, 0 66%, 100% 66%, 50% 100%, 0 66%, 0 34%); animation: nudge .6s infinite alternate ease-in-out; }
+@keyframes nudge { from { translate: 0 -3px; } to { translate: 0 3px; } }
+@keyframes bye { to { opacity: 0; } }
 
 #toast { position: fixed; left: 50%; top: calc(66px + var(--sat)); translate: -50% 0; max-width: calc(100vw - 32px); padding: 9px 18px; background: var(--line); color: #fff; border-radius: 20px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; text-align: center; width: max-content; }
 #toast.on { opacity: 1; }
@@ -101,6 +106,7 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 @media (orientation: landscape) and (max-height: 480px) {
   #title { justify-content: flex-end; align-items: center; padding-right: calc(40px + var(--sar)); } #home { left: calc(12px + var(--sal)); } #res-pic { height: 92px; } #title .stack { width: 42%; }
   #hud { width: 100%; padding: 0 calc(16px + var(--sar)) 0 calc(16px + var(--sal)); } #clock { grid-column: 1; justify-self: start; min-width: 0; font-size: 24px; line-height: 34px; } .round { grid-column: 3; }
-  #skill { width: 82px; height: 82px; right: calc(22px + var(--sar)); } #pad { left: calc(22px + var(--sal)); } #pad button { width: 62px; height: 66px; opacity: .92; }
+  #skill { width: 82px; height: 82px; right: calc(22px + var(--sar)); } 
+  #pad { width: auto; left: calc(18px + var(--sal)); right: calc(18px + var(--sar)); display: flex; justify-content: space-between; pointer-events: none; } #pad button { width: 92px; height: 76px; opacity: .9; pointer-events: auto; font-size: 16px; } #swipe { bottom: calc(6px + var(--sab)); padding-block: 4px 3px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .card, #clock.hot, #skill.ready { animation: none; } }
