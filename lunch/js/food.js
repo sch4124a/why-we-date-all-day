@@ -1,4 +1,4 @@
-// 음식 16가지와 아이템 그림. 원점이 가운데, 반지름 24 안에 들어오게 그려요.
+// 카드에 그리는 음식 18가지와 꽝, 카드 뒷면 그림. 원점이 가운데, 반지름 24 안에 들어오게 그려요.
 import { C, rr, heart } from '../../js/art.js';
 
 const TAU = Math.PI * 2;
@@ -72,14 +72,6 @@ const FOOD = {
     };
     roll(-12, 0, 10.5, 0); roll(12.5, -1, 10.5, 0); roll(0, 4, 13, 1);
   },
-  omurice(g, t, m) {
-    plate(g, 12);
-    g.beginPath(); g.moveTo(-19, 10); g.bezierCurveTo(-20, -10, -8, -15, 0, -15); g.bezierCurveTo(8, -15, 20, -10, 19, 10); g.quadraticCurveTo(0, 16.5, -19, 10); g.closePath(); fs(g, '#ffd65c');
-    curve(g, [-13, -4, -9, -11, -2, -12], 2, 'rgba(255,255,255,.75)');
-    heart(g, 1.5, -5.5, 5.2); fs(g, '#e8483f', C.line, 1.3);
-    face(g, 0, 5, 1.1, m);
-    for (const [x, y] of [[17, 11], [20.5, 9]]) dot(g, x, y, 1.6, '#7cb95c');
-  },
   jjajang(g, t, m) {
     bowl(g, '#fff', '#5a3a2c', { band: '#59b5a8' }); noodles(g, '#6a4434', '#3e271f', { h: 7 });
     sticks(g, '#a8d66e', [[-5, -13, 0.5], [-1, -15, 0.9], [3, -14, 0.2]], 1.5);
@@ -94,24 +86,12 @@ const FOOD = {
     for (const [x, y] of [[-12, 1], [12, 0]]) { g.beginPath(); g.arc(x, y, 3.6, Math.PI, 0); g.lineTo(x + 1.3, y); g.lineTo(x + 1.3, y + 3); g.lineTo(x - 1.3, y + 3); g.lineTo(x - 1.3, y); g.closePath(); fs(g, '#d9ae85', C.line, 1.1); }
     face(g, 0, 5, 1.05, m);
   },
-  seolleong(g, t, m) {
-    POT(g, '#fffaf0');
-    ell(g, -6, -3.6, 5, 2.4, 0.2); fs(g, '#d8a98e', C.line, 1); ell(g, 5.5, -4.6, 5, 2.2, -0.2); fs(g, '#cf9c80', C.line, 1);
-    leek(g, [[-1, -1.2], [2, -2.6], [10, -2], [-11, -1.6], [0, -5.6], [7, -0.6]]);
-    face(g, 0, 7.5, 1.05, m, '#fff4e6'); steam(g, t, -12);
-  },
   samgye(g, t, m) {
     POT(g, '#fff3cf');
     for (const s of [-1, 1]) { g.save(); g.translate(s * 9, -7); g.rotate(s * 0.6); rr(g, -1.6, -11, 3.2, 8, 1.4); fs(g, '#fff', C.line, 1.2); dot(g, -1.4, -11, 1.7, '#fff'); dot(g, 1.4, -11, 1.7, '#fff'); ell(g, 0, 0, 4.6, 5.6); fs(g, '#ffe2bd', C.line, 1.4); g.restore(); }
     g.beginPath(); g.moveTo(-10.5, -3); g.bezierCurveTo(-10, -14, 10, -14, 10.5, -3); g.quadraticCurveTo(0, 0.6, -10.5, -3); g.closePath(); fs(g, '#ffe9cb', C.line, 1.5);
     leek(g, [[-13, -2], [13, -2]]); ell(g, 0, -1.6, 2.2, 1.6); fs(g, '#c04a3c', C.line, 0.9);
     face(g, 0, 7.5, 1.05, m, '#fff4e6'); steam(g, t, -17);
-  },
-  kalguksu(g, t, m) {
-    bowl(g, '#a9dccf', '#fff1cf', { band: '#fff' }); noodles(g, '#fffaea', '#e6d3a5', { h: 5, rx: 13 });
-    sticks(g, '#a3d16c', [[-6, -11, 0.4], [1, -12, 0.15]]); sticks(g, '#ff9d5c', [[-1, -9, 0.6]]);
-    for (const [x, y] of [[-14, -3], [14, -3.4]]) { g.beginPath(); g.arc(x, y, 3.8, Math.PI, 0); g.closePath(); fs(g, '#e2c9a8', C.line, 1.1); curve(g, [x, y, x, y - 2, x, y - 3.2], 0.8, C.line); }
-    face(g, 0, 7, 1.05, m); steam(g, t, -15);
   },
   udon(g, t, m) {
     bowl(g, '#5b83b8', '#e9b56a', { band: '#fff' }); noodles(g, '#fffdf5', '#e2d6bd', { h: 5, rx: 13 });
@@ -127,34 +107,10 @@ const FOOD = {
     ell(g, 0, -7.4, 7.4, 4.4); fs(g, '#fff', C.line, 1.2); ell(g, 0, -8.2, 3.8, 2.7); fs(g, '#ffb52e', C.line, 0.9); ell(g, 6.5, -5, 3, 1.6); fs(g, '#d9342e', C.line, 0.8);
     face(g, 0, 7, 1.05, m);
   },
-  jeyuk(g, t, m) {
-    plate(g, 12);
-    g.beginPath(); g.moveTo(-20, 9.5); g.bezierCurveTo(-21, -6, -12, -12, -5, -11); g.bezierCurveTo(3, -10, 6, 0, 5, 12); g.quadraticCurveTo(-10, 14.6, -20, 9.5); g.closePath(); fs(g, '#fffdf6');
-    g.beginPath(); g.moveTo(1, 12.5); g.bezierCurveTo(-3, 2, 2, -8, 10, -7); g.bezierCurveTo(18, -7, 22, 2, 20, 9); g.quadraticCurveTo(12, 14, 1, 12.5); g.closePath(); fs(g, '#d9502f');
-    for (const [x, y, a] of [[6, 0, 0.3], [13, -2, -0.4], [15, 5, 0.2], [7, 7, -0.2]]) { ell(g, x, y, 4, 2, a); fs(g, '#f08a55', C.line, 0.9); }
-    sticks(g, '#8ccb6e', [[8, -7, 0.4]], 1.4); for (const [x, y] of [[-14, -4], [-10, -7], [11, 2], [16, 1]]) dot(g, x, y, 0.7, x < 0 ? '#5a3436' : '#fff3c9');
-    face(g, -8, 3.5, 1, m);
-  },
-  naengmyeon(g, t, m) {
-    bowl(g, '#d5dde3', '#c8352c', { band: '#fff', rx: 23 }); noodles(g, '#a7765c', '#7a4e3c', { h: 7, rx: 13.5 });
-    ell(g, 0, -10.5, 8.6, 4); fs(g, '#d9382e', C.line, 1.3); egg(g, 3, -14, 5);
-    sticks(g, '#a8d66e', [[-10, -10, -0.2], [-9, -7.6, 0]], 1.5); face(g, 0, 7, 1.05, m);
-  },
-  jjolmyeon(g, t, m) {
-    bowl(g, '#ffb3bd', '#d84a30', { band: '#fff' }); noodles(g, '#ff9c57', '#e06a2c', { h: 8, rx: 14 });
-    sticks(g, '#c8e59a', [[-10, -11, 0.7], [-7, -14, 0.5], [-4, -15, 0.8]], 1.5); sticks(g, '#c7a1dd', [[2, -15, 0.4], [5, -13, 0.6]], 1.5); egg(g, 8.5, -8, 4.6);
-    face(g, 0, 7, 1.05, m);
-  },
   kimchi(g, t, m) {
     POT(g, '#d4442f'); bubbles(g, t, '#ff9a7c');
     for (const [x, y, a] of [[-8, -6, -0.1], [7, -6.6, 0.12]]) { g.save(); g.translate(x, y); g.rotate(a); rr(g, -4.4, -3, 8.8, 6, 1.4); fs(g, '#fffaf0', C.line, 1.2); g.restore(); }
     g.beginPath(); g.moveTo(-3, -3); g.quadraticCurveTo(-3, -11, 1, -11); g.quadraticCurveTo(4, -10, 3, -3); g.closePath(); fs(g, '#f08a55', C.line, 1.2); leek(g, [[11, -1.6], [-12, -1.8], [0, -1]]);
-    face(g, 0, 7.5, 1.05, m, '#fff4e6'); steam(g, t, -13);
-  },
-  sundubu(g, t, m) {
-    POT(g, '#e2563a'); bubbles(g, t, '#ffb79c');
-    for (const [x, y, r] of [[-9, -4.4, 5], [-1, -6.4, 5.4], [8.5, -4.6, 5]]) { ell(g, x, y, r, r * 0.72); fs(g, '#fffdf8', C.line, 1.2); }
-    ell(g, 0.5, -4, 4, 2.9); fs(g, '#ffb52e', C.line, 1); leek(g, [[-13, -2], [13, -1.6]]);
     face(g, 0, 7.5, 1.05, m, '#fff4e6'); steam(g, t, -13);
   },
   jjamppong(g, t, m) {
@@ -170,20 +126,92 @@ const FOOD = {
     noodles(g, '#ffe08a', '#e0a63a', { y: -5, h: 6, rx: 13, wave: true }); egg(g, 5, -9, 5.4); leek(g, [[-7, -10], [-3, -5], [-10, -6]]);
     face(g, 0, 7, 1.05, m); steam(g, t, -15);
   },
-  samgak(g, t, m) { // 편의점 삼각김밥
-    g.beginPath(); g.moveTo(0, -17); g.quadraticCurveTo(4, -17, 6, -13); g.lineTo(19, 9); g.quadraticCurveTo(21, 15, 15, 15); g.lineTo(-15, 15); g.quadraticCurveTo(-21, 15, -19, 9); g.lineTo(-6, -13); g.quadraticCurveTo(-4, -17, 0, -17); g.closePath(); fs(g, '#fffdf6');
-    g.save(); g.clip(); rr(g, -10, 6, 20, 12, 1.5); fs(g, '#3c4a3f'); g.restore();
-    face(g, 0, -2, 1.05, m);
+  tangsu(g, t, m) { // 탕수육: 소스는 부어서
+    plate(g, 12);
+    for (const [x, y, a, r] of [[-12, 4, -0.4, 6.6], [12, 4, 0.5, 6.6], [-6, -4, 0.3, 6.4], [6.5, -4.6, -0.3, 6.4], [0, -11, 0.1, 6]]) { ell(g, x, y, r * 1.2, r * 0.86, a); fs(g, '#f0b25c', C.line, 1.5); curve(g, [x - r * 0.6, y - r * 0.2, x - r * 0.2, y - r * 0.65, x + r * 0.4, y - r * 0.45], 1.2, '#ffdca0'); }
+    g.beginPath(); g.moveTo(-15, 6); g.bezierCurveTo(-13, -5, -6, -10, 0, -8); g.bezierCurveTo(8, -9, 14, -3, 15, 6); g.quadraticCurveTo(10, 13, 5, 9.5); g.quadraticCurveTo(0, 15, -5, 10); g.quadraticCurveTo(-11, 13, -15, 6); g.closePath(); fs(g, '#e8782f', C.line, 1.4);
+    ell(g, -9, -1.5, 3, 1.4, -0.6); fs(g, 'rgba(255,255,255,.55)', null); rr(g, 5.6, -7, 5, 3.4, 1.2); fs(g, '#7cb95c', C.line, 1); rr(g, -4.6, -8.6, 4.6, 3.2, 1.2); fs(g, '#ff9d3c', C.line, 1);
+    face(g, 0, 3, 1.05, m);
+  },
+  mandu(g, t, m) { // 군만두 셋
+    plate(g, 13);
+    const one = (x, y, k, f) => {
+      g.save(); g.translate(x, y); g.scale(k, k);
+      g.beginPath(); g.moveTo(-14, 6); g.quadraticCurveTo(-13, -11, 0, -11.5); g.quadraticCurveTo(13, -11, 14, 6); g.quadraticCurveTo(0, 11, -14, 6); g.closePath(); fs(g, '#ffe3ad', C.line, 1.7 / k);
+      g.save(); g.clip(); ell(g, 0, 10, 15, 5.4); fs(g, '#e09a45', null); g.restore();
+      for (const a of [-1.05, -0.55, 0, 0.55, 1.05]) curve(g, [Math.sin(a) * 12.4, -Math.cos(a) * 9.6 - 1, Math.sin(a) * 10.4, -Math.cos(a) * 7 - 0.4, Math.sin(a) * 9.6, -Math.cos(a) * 5], 1.3 / k, C.line);
+      if (f) face(g, 0, 1, 1.05 / k * 0.96, m); g.restore();
+    };
+    one(-10.5, -3, 0.72, 0); one(10.5, -3, 0.72, 0); one(0, 5, 1, 1);
+  },
+  mala(g, t, m) { // 마라탕
+    bowl(g, '#3f3a4a', '#c8321f', { band: '#e2b13f', rx: 23 });
+    noodles(g, '#fff0c2', '#dcb867', { h: 3.4, rx: 11 });
+    ell(g, -10, -6.4, 5.4, 3, -0.3); fs(g, '#8ccb6e', C.line, 1.2); curve(g, [-14, -5.6, -10, -7, -6.4, -8], 1, '#5fae4b');
+    g.save(); g.translate(9, -8); g.rotate(0.35); rr(g, -5.6, -3, 11.2, 6, 3); fs(g, '#ffb3a6', C.line, 1.2); rr(g, -3.4, -1.9, 4, 1.4, 0.7); fs(g, '#ffd9d1', null); g.restore();
+    g.beginPath(); g.arc(-0.5, -11, 4.4, Math.PI, 0); g.lineTo(1.4, -11); g.lineTo(1.4, -6.6); g.lineTo(-2.4, -6.6); g.lineTo(-2.4, -11); g.closePath(); fs(g, '#e2c9a8', C.line, 1.2);
+    for (const [x, y, a] of [[14.5, -3, -0.4], [-15.5, -2.6, 0.5]]) { ell(g, x, y, 3, 1.4, a); fs(g, '#ff5a3c', C.line, 0.9); } for (const [x, y] of [[4, -1], [-5, -0.6], [0.6, 0.2]]) dot(g, x, y, 0.8, '#5a1d14');
+    face(g, 0, 7.4, 1.05, m, '#fff4e6'); steam(g, t, -15);
+  },
+  bokkeum(g, t, m) { // 볶음밥: 둥근 밥과 짜장 소스
+    plate(g, 12);
+    g.beginPath(); g.moveTo(-18, 10); g.bezierCurveTo(-19, -8, -9, -15, 0, -15); g.bezierCurveTo(9, -15, 19, -8, 18, 10); g.quadraticCurveTo(0, 16, -18, 10); g.closePath(); fs(g, '#ffe39a');
+    g.save(); g.clip(); g.beginPath(); g.moveTo(6, -18); g.quadraticCurveTo(6, 2, 13, 5); g.quadraticCurveTo(16, 18, 26, 14); g.lineTo(24, -16); g.closePath(); fs(g, '#5a3a2c', C.line, 1.2);
+    for (const [x, y, c] of [[-12, -1, '#ff8a5c'], [-7, -8, '#7cb95c'], [0, -11, '#ff8a5c'], [-14, 6, '#7cb95c'], [2, -5, '#7cb95c'], [-3, 10.6, '#ff8a5c'], [8, 10, '#7cb95c']]) { rr(g, x - 1.5, y - 1.5, 3, 3, 0.8); fs(g, c, null); }
+    for (const [x, y, a] of [[-9, -5, 0.5], [-3, -8, -0.4], [-13, 3, 0.9], [4, 11, 0.2]]) { g.save(); g.translate(x, y); g.rotate(a); rr(g, -1.7, -0.8, 3.4, 1.6, 0.8); fs(g, '#fffaf0', null); g.restore(); } g.restore();
+    face(g, -3, 3.6, 1.05, m);
+  },
+  sushi(g, t, m) { // 연어 초밥
+    rr(g, -23, 11, 46, 6, 2.4); fs(g, '#d99a5b'); for (const d of [-13, 13]) { rr(g, d - 3, 16.4, 6, 4, 1); fs(g, '#c98549', C.line, 1.4); }
+    rr(g, -18, -3, 36, 15, 7); fs(g, '#fffdf6'); for (const [x, y] of [[-12, 8.6], [-3, 9.6], [8, 9.2], [14, 6]]) { rr(g, x, y, 3, 1.4, 0.7); fs(g, '#e9e0d0', null); }
+    g.beginPath(); g.moveTo(-21, 1); g.bezierCurveTo(-20, -13, -8, -15, 2, -14); g.bezierCurveTo(14, -14, 22, -8, 21.4, 2); g.bezierCurveTo(15, -2.6, 8, -3, 0, -3); g.bezierCurveTo(-9, -3, -16, -2, -21, 1); g.closePath(); fs(g, '#ff9468');
+    for (const x of [-12, -4, 4, 12]) curve(g, [x + 2, -12.6, x - 1, -8, x - 2.4, -4.4], 1.6, '#ffc9ad');
+    face(g, 0, 3.6, 1.05, m);
+  },
+  donkatsu(g, t, m) { // 돈가스와 양배추
+    plate(g, 12);
+    for (const [x, y, r] of [[13, -3, 7], [17, 3, 5.6], [9, 0, 6]]) { ell(g, x, y, r, r * 0.86); fs(g, '#cfe89a', C.line, 1.4); } sticks(g, '#eaf6c8', [[10, -5, 0.4], [14, 0, 0.8], [8, 1, 0.2]], 1.2);
+    g.save(); g.rotate(-0.06); g.beginPath(); g.moveTo(-20, 8); g.bezierCurveTo(-22, -9, -10, -13, -1, -11); g.bezierCurveTo(8, -10, 11, -1, 9, 10); g.quadraticCurveTo(-6, 15, -20, 8); g.closePath(); fs(g, '#e2a04a');
+    g.save(); g.clip(); g.beginPath(); g.moveTo(-9, -16); g.quadraticCurveTo(-13, -5, -8, -3.4); g.quadraticCurveTo(-3, -1, 0, -4); g.quadraticCurveTo(5, -3, 4, -16); g.closePath(); fs(g, '#8a4b2c', C.line, 1.2); for (const [x, y] of [[-16, 0], [-14, 7], [-3, 10], [5, 7], [6, 0], [-17, -5]]) dot(g, x, y, 1, '#f7cd84'); g.restore();
+    face(g, -5.5, 4, 1.05, m); g.restore();
+  },
+  pizza(g, t, m) {
+    g.save(); g.translate(0, 1); g.beginPath(); g.moveTo(-19, -9); g.lineTo(19, -9); g.quadraticCurveTo(9, 9, 2, 20); g.quadraticCurveTo(0, 22.5, -2, 20); g.quadraticCurveTo(-9, 9, -19, -9); g.closePath(); fs(g, '#ffcf5c');
+    for (const [x, y, r] of [[-10, -3.6, 3.6], [10.4, -3.4, 3.6], [0.6, 13, 3.2]]) { ell(g, x, y, r, r); fs(g, '#e5573f', C.line, 1.2); }
+    ell(g, 5, 10, 2.4, 1.3, 0.5); fs(g, '#7cb95c', C.line, 0.9);
+    rr(g, -22, -17, 44, 10.4, 5.2); fs(g, '#e8a955'); curve(g, [-16, -13.4, 0, -15, 14, -13.4], 1.8, '#ffd79a'); face(g, 0, 1.6, 1.05, m); g.restore();
+  },
+  burger(g, t, m) {
+    rr(g, -18, 10.4, 36, 9.4, 4.6); fs(g, '#f0ae58');
+    g.beginPath(); g.moveTo(-21.5, 5.4); for (let i = 0; i < 6; i++) g.quadraticCurveTo(-21.5 + i * 7.17 + 3.6, 17 + (i % 2) * 2, -21.5 + (i + 1) * 7.17, 5.4); g.closePath(); fs(g, '#8ccb6e', C.line, 1.5);
+    rr(g, -19, 1.4, 38, 7, 3.4); fs(g, '#8a5138', C.line, 1.6); g.beginPath(); g.moveTo(-19, 1.4); g.lineTo(19, 1.4); g.lineTo(9, 6.4); g.lineTo(2, 1.8); g.closePath(); fs(g, '#ffd04a', C.line, 1.3);
+    g.beginPath(); g.moveTo(-20, 1.6); g.bezierCurveTo(-20, -19, 20, -19, 20, 1.6); g.quadraticCurveTo(0, 4, -20, 1.6); g.closePath(); fs(g, '#f4b862');
+    for (const [x, y, a] of [[-9, -10.4, 0.5], [0, -13, 0], [9, -10.6, -0.5]]) { ell(g, x, y, 1.9, 1.1, a); fs(g, '#fff4d6', null); } face(g, 0, -4, 1.05, m);
+  },
+  tteok(g, t, m) { // 떡볶이 컵
+    for (const [x, y, a] of [[-10, -7, -1.1], [10, -7.6, -2], [-2.6, -11, -1.4], [5, -9, -1.75]]) { g.save(); g.translate(x, y); g.rotate(a); rr(g, -9, -3.7, 18, 7.4, 3.7); fs(g, '#ff6a45', C.line, 1.6); rr(g, -4, -2.4, 9, 1.8, 0.9); fs(g, '#ffb59c', null); g.restore(); }
+    egg(g, -1.4, -5.4, 5.2);
+    bowl(g, '#fff', '#e5492b', { band: '#ff8a98', rx: 21, ry: 5.4, y: -1, h: 17 }); for (const [x, a] of [[-9, 0.1], [2, -0.15], [11, 0.2]]) { g.save(); g.translate(x, -2); g.rotate(a); rr(g, -5.6, -2.6, 11.2, 5.2, 2.6); fs(g, '#ff6a45', C.line, 1.2); g.restore(); } leek(g, [[-3, -1], [6.4, -0.6]]);
+    face(g, 0, 8, 1.05, m); steam(g, t, -17);
+  },
+  boom(g, t) { // 꽝: 새까맣게 탄 냄비
+    g.save(); for (const [d, k] of [[-7, 0], [6, 0.45]]) { const q = (t * 0.4 + k) % 1; g.globalAlpha = (1 - q) * 0.85; ell(g, d + Math.sin(q * 6) * 2, -12 - q * 8, 3.4 + q * 3, 3 + q * 2.6); fs(g, '#a597ad', null); } g.restore();
+    for (const s of [-1, 1]) { ell(g, s * 20.6, 1, 4.2, 3.2); g.strokeStyle = C.line; g.lineWidth = 4.4; g.stroke(); g.strokeStyle = '#7b6f86'; g.lineWidth = 1.8; g.stroke(); }
+    g.beginPath(); g.moveTo(-19, -4); g.lineTo(-17, 13); g.quadraticCurveTo(0, 19, 17, 13); g.lineTo(19, -4); g.closePath(); fs(g, '#574c62'); ell(g, 0, -4, 19, 6); fs(g, '#6b5f78'); ell(g, 0, -3.6, 15.6, 4.2); fs(g, '#2f2836', C.line, 1.1);
+    for (const [x, y, r] of [[-7, -5, 4], [1, -6.4, 4.8], [8, -4.8, 3.8]]) { ell(g, x, y, r, r * 0.8); fs(g, '#3d3345', C.line, 1.1); }
+    g.lineCap = 'round'; for (const d of [-6, 6]) for (const a of [-1, 1]) { g.beginPath(); g.moveTo(d - 2.2, 5.4 - a * 2.2); g.lineTo(d + 2.2, 5.4 + a * 2.2); g.strokeStyle = '#fff'; g.lineWidth = 1.7; g.stroke(); }
+    curve(g, [-3, 11.6, 0, 8.4, 3, 11.6], 1.6, '#fff');
   },
 };
 export function drawFood(g, kind, R = 24, o = {}) {
   g.save(); g.scale(R / 24, R / 24); g.lineJoin = 'round'; g.lineCap = 'round';
-  (FOOD[kind] || FOOD.samgak)(g, o.t || 0, o.mood || '');
+  (FOOD[kind] || FOOD.boom)(g, o.t || 0, o.mood || '');
   g.restore();
 }
-
-// 변덕 회오리
-export function drawWhim(g, R = 20, t = 0) {
-  g.save(); g.scale(R / 20, R / 20); g.lineJoin = 'round'; g.lineCap = 'round'; ell(g, 0, 0, 18, 18); fs(g, '#d9c2f2', C.line, 2.4);
-  g.beginPath(); for (let i = 0; i < 34; i++) { const a = i * 0.42 + t * 3, r = i * 0.46; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.strokeStyle = '#8b62bd'; g.lineWidth = 3; g.stroke(); g.restore();
+// 카드 뒷면: 뭐가 들었는지 모르는 음식 뚜껑
+export function drawLid(g, R = 24) {
+  g.save(); g.scale(R / 24, R / 24); g.lineJoin = 'round'; g.lineCap = 'round';
+  rr(g, -22, 11, 44, 6.4, 3.2); fs(g, '#fff'); g.beginPath(); g.moveTo(-18.6, 11); g.bezierCurveTo(-18.6, -15, 18.6, -15, 18.6, 11); g.closePath(); fs(g, '#fff6e4');
+  curve(g, [-13, 2, -11, -5, -5, -7], 2.4, '#fff'); ell(g, 0, -11, 3.6, 3.6); fs(g, '#ffd84d'); face(g, 0, 3.4, 1.15);
+  g.restore();
 }

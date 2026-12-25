@@ -43,15 +43,17 @@ export const GAMES = [
     },
   },
   {
-    id: 'lunch', name: '변덕쟁이 남자친구의 점심 메뉴를 맞춰라', sub: '오늘은 뭐가 먹고 싶을까?', href: 'lunch/', ready: true,
+    id: 'lunch', name: '변덕쟁이 남자친구의 점심 메뉴를 맞춰라', sub: '중식이냐 아니냐, 카드를 외워라!', href: 'lunch/', ready: true,
     pic(g, t) {
-      g.save(); g.translate(36, 68); manHead(g, 25, { eye: 'normal', mo: 'cat', fx: 0.5, t: 0, blink: t % 3 < 0.12 }); g.restore();
-      const y = 30 + Math.sin(t * 2.4) * 2;
-      g.fillStyle = '#fff'; g.strokeStyle = C.line; g.lineWidth = 2.2;
-      for (const [x, yy, r] of [[56, 54, 2.6], [61, 47, 4]]) { g.beginPath(); g.arc(x, yy, r, 0, 7); g.fill(); g.stroke(); }
-      g.beginPath(); g.ellipse(74, y, 22, 19, 0, 0, 7); g.fill(); g.stroke();
-      g.beginPath(); g.ellipse(74, y + 1, 12, 5, 0, 0, 7); g.fillStyle = '#ffd98a'; g.fill(); g.stroke(); // 라면 한 그릇
-      g.beginPath(); g.moveTo(62, y + 1); g.quadraticCurveTo(64, y + 13, 74, y + 13); g.quadraticCurveTo(84, y + 13, 86, y + 1); g.quadraticCurveTo(74, y + 9, 62, y + 1); g.fillStyle = '#e0403f'; g.fill(); g.stroke();
+      g.save(); g.translate(31, 66); manHead(g, 25, { eye: 'sparkle', mo: 'open', fx: 0.6, t: 0, blink: t % 3 < 0.12 }); g.restore();
+      const line = (w) => { g.strokeStyle = C.line; g.lineWidth = w; g.stroke(); }, q = Math.min(1, Math.max(0, ((t * 0.4) % 1) * 8 - 3)) - Math.min(1, Math.max(0, ((t * 0.4) % 1) * 8 - 7)); // 카드가 뒤집혔다 돌아와요
+      const card = (x, y, a, up) => {
+        g.save(); g.translate(x, y); g.rotate(a); g.scale(Math.max(0.05, Math.abs(up * 2 - 1)), 1); const on = up > 0.5; rr(g, -15, -18, 30, 36, 7); g.fillStyle = on ? '#ffd5ca' : '#ff9fab'; g.fill(); line(2.4); rr(g, -11.5, -14.5, 23, 29, 4.5); g.strokeStyle = on ? '#dd4a3f' : '#ffd3d9'; g.lineWidth = 2; g.stroke();
+        if (on) { g.beginPath(); g.ellipse(0, -2, 9, 3.6, 0, 0, 7); g.fillStyle = '#5a3a2c'; g.fill(); line(1.8); g.beginPath(); g.moveTo(-9, -2); g.quadraticCurveTo(-8, 8.5, 0, 8.5); g.quadraticCurveTo(8, 8.5, 9, -2); g.quadraticCurveTo(0, 4, -9, -2); g.fillStyle = '#fff'; g.fill(); line(1.8); } // 짜장면
+        else { g.beginPath(); g.arc(0, 4, 8, Math.PI, 0); g.closePath(); g.fillStyle = '#fff6e4'; g.fill(); line(1.8); g.beginPath(); g.arc(0, -6, 2, 0, 7); g.fillStyle = '#ffd84d'; g.fill(); line(1.4); }
+        g.restore();
+      };
+      card(82, 66, 0.12, 0); card(68, 30, -0.1, q);
     },
   },
   {

@@ -56,7 +56,7 @@ const GAMES = {
   lunch: {
     name: '점심 메뉴', roles: { crew: '여자친구', man: '남자친구' },
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
-    best: { crew: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 정답 도전!'), man: (t) => (t?.wins ? `최고 ${+t.best_score}점` : '첫 승 도전!') },
+    best: { crew: (t) => (t?.best_streak ? `최고 ${+t.best_streak}연승` : '첫 승 도전!'), man: (t) => (t?.best_streak ? `최고 ${+t.best_streak}연승` : '첫 승 도전!') }, // 예전 규칙의 점수와 시간이 섞여 있어서 연승만 보여 줘요
   },
   clean: {
     name: '치웠어?', roles: { man: '뽀글이', girl: '여자친구' },
