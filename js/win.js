@@ -21,7 +21,7 @@ const CSS = `
 .win > header .x::after, #sh .x::after { content: ''; width: 18px; height: 18px; background: linear-gradient(#5a3436, #5a3436) center / 100% 4px no-repeat, linear-gradient(#5a3436, #5a3436) center / 4px 100% no-repeat; rotate: 45deg; border-radius: 2px; }
 .win > header .x:active, #sh .x:active { translate: 0 2px; box-shadow: 0 1px 0 #5a3436; }
 .sheet { overflow: hidden !important; }
-@media (max-width: 420px), (max-height: 700px) { .sheet, #ac { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)) !important; } }
+@media (max-width: 420px), (max-height: 700px) { .sheet, #ac, #gf { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)) !important; } }
 @media (max-height: 700px) { .win > header { min-height: 56px; padding-block: 5px 3px; } .win > header .x { top: 6px; } .win > .bd { gap: 10px; padding-block: 5px 6px; } .win > footer { gap: 8px; padding-block: 6px 13px; } }
 @media (max-height: 440px) { .win > header { min-height: 50px; } .win > header .x { top: 3px; } }
 @media (orientation: landscape) and (max-height: 480px) { /* 가로 화면에서는 내용 옆에 버튼을 둬요 */
@@ -29,7 +29,7 @@ const CSS = `
   .win:has(> .bd + footer) > header { grid-column: 1 / -1; } .win > .bd + footer { align-self: center; padding-left: 0; }
 }
 /* 글자를 적는 동안: 키보드 위에 남은 자리에 창 전체를 맞춰요 */
-.typing .sheet, .typing #ac { top: var(--vt) !important; bottom: auto !important; height: var(--vh) !important; padding-block: 6px 10px !important; }
+.typing .sheet, .typing #ac, .typing #gf { top: var(--vt) !important; bottom: auto !important; height: var(--vh) !important; padding-block: 6px 10px !important; }
 `;
 document.head.append(Object.assign(document.createElement('style'), { textContent: CSS }));
 

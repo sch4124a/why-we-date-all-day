@@ -6,6 +6,8 @@ import { OUTFITS } from './wardrobe.js';
 export const BUDGET = 10; // 모두 같아요. 오래 한 사람이 무조건 이기지 않게
 // 포인트가 쌓이는 규칙. 실제로 쌓는 것은 서버(supabase/playroom-shop.sql)라서, 여기는 설명표에 보이는 숫자예요. 서버를 바꾸면 같이 바꿔요
 export const EARN = { gift: 100, play: 10, win: 10, duo: 10, day: 300 };
+// 친구에게 선물하기. 막는 것은 서버(supabase/playroom-gift.sql)이고, 여기는 화면에 보이는 숫자예요
+export const GIFT = { unit: 10, day: 300 };
 
 // k: 산 물건 이름으로 서버에 남으니 한 번 정하면 바꾸지 않아요. 가격은 내리기만 해요
 export const PROPS = [

@@ -159,6 +159,8 @@ export function note(g, line) {
   }).catch(() => tell('인터넷이 연결되면 기록에 남길게요'));
 }
 
+export const login = () => user?.user_metadata?.login || ''; // 내 아이디. 화면에 보여 주는 데만 써요
+export const keep = (wallet) => { if (latest) latest.wallet = wallet; }; // 샵이 받은 새 지갑. 나중에 기록을 다시 알릴 때 예전 포인트로 돌아가지 않게
 export const signedIn = () => !!(user || jar.getItem(AUTH));
 export function on(fn) { fans.add(fn); fn(latest); return () => fans.delete(fn); }
 export async function refresh(game = tab) {
@@ -206,7 +208,7 @@ const CSS = `
 #ac input::placeholder { color: #a08a7c; }
 #ac .tip { font-size: 15px; }
 #ac .idrow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 10px; }
-#ac .idrow button { min-height: 40px; padding: 2px 12px 4px; font-size: 15px; background: #fff; border: 3px solid #5a3436; border-radius: 15px; }
+#ac .idrow span { display: flex; gap: 8px; } #ac .idrow button { min-height: 40px; padding: 2px 12px 4px; font-size: 15px; background: #fff; border: 3px solid #5a3436; border-radius: 15px; }
 #ac .b.no { background: #fff; color: #5a3436; text-shadow: none; box-shadow: inset 0 -5px 0 #f1e2cf, 0 4px 0 #5a3436; }
 #ac .b.no:active { box-shadow: inset 0 -3px 0 #f1e2cf, 0 1px 0 #5a3436; }
 #ac .keep { display: flex; justify-content: center; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -248,7 +250,7 @@ const HTML = `
       </form>
     </div>
     <div class="in" hidden>
-      <div class="idrow"><p class="tip uid"></p><button type="button" class="renick">닉네임 바꾸기</button></div>
+      <div class="idrow"><p class="tip uid"></p><span><button type="button" class="renick">닉네임 바꾸기</button><button type="button" class="gift">포인트 선물하기</button></span></div>
       <div class="seg games" role="radiogroup" aria-label="게임 고르기"></div>
       <div class="two"></div>
       <div class="three"></div>
@@ -282,6 +284,7 @@ function build() {
   $('.rank').onclick = () => import('./rank.js').then((R) => R.open(tab), () => say('인터넷 연결을 확인해 주세요.', true));
   $('.logout').onclick = logout; $('.drop').onclick = drop;
   $('.renick').onclick = () => { renaming = true; paint(); $('[name=newnick]').value = mine[tab]?.name || ''; $('[name=newnick]').focus(); };
+  $('.gift').onclick = () => import('./gift.js').then((G) => G.open(), () => say('인터넷 연결을 확인해 주세요.', true));
   $('.no').onclick = () => { renaming = false; paint(); }; $('#ac-n').onsubmit = rename;
   $('.x').onclick = close;
   $('.ok').onclick = () => { close(); if (fresh) import('./shop.js').then((m) => m.open()); }; // 막 가입했으면 선물 포인트로 하나 골라 보게
@@ -327,7 +330,7 @@ function paint() {
   const me = mine[tab], G = GAMES[tab], T = me?.tally || {};
   $('#ac-t').textContent = me ? `${me.name}의 기록` : '기록을 가져오는 중…';
   const login = user?.user_metadata?.login;
-  $('.uid').hidden = !login; $('.uid').textContent = `아이디 ${login}`; $('.renick').hidden = !me;
+  $('.uid').hidden = !login; $('.uid').textContent = `아이디 ${login}`; $('.renick').hidden = !me; $('.gift').hidden = me?.wallet?.can == null;
   for (const b of $$('[data-game]')) b.setAttribute('aria-checked', b.dataset.game === tab);
   const wins = (a, b) => (me ? `${a || 0}판 ${b || 0}승` : '…');
   $('.two').hidden = !Object.keys(G.roles).length;

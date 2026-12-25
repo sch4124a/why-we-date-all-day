@@ -28,6 +28,9 @@ let wallet = ls.get('wallet'); // { points, today, owned: { 물건: 낸 값 } }.
 const watchers = new Set();
 const changed = () => { for (const f of watchers) f(); };
 export const watch = (f) => { watchers.add(f); };
+export const purse = () => wallet; // 내 지갑 { points, today, owned, kit, can(지금 선물할 수 있는 포인트), gifts(아직 못 본 선물) }
+export function take(w) { wallet = w; ls.set('wallet', w); Account.keep(w); changed(); } // 서버가 돌려준 새 지갑
+const gift = () => import('./gift.js').then((m) => m.open()), giving = () => wallet?.can != null; // 서버에 선물 기능이 아직 없으면 버튼을 숨겨요
 // 물건 하나로 모아 보기. id는 서버에 남는 이름
 const goodsOf = (who) => [
   ...wears(who).map((o) => ({ ...o, id: wearId(who, o.k), type: 'wear' })),
@@ -88,10 +91,11 @@ const CSS = `
 #sh[hidden], #sh [hidden], .shrow [hidden] { display: none !important; }
 #sh *, .shrow * { box-sizing: border-box; margin: 0; }
 #sh .c { width: min(100%, 400px); height: min(100%, 700px); padding: 14px 14px 12px; display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 10px; background: #fff8ec; border: 4px solid #5a3436; border-radius: 30px; box-shadow: 0 7px 0 rgba(90, 52, 54, .35); overflow: hidden; }
-#sh h2 { font-size: 24px; font-weight: 400; line-height: 1.2; }
+#sh h2 { font-size: 24px; font-weight: 400; line-height: 1.2; } #sh .hd h2 { white-space: nowrap; }
 #sh button, .shrow button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 #sh button:focus-visible, .shrow button:focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
-#sh .hd { display: grid; grid-template-columns: 1fr auto 44px; align-items: center; gap: 8px; padding-left: 6px; }
+#sh .hd { display: grid; grid-template-columns: 1fr auto 44px; align-items: center; gap: 8px; padding-left: 6px; } @media (max-width: 350px) { #sh .hd h2 { font-size: 21px; } #sh .hd { padding-left: 2px; } }
+#sh .pt { display: flex; align-items: center; gap: 7px; min-height: 40px; } #sh .pt b { font-weight: 400; } #sh .pt span { font-size: 15px; line-height: 1.2; color: #fff; background: #ff7d8c; border: 2px solid #5a3436; border-radius: 11px; padding: 2px 8px 3px; margin-right: -5px; } #sh .pt:active { translate: 0 2px; } #sh .pt:disabled { pointer-events: none; }
 #sh .pt, .shbadge b { font-weight: 400; background: #ffe27a; border: 3px solid #5a3436; border-radius: 16px; padding: 2px 11px; font-variant-numeric: tabular-nums; }
 #sh .x { grid-column: 3; } /* 모양은 win.js */
 #sh .top { display: grid; grid-template-columns: 116px 1fr; gap: 12px; align-items: center; background: #dff3f0; border-radius: 22px; padding: 6px 12px 6px 6px; }
@@ -139,7 +143,7 @@ const CSS = `
 #pg .day { background: #dff3f0; border-radius: 18px; padding: 9px 13px 11px; display: grid; gap: 6px; } #pg .bar { height: 14px; border: 2.5px solid #5a3436; border-radius: 9px; background: #fff; overflow: hidden; } #pg .bar i { display: block; height: 100%; background: #59c3b5; }
 #pg ul { padding: 0 4px 0 1.35em; display: grid; gap: 4px; font-size: 15px; }
 body:has(#pg:not([hidden])) #sh .c, body:has(#ac:not([hidden])) #sh .c { visibility: hidden; } /* 위에 창이 뜨면 테두리가 겹쳐 보이지 않게 샵은 잠깐 숨겨요 */
-#pg .b { font: inherit; width: 100%; font-size: 20px; padding: 8px 14px; min-height: 48px; color: #fff; border: 3.5px solid #5a3436; border-radius: 20px; background: #ff7d8c; box-shadow: inset 0 -5px 0 #e25a6d, 0 3px 0 #5a3436; text-shadow: 0 2px 0 rgba(90, 52, 54, .45); cursor: pointer; touch-action: manipulation; } #pg .b:active { transform: translateY(2px); }
+#pg .b { font: inherit; width: 100%; font-size: 20px; padding: 8px 14px; min-height: 48px; color: #fff; border: 3.5px solid #5a3436; border-radius: 20px; background: #ff7d8c; box-shadow: inset 0 -5px 0 #e25a6d, 0 3px 0 #5a3436; text-shadow: 0 2px 0 rgba(90, 52, 54, .45); cursor: pointer; touch-action: manipulation; } #pg .b:active { transform: translateY(2px); } #pg [hidden] { display: none; } #pg .two { display: flex; gap: 9px; } #pg .two > * { flex: 1 1 0; } #pg .give { color: #5a3436; background: #ffe27a; box-shadow: inset 0 -5px 0 #f0c94f, 0 3px 0 #5a3436; text-shadow: none; padding-inline: 6px; white-space: nowrap; }
 @media (max-height: 720px) { #sh .c { gap: 7px; padding: 9px 11px; } #sh .top { grid-template-columns: 78px 1fr; padding: 3px 10px 3px 4px; } #sh .me { width: 78px; height: 82px; } #sh .info { padding: 6px 10px 8px; } #sh .b { min-height: 42px; font-size: 18px; } #sh .how { min-height: 42px; } }
 @media (max-height: 540px) and (orientation: portrait) { #sh .to { position: static; } #sh .info { gap: 4px; } #sh .info b { font-size: 17px; } #sh .info p { max-height: 3.5em; } }
 @media (orientation: landscape) and (max-height: 480px) { #sh .c { width: min(100%, 760px); grid-template: auto auto 1fr / 1fr 1.25fr; } #sh .hd { grid-column: 1 / -1; } #sh .top { grid-column: 1; } #sh .seg { grid-column: 2; grid-row: 2; align-self: start; } #sh .list { grid-column: 2; grid-row: 2 / 4; margin-top: 54px; } #sh .c.one .list { margin-top: 0; } #sh .info { grid-column: 1; grid-row: 3; align-content: start; overflow-y: auto; } }
@@ -153,7 +157,7 @@ function build() {
   style();
   box = el('section'); box.id = 'sh'; box.hidden = true;
   box.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="sh-t">
-    <div class="hd"><h2 id="sh-t"></h2><span class="pt" role="status"></span><button type="button" class="x" aria-label="닫기"></button></div>
+    <div class="hd"><h2 id="sh-t"></h2><button type="button" class="pt" aria-label=""><b></b><span>선물</span></button><button type="button" class="x" aria-label="닫기"></button></div>
     <div class="top"><canvas class="me" aria-hidden="true"></canvas><div class="bud"><b style="font-weight:400"></b><div class="pips" aria-hidden="true">${'<i></i>'.repeat(BUDGET)}</div><p aria-live="polite"></p></div></div>
     <div class="seg" role="radiogroup" aria-label="누구 옷장"></div>
     <div class="list">
@@ -165,7 +169,7 @@ function build() {
   </div>`;
   document.body.append(box);
   for (const w of ['man', 'girl']) { const b = el('button', '', NAME[w]); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.w = w; b.onclick = () => { who = w; choose(null); tiles(); }; $('.seg').append(b); }
-  $('.x').onclick = close; $('.info .b').onclick = act; $('.how').onclick = guide; $('.to button').onclick = () => { const l = $('.list'), top = l.scrollTop + $('.buy').getBoundingClientRect().top - l.getBoundingClientRect().top - 44; l.scrollTo({ top, behavior: 'smooth' }); };
+  $('.x').onclick = close; $('.info .b').onclick = act; $('.how').onclick = guide; $('.pt').onclick = gift; $('.to button').onclick = () => { const l = $('.list'), top = l.scrollTop + $('.buy').getBoundingClientRect().top - l.getBoundingClientRect().top - 44; l.scrollTo({ top, behavior: 'smooth' }); };
   box.addEventListener('pointerdown', (e) => { if (e.target === box) close(); });
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
   watchers.add(() => { if (!box.hidden) paint(); });
@@ -227,7 +231,7 @@ function tips(x) {
 }
 function paint() {
   const k = kit(who), used = costOf(who, k), want = trying ? costOf(who, trying) : used, inn = Account.signedIn(), open_ = !inn || !!wallet; // 서버에 샵이 아직 없으면 wallet이 비어요
-  $('.pt').hidden = !wallet; $('.pt').textContent = `${wallet?.points}포인트`;
+  $('.pt').hidden = !wallet; $('.pt b').textContent = `${wallet?.points}${giving() ? 'P' : '포인트'}`; $('.pt span').hidden = $('.pt').disabled = !giving(); $('.pt').setAttribute('aria-label', `${wallet?.points}포인트${giving() ? '. 친구에게 선물하기' : ''}`);
   $('.bud b').textContent = `예산 ${BUDGET} 중 ${used} 썼어요`;
   [...$('.pips').children].forEach((i, n) => { i.className = n < used ? 'on' : n < want ? 'try' : ''; });
   $('.bud p').textContent = [wearOf(who, k.wear).name, ...k.props.map((p) => propOf(p).name)].join(', ');
@@ -257,7 +261,7 @@ async function act() {
   busy = true; paint(); $('.info .b').textContent = '사는 중…';
   let msg = '', bought = false;
   try {
-    wallet = await Account.call('playroom_buy', { item: x.id, price: x.price }); ls.set('wallet', wallet); ls.set('got', [...(ls.get('got') || []).filter((k) => k !== x.id), x.id]);
+    take(await Account.call('playroom_buy', { item: x.id, price: x.price })); ls.set('got', [...(ls.get('got') || []).filter((k) => k !== x.id), x.id]);
     const next = put(x), over = costOf(who, next) - BUDGET; // 예산이 되면 바로 입어요
     if (!wearing(x) && over <= 0) { setKit(who, next); trying = null; }
     msg = over > 0 ? `${x.name} 샀어요! 내 옷장에 넣었어요. 입으려면 예산이 ${over} 모자라니 다른 것을 눌러서 빼 주세요.` : `${x.name} 샀어요! 내 옷장에 넣고 바로 입었어요.`; bought = true;
@@ -285,24 +289,26 @@ export function guide() {
         <div class="tb ex"><table aria-labelledby="pg-b"><thead><tr><th scope="col">누구와</th><th scope="col">졌을 때</th><th scope="col">이겼을 때</th></tr></thead><tbody>
           <tr><th scope="row">컴퓨터와</th><td>${E.play}</td><td>${E.play + E.win}</td></tr><tr><th scope="row">친구와</th><td>${E.play + E.duo}</td><td>${E.play + E.win + E.duo}</td></tr>
         </tbody></table></div>
-        <ul><li>모든 게임에서 똑같이 쌓여요.</li><li>하루에 ${E.day}포인트까지 쌓이고, 밤 12시에 새로 시작해요.</li><li>로그인해야 쌓여요. 로그인 전에 끝낸 판도 이 휴대폰에 적어 뒀다가 로그인하면 넣어 드려요.</li><li>중간에 그만둔 판은 안 쌓여요.</li></ul>
+        <ul><li>모든 게임에서 똑같이 쌓여요.</li><li>하루에 ${E.day}포인트까지 쌓이고, 밤 12시에 새로 시작해요.</li><li>로그인해야 쌓여요. 로그인 전에 끝낸 판도 이 휴대폰에 적어 뒀다가 로그인하면 넣어 드려요.</li><li>중간에 그만둔 판은 안 쌓여요.</li><li class="gv">모은 포인트는 친구에게 선물할 수 있어요.</li></ul>
       </div>
-      <footer><button type="button" class="b"></button></footer>
+      <footer><div class="two"><button type="button" class="b give">친구에게 선물</button><button type="button" class="b ok"></button></div></footer>
     </div>`;
     document.body.append(info);
     const shut = () => { info.hidden = true; if (box && !box.hidden) $('.x').focus({ preventScroll: true }); };
     info.querySelector('.x').onclick = shut;
-    info.querySelector('.b').onclick = () => { shut(); if (!Account.signedIn()) Account.open(game || undefined); };
+    info.querySelector('.give').onclick = () => { shut(); gift(); };
+    info.querySelector('.ok').onclick = () => { shut(); if (!Account.signedIn()) Account.open(game || undefined); };
     info.addEventListener('pointerdown', (e) => { if (e.target === info) shut(); });
     info.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') shut(); });
     watchers.add(() => { if (!info.hidden) fill(); });
   }
   const fill = () => {
-    info.querySelector('.day').hidden = !wallet;
+    info.querySelector('.day').hidden = !wallet; info.querySelector('.gv').hidden = !giving();
     info.querySelector('.day').style.display = wallet ? '' : 'none';
     info.querySelector('.day span').textContent = `오늘 모은 포인트 ${wallet?.today || 0} / ${EARN.day}`;
     info.querySelector('.bar i').style.width = `${Math.min(100, ((wallet?.today || 0) / EARN.day) * 100)}%`;
-    info.querySelector('.b').textContent = Account.signedIn() ? '알겠어요' : `가입하고 ${EARN.gift}포인트 받기`;
+    info.querySelector('.give').hidden = !giving();
+    info.querySelector('.ok').textContent = Account.signedIn() ? '알겠어요' : `가입하고 ${EARN.gift}포인트 받기`;
   };
   fill(); info.hidden = false; info.querySelector('.bd').scrollTop = 0; info.querySelector('.x').focus({ preventScroll: true });
 }
@@ -328,6 +334,12 @@ export function badge(place) {
   b.onclick = () => open(); place.replaceChildren(b);
   const sync = () => { txt.textContent = wallet ? '샵' : '아이템 샵'; p.hidden = !wallet; p.textContent = `${wallet?.points ?? 0}P`; };
   watchers.add(sync); sync();
+  // 받은 선물은 첫 화면에서만 알려 줘요. 게임하는 중이나 다른 창이 떠 있을 때는 기다려요
+  const calm = () => document.body.dataset.screen === 'hub' && !document.querySelector(':is(#sh, #ac, #pg, #rk, #gf):not([hidden])');
+  const news = () => { if (wallet?.gifts?.length && calm()) import('./gift.js').then((m) => calm() && m.arrive()).catch(() => {}); };
+  watchers.add(news); new MutationObserver(news).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['data-screen', 'hidden'] }); // 다른 창을 닫았을 때도
+  let last = Date.now(); // 켜 둔 채로 돌아왔을 때도 새 선물이 있는지 봐요
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Account.signedIn() && document.body.dataset.screen === 'hub' && Date.now() - last > 30000) { last = Date.now(); Account.refresh().catch(() => {}); } });
 }
 // 로그인해 둔 휴대폰이면 조용히 지갑을 받아 와요
 if (Account.signedIn()) setTimeout(() => Account.refresh().catch(() => {}), 1800);

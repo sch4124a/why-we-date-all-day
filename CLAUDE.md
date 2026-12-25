@@ -16,7 +16,7 @@
 
 - **새 게임은 새 폴더에 별도 페이지로 만들어요.** `<id>/index.html`(안에 `<!-- build:start -->`, `<!-- build:end -->` 표시), `<id>/style.css`, `<id>/js/main.js`가 기본이고, 규칙과 접속 코드가 있으면 `<id>/js/sim.js`, `<id>/js/net.js`로 이름 지어요. 그래야 release가 규칙 번호를 알아서 올려요. 첫 화면으로 돌아가는 링크(`../`)도 넣어요.
 - 첫 화면 카드는 `js/hub.js`의 `GAMES`에 한 줄 더하면 생겨요. 아직 만드는 중이면 `ready: false`로 둬요.
-- 같이 쓰는 파일: `js/art.js`(캐릭터 그림), `js/wardrobe.js`(옷 목록), `js/outfits.js`와 `js/closet.js`(옷 그림), `js/props.js`(소품 그림), `js/goods.js`(샵 물건과 예산 규칙), `js/shop.js`(샵 화면), `js/audio.js`, `js/account.js`(로그인과 기록), `js/rank.js`(랭킹), `js/net.js`의 `Room`, `js/update.js`(새 버전 안내), `js/config.js`, `fonts/`. 여기를 바꾸면 모든 게임에 영향이 있으니, 한 게임에만 필요한 것은 그 게임 폴더에 둬요.
+- 같이 쓰는 파일: `js/art.js`(캐릭터 그림), `js/wardrobe.js`(옷 목록), `js/outfits.js`와 `js/closet.js`(옷 그림), `js/props.js`(소품 그림), `js/goods.js`(샵 물건과 예산 규칙), `js/shop.js`(샵 화면), `js/gift.js`(포인트 선물하기), `js/audio.js`, `js/account.js`(로그인과 기록), `js/rank.js`(랭킹), `js/net.js`의 `Room`, `js/update.js`(새 버전 안내), `js/config.js`, `fonts/`. 여기를 바꾸면 모든 게임에 영향이 있으니, 한 게임에만 필요한 것은 그 게임 폴더에 둬요.
 - 옷과 소품은 `drawMan(g, { wear: 'lion', props: ['shoes'] })`, `drawCrew(g, { wear: 'navy' })`처럼 이름(k)으로 입혀요. 옷 목록과 볼깨물기 아이템(`sim.js`의 `KINDS`)은 통신에서 번호로 쓰니 순서를 바꾸지 말고 뒤에만 더해요.
 - 루트의 `js/main.js`, `sim.js`, `ai.js`, `render.js`는 볼깨물기 전용이에요. 다른 게임에서 불러 쓰지 않아요.
 - 2명 접속은 `new Room(code, cb, '<id>')`로 게임 id를 넘겨요. 채널이 나뉘어서 방 번호가 같아도 섞이지 않아요. 볼깨물기만 id 없이 불러요.
@@ -50,7 +50,7 @@
 - 한 계정으로 남자와 여자 캐릭터를 모두 해요 (사용자 요청). 계정에 역할을 묶지 말고, 기록은 `role`로만 나눠요.
 - '이 기기에서 로그인 유지'를 끄면 `sessionStorage`에 둬서 창을 닫을 때 로그아웃돼요. 로그인했는지는 `Account.signedIn()`으로 봐요.
 - 닉네임은 다른 사람이 지은 글자라 `innerHTML`로 넣지 않아요. 같은 주소에 다른 앱도 있어요.
-- DB는 `playroom` 스키마 하나만 써요 (`supabase/playroom.sql`, `playroom-shop.sql`, `playroom-rank.sql` 순서). 다른 앱의 스키마와 `auth` 설정은 건드리지 않아요. 표를 바꿔야 하면 사용자가 SQL Editor에서 직접 Run 해요.
+- DB는 `playroom` 스키마 하나만 써요 (`supabase/playroom.sql`, `playroom-shop.sql`, `playroom-rank.sql`, `playroom-gift.sql` 순서). 다른 앱의 스키마와 `auth` 설정은 건드리지 않아요. 표를 바꿔야 하면 사용자가 SQL Editor에서 직접 Run 해요.
 - 가입할 때는 아이디(영어, 숫자 4~16자), 비밀번호, 닉네임만 받아요. 구글과 카카오 로그인은 넣지 않아요 (사용자 결정). 아이디는 겹칠 수 없고 닉네임은 겹쳐도 돼요. 닉네임은 '내 기록' 창에서 언제든 바꿔요 (사용자 요청). 그러니 닉네임을 다른 표에 베껴 두지 말고 늘 계정의 `name`에서 읽어요.
 - 계정의 `user_metadata`(닉네임, `login`)는 본인이 마음대로 바꿀 수 있는 값이라 보여 주기에만 써요. 아이디로 사람을 찾을 때는 `mailOf`와 같은 방식으로 만든 로그인 주소로 찾아요.
 - 가입과 계정 지우기는 Edge Function `playroom`(`supabase/functions/playroom/`)이 해요. 비밀 키는 저장소에 올리지 않아요.
@@ -81,6 +81,19 @@
 4. **샵의 모든 옷과 소품이 그 게임에서도 효과를 내게 해요 (사용자 결정).** `js/goods.js`의 `POWER`에 옷마다 힘의 이름을, `SAY`에 그 힘의 설명을, `TIPS`에 소품 설명을 게임 id로 적고, 규칙(`sim.js`)은 `POWER.<id>`를 읽어서 실제로 효과를 내요. 설명은 샵 창에 그대로 보여요. 하나라도 빠지면 `node dev/release.mjs`가 어떤 물건이 빠졌는지 알려 주고 멈춰요.
 5. 포인트는 `Account.note`로 기록을 남기면 서버가 알아서 쌓아요 (끝까지 하면 10, 이기면 10 더, 둘이 하면 10 더, 하루 300까지). 가입하면 선물 100포인트를 한 번 받아요 (사용자 요청: 간단한 것 하나는 바로 살 수 있게). 그러니 100포인트 아래인 물건을 늘 남겨 둬요.
    - 사람이 보는 설명표는 `Shop.guide()`이고 숫자는 `js/goods.js`의 `EARN`이에요. 서버 규칙을 바꾸면 여기도 같이 바꿔요.
+
+### 포인트 선물하기 (사용자 요청)
+
+친구 아이디를 똑같이 적어 찾고, 닉네임을 확인한 뒤 보내요. 화면은 `js/gift.js`, 서버는 `supabase/playroom-gift.sql`(여러 번 실행해도 괜찮아요). 새 게임은 고칠 것이 없어요.
+
+- **게임해서 모은 포인트만 보낼 수 있어요.** 가입 선물 100과 받은 선물은 다시 못 보내요. 계정을 여러 개 만들어 몰아주는 것을 막는 규칙이니 풀지 않아요. 물건은 받은 포인트부터 쓴 것으로 쳐요.
+- 10포인트씩, 하루에 보내는 것도 받는 것도 300까지. 숫자를 바꾸면 SQL과 `js/goods.js`의 `GIFT`를 같이 바꿔요. 막는 것은 모두 서버가 해요.
+- 선물마다 휴대폰이 번호(uuid)를 붙여서, 연결이 끊겨 다시 눌러도 한 번만 가요.
+- 받은 사람에게는 첫 화면에서만 알려 줘요 (`Shop.badge`). 게임 중에는 띄우지 않아요. 보낸 사람은 닉네임만 보이고 아이디는 나가지 않아요.
+- 서버가 돌려준 새 지갑은 `Shop.take(지갑)`으로 넣어요. 그래야 샵과 기록 창이 같은 포인트를 봐요.
+- `playroom.wallet` 함수는 이제 `playroom-gift.sql`에 있는 것이 최신이에요. `playroom-shop.sql`의 것을 다시 실행하면 선물 버튼이 사라져요 (gift를 다시 실행하면 돌아와요).
+
+### 새 물건을 더할 때
 
 - **새 옷이나 소품을 더할 때는 모든 게임에 효과를 한 줄씩 넣어요.** 빠지면 release가 막아요. 설명만 적지 말고 규칙에도 꼭 넣어요.
 - 샵 목록은 가진 것(내 옷장, 예산으로 입기)과 없는 것(포인트로 사기)으로 나누고, 산 것은 내 옷장 맨 뒤에 와요 (사용자 요청). 보이는 순서는 `js/shop.js`의 `arrange()`가 정하고 옷 목록의 순서는 그대로예요.
