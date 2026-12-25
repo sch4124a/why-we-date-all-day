@@ -1,14 +1,16 @@
-// 아이템 샵. 모든 게임이 같이 써요. 로그인하고 게임하면 쌓이는 포인트로 옷과 소품을 사고, 한 판은 모두 같은 예산 안에서 차려입어요.
+// 아이템 샵. 포인트와 산 물건은 모든 게임이 같이 쓰고, 차림은 게임마다 따로 골라요 (사용자 결정).
+// 첫 화면의 샵은 구경하고 사는 곳, 게임 시작 전의 샵은 그 게임의 효과를 보면서 예산 안에서 차려입는 곳이에요.
 // 물건 목록과 규칙은 goods.js, 포인트와 산 물건은 서버(supabase/playroom-shop.sql)에 있어요.
 //
 //   import * as Shop from './shop.js';
-//   Shop.mount(자리, { game: 'fart', who: () => 'man' })   시작 카드나 대기실에 넣는 차림 고르기 줄. 역할이 바뀌면 돌려받은 함수를 불러요
+//   Shop.mount(자리, { game: 'fart', who: () => 'man' })   시작 카드나 대기실에 넣는 차림 고르기 줄. 역할이 바뀌면 돌려받은 함수를 불러요.
+//                                 이 페이지의 게임도 여기서 정해져서, 아래 kit은 그 게임의 차림이에요
 //   Shop.watch(() => …)           차림이나 포인트가 바뀔 때마다 불러 줘요 (상대에게 새 차림을 보낼 때)
-//   Shop.kit('man')               내가 골라 둔 차림 { wear: 'lion', props: ['shoes'] }. 늘 가진 것만, 예산 안에서
+//   Shop.kit('man')               이 게임에서 입으려고 골라 둔 차림 { wear: 'lion', props: ['shoes'] }. 늘 가진 것만, 예산 안에서
 //   Shop.check('man', 받은 차림)   상대가 보낸 차림을 규칙에 맞게 고쳐요
 //   Shop.randomKit('man')         컴퓨터 상대의 차림
 //   Shop.badge(자리)              첫 화면의 샵 버튼 (포인트 표시)
-//   Shop.open({ game, who })      샵 창 열기. 둘 다 없어도 돼요
+//   Shop.open({ game, who })      샵 창 열기. game이 없으면 첫 화면의 샵, who가 없으면 두 옷장 모두
 //   Shop.guide()                  포인트가 언제 얼마나 쌓이는지 설명표 열기
 import * as Account from './account.js';
 import { drawMan, drawCrew, shadow, manHead, crewHead } from './art.js';
@@ -39,10 +41,17 @@ const goodsOf = (who) => [
 const priceOf = Object.fromEntries(['man', 'girl'].flatMap(goodsOf).map((x) => [x.id, x.was ?? x.price]));
 const own = (id) => !priceOf[id] || (wallet?.owned?.[id] || 0) >= priceOf[id]; // 가격표보다 덜 낸 영수증은 치지 않아요. 값이 오른 옷은 예전 값(was)만 냈어도 가진 거예요
 
-const FIRST = { man: { wear: 'bunny', props: ['clover', 'band'] }, girl: { wear: 'bowler', props: ['clover', 'band'] } };
-let kits = { ...FIRST, ...ls.get('kit') }, sendT = 0;
-export const kit = (who) => check(who, kits[side(who)], own);
-function setKit(who, k) { kits = { ...kits, [side(who)]: k }; ls.set('kit', kits); ls.set('kit-new', 1); sendKit(); changed(); }
+const FIRST = { man: { wear: 'bunny', props: ['clover', 'band'] }, girl: { wear: 'bowler', props: ['clover', 'band'] } }, SIDES = ['man', 'girl'];
+// 차림은 게임마다 따로 적어 둬요: { man, girl, 게임 id: ['뽀글이 옷 소품 소품', '여자친구 옷 소품'], … } (서버가 1000자까지만 받아서 짧게 적어요)
+// man과 girl은 마지막으로 고른 차림이에요. 랭킹 시상대에 보이고, 한 번도 고른 적 없는 게임(새 게임)의 처음 차림이 돼요
+let kits = { ...FIRST, ...ls.get('kit') }, here = '', sendT = 0;
+const pack = (k) => [k.wear, ...k.props].join(' '), unpack = (t) => { const [wear, ...props] = t.split(' '); return { wear, props }; };
+const chosen = (who, g) => { const t = kits[g]?.[SIDES.indexOf(side(who))]; return typeof t === 'string' ? unpack(t) : kits[side(who)]; };
+export const kit = (who, g = here) => check(who, chosen(who, g), own);
+function setKit(who, k, g) {
+  const all = Object.fromEntries(Object.keys(TIPS).map((x) => [x, SIDES.map((w) => pack(x === g && w === side(who) ? k : check(w, chosen(w, x))))])); // 다른 게임의 차림은 지금 그대로 붙잡아 둬요
+  kits = { ...kits, ...all, [side(who)]: k }; ls.set('kit', kits); ls.set('kit-new', 1); sendKit(); changed();
+}
 function sendKit() {
   clearTimeout(sendT);
   if (wallet && Account.signedIn()) sendT = setTimeout(() => { const k = kits; Account.call('playroom_dress', { kit: k }).then(() => { if (k === kits) ls.set('kit-new', null); }).catch(() => {}); }, 1000);
@@ -52,7 +61,7 @@ Account.on((me) => {
   if (me?.wallet) {
     const first = !wallet; wallet = me.wallet; ls.set('wallet', wallet);
     // 차림은 계정에도 적어 둬요. 이 휴대폰에서 방금 바꾼 것이 없으면 계정에 적힌 차림을 입어요
-    if (wallet.kit?.man && (first || !ls.get('kit-new'))) { kits = { ...kits, ...wallet.kit }; ls.set('kit', kits); ls.set('kit-new', null); } else if (ls.get('kit-new')) sendKit();
+    if (wallet.kit?.man && (first || !ls.get('kit-new'))) { kits = { ...(first ? FIRST : kits), ...wallet.kit }; ls.set('kit', kits); ls.set('kit-new', null); } else if (ls.get('kit-new')) sendKit();
   }
   else if (!Account.signedIn()) { wallet = null; ls.set('wallet', null); }
   changed();
@@ -121,6 +130,10 @@ const CSS = `
 #sh .g .no small { background: #ffe27a; } #sh .g .no canvas { opacity: .62; }
 #sh .g .on { border-color: #ff7d8c; background: #fff0f1; } #sh .g .on::after { content: ''; position: absolute; top: -5px; right: -4px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #5a3436; background: #ff7d8c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.6 9.4l3 3 5.8-6.6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; } /* 글자 ✓는 휴대폰마다 높이가 달라서 그림으로 */
 #sh .g .sel { box-shadow: 0 0 0 3px #59c3b5; }
+#sh .g em { display: none; font-style: normal; font-size: 14.5px; line-height: 1.25; color: #8a4a50; }
+#sh .in .g { grid-template-columns: 1fr; gap: 6px; } #sh .in .g button { grid-template-columns: 46px 1fr auto; align-items: center; justify-items: start; gap: 9px; min-height: 58px; padding: 3px 9px 3px 6px; text-align: left; font-size: 16.5px; } /* 게임 안에서는 효과가 늘 보이게 한 줄에 하나씩 */
+#sh .in .g canvas { width: 46px; height: 50px; } #sh .in .p canvas { height: 40px; } #sh .in .g em { display: block; } #sh .in .g small { font-size: 14px; } #sh .in h3 small { display: block; margin: 0; } #sh .in .to small { display: inline; margin-left: 4px; }
+#sh .info p:empty { display: none; }
 #sh .info { display: grid; gap: 7px; background: #fff; border: 3px solid #f3dcc0; border-radius: 20px; padding: 8px 12px 10px; }
 #sh .info p { font-size: 15px; min-height: 1.4em; white-space: pre-line; max-height: 6.3em; overflow-y: auto; } /* 반 줄이 잘려 보여야 더 있는 줄 알아요 */ #sh .info b { font-weight: 400; font-size: 19px; }
 #sh .b { width: 100%; font-size: 20px; padding: 8px 14px; min-height: 46px; border: 3.5px solid #5a3436; border-radius: 20px; background: #ff7d8c; color: #fff; box-shadow: inset 0 -5px 0 #e25a6d, 0 3px 0 #5a3436; text-shadow: 0 2px 0 rgba(90, 52, 54, .45); }
@@ -145,7 +158,7 @@ const CSS = `
 body:has(#pg:not([hidden])) #sh .c, body:has(#ac:not([hidden])) #sh .c { visibility: hidden; } /* 위에 창이 뜨면 테두리가 겹쳐 보이지 않게 샵은 잠깐 숨겨요 */
 #pg .b { font: inherit; width: 100%; font-size: 20px; padding: 8px 14px; min-height: 48px; color: #fff; border: 3.5px solid #5a3436; border-radius: 20px; background: #ff7d8c; box-shadow: inset 0 -5px 0 #e25a6d, 0 3px 0 #5a3436; text-shadow: 0 2px 0 rgba(90, 52, 54, .45); cursor: pointer; touch-action: manipulation; } #pg .b:active { transform: translateY(2px); } #pg [hidden] { display: none; } #pg .two { display: flex; gap: 9px; } #pg .two > * { flex: 1 1 0; } #pg .give { color: #5a3436; background: #ffe27a; box-shadow: inset 0 -5px 0 #f0c94f, 0 3px 0 #5a3436; text-shadow: none; padding-inline: 6px; white-space: nowrap; }
 @media (max-height: 720px) { #sh .c { gap: 7px; padding: 9px 11px; } #sh .top { grid-template-columns: 78px 1fr; padding: 3px 10px 3px 4px; } #sh .me { width: 78px; height: 82px; } #sh .info { padding: 6px 10px 8px; } #sh .b { min-height: 42px; font-size: 18px; } #sh .how { min-height: 42px; } }
-@media (max-height: 540px) and (orientation: portrait) { #sh .to { position: static; } #sh .info { gap: 4px; } #sh .info b { font-size: 17px; } #sh .info p { max-height: 3.5em; } }
+@media (max-height: 540px) and (orientation: portrait) { #sh .to { position: static; } #sh .in .info .def, #sh .c:not(.in) .bud b { display: none; } #sh .c:not(.in) .top { grid-template-columns: 58px 1fr; } #sh .c:not(.in) .me { width: 58px; height: 60px; } #sh .info { gap: 4px; } #sh .info b { font-size: 17px; } #sh .info p { max-height: 3.3em; } }
 @media (orientation: landscape) and (max-height: 480px) { #sh .c { width: min(100%, 760px); grid-template: auto auto 1fr / 1fr 1.25fr; } #sh .hd { grid-column: 1 / -1; } #sh .top { grid-column: 1; } #sh .seg { grid-column: 2; grid-row: 2; align-self: start; } #sh .list { grid-column: 2; grid-row: 2 / 4; margin-top: 54px; } #sh .c.one .list { margin-top: 0; } #sh .info { grid-column: 1; grid-row: 3; align-content: start; overflow-y: auto; } }
 `;
 let styled = false;
@@ -161,14 +174,14 @@ function build() {
     <div class="top"><canvas class="me" aria-hidden="true"></canvas><div class="bud"><b style="font-weight:400"></b><div class="pips" aria-hidden="true">${'<i></i>'.repeat(BUDGET)}</div><p aria-live="polite"></p></div></div>
     <div class="seg" role="radiogroup" aria-label="누구 옷장"></div>
     <div class="list">
-      <section class="mine"><h3>내 옷장 <small>옷 하나와 소품을 예산으로 입어요</small></h3><div class="g w"></div><div class="g p"></div></section>
+      <section class="mine"><h3>내 옷장 <small></small></h3><div class="g w"></div><div class="g p"></div></section>
       <h3 class="to"><button type="button">포인트로 사기 <small>사면 내 옷장에 들어와요</small></button></h3>
       <section class="buy"><div class="g w"></div><div class="g p"></div></section>
     </div>
     <div class="info"><b></b><p></p><div class="act"><button type="button" class="how">포인트 모으는 법</button><button type="button" class="b"></button></div></div>
   </div>`;
   document.body.append(box);
-  for (const w of ['man', 'girl']) { const b = el('button', '', NAME[w]); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.w = w; b.onclick = () => { who = w; choose(null); tiles(); }; $('.seg').append(b); }
+  for (const w of ['man', 'girl']) { const b = el('button', '', NAME[w]); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.w = w; b.onclick = () => { who = w; pick = trying = null; tiles(); }; $('.seg').append(b); }
   $('.x').onclick = close; $('.info .b').onclick = act; $('.how').onclick = guide; $('.pt').onclick = gift; $('.to button').onclick = () => { const l = $('.list'), top = l.scrollTop + $('.buy').getBoundingClientRect().top - l.getBoundingClientRect().top - 44; l.scrollTo({ top, behavior: 'smooth' }); };
   box.addEventListener('pointerdown', (e) => { if (e.target === box) close(); });
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
@@ -179,13 +192,14 @@ export function open(o = {}) {
   build(); back = document.activeElement;
   game = o.game || ''; who = side(o.who || who); pick = trying = null;
   $('.seg').hidden = !!o.who; $('.c').classList.toggle('one', !!o.who); // 게임 안에서는 지금 맡은 역할만
-  $('#sh-t').textContent = o.who ? '차려입기' : '아이템 샵';
+  $('.c').classList.toggle('in', !!game); $('#sh-t').textContent = game ? '차려입기' : '아이템 샵';
+  $('.pips').hidden = !game; $('.mine small').textContent = game ? TIPS[game]?.note || '' : '모든 게임에서 입을 수 있어요';
   box.hidden = false; tiles(); $('.x').focus({ preventScroll: true });
   if (Account.signedIn()) Account.refresh(game || undefined).catch(() => {});
   cancelAnimationFrame(raf); loop();
 }
 function close() { if (busy) return; box.hidden = true; cancelAnimationFrame(raf); back?.focus?.({ preventScroll: true }); }
-function loop() { raf = requestAnimationFrame(loop); person($('.me'), who, trying || kit(who), performance.now() / 1000, !!pick); }
+function loop() { raf = requestAnimationFrame(loop); person($('.me'), who, trying || kit(who, game), performance.now() / 1000, !!pick); }
 
 // 가진 것은 '내 옷장'에, 아직 없는 것은 '포인트로 사기'에. 산 것은 산 차례대로 내 옷장 맨 뒤에 와요.
 // 보이는 순서만 바꿔요. wardrobe.js의 순서는 통신에서 번호로 쓰니 그대로 둬요
@@ -204,49 +218,51 @@ function tiles() { // 물건 칸 만들기
   for (const g of box.querySelectorAll('.g')) g.replaceChildren();
   shown = ''; $('.mine .w').append(...goodsOf(who).map((x) => {
     const b = el('button'), cv = el('canvas'); b.type = 'button'; b.dataset.id = x.id;
-    b.append(cv, el('span', '', x.name), el('small')); b.onclick = () => tap(x);
+    const name = el('span', '', x.name); if (game) name.append(el('em', '', effect(x)));
+    b.append(cv, name, el('small')); b.onclick = () => tap(x);
     return b;
   }));
   paint(); $('.list').scrollTop = 0;
   requestAnimationFrame(() => { for (const x of goodsOf(who)) { const cv = box.querySelector(`[data-id="${x.id}"] canvas`); if (cv) x.type === 'wear' ? outfit(cv, who, x.k) : icon(cv, x.k); } });
 }
-const wearing = (x, k = kit(who)) => (x.type === 'wear' ? k.wear === x.k : k.props.includes(x.k));
-const put = (x, k = kit(who)) => (x.type === 'wear' ? { ...k, wear: x.k } : { ...k, props: k.props.includes(x.k) ? k.props.filter((p) => p !== x.k) : [...k.props, x.k] });
-function choose(x) { pick = x; trying = x && !wearing(x) ? put(x) : null; }
+const effect = (x) => tipOf(game, who, x.id) || (x.k ? '모양만 바뀌어요' : '기본 옷이에요');
+const wearing = (x, k = kit(who, game)) => (x.type === 'wear' ? k.wear === x.k : k.props.includes(x.k));
+const put = (x, k = kit(who, game)) => (x.type === 'wear' ? { ...k, wear: x.k } : { ...k, props: k.props.includes(x.k) ? k.props.filter((p) => p !== x.k) : [...k.props, x.k] });
+function choose(x) { pick = x; trying = !game ? { ...kit(who, ''), ...(x.type === 'wear' ? { wear: x.k } : { props: [x.k] }) } : wearing(x) ? null : put(x); } // 첫 화면에서는 입어 본 모습만 보여 줘요
 const show = (x) => requestAnimationFrame(() => box.querySelector(`[data-id="${x.id}"]`)?.scrollIntoView({ block: 'nearest' })); // 설명이 길어지거나 자리를 옮겨도 고른 것이 보이게
 function tap(x) {
   choose(x); show(x);
-  if (own(x.id)) {
+  if (game && own(x.id)) {
     const next = x.type === 'wear' && wearing(x) ? put(goodsOf(who)[0]) : put(x); // 입은 옷을 다시 누르면 벗어요
-    if (costOf(who, next) <= BUDGET) { setKit(who, next); trying = null; }
+    if (costOf(who, next) <= BUDGET) { setKit(who, next, game); trying = null; }
   }
   paint();
 }
-function tips(x) {
+function tips(x) { // 아래 칸의 글. 게임 안에서는 효과가 물건마다 이미 보이니 짧게
   if (!x && !Account.signedIn()) return `가입하면 ${EARN.gift}포인트를 선물로 드려요. 게임할 때마다 더 쌓여요.`;
-  if (!x) return game && TIPS[game]?.note ? TIPS[game].note : '눌러서 입어 보세요. 산 옷은 모든 게임에서 입을 수 있어요.';
-  if (game) return tipOf(game, who, x.id) || (x.k ? '이 게임에서는 모양만 바뀌어요' : '처음부터 있는 옷이에요');
+  if (game) return x && !own(x.id) ? '' : '여기서 고른 차림은 이 게임에서만 입어요.';
+  if (!x) return '눌러 보면 게임마다 어떤 힘이 나는지 보여요.';
   const L = Object.keys(TIPS).map((g) => [TIPS[g].name, tipOf(g, who, x.id)]).filter(([, t]) => t);
-  return L.length ? L.map(([n, t]) => `${n}: ${t}`).join('\n') : '처음부터 있는 옷이에요';
+  return L.length ? L.map(([n, t]) => `${n}: ${t}`).join('\n') : '기본 옷이에요';
 }
 function paint() {
-  const k = kit(who), used = costOf(who, k), want = trying ? costOf(who, trying) : used, inn = Account.signedIn(), open_ = !inn || !!wallet; // 서버에 샵이 아직 없으면 wallet이 비어요
+  const k = kit(who, game), used = costOf(who, k), want = trying ? costOf(who, trying) : used, inn = Account.signedIn(), open_ = !inn || !!wallet; // 서버에 샵이 아직 없으면 wallet이 비어요
   $('.pt').hidden = !wallet; $('.pt b').textContent = `${wallet?.points}${giving() ? 'P' : '포인트'}`; $('.pt span').hidden = $('.pt').disabled = !giving(); $('.pt').setAttribute('aria-label', `${wallet?.points}포인트${giving() ? '. 친구에게 선물하기' : ''}`);
-  $('.bud b').textContent = `예산 ${BUDGET} 중 ${used} 썼어요`;
+  $('.bud b').textContent = game ? `예산 ${BUDGET} 중 ${used} 썼어요` : '구경하고 사는 곳이에요';
   [...$('.pips').children].forEach((i, n) => { i.className = n < used ? 'on' : n < want ? 'try' : ''; });
-  $('.bud p').textContent = [wearOf(who, k.wear).name, ...k.props.map((p) => propOf(p).name)].join(', ');
+  $('.bud p').textContent = !game ? '입는 것은 게임마다 시작하기 전에 따로 골라요.' : [wearOf(who, k.wear).name, ...k.props.map((p) => propOf(p).name)].join(', ');
   arrange();
   for (const b of $('.seg').children) b.setAttribute('aria-checked', b.dataset.w === who);
   for (const x of goodsOf(who)) {
     const b = box.querySelector(`[data-id="${x.id}"]`); if (!b) continue;
-    const has = own(x.id); b.className = [has ? '' : 'no', wearing(x, k) ? 'on' : '', pick?.id === x.id ? 'sel' : ''].join(' ').trim();
-    b.setAttribute('aria-pressed', wearing(x, k)); b.lastChild.textContent = has ? `예산 ${x.cost}` : `${x.price}P`;
+    const has = own(x.id); b.className = [has ? '' : 'no', game && wearing(x, k) ? 'on' : '', pick?.id === x.id ? 'sel' : ''].join(' ').trim();
+    b.setAttribute('aria-pressed', game ? wearing(x, k) : pick?.id === x.id); b.lastChild.textContent = !has ? `${x.price}P` : game ? `예산 ${x.cost}` : '내 것';
   }
   const b = $('.info .b'), x = pick; b.classList.remove('go'); b.disabled = busy; $('.how').hidden = !!x;
-  $('.info b').hidden = !x; $('.info b').textContent = x ? `${x.name} (예산 ${x.cost})` : ''; $('.info p').textContent = tips(x);
+  const named = x && (!game || !own(x.id)); $('.info b').hidden = !named; $('.info b').textContent = named ? `${x.name} (예산 ${x.cost})` : ''; $('.info p').textContent = tips(x); $('.info p').className = 'def';
   if (!x || own(x.id)) {
-    if (x && trying && want > BUDGET) { $('.info p').textContent = `예산이 ${want - BUDGET} 모자라요. 다른 것을 눌러서 빼 주세요.`; }
-    b.textContent = '다 골랐어요'; b.classList.add('go'); b.onclick = close;
+    if (game && x && trying && want > BUDGET) { $('.info p').className = ''; $('.info p').textContent = `예산이 ${want - BUDGET} 모자라요. 다른 것을 눌러서 빼 주세요.`; }
+    b.textContent = game ? '다 골랐어요' : '다 봤어요'; b.classList.add('go'); b.onclick = close;
   } else {
     b.onclick = act;
     if (!inn) b.textContent = '로그인하고 포인트 모으기';
@@ -262,11 +278,11 @@ async function act() {
   let msg = '', bought = false;
   try {
     take(await Account.call('playroom_buy', { item: x.id, price: x.price })); ls.set('got', [...(ls.get('got') || []).filter((k) => k !== x.id), x.id]);
-    const next = put(x), over = costOf(who, next) - BUDGET; // 예산이 되면 바로 입어요
-    if (!wearing(x) && over <= 0) { setKit(who, next); trying = null; }
-    msg = over > 0 ? `${x.name} 샀어요! 내 옷장에 넣었어요. 입으려면 예산이 ${over} 모자라니 다른 것을 눌러서 빼 주세요.` : `${x.name} 샀어요! 내 옷장에 넣고 바로 입었어요.`; bought = true;
+    const next = put(x), over = costOf(who, next) - BUDGET; // 게임 안에서 샀고 예산이 되면 바로 입어요
+    if (game && !wearing(x) && over <= 0) { setKit(who, next, game); trying = null; }
+    msg = !game ? `${x.name} 샀어요! 게임 시작 전에 입을 수 있어요.` : over > 0 ? `${x.name} 샀어요! 내 옷장에 넣었어요. 입으려면 예산이 ${over} 모자라니 다른 것을 눌러서 빼 주세요.` : `${x.name} 샀어요! 내 옷장에 넣고 바로 입었어요.`; bought = true;
   } catch (e) { msg = e.message === 'login' ? '다시 로그인해 주세요.' : e.message === 'not enough points' ? '포인트가 모자라요.' : '잘 안 됐어요. 잠시 뒤에 다시 해 주세요.'; }
-  busy = false; changed(); $('.info p').textContent = msg;
+  busy = false; changed(); $('.info p').className = ''; $('.info p').textContent = msg;
   if (bought) { box.querySelector(`[data-id="${x.id}"]`)?.classList.add('new'); show(x); }
 }
 
@@ -315,12 +331,12 @@ export function guide() {
 
 // ───────────── 게임에 붙이는 조각 ─────────────
 export function mount(place, o) {
-  style(); place.classList.add('shrow');
+  style(); place.classList.add('shrow'); here = o.game;
   const b = el('button'), cv = el('canvas'), txt = el('span'), go = el('em', '', '바꾸기'); b.type = 'button'; b.append(cv, txt, go); place.replaceChildren(b);
   const now = () => side(o.who());
   b.onclick = () => open({ game: o.game, who: now() });
   const sync = () => {
-    const w = now(), k = kit(w);
+    const w = now(), k = kit(w, o.game);
     txt.replaceChildren(wearOf(w, k.wear).name, el('small', '', k.props.map((p) => propOf(p).name).join(', ') || '소품 없음'));
     b.setAttribute('aria-label', `차림 바꾸기. 지금은 ${txt.textContent}`);
     if (cv.getBoundingClientRect().width) face(cv, w, k.wear);
