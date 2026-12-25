@@ -52,6 +52,14 @@ const GAMES = {
       return s.winner === 'man';
     };
   },
+  async wake() {
+    const S = await import('../wake/js/sim.js'), { AI } = await import('../wake/js/ai.js');
+    return (man, girl, i, rand) => {
+      const s = S.newGame(1 + i * 7919, { man, girl }), a = new AI('man', L, rand), b = new AI('girl', L, rand);
+      while (s.phase !== 'over') { S.stepChar(s, 'man', a.step(s, DT), DT); S.stepChar(s, 'girl', b.step(s, DT), DT); S.stepRules(s, DT); }
+      return s.winner === 'man';
+    };
+  },
 };
 function fill(who, wear, rand, bare) { // 그 옷에 남은 예산만큼 소품
   const kit = { wear, props: [] };

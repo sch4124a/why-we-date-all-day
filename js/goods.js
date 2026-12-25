@@ -42,6 +42,10 @@ export const POWER = {
     man: { lion: 'roar', bunny: 'fast', bear: 'tough', bird: 'fly', leaf: 'hide', red: 'early', blue: 'more', green: 'calm', yellow: 'long', sky: 'fast more late', purple: 'magnet' },
     girl: { ruby: 'loud', bowler: 'fast', navy: 'fast more quick', sky: 'fly', crop: 'belly', dress: 'more', denim: 'quick', knit: 'reach', coat: 'long', bear: 'magnet', hanbok: 'late' },
   },
+  wake: {
+    man: { lion: 'hug quick', bunny: 'fast soft', bear: 'deep thick', bird: 'fast quick', leaf: 'long calm', red: 'fast', blue: 'calm', green: 'deep', yellow: 'luck', sky: 'fast deep thick luck soft', purple: 'ear' },
+    girl: { ruby: 'tickle slip', bowler: 'yank rush', navy: 'tickle yank hold stern early', sky: 'slip early', crop: 'tickle hold', dress: 'tickle', denim: 'slip', knit: 'rush', coat: 'hold', bear: 'early', hanbok: 'stern' },
+  },
 };
 const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
   fart: { fast: '발이 빨라요', quick: '버튼이 빨리 차요', long: '아이템이 오래가요', magnet: '아이템을 끌어와요', gift: '선물을 들고 시작해요', 'fast quick gifts long magnet': '다섯 가지 힘이 다 나요 (빠른 발과 버튼, 시작 선물 두 배, 자석, 오래가기)' },
@@ -61,6 +65,13 @@ const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
     roar: '"치웠어?"에 걸리면 어흥! 되받아쳐요', fast: '발이 빨라요', tough: '깜짝 놀라도 금방 정신 차려요', fly: '가구와 빨래 위를 훨훨 넘어가요', hide: '"치웠어?"가 가까이 와야만 들켜요', early: '처음 10초 동안 손이 빨라요', more: '한 번에 하나 더 들어요', calm: '놀라도 조금 빨리 정신 차려요', long: '아이템 효과가 오래가요', late: '마지막 10초에 손이 빨라져요', magnet: '내 아이템을 끌어와요',
     loud: '"치웠어?"가 더 멀리 들려요', belly: '날아온 것을 배로 통! 튕겨요', quick: '줍고 개는 손이 빨라요', reach: '쓰레기통과 서랍에 멀리서도 넣어요',
     'fast more late': '발이 빠르고, 한 번에 하나 더 들고, 마지막 10초에 손도 빨라져요', 'fast more quick': '발도 손도 빠르고, 한 번에 하나 더 들어요',
+  },
+  wake: {
+    fast: '이불을 빨리 끌어요', calm: '간지러워도 천천히 생각해요', deep: '1분 40초 더 자고 시작해요', luck: '맞히면 1분 20초 더 자요', ear: '가끔 소리만 듣고 몇 시인지 알아요',
+    tickle: '간지럼을 더 잘 태워요', slip: '덥석!에 잘 안 잡혀요', rush: '생각할 시간을 조금 줄여요', hold: '걷은 이불이 늦게 돌아와요', early: '남친이 1분 40초 덜 자고 시작해요', stern: '틀리면 더 많이 깨워요',
+    'hug quick': '덥석!이 멀리 닿고 빨리 차요', 'fast soft': '이불이 빠르고, 틀려도 덜 깨요', 'deep thick': '겨울잠처럼 더 자고, 간지럼도 덜 타요', 'fast quick': '이불도 덥석!도 빨라요', 'long calm': '이불이 길어지고, 간지러워도 천천히 생각해요',
+    'tickle slip': '간지럼이 세고 덥석!에 잘 안 잡혀요', 'yank rush': '이불 확!이 빨리 차고, 생각할 시간도 줄여요', 'slip early': '덥석!에 잘 안 잡히고, 남친이 덜 자고 시작해요', 'tickle hold': '간지럼이 세고, 걷은 이불도 늦게 돌아와요',
+    'fast deep thick luck soft': '다섯 가지 힘이 다 나요 (빠른 이불, 더 자고 시작, 간지럼 덜 타기, 맞히면 더 자고 틀려도 덜 깨기)', 'tickle yank hold stern early': '다섯 가지 힘이 다 나요 (센 간지럼, 빨리 차고 오래가는 이불 확!, 틀리면 더 깨우기, 남친 덜 자고 시작)',
   },
 };
 const lay = (game) => Object.fromEntries(['man', 'girl'].flatMap((who) => Object.entries(POWER[game][who]).map(([k, e]) => [`${who}-${k}`, SAY[game][e]])));
@@ -100,6 +111,13 @@ export const TIPS = {
     note: '옷마다 힘이 하나씩, 가장 센 옷은 세 가지예요. 방과 거실에서 모두 힘이 나요.',
     ...lay('clean'),
     shoes: '발이 조금 빨라요', battery: '버튼이 조금 빨리 차요', clover: '내 아이템이 조금 더 자주 나와요', band: '깜짝 놀라도 조금 빨리 일어나요', 'man-watch': '목표가 1개 줄어서 이기기 쉬워져요', 'girl-watch': '목표가 1개 늘어서 이기기 쉬워져요',
+  },
+  wake: {
+    name: '일어나 이 뙈지야!',
+    note: '예산을 많이 쓰는 옷은 힘이 두 가지, 가장 센 옷은 다섯 가지예요.',
+    ...lay('wake'),
+    'man-shoes': '이불을 조금 빨리 끌어요', 'girl-shoes': '덥석!에 잡혀도 조금 빨리 빠져나와요', battery: '버튼이 조금 빨리 차요', 'man-clover': '맞히면 30초 더 자요', 'girl-clover': '남친이 틀리면 조금 더 깨요',
+    'man-band': '간지럼을 조금 덜 타요', 'girl-band': '덥석!에 잡혀도 잠이 덜 늘어요', 'man-watch': '1분 더 자고 시작해요', 'girl-watch': '남친이 1분 덜 자고 시작해요',
   },
 };
 // 효과가 빠진 물건 찾기. games: 확인할 게임 id들. 처음부터 입는 옷('')은 없어도 돼요

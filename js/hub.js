@@ -65,6 +65,23 @@ export const GAMES = [
       if (q < 0.6) sock(34 + q * 48, 34 - Math.sin((q / 0.6) * Math.PI) * 20, q * 9, 0.8); // 양말이 휙
     },
   },
+  {
+    id: 'wake', name: '일어나 이 뙈지야!', sub: '19분 20초만 더 잘래~', href: 'wake/', ready: true,
+    pic(g, t) {
+      const on = t % 3 > 1.9, line = (w, c = C.line) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+      rr(g, 6, 34, 70, 48, 14); g.fillStyle = '#d3e6fb'; g.fill(); line(2.2);
+      g.save(); g.translate(41, 55); g.rotate(on ? Math.sin(t * 40) * 0.05 : 0); manHead(g, 23, { eye: on ? 'squeeze' : 'closed', mo: on ? 'eek' : 'o', t: 0 }); g.restore();
+      g.beginPath(); g.moveTo(3, 79); g.quadraticCurveTo(41, 70, 79, 79); g.lineTo(81, 99); g.lineTo(1, 99); g.closePath(); g.fillStyle = '#ffd6dd'; g.fill(); line(2.2); // 이불
+      for (const x of [20, 62]) { g.beginPath(); g.arc(x, 77, 4.6, 0, 7); g.fillStyle = C.skin; g.fill(); line(1.8); }
+      for (const x of [27, 41, 55]) { heart(g, x, 89, 3.2); g.fillStyle = '#fff'; g.fill(); }
+      g.fillStyle = '#8d9ae0'; g.textAlign = 'center';
+      if (!on) for (let i = 0; i < 2; i++) { const u = (t * 0.45 + i / 2) % 1; g.globalAlpha = Math.sin(u * Math.PI); g.font = `${11 + u * 8}px Jua, sans-serif`; g.fillText('Z', 58 + u * 14, 30 - u * 14); } g.globalAlpha = 1;
+      g.save(); g.translate(82, 50 + (on ? -Math.abs(Math.sin(t * 24)) * 4 : 0)); if (on) g.rotate(Math.sin(t * 60) * 0.16); // 알람 시계
+      for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 7, -11, 5.4, 4, s * 0.6, 0, 7); g.fillStyle = '#ffd84d'; g.fill(); line(1.8); }
+      g.beginPath(); g.arc(0, 0, 12, 0, 7); g.fillStyle = '#ff7d8c'; g.fill(); line(2.2); g.beginPath(); g.arc(0, 0, 8, 0, 7); g.fillStyle = '#fffdf7'; g.fill(); line(1.5);
+      g.beginPath(); g.moveTo(0, -5); g.lineTo(0, 0); g.lineTo(3.6, 2); line(1.7); g.restore();
+    },
+  },
 ];
 
 const $ = (s) => document.querySelector(s);
