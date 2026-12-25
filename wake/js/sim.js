@@ -18,8 +18,8 @@ export const SPOT_KEYS = Object.keys(SPOTS);
 export const QUILT = { len: 124, min: 176, max: 392, from: 282, sp: 150 };
 export const REST = { x: 312, y: 300 }; // 여자친구 손이 쉬는 자리
 
-export const FULL = 100, RUB = 10.1, CALM = 2.6; // 다 깨는 눈금, 제대로 간지럽힐 때 1초에 깨는 정도, 막고 있을 때 1초에 다시 잠드는 정도
-const HEAT = 0.9; // 간지럼이 다 세지는 데 걸리는 시간
+export const FULL = 100, RUB = 8.2, CALM = 1.4; // 다 깨는 눈금, 제대로 간지럽힐 때 1초에 깨는 정도, 막고 있을 때 1초에 다시 잠드는 정도
+const HEAT = 0.5; // 간지럼이 다 세지는 데 걸리는 시간
 
 const PERKS = POWER.wake; // 옷의 힘은 js/goods.js에 있어요. 샵 설명과 같은 표예요
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -59,8 +59,10 @@ export const hhmm = (m) => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m %
 
 // ───────────── 차림이 바꾸는 숫자 ─────────────
 const quiltSp = (s) => QUILT.sp * (pw(s.man, 'fast') ? 1.2 : 1) * (prop(s.man, 'shoes') ? 1.07 : 1) * (pw(s.girl, 'heavy') ? 0.88 : 1);
-const rubK = (s) => RUB * (45 / s.base) * (pw(s.girl, 'tickle') ? 1.08 : 1) * (prop(s.girl, 'clover') ? 1.05 : 1) * (pw(s.man, 'thick') ? 0.93 : 1) * (prop(s.man, 'band') ? 0.95 : 1); // 오래 막아야 하는 판은 간지럼이 조금 약해요
-const calmK = (s) => CALM * (pw(s.man, 'deep') ? 1.3 : 1) * (prop(s.man, 'battery') ? 1.15 : 1) * (pw(s.girl, 'hold') ? 0.75 : 1) * (prop(s.girl, 'battery') ? 0.85 : 1);
+// 늘 아슬아슬하게: 남은 시간에 비해 눈금이 덜 찼으면 간지럼이 두 배까지 잘 통하고, 너무 빨리 차면 덜 통해요. 그래서 손이 느려도, 판이 길거나 짧아도 끝까지 해볼 만해요
+const chase = (s) => clamp(1 + ((1 - s.time / s.round) * FULL - s.wake) / 40, 0.4, 2);
+const rubK = (s) => RUB * (45 / s.base) * chase(s) * (pw(s.girl, 'tickle') ? 1.08 : 1) * (prop(s.girl, 'clover') ? 1.05 : 1) * (pw(s.man, 'thick') ? 0.93 : 1) * (prop(s.man, 'band') ? 0.95 : 1); // 45 / s.base: 오래 막아야 하는 판은 모든 것이 조금 천천히
+const calmK = (s) => CALM * (45 / s.base) * (pw(s.man, 'deep') ? 1.3 : 1) * (prop(s.man, 'battery') ? 1.15 : 1) * (pw(s.girl, 'hold') ? 0.75 : 1) * (prop(s.girl, 'battery') ? 0.85 : 1);
 const heatT = (s) => HEAT * (pw(s.girl, 'quick') ? 0.75 : 1) * (prop(s.girl, 'shoes') ? 0.9 : 1) * (prop(s.man, 'clover') ? 1.1 : 1);
 
 // 이불이 덮은 곳인지

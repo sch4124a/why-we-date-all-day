@@ -3,14 +3,21 @@ import { SPOTS, SPOT_KEYS, QUILT, REST, covered } from './sim.js';
 
 // see: 상대를 살피는 간격, mul: 손과 이불 속도, rub: 문지르는 힘, rest: 손이 쉬는 정도, slip: 엉뚱한 곳을 막거나 문지르는 정도
 export const LEVELS = {
-  easy: { see: 0.52, mul: 0.8, rub: 0.52, rest: 0.24, slip: 0.3 },
-  normal: { see: 0.42, mul: 0.88, rub: 0.66, rest: 0.15, slip: 0.18 },
-  hard: { see: 0.34, mul: 0.95, rub: 0.76, rest: 0.09, slip: 0.1 },
+  man: {
+    easy: { see: 0.64, mul: 0.72, slip: 0.38 },
+    normal: { see: 0.5, mul: 0.82, slip: 0.24 },
+    hard: { see: 0.38, mul: 0.92, slip: 0.13 },
+  },
+  girl: {
+    easy: { see: 0.78, mul: 0.65, rub: 0.46, rest: 0.29, slip: 0.34 },
+    normal: { see: 0.68, mul: 0.7, rub: 0.52, rest: 0.24, slip: 0.28 },
+    hard: { see: 0.6, mul: 0.76, rub: 0.58, rest: 0.19, slip: 0.23 },
+  },
 };
 
 export class AI {
   constructor(role, level = 'normal', rand = Math.random) {
-    this.role = role; this.L = LEVELS[level]; this.rand = rand; this.next = 0; this.t = rand() * 9; this.spot = ''; this.mood = 0.7 + rand() * 0.6; // mood: 판마다 조금 굼뜨거나 재빨라요
+    this.role = role; this.L = LEVELS[role][level] || LEVELS[role].normal; this.rand = rand; this.next = 0; this.t = rand() * 9; this.spot = ''; this.mood = 0.7 + rand() * 0.6; // mood: 판마다 조금 굼뜨거나 재빨라요
     this.out = role === 'man' ? { y: null, mul: this.L.mul } : { x: REST.x, y: REST.y, on: false, mul: this.L.mul };
   }
   step(s, dt) {
