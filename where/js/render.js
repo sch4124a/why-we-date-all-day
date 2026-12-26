@@ -326,7 +326,7 @@ export class View {
   // ───────────── 첫 화면 ─────────────
   title(logo, dt, hair, floor) { // 두 사람은 늘 양복에 롱코트와 승무원 복장, 색만 게임마다 달라요 (사용자 요청). floor: 첫 화면 버튼이 시작하는 높이(화면 px). 그 위 공간에 그림을 맞춰요
     this.base(); const { g, W, H, t } = this, fit = cast('where', hair), FL = this.wide || !floor ? H : floor / this.k; this.demo += dt * 150; this.walkT += dt * 11;
-    const z = Math.min((this.wide ? W * 0.52 : W) / 400, this.wide ? 0.72 : 1) * (this.wide ? 1 : 0.94), hb = this.top + 48 / this.k; // hb: '다른 게임' 버튼이 끝나는 높이
+    const z = Math.min((this.wide ? W * 0.52 : W) / 400, this.wide ? 0.72 : 1) * (this.wide ? 1 : 0.94), hb = this.top + (this.vh < 520 ? 20 : 40) / this.k; // hb: 제목이 올라갈 수 있는 높이. 왼쪽 위 샵 버튼과 겹치지 않게, 아주 낮은 화면은 얼굴을 가리지 않게 조금 더 위로
     const s = this.wide ? 1.15 : clamp((FL - hb - 156 * z - 40) / 140, 0.9, 1.6), vw = this.wide ? W * 0.52 : W, y = this.wide ? H * 0.6 + 74 : FL - 32, G = y - 74, d = this.demo, top = this.wide ? 44 : Math.max(hb + 52 * z, (hb + y - 145 * s) / 2 - 36 * z);
     this.world.street(g, 'town', W, H, G, d, t); this.world.traffic(g, W, G, d, t, 0); this.world.walk(g, 'town', W, H, G, d); this.world.front(g, 'town', W, H, G, d);
     const x = vw / 2 - Math.min(vw * 0.18, 84 * s);

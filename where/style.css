@@ -17,10 +17,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 
 .screen { position: fixed; inset: 0; display: flex; justify-content: center; padding: calc(16px + var(--sat)) 20px calc(20px + var(--sab)); }
 #title { align-items: flex-end; pointer-events: none; }
-#title .stack, #home { pointer-events: auto; }
-#title .row { grid-auto-columns: auto; }
-#title .mini { white-space: nowrap; }
-#home { position: fixed; top: calc(10px + var(--sat)); left: 12px; min-height: 40px; padding: 7px 14px 6px; font-size: 15px; color: var(--line); text-decoration: none; background: var(--cream); border: 3px solid var(--line); border-radius: 18px; }
+#title .stack, #t-shop { pointer-events: auto; }
+/* 샵은 첫 화면과 같은 왼쪽 위에, '다른 게임'은 다른 게임들과 같은 맨 아랫줄 왼쪽에 (사용자 요청) */
+#t-shop { position: fixed; top: calc(8px + var(--sat)); left: calc(10px + var(--sal)); width: auto; min-height: 38px; padding: 4px 13px 6px; font-size: 16px; }
+#t-shop::after { content: ''; position: absolute; inset: -8px; } /* 작아도 누르기 쉽게 */
 .stack { width: min(100%, 340px); display: grid; gap: 11px; }
 .sheet { align-items: center; background: rgba(90, 52, 54, .26); overflow-y: auto; }
 .card {
@@ -42,6 +42,8 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 .btn.mini:active { box-shadow: inset 0 -2px 0 #f1e2cf; }
 .btn:disabled { opacity: .5; }
 .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+#title .row .btn { white-space: nowrap; padding-left: 4px; padding-right: 4px; font-size: min(17px, 4.4vw); }
+a.btn { text-align: center; text-decoration: none; }
 .link { min-height: 40px; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
 .link:disabled { text-decoration: none; cursor: default; }
 
@@ -104,7 +106,7 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 #toast.on { opacity: 1; }
 @media (max-height: 620px) { .card { gap: 9px; padding: 14px 16px 12px; } .who canvas { height: 84px; } #res-pic { height: 116px; } h2 { font-size: 23px; } .btn { font-size: 21px; padding: 9px 14px; } .stack { gap: 9px; } }
 @media (orientation: landscape) and (max-height: 480px) {
-  #title { justify-content: flex-end; align-items: center; padding-right: calc(40px + var(--sar)); } #home { left: calc(12px + var(--sal)); } #res-pic { height: 92px; } #title .stack { width: 42%; }
+  #title { justify-content: flex-end; align-items: center; padding-right: calc(40px + var(--sar)); } #res-pic { height: 92px; } #title .stack { width: 42%; }
   #hud { width: 100%; padding: 0 calc(16px + var(--sar)) 0 calc(16px + var(--sal)); } #clock { grid-column: 1; justify-self: start; min-width: 0; font-size: 24px; line-height: 34px; } .round { grid-column: 3; }
   #skill { width: 82px; height: 82px; right: calc(22px + var(--sar)); } 
   #pad { width: auto; left: calc(18px + var(--sal)); right: calc(18px + var(--sar)); grid-template-columns: 92px 1fr 92px; gap: 10px; } #pad button { width: 92px; height: 72px; opacity: .9; font-size: 16px; } #pad #btn-down { grid-area: 2 / 1; } #pad #btn-jump { grid-area: 1 / 3 / 3 / 4; align-self: end; width: 92px; height: 92px; font-size: 23px; } #swipe { left: 50%; translate: -50% 0; bottom: calc(6px + var(--sab)); padding-block: 4px 3px; font-size: 14px; }
