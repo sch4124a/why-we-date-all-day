@@ -76,9 +76,10 @@ export const GAMES = [
       const on = t % 3 > 1.9, line = (w, c = C.line) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
       rr(g, 6, 34, 70, 48, 14); g.fillStyle = '#d3e6fb'; g.fill(); line(2.2);
       g.save(); g.translate(41, 55); g.rotate(on ? Math.sin(t * 40) * 0.05 : 0); manHead(g, 23, { eye: on ? 'squeeze' : 'closed', mo: on ? 'eek' : 'o', t: 0 }); g.restore();
-      g.beginPath(); g.moveTo(3, 79); g.quadraticCurveTo(41, 70, 79, 79); g.lineTo(81, 99); g.lineTo(1, 99); g.closePath(); g.fillStyle = '#ffd6dd'; g.fill(); line(2.2); // 이불
+      g.beginPath(); g.moveTo(3, 79); g.quadraticCurveTo(41, 70, 79, 79); g.lineTo(81, 99); g.lineTo(1, 99); g.closePath(); g.fillStyle = '#b9defb'; g.fill(); line(2.2); // 꼬마 펭귄 이불 (게임 속 이불과 같은 색)
       for (const x of [20, 62]) { g.beginPath(); g.arc(x, 77, 4.6, 0, 7); g.fillStyle = C.skin; g.fill(); line(1.8); }
-      for (const x of [27, 41, 55]) { heart(g, x, 89, 3.2); g.fillStyle = '#fff'; g.fill(); }
+      const dot = (x, y, a, b, c) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fillStyle = c; g.fill(); };
+      for (const [x, hat] of [[41, '#ff8fa5'], [17, '#ffc94d'], [65, '#8fd6c2']]) { const y = x === 41 ? 88.5 : 90.5; dot(x, y - 5.6, 6.2, 4.6, hat); dot(x, y - 10.4, 1.9, 1.9, '#fff'); dot(x, y, 7.4, 6.4, '#5f86d6'); dot(x - 2.5, y + 0.6, 3.4, 3.7, '#fff'); dot(x + 2.5, y + 0.6, 3.4, 3.7, '#fff'); dot(x, y + 2.8, 4.8, 3, '#fff'); dot(x, y - 5, 7, 1.5, '#fff'); for (const d of [-1, 1]) dot(x + d * 2.7, y + 0.4, 0.95, 1.2, '#3a3350'); dot(x, y + 2.4, 1.7, 1.1, '#ffa53d'); }
       g.fillStyle = '#8d9ae0'; g.textAlign = 'center';
       if (!on) for (let i = 0; i < 2; i++) { const u = (t * 0.45 + i / 2) % 1; g.globalAlpha = Math.sin(u * Math.PI); g.font = `${11 + u * 8}px Jua, sans-serif`; g.fillText('Z', 58 + u * 14, 30 - u * 14); } g.globalAlpha = 1;
       g.save(); g.translate(82, 50 + (on ? -Math.abs(Math.sin(t * 24)) * 4 : 0)); if (on) g.rotate(Math.sin(t * 60) * 0.16); // 알람 시계

@@ -1,4 +1,4 @@
-// 방 안의 물건 그림: 창문과 해, 벽시계, 침대와 이불, 알람 시계, 돼지 인형
+// 방 안의 물건 그림: 창문과 해, 벽시계, 침대와 꼬마 펭귄 이불, 알람 시계, 돼지 인형
 import { C, ell, fs, line, rr, heart, star, cloud } from '../../js/art.js';
 import { W, H, BX, hhmm } from './sim.js';
 
@@ -6,13 +6,44 @@ const TAU = Math.PI * 2, FONT = 'Jua, "Apple SD Gothic Neo", sans-serif';
 const mix = (a, b, q) => { const f = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return `rgb(${[0, 1, 2].map((i) => Math.round(f(a, i) + (f(b, i) - f(a, i)) * q)).join(',')})`; };
 export const BEDX = [44, 280], BED_TOP = 112, BED_BOTTOM = 456;
 
-// 돼지 얼굴 (이불 무늬와 인형). R: 얼굴 반지름
+// 돼지 얼굴 (인형과 눈금). R: 얼굴 반지름
 export function pig(g, R, o = {}) {
   const lw = o.lw ?? R * 0.14, col = o.col || '#ffb3c1', st = o.line === undefined ? C.line : o.line;
   for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * R * 0.3, -R * 0.78); g.quadraticCurveTo(s * R * 0.75, -R * 1.35, s * R * 1.0, -R * 1.0); g.quadraticCurveTo(s * R * 1.02, -R * 0.6, s * R * 0.82, -R * 0.42); g.closePath(); fs(g, '#ff8fa5', st, lw); }
   ell(g, 0, 0, R * 1.06, R * 0.94); fs(g, col, st, lw);
   for (const s of [-1, 1]) { if (o.awake) { ell(g, s * R * 0.44, -R * 0.14, R * 0.11, R * 0.14); fs(g, C.line, null); } else line(g, [s * R * 0.44 - R * 0.16, -R * 0.14, s * R * 0.44, R * 0.02, s * R * 0.44 + R * 0.16, -R * 0.14], R * 0.1); ell(g, s * R * 0.72, R * 0.26, R * 0.16, R * 0.1); fs(g, 'rgba(255,95,116,.45)', null); }
   ell(g, 0, R * 0.26, R * 0.36, R * 0.27); fs(g, '#ff8fa5', st, lw * 0.8); for (const s of [-1, 1]) { ell(g, s * R * 0.13, R * 0.26, R * 0.06, R * 0.1); fs(g, C.line, null); }
+}
+
+// 이불 무늬: 털모자와 목도리를 한 꼬마 펭귄 (사용자 요청: 어린이 만화 이불처럼). 우리가 새로 그린 펭귄이라 조종사 모자나 고글처럼 다른 캐릭터를 떠올리게 하는 것은 씌우지 않아요
+// 원점은 몸 가운데, 키는 모자까지 64쯤. o: { hat, scarf: 색, sleep: 자는 눈, wave: 흔드는 날개, head: 머리만 }
+export const QUILT_COL = { base: '#b9defb', hem: '#fff0b8', fold: '#7fb0dc' };
+export function pengu(g, s, o = {}) {
+  const st = '#46608f', blue = '#5f86d6', lw = 1.7; g.save(); g.scale(s, s);
+  if (!o.head) {
+    for (const d of [-1, 1]) { ell(g, d * 7.5, 26, 7, 3.8); fs(g, '#ffa53d', st, lw); g.save(); g.translate(d * 15, 6); g.rotate(d * (o.wave && d > 0 ? -2.1 - o.wave * 0.35 : -0.5)); ell(g, 0, 7, 4.8, 9.5); fs(g, blue, st, lw); g.restore(); }
+    ell(g, 0, 11, 16.5, 16); fs(g, blue, st, lw); ell(g, 0, 13.5, 11, 12); fs(g, '#fff', null);
+  }
+  ell(g, 0, -10, 20, 17.5); fs(g, blue, st, lw); // 머리와 하얀 얼굴
+  for (const d of [-1, 1]) { ell(g, d * 7, -9, 9.4, 10); fs(g, '#fff', null); } ell(g, 0, -3.5, 13.5, 8.6); fs(g, '#fff', null);
+  for (const d of [-1, 1]) {
+    if (o.sleep) { g.beginPath(); g.arc(d * 7.4, -9.5, 3, 0.15 * Math.PI, 0.85 * Math.PI); g.strokeStyle = '#3a3350'; g.lineWidth = 1.7; g.stroke(); } else { ell(g, d * 7.4, -8.6, 2.3, 3); fs(g, '#3a3350', null); ell(g, d * 7.4 + 0.8, -9.8, 0.8, 0.9); fs(g, '#fff', null); }
+    ell(g, d * 12.6, -3.4, 3.2, 2.1); fs(g, 'rgba(255,120,140,.55)', null);
+  }
+  ell(g, 0, -3.6, 4.2, 2.8); fs(g, '#ffa53d', st, 1.3);
+  const hat = o.hat || '#ff8fa5'; g.beginPath(); g.moveTo(-17, -18); g.bezierCurveTo(-16, -37, 16, -37, 17, -18); g.closePath(); fs(g, hat, st, lw); rr(g, -19, -22, 38, 7.6, 3.8); fs(g, '#fff', st, lw); ell(g, 0, -34, 5, 4.8); fs(g, '#fff', st, lw); // 방울 털모자
+  if (!o.head) { const sc = o.scarf || '#ffd34d'; rr(g, 5, 7, 7, 13, 3); fs(g, sc, st, 1.5); rr(g, -14, 3.6, 28, 7, 3.5); fs(g, sc, st, 1.5); } // 목도리
+  g.restore();
+}
+export function flake(g, x, y, R, a = 0) { g.beginPath(); for (let i = 0; i < 3; i++) { const b = a + (i * Math.PI) / 3, c = Math.cos(b) * R, d = Math.sin(b) * R; g.moveTo(x - c, y - d); g.lineTo(x + c, y + d); } g.lineCap = 'round'; g.lineWidth = R * 0.36; g.strokeStyle = '#fff'; g.stroke(); }
+// 이불 한 줄의 무늬. 가운데(x, y)에서 큰 펭귄 하나와 양옆의 꼬마 둘, 다음 줄은 엇갈려요
+function printed(g, x, y, k, t, odd) {
+  const nod = Math.sin(t * 2) * 0.03;
+  for (const [dx, dy, R] of odd ? [[-112, -28, 7], [0, -34, 7], [6, 30, 5.5], [112, 24, 6], [-104, 34, 4.5]] : [[-38, -32, 6.5], [40, -36, 5.5], [-46, 34, 5], [44, 32, 6.5], [-116, -36, 6], [116, -34, 7]]) flake(g, x + dx, y + dy * k, R, dx + nod * 4);
+  for (const [dx, dy] of odd ? [[-28, 4], [36, -6]] : [[-114, 8], [115, 10]]) { star(g, x + dx, y + dy * k, 4.6, dx + nod * 5); fs(g, '#ffe27a', null); }
+  const put = (dx, dy, sc, rot, o) => { g.save(); g.translate(x + dx, y + dy * k); g.rotate(rot + nod); pengu(g, sc * k, o); g.restore(); };
+  if (odd) { put(-68, 2, 0.98, -0.08, { hat: '#8fd6c2', scarf: '#ff8fa5', sleep: true }); put(74, 2, 0.98, 0.08, { hat: '#ffc94d', scarf: '#8fd6c2', wave: 1 + Math.sin(t * 5) }); }
+  else { put(-78, 8, 0.8, -0.12, { hat: '#ffc94d', scarf: '#8fd6c2', sleep: true }); put(80, 8, 0.8, 0.12, { hat: '#8fd6c2', scarf: '#ff8fa5' }); put(0, 1, 1.26, 0, { wave: 1 + Math.sin(t * 5) }); }
 }
 
 // 움직이지 않는 것들 (한 번만 그려 둬요)
@@ -70,22 +101,21 @@ export function wallClock(g, x, y, R, min, t, bump = 0) {
 }
 
 
-// 돼지 무늬 이불. y: 가운데, len: 길이, wob: 꿈틀거림
+// 꼬마 펭귄 이불. y: 가운데, len: 길이, wob: 꿈틀거림
 export function quilt(g, y, len, t, wob = 0, hands = null) {
   const a = BEDX[0] - 9, b = BEDX[1] + 9, y0 = y - len / 2, y1 = y + len / 2, w = Math.sin(t * 22) * wob * 5, br = Math.sin(t * 1.7) * 1.6;
   g.fillStyle = 'rgba(90,52,54,.15)'; rr(g, a + 3, y0 + 8, b - a - 2, len + 2, 26); g.fill();
   const path = () => { g.beginPath(); g.moveTo(a + 16, y0 + w); g.quadraticCurveTo(BX, y0 - 9 - br - w, b - 16, y0 + w); g.quadraticCurveTo(b + 2, y0 + 2, b, y0 + 22); g.quadraticCurveTo(b + 5 - w, y, b, y1 - 18); g.quadraticCurveTo(b + 2, y1, b - 18, y1 + w); g.quadraticCurveTo(BX + 40, y1 + 8, BX, y1 + 1); g.quadraticCurveTo(BX - 40, y1 + 8, a + 18, y1 - w); g.quadraticCurveTo(a - 2, y1, a, y1 - 18); g.quadraticCurveTo(a - 5 + w, y, a, y0 + 22); g.quadraticCurveTo(a - 2, y0 + 2, a + 16, y0 + w); g.closePath(); };
-  path(); fs(g, '#ffd6dd', null); g.save(); path(); g.clip();
-  const n = Math.max(1, Math.round((len - 34) / 42)), step = (len - 30) / n;
-  for (let r = 0; r < n; r++) for (let i = 0; i < 6; i++) { const x = a + 24 + i * 46 + (r % 2) * 23, yy = y0 + 34 + step * (r + 0.5); g.save(); g.translate(x, yy + Math.sin(t * 2 + i + r) * 0.6); if ((i + r) % 2) pig(g, 11.5, { col: '#ffc0cb', lw: 1.4, line: '#e88a9b' }); else { heart(g, 0, 0, 5.4); fs(g, '#fff', null); } g.restore(); }
-  g.beginPath(); g.moveTo(a - 10, y0 - 20); g.lineTo(b + 10, y0 - 20); g.lineTo(b + 10, y0 + 17); g.quadraticCurveTo(BX, y0 + 9 - br, a - 10, y0 + 17); g.closePath(); fs(g, '#fffaf2', C.line, 2.2); // 접은 윗단
-  g.globalAlpha = 0.16; ell(g, BX, y + 12, 62, len * 0.42); g.strokeStyle = C.line; g.lineWidth = 3; g.setLineDash([26, 200]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+  path(); fs(g, QUILT_COL.base, null); g.save(); path(); g.clip();
+  const n = Math.max(1, Math.round((len - 26) / 106)), step = (len - 20) / n;
+  for (let i = 0; i < n; i++) printed(g, BX, y0 + 17 + step * (i + 0.5), Math.min(1, step / 104), t, i % 2);
+  g.beginPath(); g.moveTo(a - 10, y0 - 20); g.lineTo(b + 10, y0 - 20); g.lineTo(b + 10, y0 + 17); g.quadraticCurveTo(BX, y0 + 9 - br, a - 10, y0 + 17); g.closePath(); fs(g, QUILT_COL.hem, C.line, 2.2); // 접은 윗단
   g.restore(); path(); fs(g, null, C.line, 3);
   if (hands) for (const s of [-1, 1]) { const hx = BX + s * 52, hy = y0 + 3 + Math.sin(t * 3 + s) * 0.8; ell(g, hx, hy, 10.5, 9); fs(g, hands, C.line, 2.4); for (const d of [-4, 0, 4]) line(g, [hx + d, hy + 2, hx + d, hy + 7.4], 1.7); }
 }
 // 걷어 낸 이불 뭉치
 export function quiltBall(g, x, y, t, s = 1) {
   g.save(); g.translate(x, y); g.scale(s, s); g.rotate(Math.sin(t * 10) * 0.06);
-  g.beginPath(); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU, b = ((i + 0.5) / 9) * TAU, c = ((i + 1) / 9) * TAU; if (!i) g.moveTo(Math.cos(a) * 34, Math.sin(a) * 27); g.quadraticCurveTo(Math.cos(b) * 47, Math.sin(b) * 37, Math.cos(c) * 34, Math.sin(c) * 27); } g.closePath(); fs(g, '#ffd6dd', C.line, 2.8);
-  line(g, [-18, -8, -4, 2, -14, 14], 2, '#e88a9b'); line(g, [16, -14, 8, 0, 20, 8], 2, '#e88a9b'); pig(g, 11, { col: '#ffc0cb', lw: 1.6, line: '#e88a9b', awake: true }); g.restore();
+  g.beginPath(); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU, b = ((i + 0.5) / 9) * TAU, c = ((i + 1) / 9) * TAU; if (!i) g.moveTo(Math.cos(a) * 34, Math.sin(a) * 27); g.quadraticCurveTo(Math.cos(b) * 47, Math.sin(b) * 37, Math.cos(c) * 34, Math.sin(c) * 27); } g.closePath(); fs(g, QUILT_COL.base, C.line, 2.8);
+  for (const d of [-1, 1]) { line(g, [d * 34, -9, d * 27, -5, d * 24, 1], 2, QUILT_COL.fold); line(g, [d * 24, 21, d * 20, 15], 2, QUILT_COL.fold); } flake(g, -27, 10, 4); flake(g, 27, 10, 4); g.translate(0, 6); pengu(g, 0.72, { head: true }); g.restore();
 }

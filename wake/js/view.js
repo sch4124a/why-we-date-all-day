@@ -4,7 +4,7 @@ import { C, ell, fs, line, rr, heart, star, cloud, shadow, drawMan, drawCrew, ma
 import { manSuit, crewSuit } from '../../js/outfits.js';
 import { onHead, handOf, shod } from '../../js/props.js';
 import { cast } from '../../js/coats.js';
-import { bake, bed, windowSky, wallClock, quilt, quiltBall, pig, BEDX } from './room.js';
+import { bake, bed, windowSky, wallClock, quilt, quiltBall, pig, pengu, flake, QUILT_COL, BEDX } from './room.js';
 
 const TAU = Math.PI * 2, FONT = 'Jua, "Apple SD Gothic Neo", sans-serif', HEAD = { x: BX, y: 176, R: 48 }, GX = 344, GK = 1.72;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -255,12 +255,12 @@ export function fit(cv) {
 }
 export function nap(g, wear, props, t, live) { // 베개를 베고 이불 덮은 얼굴. 원점은 얼굴 가운데
   g.save(); rr(g, -46, -30, 92, 58, 20); fs(g, '#d3e6fb', C.line, 2.4); g.save(); g.rotate(Math.sin(t * 0.9) * 0.04); manHead(g, 27, { eye: 'closed', mo: 'o', wear, t: 0 }); if (props?.length) onHead(g, 27, props, 'man', 0); if (live) { const r = 2.6 + (Math.sin(t * 1.7) + 1) * 3.2; ell(g, 6 + r * 0.8, 10 + r * 0.5, r, r); fs(g, 'rgba(190,230,250,.8)', '#7fb6d6', 1.3); } g.restore();
-  g.beginPath(); g.moveTo(-50, 27); g.quadraticCurveTo(0, 19, 50, 27); g.lineTo(54, 60); g.lineTo(-54, 60); g.closePath(); fs(g, '#ffd6dd', C.line, 2.4); g.save(); g.clip(); g.fillStyle = '#fffaf2'; g.fillRect(-60, 15, 120, 14); line(g, [-60, 30, 0, 24, 60, 30], 1.6); g.restore();
+  g.beginPath(); g.moveTo(-50, 27); g.quadraticCurveTo(0, 19, 50, 27); g.lineTo(54, 60); g.lineTo(-54, 60); g.closePath(); fs(g, QUILT_COL.base, C.line, 2.4); g.save(); g.clip(); for (const x of [-34, 34]) { g.save(); g.translate(x, 42); pengu(g, 0.4, { head: true, sleep: x < 0, hat: x < 0 ? '#ffc94d' : undefined }); g.restore(); } flake(g, 0, 37, 4); g.fillStyle = QUILT_COL.hem; g.fillRect(-60, 15, 120, 11.5); line(g, [-60, 27.5, 0, 25.5, 60, 27.5], 1.6); g.restore();
   for (const s of [-1, 1]) { ell(g, s * 25, 26, 6.4, 5.6); fs(g, handOf(props, manSuit(wear)?.hand || C.skin), C.line, 1.9); } g.restore();
 }
 export function portrait(cv, role, kit, t, live) {
   const q = fit(cv); if (!q) return; const { g, w, h } = q, s = h / 118; if (!live) t *= 0.3;
-  if (role === 'man') { g.beginPath(); g.rect(0, 0, w, h - 4 * s); g.clip(); g.translate(w / 2, h - (cv.closest('.nx') ? 63 : 50) * s); g.scale(s * 1.02, s * 1.02); nap(g, kit.wear, kit.props, t, live); const u = (t * 0.4) % 1; g.globalAlpha = Math.sin(u * Math.PI); g.fillStyle = '#8d9ae0'; g.font = `${14 + u * 8}px ${FONT}`; g.fillText('Z', 30 + u * 12, -34 - u * 16); g.globalAlpha = 1; return; }
+  if (role === 'man') { g.beginPath(); g.rect(0, 0, w, h - 4 * s); g.clip(); g.translate(w / 2, h - (cv.closest('.nx') ? 63 : 55) * s); g.scale(s * 1.02, s * 1.02); nap(g, kit.wear, kit.props, t, live); const u = (t * 0.4) % 1; g.globalAlpha = Math.sin(u * Math.PI); g.fillStyle = '#8d9ae0'; g.font = `${14 + u * 8}px ${FONT}`; g.fillText('Z', 30 + u * 12, -34 - u * 16); g.globalAlpha = 1; return; }
   g.translate(w / 2, h - 9 * s); g.scale(s, s); shadow(g, 0, 0, 17); drawCrew(g, { t, wear: kit.wear, props: kit.props, fx: -0.4, blink: t % 3 < 0.12, puff: 0.4, mood: t % 4 > 2.6 && live ? 'taunt' : '', la: 1.3 + Math.sin(t * 9) * 0.2, ra: -0.6 });
 }
 export function resultPic(cv, s, t) {
@@ -272,7 +272,7 @@ export function resultPic(cv, s, t) {
   } else { // 결국 둘이 같이 쿨쿨
     rr(g, -100, -84, 200, 62, 24); fs(g, '#d3e6fb', C.line, 2.6);
     g.save(); g.translate(-34, -52); g.rotate(0.12); manHead(g, 27, { eye: 'closed', mo: 'cat', wear: s.man.wear, t: 0 }); g.restore(); g.save(); g.translate(34, -50); g.rotate(-0.12); crewHead(g, 26, { eye: 'closed', mo: 'smile', wear: s.girl.wear, props: s.girl.props, t: 0, puff: 0.5 }); g.restore();
-    g.save(); g.beginPath(); g.moveTo(-108, -26); g.quadraticCurveTo(0, -36 - Math.sin(t * 1.7) * 2, 108, -26); g.lineTo(112, 14); g.lineTo(-112, 14); g.closePath(); fs(g, '#ffd6dd', C.line, 2.6); g.clip(); for (let i = 0; i < 6; i++) { g.save(); g.translate(-90 + i * 36, -6 + (i % 2) * 6); if (i % 2) { heart(g, 0, 0, 5); fs(g, '#fff', null); } else pig(g, 9, { col: '#ffc0cb', lw: 1.3, line: '#e88a9b' }); g.restore(); } g.restore();
+    g.save(); g.beginPath(); g.moveTo(-108, -26); g.quadraticCurveTo(0, -36 - Math.sin(t * 1.7) * 2, 108, -26); g.lineTo(112, 14); g.lineTo(-112, 14); g.closePath(); fs(g, QUILT_COL.base, C.line, 2.6); g.clip(); for (let i = 0; i < 7; i++) { const x = -99 + i * 33, y = -5 + (i % 2) * 4; if (i % 2) { g.save(); g.translate(x, y); pengu(g, 0.56, { head: true, sleep: i !== 3, hat: ['#ff8fa5', '#ffc94d', '#8fd6c2'][(i / 2) | 0] }); g.restore(); } else flake(g, x, y - 4, 5.4, i); } g.restore();
     for (let i = 0; i < 3; i++) { const u = (t * 0.35 + i / 3) % 1; g.globalAlpha = Math.sin(u * Math.PI); g.fillStyle = '#8d9ae0'; g.font = `${15 + u * 9}px ${FONT}`; g.textAlign = 'center'; g.fillText('Z', 4 + u * 26 + i * 6, -84 - u * 30); } g.globalAlpha = 1;
   }
 }
