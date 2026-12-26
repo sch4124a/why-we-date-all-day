@@ -19,6 +19,8 @@ const store = {
   get(k, d) { try { return localStorage.getItem('cheekbite:hit:' + k) || d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('cheekbite:hit:' + k, v); } catch { /* 저장 못 해도 괜찮아요 */ } },
 };
+// 이름은 계정의 닉네임이고, 길면 앞 네 글자만 보여요 (사용자 요청). 캐릭터는 생김새만 정해요. 남이 지은 글자라 글자와 숫자만 남겨요
+const text = (v, n) => [...String(v ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim()].slice(0, n).join(''), short = (v) => text(v, 4), myNick = () => short(Account.nick()), myName = () => myNick() || '나';
 const clampN = (n) => Math.max(S.MIN, Math.min(S.MAX, n | 0)), cleanLv = (a) => Array.from({ length: S.MAX - 1 }, (_, i) => isLv(a?.[i]));
 
 const view = new View($('#stage'), $('#fx'));
@@ -86,7 +88,7 @@ function begin(s, o) { // o: { mode: 'solo' | 'room', host, me, e, hostId }
   if (R) R.rd = ''; Shop.shut(); Snd.music(true, false, 'campus'); keepAwake(); build(); show('play'); if (R) R.party.hello();
 }
 function startSolo() {
-  const s = S.newGame((Math.random() * 2 ** 31) | 0, [{ id: 'me', name: '나', who: me.who, ...kit() }, ...cast.slice(0, solo.n - 1).map((c, i) => ({ ...c, cpu: solo.lv[i] }))], 1);
+  const s = S.newGame((Math.random() * 2 ** 31) | 0, [{ id: 'me', name: myName(), who: me.who, ...kit() }, ...cast.slice(0, solo.n - 1).map((c, i) => ({ ...c, cpu: solo.lv[i] }))], 1);
   s.hold = true; begin(s, { mode: 'solo', host: true, me: 0 });
 }
 let lock = null;
@@ -131,7 +133,7 @@ function finish(v) { // 마지막에 한 번만: 여자친구 폭발, 그다음 
   G.cut = { k: 'angry', t: 0, losers, text: over ? `${v.limit}번 넘게 갈아입어서 화났어요!` : `${losers.map((x) => nameOf(x)).join(', ')}, 이제 옷 그만!` }; G.done = 1; Snd.music(false); sfx.rumble(); sfx.bonk(); Snd.buzz([70, 50, 160]); if (screen === 'menu' || screen === 'play') show('play');
 }
 $('#skip').onclick = () => { if (!G?.cut) return; if (G.cut.k === 'angry') G.cut.t = Math.max(G.cut.t, 2.9); else result(); };
-const nameOf = (x) => (x === G.s.seats[G.me] || (G.host && x === G.v?.seats[G.me]) || x.id && x.id === G.s.seats[G.me].id ? '나' : x.name);
+const nameOf = (x) => (x === G.s.seats[G.me] || (G.host && x === G.v?.seats[G.me]) || x.id && x.id === G.s.seats[G.me].id ? myName() : x.name);
 
 const mid = (e) => { const r = e?.getBoundingClientRect(); return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; };
 const spotOf = (i) => mid(i === G.me ? $('#me .coin') : $(`.foe[data-i="${i}"] .coin`)), potAt = () => mid($('#pot .coin')), hopPot = () => { const p = $('#pot'); p.classList.remove('hop'); void p.offsetWidth; p.classList.add('hop'); };
@@ -154,7 +156,7 @@ function build() { // 판마다 자리를 새로 깔아요. 내 다음 사람부
   box.replaceChildren(...Array.from({ length: n - 1 }, (_, j) => (G.me + 1 + j) % n).map((i) => {
     const x = v.seats[i], f = el('div', 'foe'), nm = el('div', 'nm'), co = el('span', 'co'), tm = el('div', 'tm'), cs = el('div', 'cs'); f.dataset.i = i; co.append(el('i', 'coin'), el('b', '', x.coins)); nm.append(el('b', '', x.name), co); tm.append(el('i')); f.append(el('canvas'), nm, cs, el('em', 'tag'), tm); return f;
   }));
-  $('#me-name').textContent = '나'; $('#cards').replaceChildren();
+  $('#me-name').textContent = myName(); $('#cards').replaceChildren();
 }
 function setCards(box, id, cards, make) { // 바뀐 카드만 새로 그려요
   const old = (ui.cards[id] ||= []); while (box.children.length > cards.length) box.lastChild.remove(); old.length = Math.min(old.length, cards.length);
@@ -178,7 +180,7 @@ function paint() {
   }
   // 나
   const open = v.phase === 'open' && x.op < 0 && my, turn = (v.phase === 'bet' || v.phase === 'hit') && v.turn === G.me && my, total = S.sum(x.cards), room = v.limit - total, showing = v.phase === 'show', known = x.cards.length && x.cards.every((c) => c != null);
-  $('#mine').className = [(open || turn) && 'turn', showing && v.win.includes(G.me) && 'won'].filter(Boolean).join(' '); $('#me-co').textContent = x.coins; $('#me-bet').textContent = x.bet && !x.out && !showing ? `이번에 ${x.bet}개 걸었어요` : ''; setTag($('#me-tag'), x.out && !(showing && x.cards.length) ? { t: `${x.out}등`, c: 'fold' } : showing ? sumTag(v, x) : G.tags[G.me]);
+  $('#mine').className = [(open || turn) && 'turn', showing && v.win.includes(G.me) && 'won'].filter(Boolean).join(' '); $('#me-co').textContent = x.coins; $('#me-bet').textContent = x.bet && !x.out && !showing ? `${x.bet}개 걸었어요` : ''; setTag($('#me-tag'), x.out && !(showing && x.cards.length) ? { t: `${x.out}등`, c: 'fold' } : showing ? sumTag(v, x) : G.tags[G.me]);
   $('#hand').className = open ? 'choose' : ''; $('#hand').style.opacity = x.fold || x.out ? 0.45 : '';
   setCards($('#cards'), 'me', x.cards, (j) => { const b = el('button', 'k'); b.append(el('canvas')); b.onclick = () => { if (shown().phase === 'open') act('open', j); }; return b; });
   [...$('#cards').children].forEach((b, j) => { const pub = j === x.op || j > 2; b.classList.toggle('pub', pub); if (v.phase === 'deal' || (v.phase === 'open' && x.op < 0) || showing) delete b.dataset.t; else if (pub && x.cards.length > 5) delete b.dataset.t; else b.dataset.t = pub ? '공개' : '비밀'; b.setAttribute('aria-label', `카드 ${x.cards[j]}${pub ? ', 공개' : ''}`); b.disabled = !open; });
@@ -227,7 +229,7 @@ function result() {
 function syncResult() {
   if (!G || screen !== 'result') return; const v = shown(), rank = (o) => o.out || 1, order = v.seats.map((o, i) => [o, i]).sort((a, b) => rank(a[0]) - rank(b[0]));
   $('#res-list').replaceChildren(...order.map(([o, i]) => {
-    const li = el('li', [rank(o) === 1 && 'first', i === G.me && 'mine'].filter(Boolean).join(' ')), b = el('b', '', i === G.me ? '나' : o.name); li.append(el('i', '', rank(o)), el('canvas'), b); li._face = o; li._mood = rank(o) === 1 ? 'happy' : '';
+    const li = el('li', [rank(o) === 1 && 'first', i === G.me && 'mine'].filter(Boolean).join(' ')), b = el('b', '', i === G.me ? myName() : o.name); if (i === G.me && myNick()) b.append(el('small', '', '나')); li.append(el('i', '', rank(o)), el('canvas'), b); li._face = o; li._mood = rank(o) === 1 ? 'happy' : '';
     if (R && !o.cpu) { const here = R.party.has(o.id), ok = here && readyOf(o.id); li.classList.toggle('ok', ok); li.append(el('em', '', ok ? '준비 완료!' : here ? '결과 보는 중' : '나갔어요')); } else li.append(el('small', '', o.cpu ? `${LV[o.cpu]}` : '')); return li;
   }));
   readyButton($('#again')); if (!R) $('#again').textContent = '한 판 더!'; $('#res-set').textContent = R ? '대기실' : '사람 바꾸기';
@@ -245,8 +247,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && scr
 // ───────────── 같이 하기: 방 ─────────────
 $('#duo-make').onclick = () => enter(newCode(), false);
 $('#duo-join').onsubmit = (e) => { e.preventDefault(); const c = $('#code').value.replace(/\D/g, ''); if (c.length !== 5) return toast('방 번호 다섯 자리를 적어 주세요'); $('#code').blur(); enter(c, true); };
-const text = (v, n) => String(v ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').slice(0, n);
-function info() { return { w: me.who, k: kit(), nm: Account.nick(), rd: R?.rd || '', c: R ? { n: R.n, lv: R.lv } : null, b: G?.mode === 'room' && !G.done ? 1 : 0, g: G?.mode === 'room' ? [G.s.g, G.e, G.host ? G.s.rev : G.got || 0, G.hand?.k || 0] : 0 }; }
+function info() { return { w: me.who, k: kit(), nm: myNick(), rd: R?.rd || '', c: R ? { n: R.n, lv: R.lv } : null, b: G?.mode === 'room' && !G.done ? 1 : 0, g: G?.mode === 'room' ? [G.s.g, G.e, G.host ? G.s.rev : G.got || 0, G.hand?.k || 0] : 0 }; }
 function enter(code, guest) {
   if (R) leave(); const r = (R = { code, guest, rd: '', n: S.MIN, lv: [...solo.lv], cast: looks(+code), fix: {}, status: 'connecting', gid: 0 });
   r.party = new Party(code, { hi: info, change: (why, id, was) => { if (R === r) onChange(why, id, was); }, msg: (m, from) => { if (R === r) { try { onMsg(m, from); } catch (e) { console.warn(e); } } }, status: (st) => { if (R === r) { r.status = st; syncLobby(); } } }, GAME);
@@ -259,14 +260,14 @@ $('#lobby-leave').onclick = goHome;
 const people = () => R.party.order().slice(0, S.MAX), count = () => Math.max(R.n, people().length, S.MIN);
 const readyKey = () => { const p = people(), n = count(); return [p.join(','), n, R.lv.slice(0, n - p.length).join(',')].join('|'); }; // 사람이나 컴퓨터가 바뀌면 준비를 다시 해요
 const readyOf = (id) => !!R.party.u(id)?.rd && R.party.u(id).rd === readyKey();
-const nameIn = (id) => (id === R.party.me ? '나' : text(R.party.u(id)?.nm, 10) || `친구 ${R.party.order().indexOf(id) + 1}`);
+const nameIn = (id) => (id === R.party.me ? myName() : short(R.party.u(id)?.nm) || `친구 ${R.party.order().indexOf(id) + 1}`);
 function unready() { if (R?.rd) { R.rd = ''; R.party.hello(); } }
 function toggle() { if (!R || people().length < 2 || !people().includes(R.party.me)) return; R.rd = readyOf(R.party.me) ? '' : readyKey(); R.party.hello(); sync(); check(); }
 function sync() { syncLobby(); syncResult(); }
 const busy = () => !!G && G.mode === 'room' && !G.done;
 function check() { if (R.party.lead && !busy() && people().length > 1 && people().every(readyOf)) deal(); }
 function deal() { // 방장 휴대폰에서 시작해요
-  const p = people(), n = count(), seats = p.map((id, i) => { const u = R.party.u(id), who = u.w === 'crew' ? 'crew' : 'man'; return { id, who, name: text(u.nm, 10) || `친구 ${i + 1}`, ...Shop.check(who, u.k) }; });
+  const p = people(), n = count(), seats = p.map((id, i) => { const u = R.party.u(id), who = u.w === 'crew' ? 'crew' : 'man'; return { id, who, name: short(u.nm) || `친구 ${i + 1}`, ...Shop.check(who, u.k) }; });
   for (let i = 0; i < n - p.length; i++) seats.push({ ...R.cast[i], cpu: R.lv[i] });
   R.gid = Math.max(Date.now(), R.gid + 1); begin(S.newGame((Math.random() * 2 ** 31) | 0, seats, R.gid), { mode: 'room', host: true, me: p.indexOf(R.party.me), hostId: R.party.me });
 }
@@ -278,7 +279,7 @@ function readyButton(b) {
 function syncLobby() {
   if (!R || screen !== 'lobby') return; syncWho(); const p = R.party, all = p.order(), list = people(), n = count(), lead = p.lead, mine = list.includes(p.me), odd = p.alone && (R.status === 'older' || R.status === 'newer'), going = [...p.all.values()].some((o) => o.u.b);
   $('#room-code').textContent = R.code; segNum($('#lobby .num'), n, Math.max(S.MIN, list.length), lead ? (v) => setRoom(v, R.lv) : null);
-  const rows = list.map((id, i) => { const u = p.u(id), li = el('li', [id === p.me && 'mine', readyOf(id) && 'ok'].filter(Boolean).join(' ')), b = el('b', '', nameIn(id)); if (i === 0) b.append(el('small', '', '방장')); li.append(el('canvas'), b, el('em', '', u.b ? '게임 중' : readyOf(id) ? '준비 완료!' : id === p.me ? '준비 전' : '들어왔어요')); li._face = { who: u.w === 'crew' ? 'crew' : 'man', wear: text(u.k?.wear, 12), props: Array.isArray(u.k?.props) ? u.k.props.filter((k) => typeof k === 'string') : [] }; return li; });
+  const rows = list.map((id, i) => { const u = p.u(id), li = el('li', [id === p.me && 'mine', readyOf(id) && 'ok'].filter(Boolean).join(' ')), b = el('b', '', nameIn(id)); const tag = [i === 0 && '방장', id === p.me && myNick() && '나'].filter(Boolean).join(', '); if (tag) b.append(el('small', '', tag)); li.append(el('canvas'), b, el('em', '', u.b ? '게임 중' : readyOf(id) ? '준비 완료!' : id === p.me ? '준비 전' : '들어왔어요')); li._face = { who: u.w === 'crew' ? 'crew' : 'man', wear: text(u.k?.wear, 12), props: Array.isArray(u.k?.props) ? u.k.props.filter((k) => typeof k === 'string') : [] }; return li; });
   for (let i = 0; i < n - list.length; i++) { const li = el('li'); cpuRow(li, R.cast[i], R.lv[i], lead ? (l) => { const lv = [...R.lv]; lv[i] = l; setRoom(R.n, lv); } : null); rows.push(li); }
   $('#lobby-seats').replaceChildren(...rows); $('#lobby-start').hidden = list.length < 2 || !mine || going; $('#invite').hidden = odd || all.length >= S.MAX; $('#lobby-refresh').hidden = !odd || R.status !== 'older'; readyButton($('#lobby-start'));
   const left = list.filter((id) => !readyOf(id));
@@ -298,7 +299,7 @@ function onChange(why, id, was) {
   if (!p.lead) { const c = p.u(p.leadId)?.c; if (c && typeof c === 'object') { R.n = clampN(c.n); R.lv = cleanLv(c.lv); } }
   if (busy()) {
     const x = G.s.seats.find((o) => o.id && o.id === id); if (x && (why === 'gone' || why === 'bye')) toast(`${x.name} 자리는 컴퓨터가 대신 해요`, 3000); if (x && why === 'come' && performance.now() - G.at > 4000) toast(`${x.name}, 다시 왔어요!`);
-  } else if (why === 'bye' || why === 'gone') toast(`${text(was?.u?.nm, 10) || '친구'}, 방에서 나갔어요`);
+  } else if (why === 'bye' || why === 'gone') toast(`${short(was?.u?.nm) || '친구'}, 방에서 나갔어요`);
   if (G?.mode === 'room' && G.host && (why === 'news' || why === 'come')) repair(id);
   sync(); check();
 }
@@ -323,7 +324,7 @@ function net(dt) {
   }
 }
 const okState = (s) => s && Number.isFinite(s.g + s.rev + s.round + s.limit + s.k + s.cap + s.level + s.pot + s.el) && Array.isArray(s.ev) && Array.isArray(s.win) && Array.isArray(s.seats) && s.seats.length >= S.MIN && s.seats.length <= S.MAX && s.seats.every((x) => x && Array.isArray(x.cards) && x.cards.every((c) => c === null || S.COUNT[c]) && Number.isFinite(x.coins + x.bet + x.op + x.tm + x.pk));
-function tidy(s) { for (const x of s.seats) { x.who = x.who === 'crew' ? 'crew' : 'man'; x.name = text(x.name, 10); const k = Shop.check(x.who, x); x.wear = k.wear; x.props = k.props; } return s; }
+function tidy(s) { for (const x of s.seats) { x.who = x.who === 'crew' ? 'crew' : 'man'; x.name = short(x.name); const k = Shop.check(x.who, x); x.wear = k.wear; x.props = k.props; } return s; }
 function onMsg(m, from) {
   const p = R.party;
   if (m.t === 's' && okState(m.s)) {
@@ -337,6 +338,7 @@ function onMsg(m, from) {
   } else if (m.t === 'h' && G?.mode === 'room' && !G.host && m.g === G.s.g && Array.isArray(m.c) && m.c.length === 3 && m.c.every((c) => S.COUNT[c])) { G.hand = { k: m.k, c: m.c }; ui.key = ''; }
   else if (m.t === 'a' && G?.mode === 'room' && G.host && m.g === G.s.g) { const i = G.s.seats.findIndex((x) => x.id === from); if (i >= 0 && m.k === G.s.k) S.act(G.s, i, m.a, m.v); }
 }
+Account.on(() => { if (R) { R.party.hello(); syncLobby(); } }); // 닉네임이 바뀌면 바로 알려요
 function fromHash() { const m = /^#(\d{5})$/.exec(location.hash); if (m && R?.code !== m[1]) enter(m[1], true); }
 addEventListener('hashchange', fromHash);
 
@@ -351,7 +353,7 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; tick(dt); view.step(dt); const t = view.t;
   if (G && ['play', 'menu'].includes(screen)) {
-    const v = shown(); if (G.cut) { if (G.cut.k === 'angry') view.angry(G.cut.t / 2.9, G.cut.losers, G.cut.text); else view.dress(v.seats[v.winner], G.cut.t, v.winner === G.me ? '내' : v.seats[v.winner].name); if (!$('#table').hidden) show('play'); }
+    const v = shown(); if (G.cut) { if (G.cut.k === 'angry') view.angry(G.cut.t / 2.9, G.cut.losers, G.cut.text); else view.dress(v.seats[v.winner], G.cut.t, v.winner === G.me ? myNick() || '내' : v.seats[v.winner].name); if (!$('#table').hidden) show('play'); }
     else { paint(); bars(v); const r = $('#scene').getBoundingClientRect(); view.table(v, { x: r.left, y: r.top, w: r.width, h: r.height }, v.phase === 'deal' ? '오늘은' : v.phase === 'show' ? '이번 라운드 끝!' : v.phase === 'hit' ? '또 갈아입어?' : v.phase === 'open' ? '뭐 입었는지 보여 줘' : '참을 수 있는 건'); faces(v, t); }
   } else {
     view.title(screen === 'title', Shop.hair(), screen === 'title' && $('#title .stack').getBoundingClientRect().top);
