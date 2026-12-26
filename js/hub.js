@@ -86,6 +86,14 @@ export const GAMES = [
       g.beginPath(); g.moveTo(0, -5); g.lineTo(0, 0); g.lineTo(3.6, 2); line(1.7); g.restore();
     },
   },
+  {
+    id: 'hit', name: '변덕쟁이 남자친구는 몇 번\u00a0옷을 갈아입을까?', pre: '변덕쟁이 남자친구는', sub: '다섯 명까지! 한 벌 더? 그만?', href: 'hit/', ready: true,
+    pic(g, t) { // 모자를 자꾸 바꿔 써요
+      const n = Math.floor(t / 1.6), q = (t / 1.6) % 1, wear = ['bear', '', 'lion', 'bunny'][n % 4], y = wear === 'bunny' ? 66 : 58;
+      g.save(); g.translate(50, y - Math.sin(Math.min(1, q * 3) * Math.PI) * 5); manHead(g, wear === 'bunny' ? 27 : 32, { wear, eye: n % 2 ? 'sparkle' : 'happy', mo: 'open', t: 0 }); g.restore();
+      if (q < 0.3) { g.globalAlpha = 1 - q / 0.3; for (let i = 0; i < 7; i++) { const a = i * 0.9, d = 26 + q * 60; cloud(g, 50 + Math.cos(a) * d, 54 + Math.sin(a) * d, 0.3 - q * 0.4, '#fff'); } g.globalAlpha = 1; } // 뿅
+    },
+  },
 ];
 
 const $ = (s) => document.querySelector(s);

@@ -10,7 +10,7 @@ const URL_ = (dev && q.get('rt')) || CFG.SUPABASE_URL;
 const NO_P2P = dev && q.has('nop2p');
 
 let clientP = null;
-function client() {
+export function client() { // 여럿이 하는 게임(hit)의 접속도 같이 써요
   return (clientP ||= new Promise((ok, no) => {
     const s = document.createElement('script');
     s.src = new URL('../vendor/supabase-2.121.0.js', import.meta.url).href;

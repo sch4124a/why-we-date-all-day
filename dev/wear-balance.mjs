@@ -1,6 +1,6 @@
 // 모든 게임에서 옷마다 얼마나 센지 컴퓨터끼리 붙여 봐요: node dev/wear-balance.mjs [판 수] [게임 id,…] [bare] [옷 이름,…]
 // 상대는 예산을 채운 아무 차림. 내 차림은 그 옷에 남은 예산만큼 아무 소품 (bare를 붙이면 옷만).
-// 남색 제복과 하늘 유니폼(goods.js의 ACE)이 모든 게임에서 맨 위에 있어야 해요 (사용자 결정).
+// 남색 제복과 하늘 유니폼(goods.js의 ACE)이 모든 게임에서 맨 위에 있어야 해요 (사용자 결정). hit만 반대로, 모두 50 가까이여야 해요 (옷이 승률에 영향을 주지 않게, 사용자 결정).
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import os from 'node:os';
 import * as G from '../js/goods.js';
@@ -62,6 +62,10 @@ const GAMES = {
       while (s.phase !== 'over') { S.stepChar(s, 'man', a.step(s, DT), DT); S.stepChar(s, 'girl', b.step(s, DT), DT); S.stepRules(s, DT); }
       return s.winner === 'man';
     };
+  },
+  async hit() { // 1:1. 늦게 고르는 사람은 없으니 처음 코인의 차이만 보여요
+    const { play } = await import('./hit-balance.mjs');
+    return (man, girl, i) => { const L2 = [{ who: 'man', ...man, cpu: L }, { who: 'crew', ...girl, cpu: L }], s = play(1 + i, i % 2 ? L2.reverse() : L2); return s.seats[s.winner].who === 'man'; };
   },
 };
 function fill(who, wear, rand, bare) { // 그 옷에 남은 예산만큼 소품

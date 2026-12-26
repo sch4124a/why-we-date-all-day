@@ -56,6 +56,10 @@ export const POWER = {
     man: { lion: 'fast', bunny: 'fast', bear: 'deep', bird: 'fast', leaf: 'thick', red: 'fast', blue: 'thick', green: 'deep', yellow: 'short', sky: 'fast deep thick', purple: 'thick', duke: 'deep thick', naebok: 'deep' },
     girl: { ruby: 'tickle', bowler: 'quick', navy: 'tickle quick more', sky: 'heavy', crop: 'quick more', dress: 'tickle', denim: 'quick', knit: 'early', coat: 'heavy', bear: 'hold', hanbok: 'more', lady: 'tickle heavy' },
   },
+  hit: { // 세 가지뿐이에요 (사용자 결정: 이기는 데는 거의 영향이 없게): coin 처음 코인, time 고민할 시간, pick 공개할 카드를 고를 시간. 숫자는 몇 개, 몇 초인지예요
+    man: { red: 'time3', blue: 'pick3', green: 'time3', yellow: 'pick3', purple: 'time5', bear: 'time5 pick2', leaf: 'time5 pick2', lion: 'coin1 time3', bunny: 'time10', bird: 'coin1 time5', naebok: 'time10 pick3', duke: 'coin2 time5', sky: 'coin2 time10 pick3' },
+    girl: { dress: 'time3', denim: 'pick3', knit: 'time3', coat: 'pick3', bear: 'time5', hanbok: 'time3 pick2', ruby: 'coin1 time3', bowler: 'time10', sky: 'coin1 time5', lady: 'coin1 time10', crop: 'coin2 time5', navy: 'coin2 time10 pick3' },
+  },
 };
 const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
   fart: { // 한 사람이 뀌기도 하고 피하기도 해서, 둘 다에 맞는 말로 적어요
@@ -89,6 +93,10 @@ const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
     'fast deep thick': '이불이 빠르고, 빨리 잠들고, 간지럼을 덜 타요', 'tickle quick more': '세고, 빨리 세지고, 4초 더 간지럽혀요',
   },
 };
+SAY.hit = Object.fromEntries(Object.values(POWER.hit).flatMap(Object.values).map((e) => { // 'coin2 time5' → '코인 2개 더, 고민 시간 5초 더'
+  const L = e.split(' ').map((p) => [p.slice(0, 4), p.slice(4)]).map(([k, n]) => ({ coin: `코인 ${n}개`, time: `고민 시간 ${n}초`, pick: `공개 고르기 ${n}초` })[k] + ' 더');
+  return [e, L.length > 1 ? L.join(', ') : e.startsWith('coin') ? L[0] + ' 가지고 시작' : L[0]];
+}));
 const lay = (game) => Object.fromEntries(['man', 'girl'].flatMap((who) => Object.entries(POWER[game][who]).map(([k, e]) => [`${who}-${k}`, SAY[game][e]])));
 // 볼깨물기의 힘은 wardrobe.js의 fx, 몇 초인지는 js/sim.js의 HOLD예요. 숫자를 바꾸면 여기도 같이 바꿔요
 // 누구나 깨물기도 하고 피하기도 해서 역할마다 따로 적어요: man은 깨무는 쪽, crew는 피하는 쪽
@@ -163,6 +171,13 @@ export const TIPS = {
     'man-band': '간지럼을 5% 덜 타요', 'girl-band': '6% 깬 채로 시작해요', 'man-watch': '1.5초 덜 막아도 돼요', 'girl-watch': '1.5초 더 간지럽혀요',
     'man-pill': '졸려서 이불이 3% 느려요', 'girl-pill': '졸려서 간지럼이 2% 약해요', 'man-sun': '간지럼이 8% 늦게 세져요', 'girl-sun': '남친 이불이 4% 느려요',
     'man-hotpack': '막판 10초에 간지럼을 7% 덜 타요', 'girl-hotpack': '막판 10초에 간지럼이 7% 세요', 'man-bag': '2초 덜 막아도 돼요', 'girl-bag': '2초 더 간지럽혀요',
+  },
+  hit: {
+    name: '옷 갈아입기',
+    note: '',
+    ...lay('hit'),
+    shoes: '코인 1개 더 가지고 시작', battery: '고민 시간 5초 더', clover: '공개 고르기 3초 더', band: '고민 시간 3초 더', watch: '고민 시간 5초 더',
+    pill: '졸려서 고민 시간 3초 덜', sun: '공개 고르기 2초 더', hotpack: '고민 시간 5초 더', bag: '코인 1개 더, 고민 시간 5초 더',
   },
 };
 // 효과가 빠진 물건 찾기. games: 확인할 게임 id들. 처음부터 입는 옷('')은 없어도 돼요

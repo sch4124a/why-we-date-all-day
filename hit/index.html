@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>변덕쟁이 남자친구는 몇 번 옷을 갈아입을까?</title>
+<meta name="description" content="여자친구가 참아 주는 숫자까지만! 옷 카드를 모아서 가장 가깝게 맞추는 귀여운 카드 눈치 게임. 혼자서도, 다섯 명까지 같이도 해요">
+<meta property="og:title" content="변덕쟁이 남자친구는 몇 번 옷을 갈아입을까?">
+<meta property="og:description" content="한 벌 더 갈아입을까, 그만할까? 다섯 명까지 같이 하는 카드 눈치 게임">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sch4124a.github.io/why-we-date-all-day/img/og-hit.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="theme-color" content="#ffe9e2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="../img/icon-192.png">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="preload" href="../fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
+<!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
+<script>window.BUILD = { v: '8ecaa022d9', rules: 1 };</script>
+<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=8ecaa022d9","../js/ai.js":"../js/ai.js?v=8ecaa022d9","../js/art.js":"../js/art.js?v=8ecaa022d9","../js/audio.js":"../js/audio.js?v=8ecaa022d9","../js/closet.js":"../js/closet.js?v=8ecaa022d9","../js/config.js":"../js/config.js?v=8ecaa022d9","../js/gift.js":"../js/gift.js?v=8ecaa022d9","../js/goods.js":"../js/goods.js?v=8ecaa022d9","../js/hair.js":"../js/hair.js?v=8ecaa022d9","../js/how.js":"../js/how.js?v=8ecaa022d9","../js/hub.js":"../js/hub.js?v=8ecaa022d9","../js/main.js":"../js/main.js?v=8ecaa022d9","../js/net.js":"../js/net.js?v=8ecaa022d9","../js/offline.js":"../js/offline.js?v=8ecaa022d9","../js/outfits.js":"../js/outfits.js?v=8ecaa022d9","../js/pair.js":"../js/pair.js?v=8ecaa022d9","../js/props.js":"../js/props.js?v=8ecaa022d9","../js/rank.js":"../js/rank.js?v=8ecaa022d9","../js/render.js":"../js/render.js?v=8ecaa022d9","../js/scenes.js":"../js/scenes.js?v=8ecaa022d9","../js/shop.js":"../js/shop.js?v=8ecaa022d9","../js/sim.js":"../js/sim.js?v=8ecaa022d9","../js/update.js":"../js/update.js?v=8ecaa022d9","../js/wardrobe.js":"../js/wardrobe.js?v=8ecaa022d9","../js/win.js":"../js/win.js?v=8ecaa022d9","./js/ai.js":"./js/ai.js?v=8ecaa022d9","./js/cards.js":"./js/cards.js?v=8ecaa022d9","./js/main.js":"./js/main.js?v=8ecaa022d9","./js/net.js":"./js/net.js?v=8ecaa022d9","./js/sim.js":"./js/sim.js?v=8ecaa022d9","./js/view.js":"./js/view.js?v=8ecaa022d9"}}</script>
+<link rel="stylesheet" href="style.css?v=8ecaa022d9">
+<script type="module" src="js/main.js?v=8ecaa022d9"></script>
+<!-- build:end -->
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<main id="table" hidden>
+  <header id="hud"><p id="rd"></p><p id="ante"></p><button id="btn-menu" class="round" aria-label="메뉴"><i class="pause"></i></button></header>
+  <div id="scene"><p id="pot" aria-live="off"><i class="coin"></i><b>0</b><span>모인 코인</span></p></div>
+  <div id="foes"></div>
+  <section id="mine">
+    <div id="bar" aria-hidden="true"><i></i></div>
+    <div id="me"><canvas></canvas><b id="me-name">나</b><span class="co"><i class="coin"></i><b id="me-co">30</b></span><span id="me-bet"></span><em id="me-tag"></em></div>
+    <p id="guide" aria-live="polite"></p>
+    <div id="hand"><div id="cards"></div><div id="sum" aria-live="polite"><small>내 합</small><b></b><span></span></div></div>
+    <div id="acts"></div>
+    <div id="up" hidden>
+      <p><b></b><span></span></p>
+      <div><button class="st" data-d="-1" aria-label="하나 줄이기">－</button><input type="range" id="up-r" aria-label="걸 코인"><button class="st" data-d="1" aria-label="하나 늘리기">＋</button></div>
+    </div>
+  </section>
+</main>
+<button id="skip" hidden aria-label="넘기기"></button>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<section id="title" class="screen">
+  <h1 class="sr">변덕쟁이 남자친구는 몇 번 옷을 갈아입을까?</h1>
+  <div class="stack">
+    <button class="btn pink" data-go="solo">혼자 하기<small>컴퓨터 한 명부터 네 명까지</small></button>
+    <button class="btn mint" data-go="duo">같이 하기<small>링크로 부르기, 다섯 명까지</small></button>
+    <div class="row">
+      <a class="btn mini" href="../">다른 게임</a>
+      <button class="btn mini" data-go="help">어떻게 해요?</button>
+      <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
+    </div>
+  </div>
+</section>
+
+<section id="solo" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2>누구로 할까요?</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
+    <div class="bd">
+      <div class="who" role="radiogroup" aria-label="캐릭터">
+        <button role="radio" data-who="man"><canvas></canvas><b>뽀글이</b></button>
+        <button role="radio" data-who="crew"><canvas></canvas><b>여자친구</b></button>
+      </div>
+      <div class="fit"></div>
+      <h3>모두 몇 명이서 할까요?</h3>
+      <div class="seg num" role="radiogroup" aria-label="사람 수"></div>
+      <ul class="seats" id="solo-seats"></ul>
+    </div>
+    <footer><button class="btn pink" id="solo-start">시작!</button></footer>
+  </div>
+</section>
+
+<section id="duo" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2>같이 하기</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
+    <div class="bd">
+      <button class="btn pink" id="duo-make">방 만들기<small>링크를 보내면 바로 들어와요</small></button>
+      <div class="or">받은 방 번호가 있다면</div>
+      <form id="duo-join">
+        <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="12345" aria-label="방 번호 다섯 자리">
+        <button class="btn mint">들어가기</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="lobby" class="screen sheet" hidden>
+  <div class="card win">
+    <header><p class="room">방 번호 <b id="room-code">00000</b></p><button class="x" id="lobby-leave" aria-label="나가기"></button></header>
+    <div class="bd">
+      <p id="lobby-msg" aria-live="polite"></p>
+      <ul class="seats" id="lobby-seats"></ul>
+      <div class="seg num" role="radiogroup" aria-label="사람 수"></div>
+      <div class="pick"><span>내 캐릭터</span><div class="seg" role="radiogroup" aria-label="내 캐릭터"><button role="radio" data-who="man">뽀글이</button><button role="radio" data-who="crew">여자친구</button></div></div>
+      <div class="fit"></div>
+    </div>
+    <footer>
+      <button class="btn pink" id="lobby-refresh" hidden>새로고침하고 만나기</button>
+      <button class="btn pink" id="lobby-start" hidden>준비 완료</button>
+      <button class="btn mint" id="invite">링크 보내기</button>
+    </footer>
+  </div>
+</section>
+
+<section id="result" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2 id="res-title"></h2><button class="x" data-click="#res-home" aria-label="닫기"></button></header>
+    <div class="bd">
+      <canvas id="res-pic"></canvas>
+      <p id="res-sub"></p>
+      <ol class="seats" id="res-list"></ol>
+      <button class="link" id="res-log"></button>
+    </div>
+    <footer>
+      <button class="btn pink" id="again">한 판 더!</button>
+      <div class="row">
+        <button class="btn mini" id="res-set">사람 바꾸기</button>
+        <button class="btn mini" id="res-fit">차려입기</button>
+        <button class="btn mini" id="res-home">처음으로</button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<section id="menu" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2 id="menu-title">잠깐 쉬어요</h2><button class="x" data-click="#resume" aria-label="닫기"></button></header>
+    <footer>
+      <button class="btn pink" id="resume">계속하기</button>
+      <div class="row">
+        <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
+        <button class="btn mini" id="quit">그만하기</button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<section id="help" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2>이렇게 놀아요</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
+    <div class="bd"></div>
+    <footer><button class="btn pink" data-go="title">알겠어요</button></footer>
+  </div>
+</section>
+
+<div id="update" role="status"><span>새 버전이 나왔어요!</span><button>새로고침</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>이 게임은 자바스크립트가 필요해요.</noscript>
+</body>
+</html>

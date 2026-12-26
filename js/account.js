@@ -93,6 +93,11 @@ const GAMES = {
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
     best: { man: (t) => (t?.best_streak ? `${t.best_streak}번 연달아 더 자기 성공` : '더 자기 도전!'), girl: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 깨우기 도전!') },
   },
+  hit: { // 점수는 한 라운드에 가장 많이 가져온 코인
+    name: '옷 갈아입기', roles: { man: '뽀글이', crew: '여자친구' },
+    level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
+    best: { man: (t) => (t?.best_score ? `한 번에 코인 ${+t.best_score}개` : '첫 코인 도전!'), crew: (t) => (t?.best_score ? `한 번에 코인 ${+t.best_score}개` : '첫 코인 도전!') },
+  },
 };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -195,6 +200,9 @@ export function note(g, line) {
 }
 
 export const login = () => user?.user_metadata?.login || ''; // 내 아이디. 화면에 보여 주는 데만 써요
+export function nick() { // 내 닉네임. 여럿이 하는 게임에서 누가 누구인지 보여 줄 때 써요. 로그인 전이면 빈 글자
+  try { return String((user || JSON.parse(jar.getItem(AUTH))?.user)?.user_metadata?.name || '').slice(0, 10); } catch { return ''; }
+}
 export const keep = (wallet) => { if (latest) latest.wallet = wallet; }; // 샵이 받은 새 지갑. 나중에 기록을 다시 알릴 때 예전 포인트로 돌아가지 않게
 export const signedIn = () => !!(user || jar.getItem(AUTH));
 export function on(fn) { fans.add(fn); fn(latest); return () => fans.delete(fn); }
