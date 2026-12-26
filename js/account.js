@@ -101,7 +101,7 @@ const GAMES = {
   bed: {
     name: '찌부 백룸', roles: { wall: '벽 쪽', floor: '바닥 쪽' },
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
-    best: { wall: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '침대 독차지 도전!'), floor: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '침대 독차지 도전!') },
+    best: { wall: (t) => (t?.best_score ? `한 판에 ${+t.best_score}번 연타` : '침대 독차지 도전!'), floor: (t) => (t?.best_score ? `한 판에 ${+t.best_score}번 연타` : '침대 독차지 도전!') },
   },
   peek: {
     name: '봤어 안봤어', roles: { look: '몰래 보기', sneak: '다가가기' },

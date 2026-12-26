@@ -1,5 +1,5 @@
-// 화면 그리기: 좁은 침대에 누운 두 사람, 팡! 밀기, 찌부와 추락, 끝나는 장면, 첫 화면
-import { FULL, EDGE, END, ROUND, force, full, tired, other, chargeT } from './sim.js';
+// 화면 그리기: 좁은 침대에 누운 두 사람, 연타로 밀기, 찌부와 추락, 끝나는 장면, 첫 화면
+import { FULL, EDGE, END, ROUND, LAST, other } from './sim.js';
 import { C, ell, fs, line, rr, heart, star, cloud, shadow, drawMan, drawCrew, manHead, crewHead } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
 import { onHead } from '../../js/props.js';
@@ -20,11 +20,11 @@ const SAY = {
 
 export class View {
   constructor(canvas) { this.cv = canvas; this.g = canvas.getContext('2d'); this.t = 0; this.reset(); this.resize(); }
-  reset() { Object.assign(this, { parts: [], pops: [], bubs: {}, shake: 0, talk: 1.5, zt: 0, banner: null, overT: null, jab: { wall: 0, floor: 0 }, ouch: { wall: 0, floor: 0 }, pow: { wall: 0, floor: 0 }, top: 'wall' }); }
+  reset() { Object.assign(this, { parts: [], pops: [], bubs: {}, shake: 0, talk: 1.5, zt: 0, banner: null, overT: null, jab: { wall: 0, floor: 0 }, lead: 0, hits: 0, top: 'wall' }); }
   resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2.5);
     this.vw = innerWidth; this.vh = innerHeight; this.dpr = dpr; this.cv.width = Math.round(this.vw * dpr); this.cv.height = Math.round(this.vh * dpr);
-    const cs = getComputedStyle(document.documentElement), px = (v) => parseFloat(cs.getPropertyValue(v)) || 0, top = 64 + px('--sat'), bot = px('--push') + 22 + px('--sab'); // 아래쪽은 '꾹!' 버튼 자리
+    const cs = getComputedStyle(document.documentElement), px = (v) => parseFloat(cs.getPropertyValue(v)) || 0, top = 64 + px('--sat'), bot = px('--push') + 22 + px('--sab'); // 아래쪽은 '연타!' 버튼 자리
     this.wide = this.vh < 480 && this.vw > this.vh;
     const k = this.wide ? Math.min((this.vw * 0.56) / W, (this.vh - 10) / H) : Math.min((this.vw - 6) / W, (this.vh - top - bot) / H, 1.7);
     this.box = { k, x: this.wide ? (this.vw * 0.58 - W * k) / 2 : (this.vw - W * k) / 2, y: this.wide ? (this.vh - H * k) / 2 : top + Math.max(0, (this.vh - top - bot - H * k) * 0.45) }; this.baked = null;
@@ -42,27 +42,28 @@ export class View {
   }
   pop(x, y, text, col, size = 18) { this.pops.push({ x: clamp(x, 46, W - 46), y, text, col, size, t: 0, r: (Math.random() - 0.5) * 0.24 }); if (this.pops.length > 6) this.pops.shift(); }
   say(r, text, d = 1.2) { this.bubs[r] = { text, t: 0, d }; }
+  tap(r, s) { // 한 번 누를 때마다. 글자와 별은 가끔만 나와서 얼굴이 잘 보여요
+    const x = MID + s.x * PX, n = ++this.hits; this.jab[r] = 1; if (n % 2) this.shake = Math.max(this.shake, 0.07);
+    if (n % 3 === 0) this.burst(x, 262, 'star', 2, n % 2 ? '#ffd84d' : '#fff', 50); if (n % 5 === 0) this.pop(x + (r === 'wall' ? 10 : -10), 292 - Math.random() * 16, pick(['팍!', '팍팍!', '툭!']), r === 'wall' ? '#ffb347' : '#ff8a98', 21);
+    if (n % 24 === 0 && !this.bubs[other(r)]) this.say(other(r), pick(SAY.hit), 0.9);
+  }
   event(e, s) {
-    if (e.k === 'push') {
-      const o = other(e.r), x = MID + s.x * PX, big = e.p >= 1; this.jab[e.r] = 1; this.pow[e.r] = e.p; this.top = e.r; if (e.p < 0.3) return;
-      this.ouch[o] = 0.25 + e.p * 0.3; this.shake = Math.max(this.shake, e.p * 0.24); this.burst(x, 262, 'star', big ? 10 : 5, big ? '#ffd84d' : '#fff', big ? 80 : 40);
-      this.pop(x, 290 - Math.random() * 16, big ? '팡!!' : e.p > 0.6 ? '팡!' : '툭', big ? '#ff5f74' : e.p > 0.6 ? '#ffb347' : '#fff', big ? 38 : e.p > 0.6 ? 28 : 20);
-      if (big && Math.random() < 0.5 && !this.bubs[o]) this.say(o, pick(SAY.hit), 0.9);
-    }
+    if (e.k === 'extra') this.pop(MID + s.x * PX, 338, '한 번 더!', '#ffe27a', 24);
     if (e.k === 'press') this.say('wall', pick(SAY.press), 1.3);
     if (e.k === 'hang') this.say('floor', pick(SAY.hang), 1.3);
-    if (e.k === 'last') this.banner = { text: '막판 10초! 더 세게 밀려요', t: 0, d: 1.8 };
+    if (e.k === 'last') this.banner = { text: `${LAST}초 남았어요! 빨리빨리!`, t: 0, d: 1.6 };
     if (e.k === 'over') { this.bubs = {}; this.banner = null; this.overT = this.t; this.shake = 0.45; this.x0 = s.x; if (e.w === 'floor') this.burst(WALLX, HEADY + 20, 'star', 14, '#fff3a8', 110); }
   }
   step(dt, s) {
     this.t += dt; this.shake = Math.max(0, this.shake - dt);
-    for (const r of ['wall', 'floor']) { this.jab[r] = Math.max(0, this.jab[r] - dt / 0.32); this.ouch[r] = Math.max(0, this.ouch[r] - dt); }
+    for (const r of ['wall', 'floor']) this.jab[r] = Math.max(0, this.jab[r] - dt / 0.26);
     for (const p of this.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.k === 'z' ? -16 : 170) * dt; p.vx *= 1 - dt * 2; } this.parts = this.parts.filter((p) => p.t < p.d);
     for (const p of this.pops) p.t += dt; this.pops = this.pops.filter((p) => p.t < 0.8);
     if (this.banner && (this.banner.t += dt) > this.banner.d) this.banner = null;
     for (const k in this.bubs) { const b = this.bubs[k]; b.t += dt; if (b.t > b.d) delete this.bubs[k]; }
     if (!s || s.phase === 'over') return;
-    if ((this.zt -= dt) <= 0) { this.zt = 0.55; const r = Math.random() < 0.5 ? 'wall' : 'floor', x = MID + s.x * PX; if (!s[r].on && !this.ouch[r]) this.parts.push({ x: r === 'wall' ? Math.max(70, x - 40) : x + 88, y: 122, vx: 12, vy: -18, k: 'z', col: '#8d8be0', t: 0, d: 1.5, s: 11 + Math.random() * 6 }); }
+    this.lead += (clamp(s.wall.rate - s.floor.rate, -5, 5) - this.lead) * (1 - Math.exp(-dt * 5)); if (Math.abs(this.lead) > 0.7) this.top = this.lead > 0 ? 'wall' : 'floor'; // 지금 더 빨리 누르는 쪽이 위로
+    if ((this.zt -= dt) <= 0) { this.zt = 0.55; const r = Math.random() < 0.5 ? 'wall' : 'floor', x = MID + s.x * PX; if (s.wall.rate + s.floor.rate < 2) this.parts.push({ x: r === 'wall' ? Math.max(70, x - 40) : x + 88, y: 122, vx: 12, vy: -18, k: 'z', col: '#8d8be0', t: 0, d: 1.5, s: 11 + Math.random() * 6 }); }
     if (s.phase === 'play' && (this.talk -= dt) <= 0) { this.talk = 2.4 + Math.random() * 1.8; const r = Math.random() < 0.5 ? 'wall' : 'floor', bad = r === 'wall' ? s.x < -EDGE : s.x > EDGE; this.say(r, pick(bad ? (r === 'wall' ? SAY.press : SAY.hang) : SAY.nap), 1.3); }
   }
 
@@ -77,20 +78,20 @@ export class View {
     const q = clamp((s.x - 34) / (END - 34), 0, 1); return { x: X + HALF, y: FY + q * 9, sx: 1, sy: 1, rot: q * 0.24, hang: q };
   }
   person(s, r, me) {
-    const { g, t } = this, c = s[r], left = r === 'wall', d = left ? 1 : -1, p = this.place(s, r), f = c.on ? force(c) : 0, over = s.phase === 'over', won = over && s.winner === r;
+    const { g, t } = this, c = s[r], left = r === 'wall', d = left ? 1 : -1, p = this.place(s, r), f = clamp(c.rate / 11, 0, 1), busy = c.rate > 1.2, hit = s[other(r)].rate > 1.2, ahead = this.top === r, over = s.phase === 'over', won = over && s.winner === r;
     if (p.gone >= 1) return;
-    const j = this.jab[r], push = j > 0 ? Math.sin(Math.min(1, (1 - j) * 1.6) * Math.PI) * (6 + this.pow[r] * 13) : 0, ouch = this.ouch[r] > 0, spent = tired(c), hot = full(c), shiver = calm ? 0 : hot ? Math.sin(t * 46) * 1.5 : spent ? Math.sin(t * 20) * 2 : ouch ? Math.sin(t * 50) * 2.2 : p.near > 0.3 || p.hang > 0.4 ? Math.sin(t * 34) * 1.1 : 0;
-    const x = p.x + d * (push - f * 6) + shiver, sy = p.sy * (1 - f * 0.06), sx = p.sx * (1 + f * 0.03);
-    // 힘이 모이는 만큼 침대가 환해져요
-    if (f > 0.05 && !over) { g.globalAlpha = 0.25 + f * 0.45; ell(g, x, 226, (40 + f * 34) * p.sx, 62 + f * 58); fs(g, spent ? '#c9c3d8' : hot ? '#ff9fb2' : '#ffe27a', null); g.globalAlpha = 1; }
+    const j = this.jab[r], push = j > 0 ? Math.sin(Math.min(1, (1 - j) * 1.5) * Math.PI) * 9 : 0, shiver = calm || over ? 0 : p.near > 0.3 || p.hang > 0.4 ? Math.sin(t * 38) * 1.5 : hit && !ahead ? Math.sin(t * 46) * 1.1 : 0;
+    const x = p.x + d * push + shiver, sy = p.sy, sx = p.sx;
+    // 빨리 누르는 만큼 침대가 환해져요
+    if (f > 0.12 && !over) { g.globalAlpha = 0.2 + f * 0.45; ell(g, p.x, 226, (40 + f * 36) * p.sx, 62 + f * 60); fs(g, f > 0.75 ? '#ff9fb2' : '#ffe27a', null); g.globalAlpha = 1; }
     const down = p.fell > 0, spread = p.win || 0;
     let look = { eye: 'closed', mo: c.who === 'man' ? 'o' : 'smile' };
     if (won) look = { eye: 'closed', mo: 'cat' }; else if (p.gone > 0) look = { eye: 'squeeze', mo: 'eek' }; else if (down) look = p.fell < 1 ? { eye: 'scared', mo: 'eek' } : { eye: 'dizzy', mo: 'eek' };
-    else if (ouch || p.near > 0.3) look = { eye: 'squeeze', mo: 'eek' }; else if (j > 0.2) look = { eye: 'happy', mo: this.pow[r] > 0.6 ? 'open' : 'cat' }; else if (p.hang > 0.4) look = { eye: 'scared', mo: 'eek' }; else if (spent) look = { eye: 'dizzy', mo: 'eek' }; else if (hot) look = { eye: 'happy', mo: 'cat' }; else if (c.on) look = { eye: 'squeeze', mo: 'cat' };
-    const q = { t: t * 0.6, wear: c.wear, props: c.props, fx: won ? 0 : d * (c.on ? 0.5 : 0.25), face: look, puff: p.near > 0 ? 0.6 + p.near * 0.6 : 0.35 };
+    else if (p.near > 0.3) look = { eye: 'squeeze', mo: 'eek' }; else if (p.hang > 0.4) look = { eye: 'scared', mo: 'eek' }; else if (busy && ahead) look = { eye: 'happy', mo: f > 0.6 ? 'open' : 'cat' }; else if (busy) look = { eye: 'squeeze', mo: 'cat' }; else if (hit) look = { eye: 'squeeze', mo: 'eek' };
+    const q = { t: t * 0.6, wear: c.wear, props: c.props, fx: won ? 0 : d * (busy ? 0.5 : 0.25), face: look, puff: p.near > 0 ? 0.6 + p.near * 0.6 : 0.35 };
     const inn = left ? 'ra' : 'la', out = left ? 'la' : 'ra';
-    if (won) { q.la = 0.4 + spread * 1.5; q.ra = -q.la; } else if (down) { q.la = 2 + Math.sin(t * 9) * 0.2; q.ra = -2; } else if (j > 0) { q[inn] = -d * (1.45 - (1 - j) * 0.5); q[out] = d * 0.5; } else if (c.on) { q[inn] = -d * (0.5 + f * 0.25); q[out] = d * (0.4 + f * 0.9); } else if (p.hang > 0.4) { q[inn] = -d * 1.7; q[out] = d * (1.7 + Math.sin(t * 17) * 0.4); } else if (p.near > 0.3) { q[inn] = -d * 0.9; q[out] = d * 0.15; }
-    g.save(); g.translate(x, p.y); g.rotate(p.rot + d * (push * 0.007 - f * 0.05)); if (p.roll) { g.translate(0, -90); g.rotate(p.roll); g.translate(0, 90); } g.scale(K * sx, K * sy);
+    if (won) { q.la = 0.4 + spread * 1.5; q.ra = -q.la; } else if (down) { q.la = 2 + Math.sin(t * 9) * 0.2; q.ra = -2; } else if (busy && !(p.hang > 0.4)) { q[inn] = -d * (0.85 + (j > 0 ? Math.sin(Math.min(1, (1 - j) * 1.5) * Math.PI) : 0) * 0.65); q[out] = d * 0.5; } else if (p.hang > 0.4) { q[inn] = -d * 1.7; q[out] = d * (1.7 + Math.sin(t * 17) * 0.4); } else if (p.near > 0.3) { q[inn] = -d * 0.9; q[out] = d * 0.15; }
+    g.save(); g.translate(x, p.y); g.rotate(p.rot + d * push * 0.007); if (p.roll) { g.translate(0, -90); g.rotate(p.roll); g.translate(0, 90); } g.scale(K * sx, K * sy);
     draw(c.who)(g, q);
     if (look.eye === 'closed') { const b = 1.2 + (Math.sin(t * 1.9 + (left ? 0 : 2)) + 1) * 1.7; g.translate(q.fx * 3 + 3.4, c.who === 'man' ? -47.5 : -46.5); ell(g, b * 0.8, b * 0.5, b, b); fs(g, 'rgba(190,230,250,.85)', '#7fb6d6', 0.9); ell(g, b * 0.45, b * 0.2, b * 0.24, b * 0.18, -0.6); fs(g, '#fff', null); } // 콧물 방울
     if (p.near > 0.3 || p.hang > 0.4) for (const k of [-1, 1]) { const u = (t * 1.7 + (k > 0 ? 0.5 : 0)) % 1; g.globalAlpha = 1 - u; ell(g, k * (26 + u * 7), -72 - u * 7, 1.6, 2.6, k * 0.5); fs(g, '#9fd8f5', '#5fa8cf', 0.7); g.globalAlpha = 1; } // 식은땀
@@ -113,14 +114,14 @@ export class View {
     if (!over) for (const r of ['wall', 'floor']) if (this.bubs[r]) this.bubble(r === 'wall' ? w.x : f.x, 104, this.bubs[r]);
     g.restore(); frame(); fs(g, null, C.line, 4); g.restore();
   }
-  cover(s, X, w, f) { const b = [], up = (r) => (this.jab[r] > 0 ? Math.sin((1 - this.jab[r]) * Math.PI) * 15 : 0) + (s[r].on ? force(s[r]) * 6 : 0); if (!(w.gone > 0.5)) b.push([w.x, 40 * w.sx, up('wall')]); if (!f.fell) b.push([f.x, 40, up('floor')]); quilt(this.g, (X - MID) * 0.12, b, this.t); }
+  cover(s, X, w, f) { const b = [], up = (r) => (this.jab[r] > 0 ? Math.sin((1 - this.jab[r]) * Math.PI) * 9 : 0) + Math.min(6, s[r].rate * 0.7); if (!(w.gone > 0.5)) b.push([w.x, 40 * w.sx, up('wall')]); if (!f.fell) b.push([f.x, 40, up('floor')]); quilt(this.g, (X - MID) * 0.12, b, this.t); }
 
   // ───────────── 게임 화면 ─────────────
   game(s, o) {
     const { g, dpr, box: B, t } = this; this.backdrop(); this.room(s, o, B); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (this.banner && s.phase === 'play') this.strip(this.banner);
     if (s.phase === 'count') this.count(s, o.me);
-    if (s.phase === 'play' && s.time > ROUND - 0.8) this.big('밀어!', (ROUND - s.time) / 0.8);
+    if (s.phase === 'play' && s.time > ROUND - 0.8) this.big('연타!', (ROUND - s.time) / 0.8);
     if (s.phase === 'over') this.over(s, t - (this.overT ?? t));
   }
   bubble(x0, y, b) {
@@ -138,7 +139,7 @@ export class View {
   strip(b) { const q = Math.min(1, b.t / 0.15) * Math.min(1, (b.d - b.t) / 0.2), [x, y, k] = this.mid; if (q > 0) this.pill(b.text, x, y + 372 * k, 20, '#ffe27a', C.line, q); }
   count(s, me) {
     const { g } = this, pt = Math.min(s.pt, 3), n = Math.max(1, Math.ceil(pt - 0.001)), q = 1 - (pt - Math.floor(pt - 0.001)), [x, y, k] = this.mid, u = Math.min(1, k * 1.05);
-    this.pill(me === 'wall' ? '벽에 찌부되면 져요!' : '바닥에 떨어지면 져요!', x, y + 262 * k, 23 * u, '#fff8ec', '#d8455d'); this.pill('꾹 눌러 모으고, 꽉 차면 떼요', x, y + 398 * k, 18 * u, 'rgba(90,52,54,.88)', '#fff');
+    this.pill(me === 'wall' ? '벽에 찌부되면 져요!' : '바닥에 떨어지면 져요!', x, y + 262 * k, 23 * u, '#fff8ec', '#d8455d'); this.pill('버튼을 마구 눌러요! 연타 연타', x, y + 398 * k, 18 * u, 'rgba(90,52,54,.88)', '#fff');
     g.save(); g.translate(x, y + 330 * k); const z = (1.35 - 0.35 * Math.min(1, q * 5)) * u; g.scale(z, z); this.outlined(String(n), 0, 0, 76); g.restore();
   }
   big(txt, q) { const { g } = this, [x, y, k] = this.mid; g.save(); g.globalAlpha = Math.min(1, (1 - q) * 3); g.translate(x, y + 250 * k); const s = (0.6 + Math.min(1, q * 6) * 0.5) * Math.min(1, k * 1.1); g.scale(s, s); this.outlined(txt, 0, 0, 66); g.restore(); }
@@ -206,6 +207,6 @@ export function gauge(cv, s, t) {
   g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#fff8ec'; g.fillStyle = C.line; g.font = `16px ${FONT}`; g.textAlign = 'right'; g.lineWidth = 4.5; g.strokeText('백룸행', x1 - 11, y + 1.5); g.fillText('백룸행', x1 - 11, y + 1.5); if (w > 170) { g.textAlign = 'left'; g.strokeText('찌부', x0 + 23, y + 1.5); g.fillText('찌부', x0 + 23, y + 1.5); }
   const c = s.wall; g.save(); g.translate(21 + (hot && !calm ? Math.sin(t * 40) * 1.8 : 0), y + 1); g.scale(1 - f * 0.45, 1 + f * 0.12); face(g, c.who, 15, { eye: hot ? 'squeeze' : f > 0.6 ? 'scared' : 'closed', mo: hot || f > 0.6 ? 'eek' : 'smile', wear: c.wear, props: c.props.filter((p) => p.startsWith('hair')), t: 0 }); g.restore();
 }
-// '꾹!' 버튼에 적을 말
-export const pushWord = (c) => (c.cool > 0.05 ? '팡!' : tired(c) ? '힘 빠져!' : full(c) ? '떼요!' : c.on ? '모으는 중' : '꾹!');
-export const pushTurn = (c) => (c.on ? Math.min(1, c.q / chargeT(c)) : 0);
+// '연타!' 버튼에 적을 말과 둘레: 내가 누른 횟수, 요즘 누르는 빠르기
+export const pushWord = (c) => (c.n ? String(c.n) : '연타!');
+export const pushTurn = (c) => Math.min(1, c.rate / 11);

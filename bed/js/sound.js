@@ -25,7 +25,7 @@ function hiss(f0, f1, dur, vol, at = 0, q = 1) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 0.4); s.stop(t + dur);
 }
 
-// 직접 만든 살금살금 자장가 (4박자, 8마디 반복). 마지막 10초에는 빨라져요
+// 직접 만든 살금살금 자장가 (4박자, 8마디 반복). 막판에는 빨라져요
 const N = (n) => 440 * Math.pow(2, (n - 69) / 12);
 const MEL = [72, 0, 76, 0, 79, 0, 76, 0, 77, 0, 74, 0, 71, 0, 0, 0, 72, 0, 76, 0, 79, 0, 84, 0, 83, 81, 79, 0, 0, 0, 0, 0, 81, 0, 77, 0, 84, 0, 81, 0, 79, 0, 76, 0, 72, 0, 0, 0, 74, 0, 77, 0, 76, 0, 74, 0, 72, 0, 67, 0, 72, 0, 0, 0];
 const BASS = [48, 55, 50, 55, 48, 52, 55, 55, 53, 57, 48, 52, 50, 55, 48, 48];
@@ -44,8 +44,9 @@ function sched() {
   }
 }
 
-export const ready = () => { if (on()) { tone(1568, 1568, 0.12, 0.2, 0, 'sine'); tone(2093, 2093, 0.16, 0.16, 0.05, 'sine'); } }; // 힘이 꽉 찼어요
-export const shove = (p) => { if (!on() || p < 0.12) return; hiss(300 + p * 500, 160, 0.16 + p * 0.1, 0.2 + p * 0.5, 0, 0.8); tone(300 + p * 160, 90, 0.14 + p * 0.1, 0.18 + p * 0.3); if (p >= 1) tone(180, 560, 0.18, 0.26, 0.05); };
+// 한 번 누를 때마다 '팍'. 내 것은 또렷하게, 상대 것은 작게. 누를수록 음이 조금씩 올라가요
+export const pat = (mine, rate) => { if (!on()) return; const f = 300 + Math.min(12, rate) * 26 + Math.random() * 30; tone(f, f * 0.45, 0.07, mine ? 0.24 : 0.09); if (mine) hiss(900, 400, 0.05, 0.16, 0, 0.8); };
+export const extra = () => { if (on()) { tone(1568, 1568, 0.1, 0.16, 0, 'sine'); tone(2093, 2093, 0.14, 0.13, 0.05, 'sine'); } }; // 옷이나 소품으로 한 번 더
 let last = 0;
 export const squeak = () => { if (!on() || ac.currentTime - last < 0.34) return; last = ac.currentTime; const f = 420 + Math.random() * 160; tone(f, f * 1.5, 0.2, 0.14, 0, 'triangle'); }; // 벽에 찌부, 침대 끝에 대롱대롱
 export const poof = () => { if (on()) { tone(900, 160, 0.2, 0.34); hiss(700, 4200, 0.4, 0.4, 0.12, 0.7); [523, 494, 466].forEach((f, k) => tone(f, f * 0.97, 0.34, 0.16, 0.36 + k * 0.16, 'sine')); } }; // 백룸으로 뿅
