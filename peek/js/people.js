@@ -3,10 +3,10 @@ import { C, ell, fs, rr, line, star, legs, arm, varsity, redJacket, manHead, cre
 import { manSuit, crewSuit, hoodBack, hasHat, crewHat } from '../../js/outfits.js';
 import { hairBehind } from '../../js/hair.js';
 import { dayHat } from '../../js/closet.js';
-import { onBody, onHead } from '../../js/props.js';
+import { onBody, onHead, handOf, shod } from '../../js/props.js';
 import { hairOf } from '../../js/goods.js';
 
-const TAU = Math.PI * 2;
+const TAU = Math.PI * 2, SOLE = { shoes: '#ffd84d', cleats: '#ff6b5e', flats: '#b9784a' }; // 앉아 있을 때 보이는 신발 색
 export const suitOf = (who, k) => (who === 'man' ? manSuit : crewSuit)(k || '');
 const HOOD = { lion: '#ffca5f', bear: '#a9d8f2', bunny: '#fffaf6', bird: '#4fbcc4', leaf: '#a9d24f' }; // 후드를 쓴 옷
 
@@ -67,9 +67,9 @@ export function sweat(g, t, n = 4) {
 // ───────────── 서 있는 사람 (다가가는 쪽). 발밑이 원점 ─────────────
 // p: { t, wear, props, walk(걸음 위상), step(발을 드는 정도 0~1), lean, la, ra, over(팔을 얼굴 앞에), eye, mo, fx, fy, blink, puff, sweat }
 export function stander(g, who, p) {
-  const man = who === 'man', suit = suitOf(who, p.wear), w = p.walk || 0, step = p.step ?? 0, x = man ? 13 : 11.5, sleeve = suit?.sleeve || (man ? C.cream : C.red), hand = suit?.hand || C.skin, has = (k) => !!p.props?.includes(k);
+  const man = who === 'man', suit = suitOf(who, p.wear), w = p.walk || 0, step = p.step ?? 0, x = man ? 13 : 11.5, sleeve = suit?.sleeve || (man ? C.cream : C.red), hand = handOf(p.props, suit?.hand || C.skin), has = (k) => !!p.props?.includes(k);
   g.save(); g.rotate((p.lean || 0) + Math.sin(w) * 0.05 * step);
-  legs(g, w, step > 0.05, suit?.shoe || (man ? C.white : C.red), suit?.leg || (man ? '#4b5a7a' : '#f6cdb6'), man ? -14 : -13, man ? 7 : 5.5, has('shoes'), suit?.sock, suit?.strap);
+  legs(g, w, step > 0.05, suit?.shoe || (man ? C.white : C.red), suit?.leg || (man ? '#4b5a7a' : '#f6cdb6'), man ? -14 : -13, man ? 7 : 5.5, shod(p.props), suit?.sock, suit?.strap);
   g.translate(0, -Math.abs(Math.sin(w)) * 3 * step - (step ? 0 : (Math.sin(p.t * 3) + 1) * 0.4));
   const arms = () => { for (const [s, a] of [[-1, p.la], [1, p.ra]]) if (a != null) { suit?.wing?.(g, s * x, -30, a, 12); arm(g, s * x, -30, a, 12, sleeve, hand, has('watch') && s < 0, suit?.short); } };
   if (!p.over) arms();
@@ -103,7 +103,7 @@ export function actProp(g, act, t) {
 // a: 얼마나 돌았는지 0(화면을 봐요) ~ 1(완전히 뒤를 봐요)
 // p: { t, wear, props, nod(고개 숙임), type(타자), hold(머리 감싸기), jolt(움찔), eye, mo, fx, fy, blink, puff, sweat }
 export function sitter(g, who, a, p) {
-  const man = who === 'man', suit = suitOf(who, p.wear), sleeve = suit?.sleeve || (man ? C.cream : C.red), hand = suit?.hand || C.skin, t = p.t, turn = Math.cos(a * Math.PI), front = turn < 0, sq = 0.66 + 0.34 * Math.abs(turn), side = 1 - Math.abs(turn);
+  const man = who === 'man', suit = suitOf(who, p.wear), sleeve = suit?.sleeve || (man ? C.cream : C.red), hand = handOf(p.props, suit?.hand || C.skin), t = p.t, turn = Math.cos(a * Math.PI), front = turn < 0, sq = 0.66 + 0.34 * Math.abs(turn), side = 1 - Math.abs(turn);
   // 의자 다리와 바퀴
   g.save(); line(g, [0, -30, 0, -9], 8); line(g, [0, -30, 0, -9], 4, '#8b93b8');
   for (const x of [-21, -9, 9, 21]) { line(g, [0, -10, x, -4], 6.4); line(g, [0, -10, x, -4], 3, '#8b93b8'); ell(g, x, -2, 3.6, 3.6); fs(g, '#6a6f92', C.line, 1.8); } g.restore();
@@ -114,7 +114,7 @@ export function sitter(g, who, a, p) {
   if (front) { // 앞모습: 의자 등받이, 몸, 다리, 얼굴 순서
     rest(-78); seat();
     g.save(); g.scale(sq, 1);
-    for (const s of [-1, 1]) { const col = suit?.leg || (man ? '#4b5a7a' : '#f6cdb6'), k = Math.sin(t * 2 + s) * 0.6; line(g, [s * 7, -40, s * 9, -30, s * 9 + k, -20], 11); line(g, [s * 7, -40, s * 9, -30, s * 9 + k, -20], 7, col); ell(g, s * 10 + k, -17, 6.6, 4.8); fs(g, p.props?.includes('shoes') ? '#ffd84d' : suit?.shoe || (man ? C.white : C.red), C.line, 2); }
+    for (const s of [-1, 1]) { const col = suit?.leg || (man ? '#4b5a7a' : '#f6cdb6'), k = Math.sin(t * 2 + s) * 0.6; line(g, [s * 7, -40, s * 9, -30, s * 9 + k, -20], 11); line(g, [s * 7, -40, s * 9, -30, s * 9 + k, -20], 7, col); ell(g, s * 10 + k, -17, 6.6, 4.8); fs(g, SOLE[shod(p.props)] || suit?.shoe || (man ? C.white : C.red), C.line, 2); }
     g.save(); g.translate(0, -30); if (suit) suit.body(g, t, 0); else (man ? varsity : redJacket)(g); onBody(g, p.props); g.restore();
     if (!p.hold) for (const s of [-1, 1]) arm(g, s * (man ? 13 : 11.5), -60, s * -0.16, 12, sleeve, hand, p.props?.includes('watch') && s < 0, suit?.short);
     g.restore();

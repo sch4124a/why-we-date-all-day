@@ -2,6 +2,7 @@
 import { FULL, EDGE, END, ROUND, LAST, other } from './sim.js';
 import { C, ell, fs, line, rr, heart, star, cloud, shadow, drawMan, drawCrew, manHead, crewHead } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
+import { handOf } from '../../js/props.js';
 import { onHead } from '../../js/props.js';
 import { W, H, WALLX, BED, MID, bake, dent, quilt, backroom } from './room.js';
 
@@ -171,7 +172,7 @@ export function ending(g, w, h, s, t, el = 9) {
   g.fillStyle = '#7f82d2'; g.fillRect(-w, 0, w * 2, h); for (let i = 0; i < 9; i++) { star(g, ((i * 0.383) % 1) * m, ((i * 0.29 + 0.06) % 0.5) * h, (2.4 + (i % 3)) * k, t * 0.4 + i); fs(g, i % 2 ? '#fff' : '#ffe9a0', null); }
   g.translate(m * 0.5, h * 0.56); const b = Math.min(k, m / 172); g.scale(b, b); rr(g, -84, -58, 168, 120, 22); fs(g, '#c98a55', C.line, 2.8); rr(g, -76, -30, 152, 130, 18); fs(g, '#fffdf7', C.line, 2.6); rr(g, -58, -40, 116, 62, 22); fs(g, '#ffe1e8', C.line, 2.4);
   const suit = win.who === 'man' ? manSuit(win.wear) : crewSuit(win.wear), sleeve = suit?.sleeve || (win.who === 'man' ? C.cream : C.red);
-  for (const d of [-1, 1]) { const y = 22 + Math.sin(t * 1.5) * 1.5; line(g, [d * 22, 40, d * 52, y], 17); line(g, [d * 22, 40, d * 52, y], 12, suit?.short ? C.skin : sleeve); if (suit?.short) line(g, [d * 22, 40, d * 38, 40 + (y - 40) * 0.53], 12, sleeve); ell(g, d * 57, y - 3, 7, 7); fs(g, suit?.hand || C.skin, C.line, 2); }
+  for (const d of [-1, 1]) { const y = 22 + Math.sin(t * 1.5) * 1.5; line(g, [d * 22, 40, d * 52, y], 17); line(g, [d * 22, 40, d * 52, y], 12, suit?.short ? C.skin : sleeve); if (suit?.short) line(g, [d * 22, 40, d * 38, 40 + (y - 40) * 0.53], 12, sleeve); ell(g, d * 57, y - 3, 7, 7); fs(g, handOf(win.props, suit?.hand || C.skin), C.line, 2); }
   g.save(); g.translate(0, -8 + Math.sin(t * 1.7)); g.rotate(Math.sin(t * 0.9) * 0.04); face(g, win.who, 30, { eye: 'closed', mo: 'cat', wear: win.wear, props: win.props, puff: 0.5, t: 0 }); g.restore();
   g.beginPath(); g.moveTo(-88, 44); g.quadraticCurveTo(0, 25 - Math.sin(t * 1.7) * 2, 88, 44); g.lineTo(90, 200); g.lineTo(-90, 200); g.closePath(); fs(g, '#bcd9fb', C.line, 2.6); g.save(); g.clip(); for (let i = 0; i < 9; i++) { g.save(); g.translate(-68 + (i % 5) * 34, 62 + ((i / 5) | 0) * 22 + (i % 2) * 6); if (i % 2) cloud(g, 0, 0, 0.24, '#fff'); else { star(g, 0, 0, 5, i); fs(g, '#ffe9a0', null); } g.restore(); } g.restore();
   for (let i = 0; i < 3; i++) { const u = (t * 0.4 + i / 3) % 1; g.globalAlpha = Math.sin(u * Math.PI); g.font = `${15 + u * 10}px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = C.line; g.strokeText('Z', 34 + u * 22, -34 - u * 32); g.fillStyle = '#fff'; g.fillText('Z', 34 + u * 22, -34 - u * 32); } g.globalAlpha = 1; g.restore();

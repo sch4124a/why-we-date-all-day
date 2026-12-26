@@ -1,5 +1,6 @@
 // 소품 그림. icon은 가운데가 원점이고 폭 26쯤, 나머지는 캐릭터가 몸에 지닌 모습이에요 (art.js가 불러요).
 import { C, ell, fs, rr, line, heart } from './art.js';
+import { SHOES } from './goods.js';
 
 function bolt(g, x, y, s, col = '#ffd84d', lw = 1.2) {
   g.beginPath(); g.moveTo(x + s * 0.3, y - s); g.lineTo(x - s * 0.6, y + s * 0.15); g.lineTo(x - s * 0.05, y + s * 0.15); g.lineTo(x - s * 0.3, y + s); g.lineTo(x + s * 0.6, y - s * 0.2); g.lineTo(x + s * 0.05, y - s * 0.2); g.closePath();
@@ -38,7 +39,42 @@ function sack(g, x, y, s) { // 보부상 가방: 이것저것 삐져나온 엄�
   rr(g, x - 5.6 * s, y - 0.6 * s, 11.2 * s, 7 * s, 2.2 * s); fs(g, '#d39a6b', C.line, 1.4 * s); ell(g, x, y + 2 * s, 1.2 * s, 1.2 * s); fs(g, '#ffd66b', C.line, 0.8 * s); line(g, [x - 8.8 * s, y - 3.4 * s, x, y - 5 * s, x + 8.8 * s, y - 3.4 * s], 1.2 * s, '#e0b184');
 }
 
+function tablet(g, x, y, s, a) { // 아이패드: 화면에 하트가 떠 있어요
+  g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
+  rr(g, -7.4, -10, 14.8, 20, 2.8); fs(g, '#4d4a5c', C.line, 1.8); rr(g, -5.6, -8, 11.2, 16, 1.4); fs(g, '#a9e2f2', null);
+  g.save(); rr(g, -5.6, -8, 11.2, 16, 1.4); g.clip(); ell(g, -3, 9, 7, 4.6); fs(g, '#8fdc9c', null); ell(g, 5, 9.6, 6, 4.4); fs(g, '#74c987', null); g.restore();
+  heart(g, 0, -1.6, 3); fs(g, '#ff7d8c', '#fff', 1); line(g, [-3.8, -6.2, -1.6, -6.2], 1.1, '#fff'); g.restore();
+}
+// 골키퍼 장갑 한 짝. 원점은 손바닥 가운데, 손끝은 아래쪽
+function mitt(g, s) {
+  g.save(); g.scale(s, s);
+  for (const [x, y, a] of [[-4.6, 0.4, 0.9], [-3.9, 5, 0.12], [-1.3, 6.2, 0.04], [1.4, 6.2, -0.04], [4, 5, -0.12]]) { g.save(); g.translate(x, y); g.rotate(a); rr(g, -1.55, -4, 3.1, 7, 1.5); fs(g, MITT, C.line, 1.2); g.restore(); }
+  rr(g, -5.4, -4.4, 10.8, 8.2, 3); fs(g, MITT, C.line, 1.4); rr(g, -4.4, 0.6, 8.8, 2.6, 1); fs(g, MITT, null); ell(g, 0, -0.2, 3.2, 2.5); fs(g, '#fff', null); rr(g, -5, -6.8, 10, 3.6, 1.4); fs(g, '#ff8a4c', C.line, 1.2);
+  g.restore();
+}
+export const MITT = '#9be36e';
+export const handOf = (props, col) => (props?.includes('gloves') ? MITT : col); // 골키퍼 장갑을 끼면 손 색이 MITT가 되고, fist가 장갑을 그려요
+export function fist(g, x, y, r, col, lw) { // 동그란 손
+  if (col === MITT) { g.save(); g.translate(x, y); mitt(g, r / 4.2); g.restore(); } else { ell(g, x, y, r, r); fs(g, col, C.line, lw); }
+}
+export const shod = (props) => SHOES.find((k) => props?.includes(k)) || ''; // 신고 있는 샵 신발
+
 const ICON = {
+  cleats(g) { // 축구화
+    for (const [x, y] of [[-3, -5], [2, 3]]) {
+      g.save(); g.translate(x, y); for (const q of [-6, -1, 4, 8]) { rr(g, q - 1.4, 4, 2.8, 4.6, 1); fs(g, '#fff', C.line, 1.2); }
+      g.beginPath(); g.moveTo(-9, -6); g.lineTo(-2.6, -6); g.quadraticCurveTo(-1, -1.4, 8, -0.4); g.quadraticCurveTo(11.6, 1.4, 10.4, 5); g.lineTo(-9, 5); g.quadraticCurveTo(-10, 0, -9, -6); g.closePath(); fs(g, '#ff6b5e', C.line, 1.8);
+      for (const q of [-0.6, 2, 4.6]) line(g, [q - 1, -3.2 + q * 0.4, q + 0.8, -0.6 + q * 0.3], 1.2, '#fff'); line(g, [-8, 1.4, -4, -1.8], 2, '#fff'); g.restore();
+    }
+  },
+  gloves(g) { for (const s of [-1, 1]) { g.save(); g.translate(s * 6, s > 0 ? 1.6 : -0.6); g.rotate(Math.PI + s * 0.22); g.scale(-s, 1); mitt(g, 1.24); g.restore(); } },
+  flats(g) { // 단화: 굽이 낮은 갈색 구두
+    for (const [x, y] of [[-3, -5], [2, 3.4]]) {
+      g.save(); g.translate(x, y); g.beginPath(); g.moveTo(-9.4, -3.6); g.quadraticCurveTo(-5, -1.4, -0.6, -4.6); g.quadraticCurveTo(3, -3.6, 8.4, -1); g.quadraticCurveTo(11.4, 1.2, 10, 4); g.lineTo(-9.4, 4); g.quadraticCurveTo(-10.8, 0, -9.4, -3.6); g.closePath(); fs(g, '#b9784a', C.line, 1.8);
+      rr(g, -10, 3.2, 20.6, 2.8, 1.2); fs(g, '#f3dcb8', C.line, 1.3); line(g, [-0.4, -4, 1.6, -0.6, 0.6, 2.4], 2.2, '#8f5632'); ell(g, 1.4, -0.6, 1.2, 1.2); fs(g, '#ffd66b', C.line, 0.8); line(g, [5, -0.8, 7.6, 0.6], 1.2, '#dba77c'); g.restore();
+    }
+  },
+  pad(g) { tablet(g, -1.6, 0, 1.14, -0.1); g.save(); g.translate(9.4, 1); g.rotate(0.22); rr(g, -1.7, -10, 3.4, 18, 1.5); fs(g, '#fff', C.line, 1.4); g.beginPath(); g.moveTo(-1.7, 8); g.lineTo(0, 12); g.lineTo(1.7, 8); g.closePath(); fs(g, '#ffd66b', C.line, 1.1); g.restore(); },
   pill(g) { // 약봉지와 알약
     g.save(); g.rotate(-0.1); rr(g, -10, -11.5, 17, 22, 3); fs(g, '#fff', C.line, 1.8); rr(g, -10, -11.5, 17, 6, 2.4); fs(g, '#8ecdf0', C.line, 1.5); line(g, [-6.6, -1.6, 3.6, -1.6], 1.5, '#c9d6e4'); line(g, [-6.6, 2.2, 0.6, 2.2], 1.5, '#c9d6e4'); g.restore();
     g.save(); g.translate(5.6, 6); g.rotate(-0.6); const cap = () => rr(g, -8, -3.9, 16, 7.8, 3.9); g.save(); cap(); g.clip(); g.fillStyle = '#ffe27a'; g.fillRect(-9, -5, 9, 10); g.fillStyle = '#ff7d8c'; g.fillRect(0, -5, 9, 10); g.restore(); cap(); fs(g, null, C.line, 1.7); line(g, [-5, -1.6, -1.6, -1.6], 1.2, '#fff'); g.restore();
@@ -72,7 +108,9 @@ const ICON = {
 export function propIcon(g, k) { g.lineCap = g.lineJoin = 'round'; ICON[k]?.(g); }
 
 // 신은 신발: legs가 발마다 불러요
-export function onFoot(g, x, y, s) {
+export function onFoot(g, x, y, s, k = 'shoes') {
+  if (k === 'cleats') { for (const q of [-3.6, 0, 3.6]) { ell(g, x + s * 0.8 + q, y + 3.6, 1.3, 1.5); fs(g, '#fff', C.line, 0.9); } ell(g, x + s * 0.8, y, 6.3, 4.1); fs(g, '#ff6b5e', C.line, 1.8); line(g, [x + s * 0.8 - 2.4, y - 1, x + s * 0.8 + 2.4, y - 1], 1.3, '#fff'); return; }
+  if (k === 'flats') { ell(g, x + s * 0.8, y, 6.2, 3.9); fs(g, '#b9784a', C.line, 1.8); g.beginPath(); g.ellipse(x + s * 0.8, y + 0.8, 5.6, 2.8, 0, 0.2, Math.PI - 0.2); g.strokeStyle = '#f3dcb8'; g.lineWidth = 1.3; g.stroke(); ell(g, x + s * 0.8, y - 1.6, 1, 0.9); fs(g, '#ffd66b', null); return; }
   ell(g, x + s * 0.8, y, 6.6, 4.5); fs(g, '#ffd84d', C.line, 1.8);
   g.beginPath(); g.ellipse(x + s * 0.8, y + 1, 6.2, 3.4, 0, 0.15, Math.PI - 0.15); fs(g, '#fff', C.line, 1);
 }
@@ -82,6 +120,7 @@ export function onWrist(g, y) { // 팔 안쪽 좌표: 손목 자리
 }
 export function onBody(g, props) { // 몸에 지닌 것. 발밑이 원점
   if (!props?.length) return;
+  if (props.includes('pad')) tablet(g, -15, -12.6, 0.66, 0.16);
   if (props.includes('hotpack')) warmer(g, -5.4, -18.4, 0.6);
   if (props.includes('bag')) { line(g, [-8.4, -35.4, 2, -27.6, 12, -19.6], 4.6); line(g, [-8.4, -35.4, 2, -27.6, 12, -19.6], 2.5, '#8f5a3a'); sack(g, 17, -13.4, 1.04); }
   if (props.includes('battery')) pack(g, props.includes('bag') ? 8 : 11.5, props.includes('bag') ? -9 : -17, 0.62); // 가방을 메면 가방에 매달아요

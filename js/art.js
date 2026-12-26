@@ -3,7 +3,7 @@
 
 import { hoodBack, hoodFront, manSuit, crewHat, hasHat, crewSuit } from './outfits.js';
 import { dayHat, sandal } from './closet.js';
-import { onFoot, onWrist, onBody, onHead } from './props.js';
+import { onFoot, onWrist, onBody, onHead, handOf, fist, shod } from './props.js';
 import { hairBehind, permFront, hairPin } from './hair.js';
 import { hairOf } from './goods.js';
 
@@ -428,7 +428,7 @@ function legs(g, walk, moving, shoe, leg, y0, w, sneak, sock, strap) {
     g.strokeStyle = C.line; g.lineWidth = 9; g.stroke();
     g.strokeStyle = leg; g.lineWidth = 6; g.stroke();
     if (sock) { g.beginPath(); g.moveTo(x, -6.4 - lift); g.lineTo(x, -3 - lift); g.strokeStyle = sock; g.stroke(); }
-    if (sneak) onFoot(g, x, -2.5 - lift, s); else { ell(g, x + s * 0.8, -2.5 - lift, 6, 4); fs(g, shoe, C.line, 1.8); if (strap) sandal(g, x, -2.5 - lift, s, strap); }
+    if (sneak) onFoot(g, x, -2.5 - lift, s, sneak); else { ell(g, x + s * 0.8, -2.5 - lift, 6, 4); fs(g, shoe, C.line, 1.8); if (strap) sandal(g, x, -2.5 - lift, s, strap); }
   }
 }
 function arm(g, x, y, ang, len, sleeve, hand, watch, short) {
@@ -440,7 +440,7 @@ function arm(g, x, y, ang, len, sleeve, hand, watch, short) {
   g.strokeStyle = C.line; g.lineWidth = 11; g.stroke();
   g.strokeStyle = short ? C.skin : sleeve; g.lineWidth = 7.6; g.stroke();
   if (short) { g.beginPath(); g.moveTo(0, 0); g.lineTo(0, len * 0.4); g.strokeStyle = sleeve; g.stroke(); if (typeof short === 'string') { g.beginPath(); g.moveTo(-3.2, len * 0.4 + 3.4); g.lineTo(3.2, len * 0.4 + 3.4); g.strokeStyle = short; g.lineWidth = 2.2; g.stroke(); } } // short에 색이 있으면 소매 끝단
-  ell(g, 0, len + 3, 4.2, 4.2); fs(g, hand, C.line, 1.7);
+  fist(g, 0, len + 3, 4.2, hand, 1.7);
   if (watch) onWrist(g, len - 0.6);
   g.restore();
 }
@@ -483,8 +483,8 @@ export function drawMan(g, p) {
   g.save();
   g.rotate((p.dash ? (p.fx || 0) * 0.28 : 0) + tilt);
   g.scale(sq, 2 - sq);
-  const suit = manSuit(p.wear), sleeve = suit?.sleeve || C.cream, hand = suit?.hand || C.skin;
-  legs(g, w, mv, suit?.shoe || C.white, suit?.leg || '#4b5a7a', -14, 7, has('shoes'), suit?.sock);
+  const suit = manSuit(p.wear), sleeve = suit?.sleeve || C.cream, hand = handOf(p.props, suit?.hand || C.skin);
+  legs(g, w, mv, suit?.shoe || C.white, suit?.leg || '#4b5a7a', -14, 7, shod(p.props), suit?.sock);
   g.translate(0, -hop);
   // 팔: 쫓을 때는 앞으로 만세
   const cover = p.mood === 'cover', flail = p.mood === 'scared' && mv, grab = p.mood === 'hunt' || (p.dash && !flail), yay = p.mood === 'win' || p.mood === 'yay', up = grab || flail || yay || p.la !== undefined || p.ra !== undefined;
@@ -555,8 +555,8 @@ export function drawCrew(g, p) {
   g.save();
   if (p.dash) g.rotate((p.fx || 0.6) * 0.3);
   g.rotate(p.stun ? Math.sin(t * 9) * 0.1 : tilt);
-  const suit = crewSuit(p.wear), sleeve = suit?.sleeve || C.red, hand = suit?.hand || C.skin;
-  legs(g, w, mv, suit?.shoe || C.red, suit?.leg || '#f6cdb6', -13, 5.5, has('shoes'), suit?.sock, suit?.strap);
+  const suit = crewSuit(p.wear), sleeve = suit?.sleeve || C.red, hand = handOf(p.props, suit?.hand || C.skin);
+  legs(g, w, mv, suit?.shoe || C.red, suit?.leg || '#f6cdb6', -13, 5.5, shod(p.props), suit?.sock, suit?.strap);
   g.translate(0, -hop);
   const m = p.mood;
   const flail = m === 'scared' && mv, grab = m === 'hunt', feast = m === 'feast'; // hunt, chew, feast, sad와 stun은 볼깨물기에서 깨물 때

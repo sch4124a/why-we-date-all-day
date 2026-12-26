@@ -143,10 +143,10 @@ export const laneOf = (e, off) => (e.drift ? e.lane + e.drift * smooth((250 - of
 // 차림: { wear: 옷 id, props: [소품 id] }
 const has = (c, p) => c.props.includes(p);
 export function newGame(seed = 1 + ((Math.random() * 1e9) | 0), gearM = null, gearG = null) {
-  const M = check('man', gearM), G = check('girl', gearG), limit = LIMIT + (has(M, 'watch') ? 1 : 0) - (has(G, 'watch') ? 1 : 0);
+  const M = check('man', gearM), G = check('girl', gearG), limit = LIMIT + (has(M, 'watch') ? 1 : 0) - (has(G, 'watch') ? 1 : 0) + (has(M, 'pad') ? 1.5 : 0);
   return {
     seed, phase: 'count', pt: COUNT_TIME, time: limit, limit, winner: null, seg: 0, d: 0, got: [],
-    man: { lane: MID, y: MID, z: 0, vz: 0, spd: 0, stun: 0, reply: 0, boost: 0, inv: 0, cover: 0, wish: 0, luck: has(M, 'bag') ? 2 : 0, wear: M.wear, props: M.props },
+    man: { lane: MID, y: MID, z: 0, vz: 0, spd: 0, stun: 0, reply: 0, boost: 0, inv: 0, cover: 0, wish: 0, luck: (has(M, 'bag') ? 2 : 0) + (has(M, 'flats') ? 1 : 0), guard: has(M, 'gloves') ? 1 : 0, wear: M.wear, props: M.props },
     girl: { charge: has(G, 'bag') ? MAX_CHARGE : 1, wave: has(G, 'bag') ? 0 : 5, wear: G.wear, props: G.props },
     nags: [], nid: 1, hide: null, rs: (seed ^ 0x5bd1e995) | 0,
     stat: { bump: 0, nag: 0, dodge: 0, caught: 0, miss: 0 },
@@ -159,10 +159,11 @@ export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.e
 export const canJump = (s) => s.man.z <= 0 && s.man.stun <= 0 && s.phase === 'run';
 const J = { v: 250, g: 960 }, JB = { v: 345, g: 800 }; // 보통 폴짝, 높이뛰기
 export const grav = (m) => { const q = can(m, 'jump'); return { v: mix(J.v, JB.v, q), g: mix(J.g, JB.g, q) }; };
-export const waveCd = (g) => mix(10, 7.4, gcan(g, 'wave')) - (has(g, 'band') ? 1 : 0);
-const chargeRate = (s) => 1 / mix(2, 1.55, gcan(s.girl, 'charge')) * (has(s.girl, 'battery') ? 1.14 : 1) * (has(s.girl, 'pill') ? 0.95 : 1) * (s.time <= LATE ? (1 + 0.8 * gcan(s.girl, 'last')) * (has(s.girl, 'hotpack') ? 1.5 : 1) : 1);
-const nagSpeed = (g) => mix(365, 440, gcan(g, 'zip')) * (has(g, 'shoes') ? 1.07 : 1);
-export const speedNow = (s) => { const m = s.man; return SPEED * (1 + 0.06 * can(m, 'fast')) * (s.time <= LATE ? (1 + 0.12 * can(m, 'late')) * (has(m, 'hotpack') ? 1.08 : 1) : 1) * (has(m, 'shoes') ? 1.02 : 1) * (has(m, 'pill') ? 0.99 : 1) * (m.boost > 0 ? 1.4 : 1) * (m.reply > 0 ? 0.3 : 1); };
+export const waveCd = (g) => mix(10, 7.4, gcan(g, 'wave')) - (has(g, 'band') ? 1 : 0) - (has(g, 'gloves') ? 1.5 : 0);
+const START = 12; // 축구화는 처음 12초에 힘이 나요
+const chargeRate = (s) => 1 / mix(2, 1.55, gcan(s.girl, 'charge')) * (has(s.girl, 'battery') ? 1.14 : 1) * (has(s.girl, 'pad') ? 1.12 : 1) * (has(s.girl, 'cleats') && s.limit - s.time < START ? 1.4 : 1) * (has(s.girl, 'pill') ? 0.95 : 1) * (s.time <= LATE ? (1 + 0.8 * gcan(s.girl, 'last')) * (has(s.girl, 'hotpack') ? 1.5 : 1) : 1);
+const nagSpeed = (g) => mix(365, 440, gcan(g, 'zip')) * (has(g, 'shoes') ? 1.07 : 1) * (has(g, 'flats') ? 1.05 : 1);
+export const speedNow = (s) => { const m = s.man; return SPEED * (1 + 0.06 * can(m, 'fast')) * (s.time <= LATE ? (1 + 0.12 * can(m, 'late')) * (has(m, 'hotpack') ? 1.08 : 1) : 1) * (has(m, 'shoes') ? 1.02 : 1) * (has(m, 'cleats') && s.limit - s.time < START ? 1.08 : 1) * (has(m, 'pill') ? 0.99 : 1) * (m.boost > 0 ? 1.4 : 1) * (m.reply > 0 ? 0.3 : 1); };
 
 function nextSeg(s) {
   s.seg++; s.d = 0; s.got = []; s.nags = [];
@@ -287,7 +288,8 @@ export function step(s, inp, dt) {
     if (q.off < -14 || m.inv > 0) continue;
     q.done = 1;
     if (m.cover > 0) { s.stat.dodge++; emit(s, 'block'); continue; }
-    const long = (1 + 0.4 * gcan(g, 'long')) * (1 - 0.5 * can(m, 'shrug')) * (has(m, 'band') ? 0.92 : 1) * (has(g, 'sun') ? 1.1 : 1);
+    if (m.guard > 0) { m.guard--; m.inv = 0.6; s.stat.dodge++; emit(s, 'block'); continue; } // 골키퍼 장갑으로 쳐내요
+    const long = (1 + 0.4 * gcan(g, 'long')) * (1 - 0.5 * can(m, 'shrug')) * (has(m, 'band') ? 0.92 : 1) * (has(g, 'sun') ? 1.1 : 1) * (has(g, 'pad') ? 1.08 : 1);
     s.stat.nag++; m.boost = 0;
     if (q.k === 'msg') { m.reply = 1.5 * long; m.inv = m.reply * 0.5; emit(s, 'nag'); }
     else { m.stun = 1.1 * long; m.inv = m.stun + 0.6; m.spd *= 0.2; emit(s, 'boom'); }

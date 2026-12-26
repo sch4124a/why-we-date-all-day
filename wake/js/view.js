@@ -2,7 +2,8 @@
 import { W, H, BX, SPOTS, FULL, FAST, QUILT, covered, span } from './sim.js';
 import { C, ell, fs, line, rr, heart, star, cloud, shadow, drawMan, drawCrew, manHead, crewHead, varsity } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
-import { onHead } from '../../js/props.js';
+import { onHead, handOf, shod } from '../../js/props.js';
+import { cast } from '../../js/coats.js';
 import { bake, bed, windowSky, wallClock, quilt, quiltBall, pig, BEDX } from './room.js';
 
 const TAU = Math.PI * 2, FONT = 'Jua, "Apple SD Gothic Neo", sans-serif', HEAD = { x: BX, y: 176, R: 48 }, GX = 344, GK = 1.72;
@@ -116,7 +117,7 @@ export class View {
   // 자는 뽀글이와 이불
   sleeper(s, t) {
     const { g } = this, M = s.man, G = s.girl, len = QUILT.len, hot = M.giggle > 0 && s.phase === 'play', over = s.phase === 'over', woke = over && s.winner === 'girl';
-    const suit = manSuit(M.wear), animal = suit && !suit.short && !suit.boots, sleeve = suit?.sleeve || C.cream, hand = suit?.hand || C.skin, short = suit?.short, leg = suit?.leg || '#4b5a7a', hem = M.y - len / 2;
+    const suit = manSuit(M.wear), animal = suit && !suit.short && !suit.boots, sleeve = suit?.sleeve || C.cream, hand = handOf(M.props, suit?.hand || C.skin), short = suit?.short, leg = suit?.leg || '#4b5a7a', hem = M.y - len / 2;
     const jig = hot && !calm ? Math.sin(t * 34) * 2.6 : 0;
     g.save(); g.translate(jig, 0);
     // 다리와 발바닥
@@ -124,7 +125,7 @@ export class View {
     for (const d of [-1, 1]) {
       const x = BX + d * 25, y = 390, w = feet ? Math.sin(t * 30 + d) * 5 : Math.sin(t * 1.4 + d) * 0.8;
       line(g, [BX + d * 17, 272, x + w * 0.4, 372], 27); line(g, [BX + d * 17, 272, x + w * 0.4, 372], 21.4, leg);
-      const f = M.props.includes('shoes') ? '#ffd84d' : animal ? suit.shoe : C.skin; g.save(); g.translate(x + w, y); g.rotate(d * 0.16 + w * 0.03);
+      const f = { shoes: '#ffd84d', cleats: '#ff6b5e', flats: '#b9784a' }[shod(M.props)] || (animal ? suit.shoe : C.skin); g.save(); g.translate(x + w, y); g.rotate(d * 0.16 + w * 0.03);
       if (!animal && f === C.skin) for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.42; ell(g, Math.cos(a) * 14.5, -3 + Math.sin(a) * 19, i === 2 - d * 2 ? 5.4 : 4, i === 2 - d * 2 ? 5.4 : 4); fs(g, f, C.line, 2.2); }
       ell(g, 0, 0, 16.5, 20); fs(g, f, C.line, 2.6); ell(g, 0, 7, 8.6, 6.4); fs(g, 'rgba(255,140,150,.5)', null); if (animal) for (const q of [-1, 0, 1]) { ell(g, q * 7.4, -7 + Math.abs(q) * 2, 3, 3.6); fs(g, 'rgba(255,140,150,.5)', null); }
       g.restore();
@@ -162,7 +163,7 @@ export class View {
 
   // 침대 옆의 여자친구
   girl(s, t) {
-    const { g } = this, c = s.girl, over = s.phase === 'over', fy = this.gy || 360, tick = s.man.giggle > 0 && c.on, suit = crewSuit(c.wear), sleeve = suit?.sleeve || C.red, hand = suit?.hand || C.skin, short = suit?.short;
+    const { g } = this, c = s.girl, over = s.phase === 'over', fy = this.gy || 360, tick = s.man.giggle > 0 && c.on, suit = crewSuit(c.wear), sleeve = suit?.sleeve || C.red, hand = handOf(c.props, suit?.hand || C.skin), short = suit?.short;
     const lean = c.on ? -0.1 : 0, x = GX;
     const bob = tick ? Math.abs(Math.sin(t * 13)) * 3 : 0;
     shadow(g, x, fy, 28);
@@ -222,17 +223,18 @@ export class View {
   }
 
   // ───────────── 첫 화면 ─────────────
-  title(logo, floor, hair) {
-    const { g, vh, t } = this; this.backdrop();
+  title(logo, floor, hair) { // 두 사람은 늘 양복에 롱코트와 승무원 복장, 색만 게임마다 달라요 (사용자 요청). 뽀글이는 옷도 안 벗고 잠들었어요
+    const { g, vh, t } = this, look = cast('wake', hair), coat = manSuit(look.man.wear), uni = crewSuit(look.crew.wear); this.backdrop();
     const vw = this.wide ? this.vw * 0.56 : this.vw, s = Math.min(vw / 390, vh / (this.wide ? 380 : 700), 1.5), top = Math.max(vh * 0.1, 56 * s), cx = vw / 2;
     const y = top + (this.wide ? 110 : 128) * s, k = this.wide ? 0.62 * s : clamp(((floor || vh * 0.62) - y) / 268, 0.7 * s, Math.min(1.16 * s, vw / 372)), press = Math.max(0, Math.sin(t * 5)) * 0.5;
     g.save(); g.translate(cx - (BX + 34) * k, y - 82 * k); g.scale(k, k);
     bed(g, 900); const hot = t % 6 > 3.4, hx = BX + 40 + Math.sin(t * (hot ? 19 : 2)) * (hot ? 12 : 3), hy = 196 + Math.cos(t * (hot ? 14 : 2)) * 5;
+    g.save(); g.translate(BX, 306); g.scale(2.3, 2.6); coat.body(g, t, 0); g.restore(); for (const d of [-1, 1]) limb(g, BX + d * 28, 226, BX + d * 52, 268, 17, coat.sleeve, coat.hand, { by: 0, bx: d * 12, nohand: true }); // 이불 위로 보이는 양복과 코트
     g.save(); g.translate(HEAD.x, HEAD.y + Math.sin(t * 1.7) * 1.4); g.rotate(hot ? Math.sin(t * 17) * 0.06 : 0); manHead(g, HEAD.R, { eye: hot ? 'squeeze' : 'closed', mo: hot ? 'open' : 'o', t: hot ? t : t * 0.3 }); if (!hot) { const r = 5 + (Math.sin(t * 1.7) + 1) * 6; ell(g, 9 + r * 0.8, 17 + r * 0.55, r, r); fs(g, 'rgba(190,230,250,.8)', '#7fb6d6', 1.8); ell(g, 9 + r * 0.45, 17 + r * 0.2, r * 0.24, r * 0.18, -0.6); fs(g, '#fff', null); } g.restore();
-    quilt(g, 236 + 420, 860, t, hot ? 0.5 : 0, C.skin);
-    g.save(); g.translate(BEDX[0] + 30, 236); pig(g, 19, { lw: 2.6 }); g.restore();
-    g.save(); g.translate(GX - 8, 356); g.rotate(-0.08); g.scale(1.72, 1.72); shadow(g, 0, 0, 16); drawCrew(g, { t, props: hair, fx: -0.6, mood: hot ? 'taunt' : '', puff: 0.5 + press * 0.3, la: 1.25, ra: -0.6 }); g.restore();
-    limb(g, GX - 48, 296, hx, hy, 13.5, C.red, C.skin, { by: 18, wig: t * (hot ? 26 : 4) });
+    quilt(g, 268 + 420, 860, t, hot ? 0.5 : 0, C.skin);
+    g.save(); g.translate(BEDX[0] + 26, 262); pig(g, 19, { lw: 2.6 }); g.restore();
+    g.save(); g.translate(GX - 8, 356); g.rotate(-0.08); g.scale(1.72, 1.72); shadow(g, 0, 0, 16); drawCrew(g, { t, ...look.crew, fx: -0.6, mood: hot ? 'taunt' : '', puff: 0.5 + press * 0.3, la: 1.25, ra: -0.6 }); g.restore();
+    limb(g, GX - 48, 296, hx, hy, 13.5, uni.sleeve, uni.hand, { by: 18, wig: t * (hot ? 26 : 4) });
     const b = Math.min(1, Math.sin(t * 1.2) * 4 + 2.4); if (b > 0.05) { g.save(); g.translate(0, 0); this.bubble(BX - 34, 104, { text: ['7분 14초만~', '6분 15초만~', '8분 8초만~'][Math.floor(t / 5.236) % 3], t: 0.12 * clamp(b, 0, 1), d: 9 }, 26); g.restore(); }
     if (!hot) for (let i = 0; i < 3; i++) { const u = (t * 0.35 + i / 3) % 1; g.globalAlpha = Math.sin(u * Math.PI); this.outlined('Z', BX + 60 + u * 34, 128 - u * 46, 13 + u * 13, '#8d9ae0'); } g.globalAlpha = 1;
     g.restore();
@@ -254,7 +256,7 @@ export function fit(cv) {
 export function nap(g, wear, props, t, live) { // 베개를 베고 이불 덮은 얼굴. 원점은 얼굴 가운데
   g.save(); rr(g, -46, -30, 92, 58, 20); fs(g, '#d3e6fb', C.line, 2.4); g.save(); g.rotate(Math.sin(t * 0.9) * 0.04); manHead(g, 27, { eye: 'closed', mo: 'o', wear, t: 0 }); if (props?.length) onHead(g, 27, props, 'man', 0); if (live) { const r = 2.6 + (Math.sin(t * 1.7) + 1) * 3.2; ell(g, 6 + r * 0.8, 10 + r * 0.5, r, r); fs(g, 'rgba(190,230,250,.8)', '#7fb6d6', 1.3); } g.restore();
   g.beginPath(); g.moveTo(-50, 27); g.quadraticCurveTo(0, 19, 50, 27); g.lineTo(54, 60); g.lineTo(-54, 60); g.closePath(); fs(g, '#ffd6dd', C.line, 2.4); g.save(); g.clip(); g.fillStyle = '#fffaf2'; g.fillRect(-60, 15, 120, 14); line(g, [-60, 30, 0, 24, 60, 30], 1.6); g.restore();
-  for (const s of [-1, 1]) { ell(g, s * 25, 26, 6.4, 5.6); fs(g, manSuit(wear)?.hand || C.skin, C.line, 1.9); } g.restore();
+  for (const s of [-1, 1]) { ell(g, s * 25, 26, 6.4, 5.6); fs(g, handOf(props, manSuit(wear)?.hand || C.skin), C.line, 1.9); } g.restore();
 }
 export function portrait(cv, role, kit, t, live) {
   const q = fit(cv); if (!q) return; const { g, w, h } = q, s = h / 118; if (!live) t *= 0.3;

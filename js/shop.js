@@ -19,7 +19,7 @@
 import * as Account from './account.js';
 import { drawMan, drawCrew, shadow, manHead, crewHead } from './art.js';
 import { propIcon } from './props.js';
-import { BUDGET, EARN, HAIRS, PROPS, TIPS, hairOf, side, wears, wearOf, propOf, wearId, costOf, check, randomKit, tipOf } from './goods.js';
+import { BUDGET, EARN, HAIRS, PROPS, TIPS, barefoot, hairOf, side, wears, wearOf, propOf, wearId, costOf, check, randomKit, tipOf } from './goods.js';
 export { check, randomKit };
 
 const ls = {
@@ -262,7 +262,7 @@ const cur = (w = who) => (game || !look[w] ? kit(w, game) : check(w, { ...look[w
 const left = () => SIDES.some((w) => look[w] && !everywhere(w, cur(w))); // 맞춰 보기만 하고 아직 안 입힌 차림이 있는지
 const wear = (k) => { game ? setKit(who, k, game) : look[who] = bare(k); trying = null; };
 const wearing = (x, k = cur()) => (x.type === 'wear' ? k.wear === x.k : k.props.includes(x.k));
-const put = (x, k = cur()) => (x.type === 'wear' ? { ...k, wear: x.k } : { ...k, props: k.props.includes(x.k) ? k.props.filter((p) => p !== x.k) : [...k.props, x.k] });
+const put = (x, k = cur()) => (x.type === 'wear' ? { ...k, wear: x.k } : { ...k, props: k.props.includes(x.k) ? k.props.filter((p) => p !== x.k) : [...barefoot(k.props, x.k), x.k] }); // 신발은 바꿔 신어요
 const PILL = PROPS.find((p) => p.cost < 0); // 감기약
 const show = (x) => requestAnimationFrame(() => box.querySelector(`[data-id="${x.id}"]`)?.scrollIntoView({ block: 'nearest' })); // 설명이 길어지거나 자리를 옮겨도 고른 것이 보이게
 function tap(x) {

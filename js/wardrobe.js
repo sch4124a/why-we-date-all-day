@@ -18,6 +18,7 @@ export const OUTFITS = {
     { k: 'purple', name: '보라 유니폼', fx: '', price: 80, cost: 2 },
     { k: 'duke', name: '북부대공 롱코트', fx: 'duke', price: 280, cost: 6 }, // 하늘 유니폼 바로 아래 (사용자 요청)
     { k: 'naebok', name: '쫄쫄이 내복', fx: 'comfy', price: 180, cost: 5 }, // 편해서 발이 빨라요 (사용자 요청)
+    { k: 'brown', name: '갈색 롱코트', fx: 'coat', price: 240, cost: 6 }, // 멋있는 양복 위에 갈색 롱코트 (사용자 요청)
   ],
   crew: [
     { k: '', name: '빨간 재킷', fx: '', price: 0, cost: 0 },
@@ -33,5 +34,6 @@ export const OUTFITS = {
     { k: 'bear', name: '곰돌이 후드', fx: '', price: 100, cost: 2 },
     { k: 'hanbok', name: '한복', fx: '', price: 120, cost: 2 },
     { k: 'lady', name: '미시룩 원피스', fx: 'lady', price: 240, cost: 6 }, // 뱃살 크롭티 바로 아래
+    { k: 'black', name: '블랙 롱코트', fx: 'coat', price: 240, cost: 6 }, // 고급진 까만 롱코트 (사용자 요청)
   ],
 };

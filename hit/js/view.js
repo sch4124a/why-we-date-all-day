@@ -1,8 +1,9 @@
 // 옷방, 숫자를 말해 주는 여자친구, 판이 끝날 때 한 번 나오는 장면, 첫 화면 그림. 규칙(sim)은 읽기만 해요.
 import { C, ell, fs, rr, line, heart, star, legs, arm, varsity, redJacket, manHead, crewHead, shadow, cloud } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
-import { onBody, onHead } from '../../js/props.js';
+import { onBody, onHead, handOf, shod } from '../../js/props.js';
 import { wears, HAIRS } from '../../js/goods.js';
+import { CAST, cast } from '../../js/coats.js';
 import { drawWear, drawCoin, FONT, TAU } from './cards.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,9 +12,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (q) => 1 - Math.p
 // 사람 하나. 발밑이 원점. p: { t, wear, props, walk, moving, la, ra, up, eye, mo, fx, fy, blink, puff, mad(화난 정도), lean }
 export function person(g, who, p) {
   const man = who === 'man', t = p.t || 0, w = p.walk || 0, suit = (man ? manSuit : crewSuit)(p.wear || ''), has = (k) => !!p.props?.includes(k), hop = p.moving ? Math.abs(Math.sin(w)) * 3 : Math.sin(t * 3 + (man ? 0 : 1)) * 0.8;
-  const sleeve = suit?.sleeve || (man ? C.cream : C.red), hand = suit?.hand || C.skin, x = man ? 13 : 11.5; g.lineCap = g.lineJoin = 'round';
+  const sleeve = suit?.sleeve || (man ? C.cream : C.red), hand = handOf(p.props, suit?.hand || C.skin), x = man ? 13 : 11.5; g.lineCap = g.lineJoin = 'round';
   g.save(); g.rotate(p.lean || 0);
-  legs(g, w, p.moving, suit?.shoe || (man ? C.white : C.red), suit?.leg || (man ? '#4b5a7a' : '#f6cdb6'), man ? -14 : -13, man ? 7 : 5.5, has('shoes'), suit?.sock, suit?.strap);
+  legs(g, w, p.moving, suit?.shoe || (man ? C.white : C.red), suit?.leg || (man ? '#4b5a7a' : '#f6cdb6'), man ? -14 : -13, man ? 7 : 5.5, shod(p.props), suit?.sock, suit?.strap);
   g.translate(0, -hop);
   const arms = () => { for (const [s, a] of [[-1, p.la ?? 0.35], [1, p.ra ?? -0.35]]) { suit?.wing?.(g, s * x, -30, a, p.up ? 13 : 9); arm(g, s * x, -30, a, p.up ? 13 : 9, sleeve, hand, has('watch') && s > 0, suit?.short); } };
   if (!p.up) arms(); if (suit) suit.body(g, t, p.fx || 0); else (man ? varsity : redJacket)(g); onBody(g, p.props); if (p.up) arms();
@@ -99,13 +100,13 @@ export class View {
   }
 
   // ───────── 게임 첫 화면 ─────────
-  title(logo, kits, floor) {
+  title(logo, hair, floor) { // 두 사람은 늘 양복에 롱코트와 승무원 복장, 색만 게임마다 달라요 (사용자 요청). 이 게임의 뽀글이는 코트 색을 자꾸 바꿔 입어요
     const { g, vh, t, wide } = this, vw = wide ? this.vw * 0.55 : this.vw, k = Math.min(vw / 390, vh / (wide ? 400 : 720), 1.5), u = wide ? Math.min(vw / 420, vh / 420, 1.5) : Math.min(vw / 390, vh / 720, 1.5), top = wide ? 34 * u : Math.max(48 * u, vh * 0.08), tight = !wide && floor < top + 270 * u, y = wide ? vh - 26 : tight ? floor + 10 : Math.min(vh * 0.62, Math.max((floor || vh) - 20 * k, top + 270 * u));
     this.room(wide ? null : top + 142 * u); this.floor(y - 30 * k);
-    const z = Math.min(1.6 * k, (y - top - (wide ? 134 : 196) * u) / 82), n = Math.floor(t / 1.25), q = (t % 1.25) / 1.25, list = wears('man'), wear = list[(n * 5) % list.length].k, tap = Math.max(0, Math.sin(t * 9));
+    const z = Math.min(1.6 * k, (y - top - (wide ? 134 : 196) * u) / 82), n = Math.floor(t / 1.25), q = (t % 1.25) / 1.25, list = Object.keys(CAST), wear = cast(list[(n * 5 + 6) % list.length]).man.wear, tap = Math.max(0, Math.sin(t * 9));
     if (!tight) { // 낮은 화면에서는 둘이 버튼에 가려져서 옷걸이만 보여요
       g.save(); g.translate(vw / 2 - 48 * z, y); g.scale(z, z); shadow(g, 0, 0, 17); person(g, 'man', { t, wear, la: 2 + Math.sin(t * 6) * 0.15, ra: -0.7, up: true, fx: 0.3, eye: 'sparkle', mo: 'open' }); poof(g, 0, -34, 34, q * 2.4); g.restore();
-      g.save(); g.translate(vw / 2 + 48 * z, y); g.scale(z, z); shadow(g, 0, 0, 16); person(g, 'crew', { t, ...kits.crew, fx: -0.7, fy: 0.2, eye: q < 0.4 ? 'normal' : 'closed', mo: 'sad', puff: 0.9, la: 0.9, ra: -0.9, lean: tap * 0.015 }); g.restore();
+      g.save(); g.translate(vw / 2 + 48 * z, y); g.scale(z, z); shadow(g, 0, 0, 16); person(g, 'crew', { t, ...cast('hit', hair).crew, fx: -0.7, fy: 0.2, eye: q < 0.4 ? 'normal' : 'closed', mo: 'sad', puff: 0.9, la: 0.9, ra: -0.9, lean: tap * 0.015 }); g.restore();
       const say = ['또?', '아직이야?', '몇 번째야?', '그게 그거…'][n % 4], bx = vw / 2 + 62 * z, by = y - 98 * z, pop = back(q * 5); g.save(); g.translate(bx, by); g.scale(pop, pop); g.font = `17px ${FONT}`; const w = g.measureText(say).width + 24; for (const o of [0, 1]) { g.beginPath(); g.moveTo(-8, 10); g.lineTo(-10, 25 - o * 4); g.lineTo(4, 12); g.closePath(); fs(g, '#fff', o ? null : C.line, 2.6); if (!o) { rr(g, -w / 2, -16, w, 32, 16); fs(g, '#fff', C.line, 2.6); } } g.fillStyle = C.line; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(say, 0, 1); g.restore();
     }
     if (!logo) return; outlined(g, '변덕쟁이 남자친구는', vw / 2, top, 29 * u, '#ffe27a');

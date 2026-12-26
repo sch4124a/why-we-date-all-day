@@ -3,6 +3,7 @@ import { track, offOf, laneOf, doorOff, progress, SEGS, KINDS, NAG_FROM, COUNT_T
 import { C, rr, heart, ell, fs, line, star, text, runner, girl, manHead, thing, barrier, coffeeCup, nag, speech, rug, umbrella } from './art.js';
 import { World, WALK_H, LANE_H, laneY, train, bus, busStop, arch, interior } from './world.js';
 import { drawPet, shadow, dizzyStars } from '../../js/art.js';
+import { cast } from '../../js/coats.js';
 
 const TAU = Math.PI * 2, CH = 0.82;
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -323,15 +324,15 @@ export class View {
   }
 
   // ───────────── 첫 화면 ─────────────
-  title(logo, dt, fit, floor) { // floor: 첫 화면 버튼이 시작하는 높이(화면 px). 그 위 공간에 그림을 맞춰요
-    this.base(); const { g, W, H, t } = this, FL = this.wide || !floor ? H : floor / this.k; this.demo += dt * 150; this.walkT += dt * 11;
+  title(logo, dt, hair, floor) { // 두 사람은 늘 양복에 롱코트와 승무원 복장, 색만 게임마다 달라요 (사용자 요청). floor: 첫 화면 버튼이 시작하는 높이(화면 px). 그 위 공간에 그림을 맞춰요
+    this.base(); const { g, W, H, t } = this, fit = cast('where', hair), FL = this.wide || !floor ? H : floor / this.k; this.demo += dt * 150; this.walkT += dt * 11;
     const z = Math.min((this.wide ? W * 0.52 : W) / 400, this.wide ? 0.72 : 1) * (this.wide ? 1 : 0.94), hb = this.top + 48 / this.k; // hb: '다른 게임' 버튼이 끝나는 높이
     const s = this.wide ? 1.15 : clamp((FL - hb - 156 * z - 40) / 140, 0.9, 1.6), vw = this.wide ? W * 0.52 : W, y = this.wide ? H * 0.6 + 74 : FL - 32, G = y - 74, d = this.demo, top = this.wide ? 44 : Math.max(hb + 52 * z, (hb + y - 145 * s) / 2 - 36 * z);
     this.world.street(g, 'town', W, H, G, d, t); this.world.traffic(g, W, G, d, t, 0); this.world.walk(g, 'town', W, H, G, d); this.world.front(g, 'town', W, H, G, d);
     const x = vw / 2 - Math.min(vw * 0.18, 84 * s);
     // 전화기 속 여자친구
     const px = vw / 2 + Math.min(vw * 0.24, 92 * s), py = y - 54 * s, sh = Math.sin(t * 30) * (Math.sin(t * 2.2) > 0.2 ? 1.6 : 0);
-    g.save(); g.translate(px + sh, py); g.rotate(0.09); rr(g, -45 * s, -66 * s, 90 * s, 134 * s, 15 * s); fs(g, '#4a3a4c', C.line, 3); rr(g, -39 * s, -56 * s, 78 * s, 112 * s, 8 * s); g.save(); g.clip(); g.fillStyle = '#ffd9df'; g.fillRect(-60 * s, -80 * s, 130 * s, 160 * s); for (let i = 0; i < 6; i++) { heart(g, (-32 + (i % 3) * 32) * s, (-38 + ((i / 3) | 0) * 50) * s, 6 * s); fs(g, '#ffc4cc', null); } g.translate(0, 80 * s); g.scale(1.2 * s, 1.2 * s); girl(g, { t, ...fit.girl, mood: Math.sin(t * 2.2) > 0.2 ? 'shout' : 'angry', fx: -0.6 }); g.restore(); rr(g, -39 * s, -56 * s, 78 * s, 112 * s, 8 * s); fs(g, null, C.line, 2.4); g.restore();
+    g.save(); g.translate(px + sh, py); g.rotate(0.09); rr(g, -45 * s, -66 * s, 90 * s, 134 * s, 15 * s); fs(g, '#4a3a4c', C.line, 3); rr(g, -39 * s, -56 * s, 78 * s, 112 * s, 8 * s); g.save(); g.clip(); g.fillStyle = '#ffd9df'; g.fillRect(-60 * s, -80 * s, 130 * s, 160 * s); for (let i = 0; i < 6; i++) { heart(g, (-32 + (i % 3) * 32) * s, (-38 + ((i / 3) | 0) * 50) * s, 6 * s); fs(g, '#ffc4cc', null); } g.translate(0, 80 * s); g.scale(1.2 * s, 1.2 * s); girl(g, { t, ...fit.crew, mood: Math.sin(t * 2.2) > 0.2 ? 'shout' : 'angry', fx: -0.6 }); g.restore(); rr(g, -39 * s, -56 * s, 78 * s, 112 * s, 8 * s); fs(g, null, C.line, 2.4); g.restore();
     // 달리는 뽀글이
     const hop = Math.max(0, Math.sin(t * 1.6) - 0.72) * 90; shadow(g, x, y + 10, 24 * s); g.save(); g.translate(x, y + 10 - hop); g.scale(1.32 * s, 1.32 * s); runner(g, { t, walk: this.walkT, run: 1, air: hop > 2, ...fit.man, fx: 0.62, mood: 'hurry', blink: t % 3 < 0.1 }); g.restore();
     { const c = (t * 0.55) % 1, n = Math.floor(t * 0.55) % 3, pop = Math.min(1, c / 0.08, (1 - c) / 0.08); g.save(); g.translate(px - 22 * s, py - 72 * s); g.rotate(-0.06); g.scale(Math.max(0.01, pop), Math.max(0.01, pop)); speech(g, ['어디야?', '대체 언제와?', '또 늦어?'][n], 0, 0, 15.5 * s, { fill: '#ff7d8c', col: '#fff', tx: 14 * s, ty: 24 * s }); g.restore(); }

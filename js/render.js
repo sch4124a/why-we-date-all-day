@@ -1,5 +1,6 @@
 import { W, H, FLOOR, MAPS, BITE_TIME, COUNT_TIME, SKILL, HOLD, OUTFITS, power, can, tramX, TRAM } from './sim.js';
 import { C, ell, rr, cloud, shadow, heart, drawMan, drawCrew, dizzyStars, drawMochi, drawBiteScene } from './art.js';
+import { cast } from './coats.js';
 import { SCENES, petsOf, prop, drawTram } from './scenes.js';
 
 const TAU = Math.PI * 2;
@@ -315,8 +316,8 @@ export class View {
   }
 
   // 첫 화면: 구름 위의 추격전
-  title(showLogo, look) {
-    const { g, dpr, vh, t } = this;
+  title(showLogo, hair) { // 시작 화면의 두 사람은 늘 양복에 롱코트와 승무원 복장, 색만 게임마다 달라요 (사용자 요청)
+    const { g, dpr, vh, t } = this, look = cast('bite', hair);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.drawSky();
     const vw = this.wide ? this.vw * 0.55 : this.vw;
@@ -330,9 +331,9 @@ export class View {
     const mx = vw / 2 + 82 * s + sway - lunge * 26 * s, cx = vw / 2 - 74 * s + sway * 0.6 - lunge * 10 * s, fy = y + 10 * s;
     shadow(g, cx, fy, 34 * s); shadow(g, mx, fy, 36 * s);
     g.save(); g.translate(cx, fy); g.scale(2.05 * s, 2.05 * s);
-    drawCrew(g, { t, ...look?.crew, moving: true, walk: t * 13, fx: -0.75, mood: 'scared', puff: 0.5 }); g.restore();
+    drawCrew(g, { t, ...look.crew, moving: true, walk: t * 13, fx: -0.75, mood: 'scared', puff: 0.5 }); g.restore();
     g.save(); g.translate(mx, fy); g.scale(2.05 * s, 2.05 * s);
-    drawMan(g, { t, ...look?.man, moving: true, walk: t * 12, fx: -0.85, mood: 'hunt', dash: lunge > 0.4 }); g.restore();
+    drawMan(g, { t, ...look.man, moving: true, walk: t * 12, fx: -0.85, mood: 'hunt', dash: lunge > 0.4 }); g.restore();
     for (let i = 0; i < 3; i++) { const q = (t * 0.5 + i / 3) % 1; g.globalAlpha = (1 - q) * 0.9; heart(g, mx + (30 + i * 16) * s, fy - 150 * s - q * 60 * s, 8 * s); g.fillStyle = '#ff8a98'; g.fill(); }
     g.globalAlpha = 1;
     if (!showLogo) return;

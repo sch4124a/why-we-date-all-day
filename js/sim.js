@@ -64,18 +64,18 @@ export function tramX(s) {
 // 이어지는 시간은 역할과 힘마다 달라요 (컴퓨터끼리 붙여 맞춘 값). 바꾸면 goods.js의 BITE도 같이 바꿔요
 export const WAKE = [45, 15];
 export const HOLD = {
-  man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7, duke: 7, comfy: 4, belly: 9, lady: 4 },
-  crew: { dash: 9, fast: 9, tough: 9, fly: 5, hide: 5, ace: 14, duke: 11, comfy: 7, belly: 8, lady: 6 },
+  man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7, duke: 7, comfy: 4, belly: 9, lady: 4, coat: 5 },
+  crew: { dash: 9, fast: 9, tough: 9, fly: 5, hide: 5, ace: 14, duke: 11, comfy: 7, belly: 8, lady: 6, coat: 9 },
 };
 // 샵에서 가져온 소품의 힘 (goods.js의 PROPS). 옷보다 작게, 처음부터 끝까지
-export const PERK = { shoes: 1.04, battery: 1.15, band: 1.6, watch: 3, pill: 0.99, hotpack: 1.08, bag: 1.15 }; // 핫팩은 막판 15초, 가방은 돌진과 쏙!의 길이
+export const PERK = { shoes: 1.04, battery: 1.15, band: 1.6, watch: 3, pill: 0.99, hotpack: 1.08, bag: 1.15, cleats: 1.08, gloves: 1.06, flats: 1.02, pad: 1.08, padTime: 2 }; // 핫팩은 막판 15초, 가방은 돌진과 쏙!의 길이, 축구화는 처음 15초, 장갑은 깨무는 거리, 아이패드는 버튼과 시간
 export const perk = (c, k) => (c.props.includes(k) ? PERK[k] : 1);
 const DAZE = ['stun', 'slip']; // 반창고를 붙이면 빨리 지나가는 것
 const fade = (c, k, dt) => { c[k] = Math.max(0, c[k] - dt * (DAZE.includes(k) ? perk(c, 'band') : 1)); };
 // 지금 나는 옷의 힘. 힘이 나는 시간이 아니면 ''
 export const power = (c) => (c.wt > 0 ? OUTFITS[c.who][c.base]?.fx || '' : '');
-// 비싼 옷은 여러 힘이 한꺼번에 나요. ace는 하늘 유니폼과 남색 제복, duke는 북부대공 롱코트, belly는 뱃살 크롭티(피할 때는 배로 튕기고, 깨물 때는 배로 밀고 나가서 돌진이 길어요), lady는 미시룩 원피스, comfy는 쫄쫄이 내복
-const MIX = { ace: ['fast', 'dash', 'tough'], duke: ['fast', 'dash'], belly: ['fast'], lady: ['fast', 'dash'], comfy: ['fast'] };
+// 비싼 옷은 여러 힘이 한꺼번에 나요. ace는 하늘 유니폼과 남색 제복, duke는 북부대공 롱코트, belly는 뱃살 크롭티(피할 때는 배로 튕기고, 깨물 때는 배로 밀고 나가서 돌진이 길어요), lady는 미시룩 원피스, comfy는 쫄쫄이 내복, coat는 갈색 롱코트와 블랙 롱코트
+const MIX = { ace: ['fast', 'dash', 'tough'], duke: ['fast', 'dash'], belly: ['fast'], lady: ['fast', 'dash'], comfy: ['fast'], coat: ['fast', 'tough'] };
 export const can = (c, k) => { const p = power(c); return p === k || !!MIX[p]?.includes(k) || (k === 'dash' && p === 'belly' && c.role === 'man'); };
 
 // ── 역할과 캐릭터 ──
@@ -108,6 +108,7 @@ export function newGame(seed = (Math.random() * 1e9) | 0, map = 'plane', kits = 
     const c = s[role], kit = check((c.who = kits[role]?.who || role), kits[role]);
     c.base = OUTFITS[c.who].findIndex((o) => o.k === kit.wear); c.props = kit.props;
     if (kit.props.includes('watch')) s.time += role === 'man' ? PERK.watch : -PERK.watch; // 커플 시계: 둘 다 차면 그대로
+    if (kit.props.includes('pad')) s.time += role === 'man' ? PERK.padTime : -PERK.padTime;
   }
   s.round = s.time;
   return s;
@@ -165,7 +166,7 @@ export const canDash = (c) => c.cd <= 0 && c.dash <= 0 && c.stun <= 0 && c.bonk 
 // 한 캐릭터를 입력대로 움직이기. inp: {x, y, act, mul}
 export function stepChar(s, who, inp, dt) {
   const c = s[who], K = SKILL[who], pw = power(c);
-  c.cd = Math.max(0, c.cd - dt * perk(c, 'battery'));
+  c.cd = Math.max(0, c.cd - dt * perk(c, 'battery') * perk(c, 'pad'));
   c.tired = Math.max(0, c.tired - dt);
   c.bonk = Math.max(0, c.bonk - dt * perk(c, 'band'));
   const live = s.phase === 'play';
@@ -192,7 +193,7 @@ export function stepChar(s, who, inp, dt) {
     c.vx = c.dx * K.dashSpeed; c.vy = c.dy * K.dashSpeed;
     if (c.dash === 0) { c.vx *= 0.3; c.vy *= 0.3; if (who === 'man' && !c.props.includes('clover')) c.tired = 0.3; } // 네잎클로버: 돌진해도 안 지쳐요
   } else {
-    const sp = K.speed * (inp.mul || 1) * perk(c, 'shoes') * perk(c, 'pill') * (s.time <= WAKE[1] ? perk(c, 'hotpack') : 1) * (c.boost > 0 ? 1.35 : can(c, 'fast') ? (who === 'man' ? 1.2 : 1.25) : 1) * (c.tired > 0 ? 0.55 : 1);
+    const sp = K.speed * (inp.mul || 1) * perk(c, 'shoes') * perk(c, 'flats') * perk(c, 'pill') * (s.time <= WAKE[1] ? perk(c, 'hotpack') : 1) * (s.round - s.time < 15 ? perk(c, 'cleats') : 1) * (c.boost > 0 ? 1.35 : can(c, 'fast') ? (who === 'man' ? 1.2 : 1.25) : 1) * (c.tired > 0 ? 0.55 : 1);
     // 눈길에서는 천천히 방향이 바뀌고, 볼록 배에 튕기면 뒤로 주르륵
     const k = 1 - Math.exp(-dt * (c.slip > 0 ? 0.8 : on === 'snow' ? 4 : 14));
     c.vx += (ix * sp - c.vx) * k;
@@ -273,7 +274,7 @@ export function stepRules(s, dt) {
 
   // 앙!
   const free = man.stun <= 0 && man.bonk <= 0 && man.slip <= 0;
-  if (free && crew.inv <= 0 && crew.dash <= 0 && dist(man, crew) < (man.dash > 0 ? 30 : 23)) {
+  if (free && crew.inv <= 0 && crew.dash <= 0 && dist(man, crew) < ((man.dash > 0 ? 30 : 23) * perk(man, 'gloves')) / perk(crew, 'gloves')) {
     if (power(crew) === 'belly') { // 볼록 배가 통!
       const d = dist(man, crew) || 1;
       man.vx = ((man.x - crew.x) / d) * 330; man.vy = ((man.y - crew.y) / d || (d === 1 ? 1 : 0)) * 330;

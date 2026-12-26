@@ -153,7 +153,8 @@ export function drawHub(view, h = []) {
   const sway = Math.sin(t * 1.6) * 0.03;
   if (k > 0.45) for (const [x, f] of [[-23, drawMan], [23, drawCrew]]) { // 아주 작은 화면에서는 자리가 없어서 제목만
     g.save(); g.translate(cx + x * k, y); g.scale(k, k); shadow(g, 0, 0, 16);
-    g.rotate(sway); f(g, { t, props: f === drawCrew ? hair : [], fx: x < 0 ? 0.35 : -0.35, mood: f === drawCrew ? 'happy' : '', puff: 0.35, blink: (t * 0.9 + x) % 3 < 0.12 });
+    g.rotate(sway); f(g, { t, ...(f === drawCrew ? { props: hair } : { wear: 'brown' }), // 뽀글이는 양복에 갈색 롱코트 (사용자 요청)
+      fx: x < 0 ? 0.35 : -0.35, mood: f === drawCrew ? 'happy' : '', puff: 0.35, blink: (t * 0.9 + x) % 3 < 0.12 });
     g.restore();
   }
   // 물음표 하트

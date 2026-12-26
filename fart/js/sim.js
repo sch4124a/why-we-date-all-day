@@ -66,7 +66,7 @@ export function newGame(seed, cfg) {
   if (prop(puff, 'clover')) puff.jumbo++;
   if (prop(puff, 'bag')) puff.jumbo += 2;
   if (prop(dodge, 'bag')) dodge.shield++;
-  s.time = s.round = ROUND + (prop(puff, 'watch') ? 2 : 0) - (prop(dodge, 'watch') ? 2 : 0);
+  s.time = s.round = ROUND + (prop(puff, 'watch') ? 2 : 0) - (prop(dodge, 'watch') ? 2 : 0) + (prop(puff, 'pad') ? 3 : 0) - (prop(dodge, 'pad') ? 3 : 0);
   return s;
 }
 
@@ -84,12 +84,12 @@ export function emit(s, k, d = {}) {
 // ───────────── 움직이기 ─────────────
 export function speedOf(s, role) {
   const c = s[role], late = s.time <= RUSH;
-  return (role === 'puff' ? 185 : 158) * (hasPower(c.perk, 'fast') ? 1.09 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (prop(c, 'pill') ? 0.98 : 1) * (late && hasPower(c.perk, 'late') ? 1.15 : 1) * (late && prop(c, 'hotpack') ? 1.07 : 1)
+  return (role === 'puff' ? 185 : 158) * (hasPower(c.perk, 'fast') ? 1.09 : 1) * (prop(c, 'shoes') ? 1.05 : 1) * (prop(c, 'flats') ? 1.02 : 1) * (prop(c, 'cleats') && s.round - s.time < 10 ? 1.09 : 1) * (prop(c, 'pill') ? 0.98 : 1) * (late && hasPower(c.perk, 'late') ? 1.15 : 1) * (late && prop(c, 'hotpack') ? 1.07 : 1)
     * (has(c, 'coffee') ? 1.12 : 1) * (late && has(c, 'bungeo') ? 1.25 : 1) * (c.hold > 0 ? 0.6 : 1);
 }
 export const bodyR = (c) => (has(c, 'salad') ? 10 : 14) * (hasPower(c.perk, 'size') ? 0.88 : 1) * (prop(c, 'sun') ? 0.95 : 1); // 맞는 크기
 export const bodyY = (c) => c.y - 28; // 맞는 자리는 발이 아니라 몸 가운데
-export const fartV = (s) => 1 - (LIVES - s.lives) * EASE; // 지금 뀌면 나가는 빠르기
+export const fartV = (s) => (1 - (LIVES - s.lives) * EASE) * (prop(s.puff, 'gloves') ? 1.06 : 1); // 지금 뀌면 나가는 빠르기
 export const nextFood = (c) => c.foods[c.shot % c.foods.length];
 export const canPuff = (c) => c.gas >= GAS_MIN;
 export const canHold = (c) => c.cd <= 0 && c.hold <= 0;
@@ -106,7 +106,7 @@ export function stepChar(s, role, inp, dt) {
     if (live) c.gas = Math.min(1, c.gas + (dt / GAS_TIME) * (s.time <= RUSH ? 1.3 : 1) * (hasPower(c.perk, 'quick') ? 1.14 : 1) * (prop(c, 'battery') ? 1.07 : 1));
     if (inp.act && live && canPuff(c)) puff(s);
   } else if (inp.act && live && canHold(c)) {
-    c.hold = HOLD * (has(c, 'yogurt') ? 1.7 : 1); c.cd = holdCd(c) + c.hold;
+    c.hold = HOLD * (has(c, 'yogurt') ? 1.7 : 1) + (prop(c, 'gloves') ? 0.2 : 0); c.cd = holdCd(c) + c.hold;
     emit(s, 'hold');
   }
   inp.act = false;
@@ -139,7 +139,7 @@ export function addShot(s, m) {
   if (s.shots.length > 5) s.shots.shift();
   s.puff.kick = 1; s.puff.gas = 0;
   const r = K.r * (0.82 + 0.42 * m.p) * (m.b ? 1.3 : 1) * (hasPower(s.puff.perk, 'size') ? 1.08 : 1) * (prop(s.puff, 'sun') ? 1.03 : 1), y = BAND.y + 14;
-  const mk = (i, o = {}) => s.farts.push({ id: m.n * 10 + i, k: m.k, x: m.x, y, x0: m.x, vx: m.dx, vy: K.v, v: clamp(+m.v || 1, 0.5, 1), r, age: 0, on: 0, out: 0, ty: m.ty, ...o });
+  const mk = (i, o = {}) => s.farts.push({ id: m.n * 10 + i, k: m.k, x: m.x, y, x0: m.x, vx: m.dx, vy: K.v, v: clamp(+m.v || 1, 0.5, 1.06), r, age: 0, on: 0, out: 0, ty: m.ty, ...o });
   if (m.k === 'beans') [-1, 0, 1].forEach((d, i) => mk(i, { vx: m.dx * 0.5 + d * 72, y: y - Math.abs(d) * 8 }));
   else if (m.k === 'milk') mk(0, { vx: (m.dx < 0 ? -1 : 1) * 270 });
   else mk(0);

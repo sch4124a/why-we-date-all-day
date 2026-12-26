@@ -120,7 +120,7 @@ export function dayHat(g, R, kind) {
     for (const s of [-1, 1]) { ell(g, s * R * 0.72, -R * 0.98, R * 0.31, R * 0.31); fs(g, '#b98563', C.line, R * 0.085); ell(g, s * R * 0.72, -R * 0.95, R * 0.16, R * 0.16); fs(g, '#f3d9bd', null); }
     line(g, [-R * 0.92, -R * 0.62, 0, -R * 1.22, R * 0.92, -R * 0.62], R * 0.24); line(g, [-R * 0.92, -R * 0.62, 0, -R * 1.22, R * 0.92, -R * 0.62], R * 0.13, '#b98563');
   }
-  if (kind === 'lady') for (const s of [-1, 1]) { // 달랑이는 진주 귀걸이
+  if (kind === 'lady' || kind === 'black') for (const s of [-1, 1]) { // 달랑이는 진주 귀걸이
     ell(g, s * R * 1.0, R * 0.36, R * 0.055, R * 0.055); fs(g, '#ffd66b', C.line, R * 0.045); ell(g, s * R * 1.02, R * 0.54, R * 0.115, R * 0.125); fs(g, '#fffdf6', C.line, R * 0.055);
   }
   if (kind === 'coat') { // 털 귀마개

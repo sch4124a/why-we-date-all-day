@@ -3,6 +3,7 @@ import { AI } from './ai.js';
 import { View, portrait, resultPic, gauge, pushWord, pushTurn } from './view.js';
 import * as Fx from './sound.js';
 import { C, fs, line, rr, drawMan, drawCrew, star } from '../../js/art.js';
+import { cast as titleCast } from '../../js/coats.js';
 import { Room, newCode } from '../../js/net.js';
 import * as Snd from '../../js/audio.js';
 import * as Account from '../../js/account.js';
@@ -281,7 +282,7 @@ function hud(t) {
 // 첫 화면 뒤에서 컴퓨터끼리 밀어내요
 let demo = null;
 function play(dt) {
-  if (!demo || demo.end > 3) { demo = { s: Sim.newGame({ wall: { who: 'man' }, floor: { who: 'crew', props: Shop.hair() } }), end: 0, n: 0, acc: 0 }; demo.a = new AI('wall', 'normal'); demo.b = new AI('floor', 'normal'); demo.s.pt = 0.4; view.reset(); }
+  if (!demo || demo.end > 3) { const look = titleCast('bed', Shop.hair()); demo = { s: Sim.newGame({ wall: { who: 'man', ...look.man }, floor: { who: 'crew', ...look.crew } }), end: 0, n: 0, acc: 0 }; demo.a = new AI('wall', 'normal'); demo.b = new AI('floor', 'normal'); demo.s.pt = 0.4; view.reset(); }
   const { s } = demo; for (demo.acc += dt; demo.acc >= DT; demo.acc -= DT) { Sim.stepChar(s, 'wall', demo.a.step(s, DT), DT); Sim.stepChar(s, 'floor', demo.b.step(s, DT), DT); Sim.stepRules(s, DT); for (const e of s.ev) if (e.n > demo.n) { demo.n = e.n; if (e.k !== 'last') view.event(e, s); } if (s.phase === 'over') demo.end += DT; }
   s.floor.props = Shop.hair();
 }

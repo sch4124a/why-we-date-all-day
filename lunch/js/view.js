@@ -4,6 +4,7 @@ import { KIND, faceUp, kindOf, ownerOf, other } from './sim.js';
 import { drawFood, drawLid, face } from './food.js';
 import { couple, person, ell, fs, line, star, heart, rr, C } from './people.js';
 import { cloud, shadow, drawPet, PET_KINDS } from '../../js/art.js';
+import { cast } from '../../js/coats.js';
 
 const TAU = Math.PI * 2, W = 390, H = 440, GY = 326, FOOT = 408, STEP = 470;
 const FONT = 'Jua, "Apple SD Gothic Neo", sans-serif';
@@ -213,10 +214,10 @@ export class View {
   }
 
   // ───────── 게임 첫 화면 ─────────
-  title(logo, gear, floor) { // floor: 버튼이 시작하는 높이. 발이 버튼에 가리지 않게 그 위에 세워요
+  title(logo, hair, floor) { // 두 사람은 늘 양복에 롱코트와 승무원 복장, 색만 게임마다 달라요 (사용자 요청). floor: 버튼이 시작하는 높이. 발이 버튼에 가리지 않게 그 위에 세워요
     const { g, dpr, vh, t } = this; g.setTransform(dpr, 0, 0, dpr, 0, 0); this.drawSky();
     const vw = this.wide ? this.vw * 0.55 : this.vw, k = Math.min(vw / W, vh / (this.wide ? 400 : 740), 1.6), u = Math.min(vw / 390, vh / 740, 1.5), top = this.wide ? 40 * u : Math.max(46 * u, vh * 0.075), base0 = this.wide ? vh - 24 : Math.min(vh * 0.6, vh - 262), base = floor && !this.wide ? Math.min(base0, Math.max(floor - 15 * k, top + 145 * u + 132 * k)) : base0;
-    const A = KIND.cn.foods, B = ['bibimbap', 'sushi', 'pizza', 'kimbap', 'burger', 'udon', 'kimchi', 'tteok']; this.cam = t * 0.09;
+    const gear = cast('lunch', hair), A = KIND.cn.foods, B = ['bibimbap', 'sushi', 'pizza', 'kimbap', 'burger', 'udon', 'kimchi', 'tteok']; this.cam = t * 0.09;
     g.save(); g.translate(vw / 2 - (W / 2) * k, base - FOOT * k); g.scale(k, k);
     this.street((this.wide ? this.vw * 1.5 : this.vw) / k / 2, (n) => [[-98, A[((n % 6) + 6) % 6]], [98, B[((n % 8) + 8) % 8]]]); g.restore();
     const fr = g.createLinearGradient(0, base, 0, vh); fr.addColorStop(0, 'rgba(255,241,228,0)'); fr.addColorStop(1, 'rgba(255,241,228,.9)'); g.fillStyle = fr; g.fillRect(0, base, this.vw, vh - base);

@@ -3,7 +3,7 @@
 import { C, rr, heart, manHead, crewHead, drawPet, PET_KINDS, ell, fs, line, star, varsity, redJacket } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
 import { FADE, fade, sandal } from '../../js/closet.js';
-import { onFoot, onWrist, onBody, onHead } from '../../js/props.js';
+import { onFoot, onWrist, onBody, onHead, handOf, fist, shod } from '../../js/props.js';
 
 const TAU = Math.PI * 2;
 const FONT = 'Jua, "Apple SD Gothic Neo", sans-serif';
@@ -79,7 +79,7 @@ export function runner(g, p) {
     const b = air ? (k ? 0.1 : -1.5) : a - Math.max(0, Math.cos(w + (k ? 0 : Math.PI))) * 1.25 * amp;
     const d = run || air ? (fx < 0 ? -1 : 1) : 1;
     const [ex, ey] = limb(g, s, -16, a * d, 6.2, b * d, 6.6, 6.4, J ? C.skin : S.leg, 5.6, J ? J.sock || J.a : S.leg);
-    g.save(); g.translate(ex, Math.min(ey, -2.4 + hop)); g.rotate(-b * 0.55 * d); if (has('shoes')) onFoot(g, d, 0.4, d); else { ell(g, 2 * d, 0.4, 6.2, 3.7); fs(g, p.boost > 0 ? '#ffb347' : J ? J.shoe || '#fff' : S.shoe, C.line, 1.8); if (J) line(g, [0.5 * d, -1.6, 3.4 * d, -1], 1.3, J.c); } g.restore();
+    g.save(); g.translate(ex, Math.min(ey, -2.4 + hop)); g.rotate(-b * 0.55 * d); if (shod(p.props)) onFoot(g, d, 0.4, d, shod(p.props)); else { ell(g, 2 * d, 0.4, 6.2, 3.7); fs(g, p.boost > 0 ? '#ffb347' : J ? J.shoe || '#fff' : S.shoe, C.line, 1.8); if (J) line(g, [0.5 * d, -1.6, 3.4 * d, -1], 1.3, J.c); } g.restore();
   };
   const arm = (k) => { // 짧은 소매 + 맨팔
     const s = k ? 1 : -1;
@@ -93,7 +93,7 @@ export function runner(g, p) {
     S?.wing?.(g, s * 11, -31, -a, 10);
     const [ex, ey] = J ? limb(g, s * 11, -31, a, len, b, len2, 8, J.stripe === 'half' && k ? J.a : J.c, 5.4, C.skin) : limb(g, s * 11, -31, a, len, b, len2, 7.8, S.sleeve, 7.4, S.sleeve);
     if (J?.cuff) { const x = s * 11 + Math.sin(a) * len, y = -31 + Math.cos(a) * len, c = Math.cos(a) * 3.2, d = Math.sin(a) * 3.2; line(g, [x - c, y + d, x + c, y - d], 2.2, J.cuff); } // 소매 끝단
-    ell(g, ex, ey, 3.7, 3.7); fs(g, J ? C.skin : S.hand, C.line, 1.6);
+    fist(g, ex, ey, 3.7, handOf(p.props, J ? C.skin : S.hand), 1.6);
     if (k && has('watch')) { g.save(); g.translate(ex, ey); g.rotate(-b); onWrist(g, -4); g.restore(); }
     return [ex, ey];
   };
@@ -146,11 +146,11 @@ export function girl(g, p) {
   for (const s of [-1, 1]) {
     const lift = mv ? Math.max(0, s * Math.sin(w)) * 6 : s > 0 ? tap : 0, x = s * 5.6;
     line(g, [x, -14, x, -3 - lift * 0.5], 9.2); line(g, [x, -14, x, -3 - lift * 0.5], 6.2, sock);
-    if (has('shoes')) onFoot(g, x, -2.6 - lift * 0.6, s); else { ell(g, x + s, -2.6 - lift * 0.6, 6, 4); fs(g, shoe, C.line, 1.8); if (S?.strap) sandal(g, x, -2.6 - lift * 0.6, s, S.strap); }
+    if (shod(p.props)) onFoot(g, x, -2.6 - lift * 0.6, s, shod(p.props)); else { ell(g, x + s, -2.6 - lift * 0.6, 6, 4); fs(g, shoe, C.line, 1.8); if (S?.strap) sandal(g, x, -2.6 - lift * 0.6, s, S.strap); }
   }
   g.translate(0, -hop);
   const bare = d === 'dress' || d === 'denim', sleeve = S ? S.sleeve : SLEEVE[d];
-  const arm = (s, a, b, l2 = 7) => { const [x, y] = limb(g, s * 10.5, -30, a, 5.8, b, l2, 7.6, sleeve, bare ? 5.2 : 7.2, bare ? C.skin : sleeve); ell(g, x, y, 3.7, 3.7); fs(g, S ? S.hand : C.skin, C.line, 1.6); if (s > 0 && has('watch')) { g.save(); g.translate(x, y); g.rotate(-b); onWrist(g, -4); g.restore(); } return [x, y]; };
+  const arm = (s, a, b, l2 = 7) => { const [x, y] = limb(g, s * 10.5, -30, a, 5.8, b, l2, 7.6, sleeve, bare ? 5.2 : 7.2, bare ? C.skin : sleeve); fist(g, x, y, 3.7, handOf(p.props, S ? S.hand : C.skin), 1.6); if (s > 0 && has('watch')) { g.save(); g.translate(x, y); g.rotate(-b); onWrist(g, -4); g.restore(); } return [x, y]; };
   const armsUp = m === 'happy' || m === 'hug';
   if (!armsUp && m !== 'call' && m !== 'shout' && !mad) { arm(-1, -0.3, -0.1); }
   S ? S.body(g, t, 0) : dressBody(g, d); onBody(g, p.props);

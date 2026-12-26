@@ -2,6 +2,7 @@
 // 좌표계는 art.js와 같아요. 몸은 발밑이 원점, 머리는 얼굴 가운데가 원점이고 R이 얼굴 반지름.
 import { C, ell, fs, rr, line, heart, star } from './art.js';
 import { kitOf, dayOf, dayHat } from './closet.js';
+import { coatMan, coatCrew, cap } from './coats.js';
 
 const TAU = Math.PI * 2;
 const GOLD = '#ffd66b', NAVY = '#33456e', SKY = '#86b0d3', GLOVE = '#fffdf6';
@@ -126,7 +127,7 @@ export function hoodFront(g, R, kind, fx, t) {
 export function manSuit(kind) {
   if (kind === 'duke') return duke;
   const S = SUITS[kind];
-  if (!S) return kitOf(kind);
+  if (!S) return coatMan(kind) || kitOf(kind);
   return {
     leg: S.f, shoe: S.paw, sleeve: S.f, hand: S.paw,
     body(g, t, fx) {
@@ -169,7 +170,7 @@ export function manSuit(kind) {
 // ───────────────────────── 승무원 유니폼 ─────────────────────────
 
 const HAT = { ruby: 1, bowler: 1, navy: 1, sky: 1, knit: 1 };
-export const hasHat = (kind) => !!HAT[kind];
+export const hasHat = (kind) => !!HAT[kind] || !!cap(kind);
 
 export function crewHat(g, R, kind, fx) {
   if (kind === 'knit') return dayHat(g, R, kind);
@@ -188,7 +189,7 @@ export function crewHat(g, R, kind, fx) {
     g.beginPath(); g.moveTo(-R * 0.86, R * 0.0); g.quadraticCurveTo(0, -R * 0.28, R * 0.86, R * 0.0); g.quadraticCurveTo(R * 0.9, R * 0.17, R * 0.72, R * 0.14); g.quadraticCurveTo(0, -R * 0.08, -R * 0.72, R * 0.14); g.quadraticCurveTo(-R * 0.9, R * 0.17, -R * 0.86, 0); g.closePath(); fs(g, '#4a4052', C.line, lw);
     line(g, [-R * 0.3, -R * 0.42, -R * 0.2, -R * 0.55, 0, -R * 0.57], lw * 0.8, '#7d7087');
   } else { // 배 모양 모자
-    const col = kind === 'navy' ? NAVY : SKY, hi = kind === 'navy' ? '#51669a' : '#b5d2ea';
+    const [col, hi] = cap(kind) || (kind === 'navy' ? [NAVY, '#51669a'] : [SKY, '#b5d2ea']);
     g.beginPath(); g.moveTo(-R * 0.66, R * 0.08); g.quadraticCurveTo(-R * 0.5, -R * 0.42, 0, -R * 0.5); g.quadraticCurveTo(R * 0.5, -R * 0.42, R * 0.66, R * 0.08); g.quadraticCurveTo(0, -R * 0.14, -R * 0.66, R * 0.08); g.closePath(); fs(g, col, C.line, lw);
     line(g, [-R * 0.56, -R * 0.08, -R * 0.1, -R * 0.16, R * 0.14, -R * 0.45], lw * 0.85, hi);
     star(g, R * 0.32, -R * 0.17, R * 0.12); fs(g, GOLD, C.line, lw * 0.6);
@@ -249,7 +250,7 @@ export function crewSuit(kind) {
     g.beginPath(); g.moveTo(-5, -36.4); g.quadraticCurveTo(0, -33, 5, -36.4); g.closePath(); fs(g, C.skin, C.line, 1.2);
     heart(g, 0, -30, 3); fs(g, GOLD, C.line, 1.1); ell(g, -1, -30.8, 0.7, 0.5); fs(g, '#fff', null);
   } };
-  return dayOf(kind);
+  return coatCrew(kind) || dayOf(kind);
 }
 function dress(g, col, w, y1) { // 허리가 잘록한 원피스
   g.beginPath();

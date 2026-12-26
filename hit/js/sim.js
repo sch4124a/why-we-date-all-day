@@ -10,7 +10,7 @@ export const COINS = 30, TURN = 30, PICK = 10, MIN = 2, MAX = 5, LOW = 5, HIGH =
 export const DEAL = 2.6, SHOW = 9; // 한도가 정해지는 시간, 같이 할 때 결과를 보는 시간
 
 // 옷과 소품의 효과는 세 가지뿐이에요 (사용자 결정: 이기는 데는 거의 영향이 없는 것만): coin 처음 코인, time 고민할 시간, pick 공개할 카드를 고를 시간
-const PROP = { shoes: 'coin1', battery: 'time5', clover: 'pick3', band: 'time3', watch: 'time5', pill: 'time-3', sun: 'pick2', hotpack: 'time5', bag: 'coin1 time5' };
+const PROP = { shoes: 'coin1', battery: 'time5', clover: 'pick3', band: 'time3', watch: 'time5', pill: 'time-3', sun: 'pick2', hotpack: 'time5', bag: 'coin1 time5', cleats: 'time5', gloves: 'pick3', flats: 'time3', pad: 'time5 pick3' };
 export function perks(who, kit) {
   const out = { coin: 0, time: 0, pick: 0 };
   for (const w of [POWER.hit[who === 'man' ? 'man' : 'girl'][kit?.wear || ''], ...(kit?.props || []).map((k) => PROP[k])]) for (const p of (w || '').split(' ')) { const m = /^(coin|time|pick)(-?\d+)$/.exec(p); if (m) out[m[1]] += +m[2]; }

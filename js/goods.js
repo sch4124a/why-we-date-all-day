@@ -20,7 +20,14 @@ export const PROPS = [
   { k: 'sun', name: '선크림', price: 60, cost: 2 },
   { k: 'hotpack', name: '핫팩', price: 80, cost: 3 },
   { k: 'bag', name: '보부상 가방', price: 120, cost: 4 },
+  { k: 'cleats', name: '축구화', price: 90, cost: 3 }, // 아래 네 가지도 사용자 요청
+  { k: 'gloves', name: '골키퍼 장갑', price: 90, cost: 3 },
+  { k: 'flats', name: '단화', price: 50, cost: 2 },
+  { k: 'pad', name: '아이패드', price: 140, cost: 4 },
 ];
+// 신발은 한 켤레만 신어요. 다른 신발을 고르면 신던 것과 바꿔 신어요
+export const SHOES = ['shoes', 'cleats', 'flats'];
+export const barefoot = (props, k) => (SHOES.includes(k) ? props.filter((p) => !SHOES.includes(p)) : props);
 
 // 여자친구 머리 모양 (사용자 요청). 값도 예산도 힘도 없는 꾸미기예요. 차림의 props에 같이 담겨서 모든 게임과 친구 화면에 그대로 전해져요
 export const HAIRS = [{ k: '', name: '묶은 머리' }, { k: 'hair-long', name: '푼 생머리' }, { k: 'hair-curl', name: '긴 뽀글 파마' }];
@@ -37,36 +44,36 @@ export const hasPower = (list, k) => !!list && list.split(' ').includes(k);
 // POWER: 옷마다 나는 힘의 이름. 게임 규칙(sim.js)과 샵 설명이 이 표 하나를 같이 봐요. 예산을 많이 쓰는 옷은 힘이 두 가지예요 (볼깨물기의 힘은 wardrobe.js의 fx)
 export const POWER = {
   fart: { // 기본 옷은 힘이 없고, 예산 2짜리는 한 가지, 더 비싼 옷은 두 가지부터예요
-    man: { '': '', red: 'fast', blue: 'quick', green: 'size', yellow: 'gift', purple: 'late', lion: 'quick size', bunny: 'fast quick', bear: 'size gift', bird: 'fast size gift', leaf: 'quick gift', naebok: 'fast quick late', duke: 'fast size gifts', sky: 'fast quick size gifts' },
-    girl: { '': '', dress: 'late', denim: 'fast', knit: 'size', coat: 'size', bear: 'gift', hanbok: 'quick', ruby: 'fast size', bowler: 'quick gift', sky: 'fast quick late', lady: 'fast quick size', crop: 'quick gifts', navy: 'fast quick size gifts' },
+    man: { '': '', red: 'fast', blue: 'quick', green: 'size', yellow: 'gift', purple: 'late', lion: 'quick size', bunny: 'fast quick', bear: 'size gift', bird: 'fast size gift', leaf: 'quick gift', naebok: 'fast quick late', brown: 'fast quick size', duke: 'fast size gifts', sky: 'fast quick size gifts' },
+    girl: { '': '', dress: 'late', denim: 'fast', knit: 'size', coat: 'size', bear: 'gift', hanbok: 'quick', ruby: 'fast size', bowler: 'quick gift', sky: 'fast quick late', lady: 'fast quick size', black: 'fast size gift', crop: 'quick gifts', navy: 'fast quick size gifts' },
   },
   where: {
-    man: { red: 'fast', blue: 'jump', green: 'tough', yellow: 'late', sky: 'fast shrug late', purple: 'cover', lion: 'fast tough', bunny: 'jump late', bear: 'tough shrug', bird: 'fast jump', leaf: 'cover shrug', duke: 'fast tough shrug', naebok: 'fast late' },
-    girl: { dress: 'charge', knit: 'hint', denim: 'zip', bear: 'last', hanbok: 'long', coat: 'wave', ruby: 'charge zip', bowler: 'hint last', navy: 'charge zip wave long', sky: 'zip last', crop: 'charge long last', lady: 'charge long' },
+    man: { red: 'fast', blue: 'jump', green: 'tough', yellow: 'late', sky: 'fast shrug late', purple: 'cover', lion: 'fast tough', bunny: 'jump late', bear: 'tough shrug', bird: 'fast jump', leaf: 'cover shrug', duke: 'fast tough shrug', naebok: 'fast late', brown: 'fast cover shrug' },
+    girl: { dress: 'charge', knit: 'hint', denim: 'zip', bear: 'last', hanbok: 'long', coat: 'wave', ruby: 'charge zip', bowler: 'hint last', navy: 'charge zip wave long', sky: 'zip last', crop: 'charge long last', lady: 'charge long', black: 'charge wave' },
   },
   lunch: { // 세 가지뿐이에요 (사용자 결정): heart 틀려도 되는 하트, look 외우는 시간, pick 고르는 시간. 숫자는 몇 개, 몇 초인지예요
-    man: { red: 'pick2', blue: 'look1', green: 'pick2', yellow: 'look1', purple: 'pick3', bear: 'look1 pick2', leaf: 'look1 pick2', lion: 'heart1', bunny: 'look2', bird: 'look2 pick2', duke: 'heart1 look2', sky: 'heart1 look3 pick3', naebok: 'look2 pick1' },
-    girl: { dress: 'look1', denim: 'pick2', knit: 'look1', coat: 'pick2', bear: 'pick3', hanbok: 'look1 pick1', ruby: 'heart1', bowler: 'look2', sky: 'look2 pick2', crop: 'heart1 look2', navy: 'heart1 look3 pick3', lady: 'heart1 look1' },
+    man: { red: 'pick2', blue: 'look1', green: 'pick2', yellow: 'look1', purple: 'pick3', bear: 'look1 pick2', leaf: 'look1 pick2', lion: 'heart1', bunny: 'look2', bird: 'look2 pick2', duke: 'heart1 look2', sky: 'heart1 look3 pick3', naebok: 'look2 pick1', brown: 'heart1 look1' },
+    girl: { dress: 'look1', denim: 'pick2', knit: 'look1', coat: 'pick2', bear: 'pick3', hanbok: 'look1 pick1', ruby: 'heart1', bowler: 'look2', sky: 'look2 pick2', crop: 'heart1 look2', navy: 'heart1 look3 pick3', lady: 'heart1 look1', black: 'heart1 pick2' },
   },
   clean: {
-    man: { lion: 'roar', bunny: 'fast', bear: 'tough', bird: 'fly', leaf: 'hide', red: 'early', blue: 'more', green: 'calm', yellow: 'late', sky: 'fast more late', purple: 'brave', duke: 'fast tough late', naebok: 'fast late' },
-    girl: { ruby: 'loud', bowler: 'fast', navy: 'fast more quick', sky: 'fly', crop: 'belly fast late', dress: 'more', denim: 'quick', knit: 'reach', coat: 'early', bear: 'arm', hanbok: 'late', lady: 'fast late' },
+    man: { lion: 'roar', bunny: 'fast', bear: 'tough', bird: 'fly', leaf: 'hide', red: 'early', blue: 'more', green: 'calm', yellow: 'late', sky: 'fast more late', purple: 'brave', duke: 'fast tough late', naebok: 'fast late', brown: 'fast early late' },
+    girl: { ruby: 'loud', bowler: 'fast', navy: 'fast more quick', sky: 'fly', crop: 'belly fast late', dress: 'more', denim: 'quick', knit: 'reach', coat: 'early', bear: 'arm', hanbok: 'late', lady: 'fast late', black: 'fast early' },
   },
   wake: {
-    man: { lion: 'fast', bunny: 'fast', bear: 'deep', bird: 'fast', leaf: 'thick', red: 'fast', blue: 'thick', green: 'deep', yellow: 'short', sky: 'fast deep thick', purple: 'thick', duke: 'deep thick', naebok: 'deep' },
-    girl: { ruby: 'tickle', bowler: 'quick', navy: 'tickle quick more', sky: 'heavy', crop: 'quick more', dress: 'tickle', denim: 'quick', knit: 'early', coat: 'heavy', bear: 'hold', hanbok: 'more', lady: 'tickle heavy' },
+    man: { lion: 'fast', bunny: 'fast', bear: 'deep', bird: 'fast', leaf: 'thick', red: 'fast', blue: 'thick', green: 'deep', yellow: 'short', sky: 'fast deep thick', purple: 'thick', duke: 'deep thick', naebok: 'deep', brown: 'fast thick' },
+    girl: { ruby: 'tickle', bowler: 'quick', navy: 'tickle quick more', sky: 'heavy', crop: 'quick more', dress: 'tickle', denim: 'quick', knit: 'early', coat: 'heavy', bear: 'hold', hanbok: 'more', lady: 'tickle heavy', black: 'tickle early' },
   },
   hit: { // 세 가지뿐이에요 (사용자 결정: 이기는 데는 거의 영향이 없게): coin 처음 코인, time 고민할 시간, pick 공개할 카드를 고를 시간. 숫자는 몇 개, 몇 초인지예요
-    man: { red: 'time3', blue: 'pick3', green: 'time3', yellow: 'pick3', purple: 'time5', bear: 'time5 pick2', leaf: 'time5 pick2', lion: 'coin1 time3', bunny: 'time10', bird: 'coin1 time5', naebok: 'time10 pick3', duke: 'coin2 time5', sky: 'coin2 time10 pick3' },
-    girl: { dress: 'time3', denim: 'pick3', knit: 'time3', coat: 'pick3', bear: 'time5', hanbok: 'time3 pick2', ruby: 'coin1 time3', bowler: 'time10', sky: 'coin1 time5', lady: 'coin1 time10', crop: 'coin2 time5', navy: 'coin2 time10 pick3' },
+    man: { red: 'time3', blue: 'pick3', green: 'time3', yellow: 'pick3', purple: 'time5', bear: 'time5 pick2', leaf: 'time5 pick2', lion: 'coin1 time3', bunny: 'time10', bird: 'coin1 time5', naebok: 'time10 pick3', brown: 'coin1 time10', duke: 'coin2 time5', sky: 'coin2 time10 pick3' },
+    girl: { dress: 'time3', denim: 'pick3', knit: 'time3', coat: 'pick3', bear: 'time5', hanbok: 'time3 pick2', ruby: 'coin1 time3', bowler: 'time10', sky: 'coin1 time5', lady: 'coin1 time10', black: 'coin1 pick5', crop: 'coin2 time5', navy: 'coin2 time10 pick3' },
   },
   bed: { // 벽 쪽이든 바닥 쪽이든 똑같이 좋은 힘만 써요. 예산 2짜리는 한 가지, 더 비싼 옷은 두 가지부터예요
-    man: { red: 'push', blue: 'quick', green: 'firm', yellow: 'start', purple: 'late', lion: 'push late', bunny: 'quick start', bear: 'firm hold', leaf: 'hold start', bird: 'push quick', naebok: 'quick firm', duke: 'push firm start', sky: 'push quick firm late' },
-    girl: { dress: 'push', denim: 'quick', knit: 'start', coat: 'firm', bear: 'hold', hanbok: 'late', ruby: 'push late', bowler: 'quick start', sky: 'quick firm', lady: 'push start late', crop: 'push firm start', navy: 'push quick firm late' },
+    man: { red: 'push', blue: 'quick', green: 'firm', yellow: 'start', purple: 'late', lion: 'push late', bunny: 'quick start', bear: 'firm hold', leaf: 'hold start', bird: 'push quick', naebok: 'quick firm', brown: 'push start late', duke: 'push firm start', sky: 'push quick firm late' },
+    girl: { dress: 'push', denim: 'quick', knit: 'start', coat: 'firm', bear: 'hold', hanbok: 'late', ruby: 'push late', bowler: 'quick start', sky: 'quick firm', lady: 'push start late', black: 'push quick start', crop: 'push firm start', navy: 'push quick firm late' },
   },
   peek: { // 같은 힘도 다가갈 때와 몰래 볼 때 하는 일이 달라요. 무엇을 하는지는 peek/js/sim.js, 설명은 아래 PEEK에 있어요. save(한 번 봐주기)가 가장 세요
-    man: { red: 'fast', blue: 'time', green: 'hold', yellow: 'head', purple: 'ear', leaf: 'save', bear: 'ear hold', lion: 'fast ear', bunny: 'time fast', bird: 'fast ear head', naebok: 'fast hold', duke: 'save fast', sky: 'save fast time hold' },
-    girl: { dress: 'head', denim: 'fast', knit: 'ear', coat: 'hold', bear: 'ear', hanbok: 'time', ruby: 'fast time', bowler: 'hold time', sky: 'fast ear head', lady: 'fast hold time', crop: 'save fast', navy: 'save fast time hold' },
+    man: { red: 'fast', blue: 'time', green: 'hold', yellow: 'head', purple: 'ear', leaf: 'save', bear: 'ear hold', lion: 'fast ear', bunny: 'time fast', bird: 'fast ear head', naebok: 'fast hold', brown: 'fast hold time', duke: 'save fast', sky: 'save fast time hold' },
+    girl: { dress: 'head', denim: 'fast', knit: 'ear', coat: 'hold', bear: 'ear', hanbok: 'time', ruby: 'fast time', bowler: 'hold time', sky: 'fast ear head', lady: 'fast hold time', black: 'fast ear hold', crop: 'save fast', navy: 'save fast time hold' },
   },
 };
 const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
@@ -81,29 +88,32 @@ const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
     'fast tough': '발이 빠르고, 금방 일어나요', 'fast late': '발이 빠르고, 막판 12초에 더 빨라요', 'jump late': '높이 뛰고, 막판 12초에 빨라요', 'tough shrug': '쿵에도 잔소리에도 금방 일어나요', 'fast jump': '발이 빠르고, 높이 뛰어요', 'cover shrug': '우산이 더 막고, 잔소리를 금방 털어요',
     'charge zip': '잔소리가 빨리 차고, 빨리 날아요', 'charge long': '잔소리가 빨리 차고, 답장이 길어요', 'hint last': '한 곳을 지우고, 막판에 빨리 차요', 'zip last': '잔소리가 빠르고, 막판에 빨리 차요',
     'fast tough shrug': '발이 빠르고, 쿵과 잔소리에 금방 일어나요', 'charge long last': '빨리 차고, 답장이 길고, 막판에 더 빨라요',
+    'fast cover shrug': '발이 빠르고, 우산이 더 막고, 잔소리를 털어요', 'charge wave': '잔소리도 큰소리도 빨리 차요',
     'fast shrug late': '발이 빠르고, 잔소리를 털고, 막판에 더 빨라요', 'charge zip wave long': '잔소리와 큰소리가 빠르고, 답장도 길어요',
   },
   lunch: {
     heart1: '틀려도 되는 하트 1개 더', look1: '외울 시간 1초 더', look2: '외울 시간 2초 더', pick2: '고를 시간 2초 더', pick3: '고를 시간 3초 더',
     'look1 pick1': '외울 시간 1초, 고를 시간 1초 더', 'look1 pick2': '외울 시간 1초, 고를 시간 2초 더', 'look2 pick1': '외울 시간 2초, 고를 시간 1초 더', 'look2 pick2': '외울 시간 2초, 고를 시간 2초 더', 'heart1 look1': '하트 1개 더, 외울 시간 1초 더',
-    'heart1 look2': '하트 1개 더, 외울 시간 2초 더', 'heart1 look3 pick3': '하트 1개 더, 외울 시간 3초, 고를 시간 3초 더',
+    'heart1 pick2': '하트 1개 더, 고를 시간 2초 더', 'heart1 look2': '하트 1개 더, 외울 시간 2초 더', 'heart1 look3 pick3': '하트 1개 더, 외울 시간 3초, 고를 시간 3초 더',
   },
   clean: {
     roar: '"치웠어?"를 되받아쳐요', fast: '발이 10% 빨라요', tough: '놀란 시간이 절반이에요', fly: '가구와 빨래를 넘어가요', hide: '가까이 와야만 들켜요', early: '처음 10초에 손이 빨라요', more: '한 번에 하나 더 들어요', calm: '놀란 시간이 30% 짧아요', late: '마지막 10초에 손이 빨라요', brave: '놀란 뒤 2초 더 안 놀라요',
     loud: '"치웠어?"가 25% 넓어요', belly: '날아온 것을 배로 튕겨요', quick: '손이 30% 빨라요', reach: '멀리서도 쏙 넣어요', arm: '멀리서도 줍고 개요',
     'fast tough late': '발이 빠르고, 덜 놀라고, 막판 손도 빨라요', 'belly fast late': '배로 튕기고, 발과 막판 손이 빨라요',
+    'fast early late': '발이 빠르고, 처음과 막판 손도 빨라요', 'fast early': '발이 빠르고, 처음 10초에 손도 빨라요',
     'fast more late': '발이 빠르고, 하나 더 들고, 막판 손도 빨라요', 'fast late': '발이 빠르고, 막판 10초에 손도 빨라요', 'fast more quick': '발과 손이 빠르고, 하나 더 들어요',
   },
   wake: {
     fast: '이불이 20% 빨라요', deep: '30% 빨리 다시 잠들어요', thick: '간지럼을 7% 덜 타요', short: '4.5초 덜 막아도 돼요',
     tickle: '간지럼이 8% 세요', quick: '간지럼이 25% 빨리 세져요', early: '10% 깬 채로 시작해요', heavy: '남친 이불이 12% 느려요', hold: '남친이 25% 늦게 잠들어요', more: '4초 더 간지럽혀요',
     'deep thick': '빨리 잠들고, 간지럼을 덜 타요', 'quick more': '빨리 세지고, 4초 더 간지럽혀요', 'tickle heavy': '간지럼이 세고, 이불이 느려요',
+    'fast thick': '이불이 빠르고, 간지럼을 덜 타요', 'tickle early': '간지럼이 세고, 10% 깬 채로 시작해요',
     'fast deep thick': '이불이 빠르고, 빨리 잠들고, 간지럼을 덜 타요', 'tickle quick more': '세고, 빨리 세지고, 4초 더 간지럽혀요',
   },
   bed: {
     push: '2% 세게 밀어요', quick: '40번마다 한 번 더 밀어요', firm: '2% 덜 밀려요', hold: '밀리고 있을 때 4% 세게 밀어요', start: '자리를 10% 넓게 시작해요', late: '막판 7초에 5% 세게 밀어요',
     'push late': '세게 밀고, 막판 7초에 더 세요', 'quick start': '덤으로 더 밀고, 넓게 시작해요', 'firm hold': '덜 밀리고, 밀리면 더 세져요', 'hold start': '넓게 시작하고, 밀리면 더 세져요', 'push quick': '세게 밀고, 덤으로 더 밀어요', 'quick firm': '덤으로 더 밀고, 덜 밀려요', 'push firm start': '세게 밀고, 덜 밀리고, 넓게 시작해요',
-    'push start late': '세게 밀고, 넓게 시작하고, 막판에 더 세요', 'push quick firm late': '세고, 덤으로 밀고, 덜 밀리고, 막판에 더 세요',
+    'push start late': '세게 밀고, 넓게 시작하고, 막판에 더 세요', 'push quick start': '세게 밀고, 덤으로 밀고, 넓게 시작해요', 'push quick firm late': '세고, 덤으로 밀고, 덜 밀리고, 막판에 더 세요',
   },
 };
 SAY.hit = Object.fromEntries(Object.values(POWER.hit).flatMap(Object.values).map((e) => { // 'coin2 time5' → '코인 2개 더, 고민 시간 5초 더'
@@ -114,8 +124,8 @@ const lay = (game) => Object.fromEntries(['man', 'girl'].flatMap((who) => Object
 // 볼깨물기의 힘은 wardrobe.js의 fx, 몇 초인지는 js/sim.js의 HOLD예요. 숫자를 바꾸면 여기도 같이 바꿔요
 // 누구나 깨물기도 하고 피하기도 해서 역할마다 따로 적어요: man은 깨무는 쪽, crew는 피하는 쪽
 const BITE = {
-  man: { '': '시작하고 2초 동안 쌩 달려요', dash: '두 번 5초씩 돌진이 길어요', fast: '두 번 4초씩 발이 빨라요', tough: '두 번 6초씩 안 미끄러져요', fly: '두 번 2초씩 날아요', hide: '두 번 2초씩 숨어요', ace: '세 번 7초씩 빠르고, 돌진이 길고, 안 미끄러져요', duke: '세 번 7초씩 빠르고, 돌진이 길어요', comfy: '세 번 4초씩 발이 빨라요', belly: '두 번 9초씩 배로 밀고 나가서 빨라요', lady: '두 번 4초씩 빠르고, 돌진이 길어요' },
-  crew: { '': '물린 뒤 0.6초 더 안전해요', dash: '두 번 9초씩 쏙!이 길어요', fast: '두 번 9초씩 발이 빨라요', tough: '두 번 9초씩 안 미끄러져요', fly: '두 번 5초씩 날아요', hide: '두 번 5초씩 숨어요', ace: '세 번 14초씩 빠르고, 쏙!이 길고, 안 미끄러져요', duke: '세 번 11초씩 빠르고, 쏙!이 길어요', comfy: '세 번 7초씩 발이 빨라요', belly: '두 번 8초씩 배로 튕기고, 발이 빨라요', lady: '두 번 6초씩 빠르고, 쏙!이 길어요' },
+  man: { '': '시작하고 2초 동안 쌩 달려요', dash: '두 번 5초씩 돌진이 길어요', fast: '두 번 4초씩 발이 빨라요', tough: '두 번 6초씩 안 미끄러져요', fly: '두 번 2초씩 날아요', hide: '두 번 2초씩 숨어요', ace: '세 번 7초씩 빠르고, 돌진이 길고, 안 미끄러져요', duke: '세 번 7초씩 빠르고, 돌진이 길어요', comfy: '세 번 4초씩 발이 빨라요', belly: '두 번 9초씩 배로 밀고 나가서 빨라요', lady: '두 번 4초씩 빠르고, 돌진이 길어요', coat: '두 번 5초씩 빠르고, 안 미끄러져요' },
+  crew: { '': '물린 뒤 0.6초 더 안전해요', dash: '두 번 9초씩 쏙!이 길어요', fast: '두 번 9초씩 발이 빨라요', tough: '두 번 9초씩 안 미끄러져요', fly: '두 번 5초씩 날아요', hide: '두 번 5초씩 숨어요', ace: '세 번 14초씩 빠르고, 쏙!이 길고, 안 미끄러져요', duke: '세 번 11초씩 빠르고, 쏙!이 길어요', comfy: '세 번 7초씩 발이 빨라요', belly: '두 번 8초씩 배로 튕기고, 발이 빨라요', lady: '두 번 6초씩 빠르고, 쏙!이 길어요', coat: '두 번 9초씩 빠르고, 안 미끄러져요' },
 };
 // 방구 피하기는 같은 힘도 뀔 때와 피할 때 하는 일이 달라요. 시작 전 샵에서는 지금 고른 역할의 말로 보여 줘요 (첫 화면 샵은 SAY.fart). 숫자는 fart/js/sim.js에 있어요
 const FART = {
@@ -135,15 +145,15 @@ const fartTips = Object.fromEntries(['puff', 'dodge'].flatMap((role) => ['man', 
 const PEEK = {
   sneak: {
     'man-red': '걸음이 10% 빨라요', 'man-blue': '시간이 2초 늘어요', 'man-green': '15% 빨리 딱! 멈춰요', 'man-yellow': '두 걸음 앞에서 시작해요', 'man-purple': '발소리가 20% 작아져요', 'man-leaf': '화분인 척! 한 번은 안 들켜요',
-    'man-bear': '푹신한 발이라 조용하고, 딱 멈춰요', 'man-lion': '사냥꾼 발이라 빠르고, 조용해요', 'man-bunny': '깡충깡충 빠르고, 2초 더 있어요', 'man-bird': '빠르고, 조용하고, 두 걸음 앞에서', 'man-naebok': '맨발이라 빠르고, 딱 멈춰요', 'man-duke': '망토에 숨어 한 번 안 들키고, 빨라요', 'man-sky': '한 번 안 들키고, 빠르고, 딱 멈추고, 2초 더',
+    'man-bear': '푹신한 발이라 조용하고, 딱 멈춰요', 'man-lion': '사냥꾼 발이라 빠르고, 조용해요', 'man-bunny': '깡충깡충 빠르고, 2초 더 있어요', 'man-bird': '빠르고, 조용하고, 두 걸음 앞에서', 'man-naebok': '맨발이라 빠르고, 딱 멈춰요', 'man-brown': '신사답게 빠르고, 딱 멈추고, 2초 더', 'man-duke': '망토에 숨어 한 번 안 들키고, 빨라요', 'man-sky': '한 번 안 들키고, 빠르고, 딱 멈추고, 2초 더',
     'girl-dress': '두 걸음 앞에서 시작해요', 'girl-denim': '걸음이 10% 빨라요', 'girl-knit': '발소리가 20% 작아져요', 'girl-coat': '15% 빨리 딱! 멈춰요', 'girl-bear': '곰 발바닥이라 발소리가 작아요', 'girl-hanbok': '시간이 2초 늘어요', 'girl-ruby': '걸음이 빠르고, 2초 더 있어요', 'girl-bowler': '탐정처럼 딱 멈추고, 2초 더',
-    'girl-sky': '빠르고, 조용하고, 두 걸음 앞에서', 'girl-lady': '우아하게 빠르고, 딱 멈추고, 2초 더', 'girl-crop': '배달인 척 한 번 안 들키고, 빨라요', 'girl-navy': '한 번 안 들키고, 빠르고, 딱 멈추고, 2초 더',
+    'girl-sky': '빠르고, 조용하고, 두 걸음 앞에서', 'girl-lady': '우아하게 빠르고, 딱 멈추고, 2초 더', 'girl-black': '어둠에 숨어 빠르고, 조용하고, 딱 멈춰요', 'girl-crop': '배달인 척 한 번 안 들키고, 빨라요', 'girl-navy': '한 번 안 들키고, 빠르고, 딱 멈추고, 2초 더',
   },
   look: {
     'man-red': '6% 빨리 돌아봐요', 'man-blue': '영상이 2초 일찍 끝나요', 'man-green': '바닥이 미끌! 상대가 늦게 멈춰요', 'man-yellow': '상대가 두 걸음 더 와야 해요', 'man-purple': '발소리가 크고, 등골이 빨리 오싹해요', 'man-leaf': '가시 따끔! 한 번은 막아요',
-    'man-bear': '곰 귀라 잘 들리고, 바닥이 미끌', 'man-lion': '귀가 쫑긋! 잘 듣고, 빨리 돌아봐요', 'man-bunny': '빨리 돌아보고, 2초 일찍 끝나요', 'man-bird': '빨리 돌고, 잘 듣고, 두 걸음 더 멀리', 'man-naebok': '가벼워서 빨리 돌고, 바닥이 미끌', 'man-duke': '위엄으로 한 번 막고, 빨리 돌아봐요', 'man-sky': '한 번 막고, 빨리 돌고, 미끌, 2초 일찍 끝',
+    'man-bear': '곰 귀라 잘 들리고, 바닥이 미끌', 'man-lion': '귀가 쫑긋! 잘 듣고, 빨리 돌아봐요', 'man-bunny': '빨리 돌아보고, 2초 일찍 끝나요', 'man-bird': '빨리 돌고, 잘 듣고, 두 걸음 더 멀리', 'man-naebok': '가벼워서 빨리 돌고, 바닥이 미끌', 'man-brown': '빨리 돌고, 바닥이 미끌, 2초 일찍 끝', 'man-duke': '위엄으로 한 번 막고, 빨리 돌아봐요', 'man-sky': '한 번 막고, 빨리 돌고, 미끌, 2초 일찍 끝',
     'girl-dress': '상대가 두 걸음 더 와야 해요', 'girl-denim': '6% 빨리 돌아봐요', 'girl-knit': '발소리가 크고, 등골이 빨리 오싹해요', 'girl-coat': '빙판이 미끌! 상대가 늦게 멈춰요', 'girl-bear': '곰 귀라 잘 들리고, 빨리 오싹해요', 'girl-hanbok': '영상이 2초 일찍 끝나요', 'girl-ruby': '빨리 돌아보고, 2초 일찍 끝나요', 'girl-bowler': '바닥이 미끌하고, 2초 일찍 끝나요',
-    'girl-sky': '빨리 돌고, 잘 듣고, 두 걸음 더 멀리', 'girl-lady': '빨리 돌고, 바닥이 미끌, 2초 일찍 끝', 'girl-crop': '배로 통! 한 번 막고, 빨리 돌아봐요', 'girl-navy': '한 번 막고, 빨리 돌고, 미끌, 2초 일찍 끝',
+    'girl-sky': '빨리 돌고, 잘 듣고, 두 걸음 더 멀리', 'girl-lady': '빨리 돌고, 바닥이 미끌, 2초 일찍 끝', 'girl-black': '빨리 돌고, 잘 듣고, 바닥이 미끌', 'girl-crop': '배로 통! 한 번 막고, 빨리 돌아봐요', 'girl-navy': '한 번 막고, 빨리 돌고, 미끌, 2초 일찍 끝',
   },
 };
 const peekTips = Object.fromEntries(Object.entries(PEEK).flatMap(([role, o]) => Object.entries(o).map(([id, text]) => [`${role}:${id}`, text])));
@@ -159,6 +169,7 @@ export const TIPS = {
     shoes: '발이 4% 빨라요', battery: '버튼이 0.3초 빨리 차요', 'man:clover': '돌진한 뒤에 안 지쳐요', 'crew:clover': '물린 뒤 0.5초 더 안전해요', 'man:band': '깨문 뒤 0.5초 빨리 움직여요', 'crew:band': '물린 뒤 0.8초 더 빨리 달려요',
     'man:watch': '깨물 시간이 3초 늘어요', 'crew:watch': '버틸 시간이 3초 줄어요',
     pill: '졸려서 발이 1% 느려요', sun: '난기류, 눈길, 트램에 안 밀려요', hotpack: '막판 15초에 발이 8% 빨라요', 'man:bag': '돌진이 15% 길어요', 'crew:bag': '쏙!이 15% 길어요',
+    cleats: '처음 15초에 발이 8% 빨라요', 'man:gloves': '6% 멀리서도 볼을 깨물어요', 'crew:gloves': '볼을 막아서 6% 덜 닿아요', flats: '발이 2% 빨라요', 'man:pad': '시간이 2초 늘고, 버튼도 빨리 차요', 'crew:pad': '시간이 2초 줄고, 버튼도 빨리 차요',
   },
   where: {
     name: '어디야? 대체 언제와?',
@@ -168,6 +179,8 @@ export const TIPS = {
     'man-clover': '들켜도 1초 덜 줄어요', 'girl-clover': '찾으면 1초 더 줄여요', 'man-band': '멈추는 시간이 10% 짧아요', 'girl-band': '큰소리가 1초 빨리 차요', 'man-watch': '약속 시간이 1초 늘어요', 'girl-watch': '약속 시간이 1초 줄어요',
     'man-pill': '졸려서 발이 1% 느려요', 'girl-pill': '졸려서 잔소리가 5% 늦게 차요', 'man-sun': '우산이 0.7초 더 막아 줘요', 'girl-sun': '답장이 10% 길어져요',
     'man-hotpack': '막판 12초에 발이 8% 빨라요', 'girl-hotpack': '막판 12초에 잔소리가 50% 빨리 차요', 'man-bag': '두 번은 부딪혀도 괜찮아요', 'girl-bag': '잔소리 3개와 큰소리를 들고 시작해요',
+    'man-cleats': '처음 12초에 발이 8% 빨라요', 'girl-cleats': '처음 12초에 잔소리가 40% 빨리 차요', 'man-gloves': '잔소리 1개를 손으로 쳐내요', 'girl-gloves': '큰소리가 1.5초 빨리 차요',
+    'man-flats': '한 번은 부딪혀도 괜찮아요', 'girl-flats': '잔소리가 5% 빨리 날아요', 'man-pad': '약속 시간이 1.5초 늘어요', 'girl-pad': '잔소리가 12% 빨리 차고, 답장이 길어요',
   },
   fart: {
     name: '방구 피하기',
@@ -175,6 +188,8 @@ export const TIPS = {
     ...lay('fart'), ...fartTips,
     'puff:battery': '방구가 7% 빨리 차요', 'dodge:battery': '흡!이 8% 빨리 돌아와요', 'puff:clover': '왕방구 1번으로 시작해요', 'dodge:clover': '처음 3초는 안 맞아요', 'puff:band': '맞힌 뒤에 방구가 빨리 차요', 'dodge:band': '맞은 뒤 0.8초 더 안전해요',
     'puff:watch': '맞힐 시간이 2초 늘어요', 'dodge:watch': '버틸 시간이 2초 줄어요', 'puff:sun': '방구가 3% 커져요', 'dodge:sun': '몸이 5% 작아져요', 'puff:bag': '왕방구 2번으로 시작해요', 'dodge:bag': '떡 1개가 대신 맞아 줘요',
+    'puff:gloves': '방구가 6% 빨리 날아가요', 'dodge:gloves': '흡!이 0.2초 길어져요', 'puff:pad': '맞힐 시간이 3초 늘어요', 'dodge:pad': '버틸 시간이 3초 줄어요',
+    cleats: '처음 10초에 발이 9% 빨라요', gloves: '방구는 빨리, 흡!은 길게', flats: '발이 2% 빨라요', pad: '시간이 3초 내 편이에요',
     shoes: '발이 5% 빨라요', battery: '버튼이 7% 빨리 차요', clover: '왕방구 1번이나 3초 안전', band: '한 번 맞은 뒤에 조금 유리해요', watch: '시간이 2초 내 편이에요',
     pill: '졸려서 발이 2% 느려요', sun: '방구는 3% 크게, 몸은 5% 작게', hotpack: '막판 12초에 발이 7% 빨라요', bag: '왕방구 2번이나 떡 1개로 시작',
   },
@@ -184,6 +199,7 @@ export const TIPS = {
     ...lay('lunch'),
     shoes: '틀려도 되는 하트 1개 더', battery: '고를 시간 2초 더', clover: '외울 시간 1초 더', band: '고를 시간 1초 더', watch: '외울 시간 1초 더',
     pill: '졸려서 고를 시간 1초 덜', sun: '고를 시간 1초 더', hotpack: '고를 시간 2초 더', bag: '외울 시간 1초, 고를 시간 2초 더',
+    cleats: '고를 시간 2초 더', gloves: '외울 시간 1초 더', flats: '고를 시간 1초 더', pad: '외울 시간 2초 더',
   },
   clean: {
     name: '치웠어? 안치웠어?',
@@ -191,6 +207,7 @@ export const TIPS = {
     ...lay('clean'),
     shoes: '발이 5% 빨라요', battery: '버튼이 조금 빨리 차요', clover: '처음 한 번은 안 놀라요', band: '놀란 시간이 20% 짧아요', 'man-watch': '목표가 1개 줄어요', 'girl-watch': '목표가 1개 늘어요',
     pill: '졸려서 발이 2% 느려요', sun: '놀란 뒤 1초 더 안 놀라요', hotpack: '손이 10% 빨라요', 'man-bag': '방은 3개, 거실은 2개 더 어지르고 시작해요', 'girl-bag': '한 번에 하나 더 들어요',
+    cleats: '처음 10초에 발이 12% 빨라요', gloves: '손이 7% 빠르고, 덜 놀라요', flats: '발이 3% 빨라요', 'man-pad': '목표가 1개 줄고, 손이 4% 빨라요', 'girl-pad': '목표가 1개 늘고, 손이 4% 빨라요',
   },
   wake: {
     name: '일어나 이 뙈지야!',
@@ -200,6 +217,8 @@ export const TIPS = {
     'man-band': '간지럼을 5% 덜 타요', 'girl-band': '6% 깬 채로 시작해요', 'man-watch': '1.5초 덜 막아도 돼요', 'girl-watch': '1.5초 더 간지럽혀요',
     'man-pill': '졸려서 이불이 3% 느려요', 'girl-pill': '졸려서 간지럼이 2% 약해요', 'man-sun': '간지럼이 8% 늦게 세져요', 'girl-sun': '남친 이불이 4% 느려요',
     'man-hotpack': '막판 10초에 간지럼을 7% 덜 타요', 'girl-hotpack': '막판 10초에 간지럼이 7% 세요', 'man-bag': '2초 덜 막아도 돼요', 'girl-bag': '2초 더 간지럽혀요',
+    'man-cleats': '처음 10초에 이불이 15% 빨라요', 'girl-cleats': '처음 10초에 간지럼이 7% 세요', 'man-gloves': '간지럼을 5% 덜 타요', 'girl-gloves': '간지럼이 3% 세고, 빨리 세져요',
+    'man-flats': '이불이 4% 빨라요', 'girl-flats': '간지럼이 6% 빨리 세져요', 'man-pad': '1.5초 덜 막고, 8% 빨리 잠들어요', 'girl-pad': '1.5초 더, 3% 깬 채로 시작해요',
   },
   hit: {
     name: '옷 갈아입기',
@@ -207,6 +226,7 @@ export const TIPS = {
     ...lay('hit'),
     shoes: '코인 1개 더 가지고 시작', battery: '고민 시간 5초 더', clover: '공개 고르기 3초 더', band: '고민 시간 3초 더', watch: '고민 시간 5초 더',
     pill: '졸려서 고민 시간 3초 덜', sun: '공개 고르기 2초 더', hotpack: '고민 시간 5초 더', bag: '코인 1개 더, 고민 시간 5초 더',
+    cleats: '고민 시간 5초 더', gloves: '공개 고르기 3초 더', flats: '고민 시간 3초 더', pad: '고민 시간 5초, 공개 고르기 3초 더',
   },
   bed: {
     name: '찌부해서 백룸에',
@@ -214,6 +234,7 @@ export const TIPS = {
     ...lay('bed'),
     shoes: '2% 세게 밀어요', battery: '60번마다 한 번 더 밀어요', clover: '처음 네 번은 절반만 밀려요', band: '벽과 침대 끝에서 20% 더 버텨요', watch: '처음 5초에 6% 세게 밀어요',
     pill: '졸려서 1% 더 밀려요', sun: '1% 덜 밀려요', hotpack: '막판 7초에 4% 세게 밀어요', bag: '무거워서 2% 덜 밀려요',
+    cleats: '처음 5초에 6% 세게 밀어요', gloves: '1.5% 덜 밀려요', flats: '1% 세게 밀어요', pad: '1.5% 세게 밀고, 끝에서 20% 더 버텨요',
   },
   peek: {
     name: '이상한거 봤어 안봤어',
@@ -223,6 +244,8 @@ export const TIPS = {
     'sneak:shoes': '걸음이 6% 빨라요', 'look:shoes': '3% 빨리 돌아봐요', 'sneak:battery': '상대 휙!이 10% 늦게 차요', 'look:battery': '휙!이 10% 빨리 차요', 'sneak:clover': '한 걸음 앞에서 시작해요', 'look:clover': '상대가 한 걸음 더 와야 해요',
     'sneak:band': '8% 빨리 딱! 멈춰요', 'look:band': '상대가 6% 늦게 멈춰요', 'sneak:watch': '시간이 2초 늘어요', 'look:watch': '영상이 2초 일찍 끝나요', 'sneak:pill': '졸려서 걸음이 3% 느려요', 'look:pill': '졸려서 휙!이 4% 늦게 차요',
     'sneak:sun': '눈부셔서 상대가 3% 늦게 돌아요', 'look:sun': '휙!이 7% 빨리 차요', 'sneak:hotpack': '남은 12초부터 15% 빨라요', 'look:hotpack': '남은 12초부터 휙!이 20% 빨리 차요', 'sneak:bag': '덧신을 신어서 발소리가 15% 작아요', 'look:bag': '짐을 늘어놔서 두 걸음 더 와야 해요',
+    'sneak:cleats': '처음 8초에 15% 빨라요', 'look:cleats': '처음 8초에 휙!이 20% 빨리 차요', 'sneak:gloves': '10% 빨리 딱! 멈춰요', 'look:gloves': '상대가 8% 늦게 멈춰요',
+    'sneak:flats': '발소리가 12% 작아요', 'look:flats': '휙!이 5% 빨리 차요', 'sneak:pad': '시간이 2.5초 늘어요', 'look:pad': '영상이 2.5초 일찍 끝나요',
   },
 };
 // 효과가 빠진 물건 찾기. games: 확인할 게임 id들. 처음부터 입는 옷('')은 없어도 돼요
@@ -243,11 +266,12 @@ export const wearId = (who, k) => `${side(who)}-${k}`; // 산 옷은 'man-lion'�
 
 export const EMPTY = { wear: '', props: [] };
 export const costOf = (who, kit) => wearOf(who, kit.wear).cost + kit.props.reduce((n, k) => n + (propOf(k)?.cost || 0), 0);
+export const fits = (who, kit, p, most = BUDGET) => costOf(who, kit) + p.cost <= most && barefoot(kit.props, p.k).length === kit.props.length; // 이 소품을 더 낄 수 있는지: 예산 안이고, 신발은 한 켤레만
 
 // 저장했거나 상대가 보낸 차림을 규칙에 맞게 고쳐요: 모르는 것과 예산을 넘는 것은 빼요. own(물건 id)을 주면 가진 것만 남겨요
 export function check(who, kit, own = () => true) {
   const w = wearOf(who, String(kit?.wear || '')), out = { wear: own(wearId(who, w.k)) ? w.k : '', props: [] };
-  for (const p of [...PROPS.filter((x) => x.cost < 0), ...PROPS.filter((x) => x.cost >= 0)]) if (Array.isArray(kit?.props) && kit.props.includes(p.k) && own(p.k) && costOf(who, out) + p.cost <= BUDGET) out.props.push(p.k); // 예산을 늘려 주는 감기약부터 담아야 나머지가 안 빠져요
+  for (const p of [...PROPS.filter((x) => x.cost < 0), ...PROPS.filter((x) => x.cost >= 0)]) if (Array.isArray(kit?.props) && kit.props.includes(p.k) && own(p.k) && fits(who, out, p)) out.props.push(p.k); // 예산을 늘려 주는 감기약부터 담아야 나머지가 안 빠져요
   const hair = side(who) === 'girl' && Array.isArray(kit?.props) && hairOf(kit.props); if (hair) out.props.push(hair);
   return out;
 }
@@ -255,8 +279,8 @@ export function check(who, kit, own = () => true) {
 export function randomKit(who, rand = Math.random, ok = () => true) {
   const list = wears(who).filter((o) => o.k && ok(o)), kit = { wear: list[(rand() * list.length) | 0]?.k || '', props: [] };
   const some = PROPS.filter((x) => x.cost > 0).map((x) => [rand(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), pill = PROPS.find((x) => x.cost < 0);
-  for (const p of some) if (costOf(who, kit) + p.cost <= BUDGET) kit.props.push(p.k);
-  const more = some.find((p) => !kit.props.includes(p.k) && costOf(who, kit) + p.cost + pill.cost <= BUDGET); if (more && rand() < 0.4) kit.props.push(pill.k, more.k); // 감기약은 하나 더 들 수 있을 때만 가끔 먹어요
+  for (const p of some) if (fits(who, kit, p)) kit.props.push(p.k);
+  const more = some.find((p) => !kit.props.includes(p.k) && fits(who, kit, p, BUDGET - pill.cost)); if (more && rand() < 0.4) kit.props.push(pill.k, more.k); // 감기약은 하나 더 들 수 있을 때만 가끔 먹어요
   kit.props.push(HAIRS[(rand() * HAIRS.length) | 0].k); // 컴퓨터 여자친구는 머리도 그때그때 달라요 (check가 뽀글이 것은 빼요)
   return check(who, kit);
 }

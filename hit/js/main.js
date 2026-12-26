@@ -354,7 +354,7 @@ function frame(now) {
     const v = shown(); if (G.cut) { if (G.cut.k === 'angry') view.angry(G.cut.t / 2.9, G.cut.losers, G.cut.text); else view.dress(v.seats[v.winner], G.cut.t, v.winner === G.me ? '내' : v.seats[v.winner].name); if (!$('#table').hidden) show('play'); }
     else { paint(); bars(v); const r = $('#scene').getBoundingClientRect(); view.table(v, { x: r.left, y: r.top, w: r.width, h: r.height }, v.phase === 'deal' ? '오늘은' : v.phase === 'show' ? '이번 라운드 끝!' : v.phase === 'hit' ? '또 갈아입어?' : v.phase === 'open' ? '뭐 입었는지 보여 줘' : '참을 수 있는 건'); faces(v, t); }
   } else {
-    view.title(screen === 'title', { crew: me.who === 'crew' ? kit() : Shop.kit('crew') }, screen === 'title' && $('#title .stack').getBoundingClientRect().top);
+    view.title(screen === 'title', Shop.hair(), screen === 'title' && $('#title .stack').getBoundingClientRect().top);
     if (screen === 'solo') for (const b of $$('#solo [data-who]')) portrait(b.firstElementChild, b.dataset.who, t, { on: b.dataset.who === me.who, fit: Shop.kit(b.dataset.who) });
     if (screen === 'result' && G) { const v = shown(); ending($('#res-pic'), v.seats[v.winner], t); }
     for (const li of $$(`#${screen} .seats li`)) if (li._face) headshot(li.querySelector('canvas'), li._face.who, li._face, t, li._mood);

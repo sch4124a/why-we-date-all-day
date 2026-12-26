@@ -3,7 +3,8 @@
 import { C, rr, heart, manHead, crewHead } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
 import { FADE, fade, SNUG, LADY, sandal } from '../../js/closet.js';
-import { onFoot, onWrist, onBody, onHead } from '../../js/props.js';
+import { backLook } from '../../js/coats.js';
+import { onFoot, onWrist, onBody, onHead, handOf, fist, shod } from '../../js/props.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -46,7 +47,7 @@ const LOOK = {
 // 앞모습은 공용 옷 그림(outfits.js)을 그대로 입고, 뒷모습에는 위의 색을 써요
 const memo = {};
 export const lookOf = (who, id) => (memo[who + id] ||= (() => {
-  const L = LOOK[who][id || ''] || LOOK[who][''], S = id ? (who === 'man' ? manSuit : crewSuit)(id) : null;
+  const L = LOOK[who][id || ''] || backLook(who, id) || LOOK[who][''], S = id ? (who === 'man' ? manSuit : crewSuit)(id) : null;
   return S ? { ...L, arm: S.sleeve, paw: S.hand, leg: S.leg, shoe: S.shoe, suit: S } : L;
 })());
 
@@ -56,7 +57,7 @@ function arm(g, x, y, ang, len, L, watch) {
   g.lineCap = 'round';
   g.beginPath(); g.moveTo(0, 0); g.lineTo(0, len); g.strokeStyle = C.line; g.lineWidth = 11; g.stroke();
   g.strokeStyle = C.skin; g.lineWidth = 7.4; g.stroke();
-  ell(g, 0, len + 3, 4.4, 4.4); fs(g, L.paw || C.skin, C.line, 1.7);
+  fist(g, 0, len + 3, 4.4, L.paw || C.skin, 1.7);
   g.beginPath(); g.moveTo(0, 0); g.lineTo(0, end); g.strokeStyle = L.arm; g.lineWidth = 7.6; g.stroke();
   if (L.cuff) ln(g, [-3, end + 3, 3, end + 3], 2, L.cuff);
   if (L.kind === 'denim') for (const q of [0.35, 0.8]) ln(g, [-3, len * q, 3, len * q], 1.4, '#fff');
@@ -70,7 +71,7 @@ function legs(g, L, w, mv, x0, y0, sneak) {
     g.beginPath(); g.moveTo(x, y0); g.lineTo(x, -3 - up); g.lineCap = 'round';
     g.strokeStyle = C.line; g.lineWidth = 9.4; g.stroke(); g.strokeStyle = L.leg; g.lineWidth = 6.2; g.stroke();
     if (L.sock) { g.beginPath(); g.moveTo(x, -7 - up); g.lineTo(x, -3 - up); g.strokeStyle = L.sock; g.stroke(); }
-    if (sneak) onFoot(g, x, -2.5 - up, s); else { ell(g, x + s * 0.8, -2.5 - up, 6.2, 4.1); fs(g, L.shoe, C.line, 1.8); if (L.strap) sandal(g, x, -2.5 - up, s, L.strap); }
+    if (sneak) onFoot(g, x, -2.5 - up, s, sneak); else { ell(g, x + s * 0.8, -2.5 - up, 6.2, 4.1); fs(g, L.shoe, C.line, 1.8); if (L.strap) sandal(g, x, -2.5 - up, s, L.strap); }
   }
 }
 const topPath = (g, a = 12, b = 15, y0 = -36, y1 = -13) => { g.beginPath(); g.moveTo(-a, y0); g.quadraticCurveTo(-b - 2, (y0 + y1) / 2, -b, y1); g.quadraticCurveTo(0, y1 + 4, b, y1); g.quadraticCurveTo(b + 2, (y0 + y1) / 2, a, y0); g.closePath(); };
@@ -123,6 +124,7 @@ function bum(g, L, t, sq) {
   g.save();
   topPath(g, 10, 15, -47, -28); g.fillStyle = L.top; g.fill(); g.clip(); if (k === 'kit') pattern(g, L, -48, -24); if (k === 'denim') { g.fillStyle = L.trim; for (let y = -47; y < -26; y += 5.4) g.fillRect(-20, y, 40, 2.7); } g.restore();
   topPath(g, 10, 15, -47, -28); fs(g, null, C.line, 2.2);
+  if (k === 'long') { ln(g, [0, -40, 0, -26], 1.6, L.belt); g.beginPath(); g.moveTo(-9.6, -48); g.lineTo(9.6, -48); g.lineTo(11.4, -43.4); g.quadraticCurveTo(0, -39.6, -11.4, -43.4); g.closePath(); fs(g, L.lapel, C.line, 1.8); } // 코트 깃
   g.translate(0, -23); g.scale(1 + sq * 0.1, 1 - sq * 0.08);
   const B = (rx = 21, ry = 16.5) => { g.beginPath(); g.moveTo(-rx * 0.72, -ry * 0.86); g.bezierCurveTo(-rx * 1.18, -ry * 0.55, -rx * 1.2, ry * 0.75, -rx * 0.55, ry * 0.95); g.quadraticCurveTo(0, ry * 1.12, rx * 0.55, ry * 0.95); g.bezierCurveTo(rx * 1.2, ry * 0.75, rx * 1.18, -ry * 0.55, rx * 0.72, -ry * 0.86); g.quadraticCurveTo(0, -ry * 1.12, -rx * 0.72, -ry * 0.86); g.closePath(); };
   if (k === 'suit') {
@@ -152,9 +154,11 @@ function bum(g, L, t, sq) {
     if (k === 'hanbok') for (const x of [-13, -4.5, 4.5, 13]) ln(g, [x * 0.7, -12, x, 16], 1.4, '#ffb0b8');
     if (k === 'coat') { g.fillStyle = '#fff'; g.fillRect(-30, 9, 60, 12); }
     if (k === 'duke') { ln(g, [-26, 8, 0, 13, 26, 8], 1.8, L.trim); g.beginPath(); g.moveTo(0, 0); g.lineTo(-5, 20); g.lineTo(5, 20); g.closePath(); fs(g, '#8c3350', L.trim, 1.6); }
+    if (k === 'long') { for (const x of [-12, 12]) ln(g, [x * 0.8, -10, x * 1.25, 2, x * 1.3, 18], 1.6, L.belt); ln(g, [0, -12, 0, 7], 1.6, L.belt); g.beginPath(); g.moveTo(0, 6); g.lineTo(-3.4, 20); g.lineTo(3.4, 20); g.closePath(); fs(g, L.in, C.line, 1.5); } // 롱코트 주름과 뒤트임
     g.restore(); bell(); fs(g, null, C.line, 2.3);
     ell(g, -11, -5, 5, 2.6, -0.6); fs(g, 'rgba(255,255,255,.28)', null);
     if (k === 'duke') { ln(g, [-14, -14, 0, -11.6, 14, -14], 4, '#2a2f52'); for (const s of [-1, 1]) { ell(g, s * 5, -12.4, 1.7, 1.7); fs(g, L.trim, C.line, 1); } } // 은 단추 달린 허리띠
+    if (k === 'long') { ln(g, [-14, -14, 0, -11.6, 14, -14], 4, L.belt); for (const s of [-1, 1]) { ell(g, s * 5, -12.4, 1.7, 1.7); fs(g, L.trim, C.line, 1); } }
     if (k === 'lady') for (const x of [-10, 0, 10]) ln(g, [x * 0.8, 0, x, 8, x * 1.05, 14], 1.3, L.trim); // 길게 떨어지는 주름
     if (k === 'uni') { ln(g, [0, 8, 0, 15.5], 1.6); ln(g, [-14, -14.6, 0, -12.4, 14, -14.6], 2.6, L.trim); }
     if (k === 'dress' || k === 'hanbok' || k === 'coat') { for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, -11); g.quadraticCurveTo(s * 9, -19, s * 12, -11); g.quadraticCurveTo(s * 9, -4, 0, -11); fs(g, k === 'dress' ? '#ff5f74' : L.trim, C.line, 1.5); } ell(g, 0, -11, 2.6, 2.6); fs(g, k === 'dress' ? '#ff5f74' : L.trim, C.line, 1.4); }
@@ -174,10 +178,10 @@ export function head(g, who, R, o = {}) {
 }
 // 피하는 사람 (앞모습). p: {who, wear, props, t, moving, walk, fx, mood, hold, blink}
 export function drawDodger(g, p) {
-  const L = lookOf(p.who, p.wear), t = p.t || 0, mv = p.moving, w = p.walk || 0, m = p.mood || '', man = p.who === 'man', has = (k) => p.props?.includes(k);
+  const L0 = lookOf(p.who, p.wear), L = p.props?.includes('gloves') ? { ...L0, paw: handOf(p.props) } : L0, t = p.t || 0, mv = p.moving, w = p.walk || 0, m = p.mood || '', man = p.who === 'man', has = (k) => p.props?.includes(k);
   const hop = mv ? Math.abs(Math.sin(w)) * 3 : m === 'win' ? Math.abs(Math.sin(t * 7)) * 6 : Math.sin(t * 3) * 0.8, tilt = m === 'sick' ? Math.sin(t * 6) * 0.08 : mv ? Math.sin(w) * 0.05 : 0;
   g.save(); g.rotate(tilt);
-  legs(g, L, w, mv, L.kind === 'hanbok' ? 5 : 6.4, -13, has('shoes'));
+  legs(g, L, w, mv, L.kind === 'hanbok' ? 5 : 6.4, -13, shod(p.props));
   g.translate(0, -hop);
   const hold = p.hold, up = m === 'win' || (m === 'scared' && mv);
   const la = hold ? 0.5 : up ? 2.05 + Math.sin(t * 20) * 0.3 : mv ? Math.sin(w) * 0.7 + 0.35 : 0.35;
@@ -199,10 +203,10 @@ export function drawDodger(g, p) {
 
 // 뀌는 사람 (뒤돌아보는 뒷모습). p: {who, wear, props, t, moving, walk, fx, gas, kick, mood, blink}
 export function drawPuffer(g, p) {
-  const L = lookOf(p.who, p.wear), t = p.t || 0, w = p.walk || 0, gas = p.gas || 0, kick = p.kick || 0, m = p.mood || '', man = p.who === 'man', has = (k) => p.props?.includes(k);
+  const L0 = lookOf(p.who, p.wear), L = p.props?.includes('gloves') ? { ...L0, paw: handOf(p.props) } : L0, t = p.t || 0, w = p.walk || 0, gas = p.gas || 0, kick = p.kick || 0, m = p.mood || '', man = p.who === 'man', has = (k) => p.props?.includes(k);
   const strain = clamp((gas - 0.4) / 0.6, 0, 1), sh = strain > 0.5 ? Math.sin(t * 46) * strain * 1.1 : 0;
   g.save(); g.translate(sh, 0);
-  legs(g, L, w, p.moving, 9, -12, has('shoes'));
+  legs(g, L, w, p.moving, 9, -12, shod(p.props));
   const hop = p.moving ? Math.abs(Math.sin(w)) * 2.4 : 0, wig = kick > 0 ? 0 : Math.sin(t * (4 + strain * 6)) * (1.2 + strain * 1.6);
   g.translate(0, -hop - kick * 5);
   // 얼굴이 먼저 (몸보다 뒤쪽)

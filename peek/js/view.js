@@ -2,6 +2,7 @@
 import { facing, chill } from './sim.js';
 import { stander, sitter, actOf, actProp, C, ell, fs, rr, line, star, TAU } from './people.js';
 import { shadow, heart, manHead, crewHead } from '../../js/art.js';
+import { cast } from '../../js/coats.js';
 import { W, H, CHAIR, FONT, road, bake, screen, badge, mosaic } from './room.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -191,13 +192,13 @@ export class View {
   big(txt, q) { const { g } = this; g.save(); g.globalAlpha = Math.min(1, (1 - q) * 3); g.translate(this.vw / 2, this.oy + H * this.k * 0.6); const s = (0.6 + Math.min(1, q * 6) * 0.5) * Math.min(1, this.k * 1.1); g.scale(s, s); this.outlined(txt, 0, 0, 60); g.restore(); }
 
   // ───────────── 첫 화면 ─────────────
-  title(logo, floor, hair) {
-    const { g, dpr, t, wide } = this, vw = wide ? this.vw * 0.56 : this.vw, s = Math.min(vw / 390, this.vh / (wide ? 400 : 700), 1.5), top = Math.max(this.vh * (wide ? 0.14 : 0.085), 50 * s), y0 = top + (wide ? 84 : 102) * s, bottom = wide ? this.vh - 6 : (floor || this.vh * 0.64) - 8, k = Math.min((bottom - y0) / 408, vw / 340), ox = vw / 2 - 200 * k, oy = y0 - 8 * k;
+  title(logo, floor, hair) { // 여자친구는 다른 게임처럼 승무원 복장, 몰래 보는 뽀글이만 까만 쫄쫄이 내복이에요 (사용자 결정)
+    const { g, dpr, t, wide } = this, look = cast('peek', hair), vw = wide ? this.vw * 0.56 : this.vw, s = Math.min(vw / 390, this.vh / (wide ? 400 : 700), 1.5), top = Math.max(this.vh * (wide ? 0.14 : 0.085), 50 * s), y0 = top + (wide ? 84 : 102) * s, bottom = wide ? this.vh - 6 : (floor || this.vh * 0.64) - 8, k = Math.min((bottom - y0) / 408, vw / 340), ox = vw / 2 - 200 * k, oy = y0 - 8 * k;
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.floor('title', k, ox, oy, false), 0, 0); g.setTransform(dpr * k, 0, 0, dpr * k, ox * dpr, oy * dpr); g.lineCap = g.lineJoin = 'round';
     const u = t % 6.4, a = u < 2.6 ? 0 : u < 3.1 ? out3((u - 2.6) / 0.5) : u < 4.8 ? 1 : 1 - out3((u - 4.8) / 0.35), go = u < 2.7 ? u / 2.7 : 1, fade = u > 5.6 ? 1 - (u - 5.6) / 0.5 : u < 0.3 ? u / 0.3 : 1;
     this.monitor('show', (t * 0.02) % 1); if (a > 0.98) this.beam(0.8);
-    const c = CHAIR; shadow(g, c.x, c.y - 2, 48); g.save(); g.translate(c.x, c.y); g.scale(c.k, c.k); sitter(g, 'man', a, { t, wear: '', props: [], fx: Math.sin(t * 3.4) * 0.8, fy: 0.3, eye: 'normal', mo: 'o', puff: 0.3, nod: Math.max(0, Math.sin(t * 1.6)) * 0.2 }); g.restore();
-    const x = 336 - go * 26, y = 414 - go * 22, seen = a > 0.6; g.globalAlpha = clamp(fade, 0, 1); shadow(g, x, y, 26); g.save(); g.translate(x + (seen && !calm ? Math.sin(t * 46) * 0.6 : 0), y); g.scale(1.45, 1.45); stander(g, 'crew', { t, props: hair, walk: go * 11, step: go < 1 ? 1 : 0, fx: seen ? 0 : -0.6, la: 2, ra: -2, over: true, eye: seen ? 'scared' : 'normal', mo: seen ? 'eek' : 'smile', sweat: seen, puff: 0.4 }); g.restore(); g.globalAlpha = 1;
+    const c = CHAIR; shadow(g, c.x, c.y - 2, 48); g.save(); g.translate(c.x, c.y); g.scale(c.k, c.k); sitter(g, 'man', a, { t, wear: 'naebok', props: [], fx: Math.sin(t * 3.4) * 0.8, fy: 0.3, eye: 'normal', mo: 'o', puff: 0.3, nod: Math.max(0, Math.sin(t * 1.6)) * 0.2 }); g.restore();
+    const x = 336 - go * 26, y = 414 - go * 22, seen = a > 0.6; g.globalAlpha = clamp(fade, 0, 1); shadow(g, x, y, 26); g.save(); g.translate(x + (seen && !calm ? Math.sin(t * 46) * 0.6 : 0), y); g.scale(1.45, 1.45); stander(g, 'crew', { t, ...look.crew, walk: go * 11, step: go < 1 ? 1 : 0, fx: seen ? 0 : -0.6, la: 2, ra: -2, over: true, eye: seen ? 'scared' : 'normal', mo: seen ? 'eek' : 'smile', sweat: seen, puff: 0.4 }); g.restore(); g.globalAlpha = 1;
     if (seen && u < 4.7) this.bubble(c.x, 152, { text: '…누구야?', t: Math.min(1, u - 2.8), d: 9 }); else if (u > 0.6 && u < 2.4) this.bubble(c.x - 104, 196, { text: '아무도 없지?', t: Math.min(1, u - 0.6), d: 2.4 - 0.6 + 1 - Math.max(0, u - 1.6) }, 48);
     if (!logo) return; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const sz = 52 * s, put = []; [['이상한거', ['#ff7d8c', '#ff7d8c', '#ff7d8c', '#ffb347']], ['봤어 안봤어?', ['#7ed0c4', '#7ed0c4', '', '#ffd35c', '#ffd35c', '#ffd35c', '#ff7d8c']]].forEach(([w, col], r) => { const L = [...w], ws = L.map((c) => (c === ' ' ? 16 : c === '?' ? 32 : 51) * s), all = ws.reduce((a, b) => a + b, 0); let x = vw / 2 - all / 2; L.forEach((ch, i) => { if (ch !== ' ') put.push([ch, x + ws[i] / 2, top + (r * 60 - 10) * s + Math.sin(t * 2.4 + i * 0.7 + r) * 3.4 * s, [-0.08, 0.05, -0.04, 0.07, -0.05, 0.05, 0.12][i], col[i]]); x += ws[i]; }); });

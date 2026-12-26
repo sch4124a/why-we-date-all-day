@@ -1,6 +1,7 @@
 // 화면 그리기: 방과 거실, 두 사람, 말풍선, 끝나는 장면, 첫 화면
 import { W, H, MAPS, RACKS, PER, ROUND, FLY, SHAKE, pegX, pegY, cap, count, nagR, petAt, ammoMax } from './sim.js';
 import { C, ell, fs, line, rr, heart, star, cloud, shadow, dizzyStars, drawMan, drawCrew, drawPet, manHead, crewHead } from '../../js/art.js';
+import { cast } from '../../js/coats.js';
 import { trash, cloth, drop, stack, heap, bag, runner, bin, table, rackBack, washer, drawer } from './stuff.js';
 
 const TAU = Math.PI * 2, CHAR = 0.86, FONT = 'Jua, "Apple SD Gothic Neo", sans-serif';
@@ -287,15 +288,15 @@ export class View {
   }
 
   // ───────────── 첫 화면 ─────────────
-  title(logo, floor, hair) { // floor: 버튼이 시작하는 높이. 발이 버튼에 가리지 않게 그 위에 세워요
-    const { g, vh, t } = this; this.backdrop('room');
+  title(logo, floor, hair) { // 두 사람은 늘 양복에 롱코트와 승무원 복장, 색만 게임마다 달라요 (사용자 요청). floor: 버튼이 시작하는 높이. 발이 버튼에 가리지 않게 그 위에 세워요
+    const { g, vh, t } = this, look = cast('clean', hair); this.backdrop('room');
     const vw = this.wide ? this.vw * 0.55 : this.vw, s = Math.min(vw / 390, vh / (this.wide ? 420 : 760), 1.5), top = Math.max(vh * 0.12, 66 * s), y0 = vh * (this.wide ? 0.88 : 0.6), y = floor && !this.wide ? Math.min(y0, Math.max(floor - 46 * s, top + 292 * s)) : y0, cx = vw / 2;
     ell(g, cx, y + 4 * s, 182 * s, 38 * s); fs(g, '#ffe7ea', C.line, 3 * s); ell(g, cx, y + 3 * s, 164 * s, 29 * s); g.setLineDash([9 * s, 8 * s]); fs(g, null, '#ffb3bd', 2.4 * s); g.setLineDash([]);
     const c = (t % 2.4) / 2.4, toss = (n) => ((Math.floor(t / 2.4) + n) * 3) % 8;
     for (const [i, x, yy] of [[0, -150, 6], [7, -118, 20], [3, 14, 24], [6, -20, 30], [4, 140, 18], [2, 162, 0], [1, 100, 28]]) { shadow(g, cx + x * s, y + (yy + 8) * s, 13 * s); g.save(); g.translate(cx + x * s, y + yy * s); g.rotate(i * 0.13 - 0.3); trash(g, i, 1.12 * s); g.restore(); }
     shadow(g, cx - 72 * s, y, 32 * s); shadow(g, cx + 74 * s, y, 30 * s);
-    g.save(); g.translate(cx - 72 * s, y); g.scale(1.72 * s, 1.72 * s); drawMan(g, { t, fx: 0.4, blink: (t + 1) % 3.1 < 0.12, la: 0.9, ra: c < 0.12 ? -1.7 : c > 0.62 ? -1.2 : -1.1 + Math.sin(t * 9) * 0.2 }); if (c > 0.62) { const z = Math.min(1, (c - 0.62) * 9); g.translate(33, -29); g.scale(z, z); trash(g, toss(1), 0.62); } g.restore();
-    g.save(); g.translate(cx + 74 * s, y); g.scale(1.72 * s, 1.72 * s); drawCrew(g, { t, props: hair, fx: -0.4, mood: c > 0.55 ? 'taunt' : '', puff: 0.8, la: 0.5, ra: -0.5 }); g.translate(20, -3); bag(g, 0.6, t); g.restore();
+    g.save(); g.translate(cx - 72 * s, y); g.scale(1.72 * s, 1.72 * s); drawMan(g, { t, ...look.man, fx: 0.4, blink: (t + 1) % 3.1 < 0.12, la: 0.9, ra: c < 0.12 ? -1.7 : c > 0.62 ? -1.2 : -1.1 + Math.sin(t * 9) * 0.2 }); if (c > 0.62) { const z = Math.min(1, (c - 0.62) * 9); g.translate(33, -29); g.scale(z, z); trash(g, toss(1), 0.62); } g.restore();
+    g.save(); g.translate(cx + 74 * s, y); g.scale(1.72 * s, 1.72 * s); drawCrew(g, { t, ...look.crew, fx: -0.4, mood: c > 0.55 ? 'taunt' : '', puff: 0.8, la: 0.5, ra: -0.5 }); g.translate(20, -3); bag(g, 0.6, t); g.restore();
     if (c < 0.42) { const f = c / 0.42; g.save(); g.translate(cx + (-14 + f * 52) * s, y - (54 + Math.sin(f * Math.PI) * 66 - f * 58) * s); g.rotate(f * 6); trash(g, toss(0), 1.05 * s); g.restore(); } // 얼굴 옆이 아니라 손끝에서 휙
     if (!logo) return;
     const sz = 58 * s, rows = [['치웠어?', ['#59c3b5', '#59c3b5', '#59c3b5', '#ffb347'], -28], ['안치웠어?', ['#ff7d8c', '#ff7d8c', '#ff7d8c', '#ff7d8c', '#ffb347'], 26]];

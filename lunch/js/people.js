@@ -1,7 +1,7 @@
 // 손잡고 다니는 두 사람. 얼굴과 옷은 공용 그림을 쓰고, 자세와 표정은 여기서 자유롭게 정해요.
 import { C, ell, fs, rr, line, heart, star, legs, arm, varsity, redJacket, manHead, crewHead, shadow } from '../../js/art.js';
 import { manSuit, crewSuit } from '../../js/outfits.js';
-import { onBody, onHead } from '../../js/props.js';
+import { onBody, onHead, handOf, fist, shod } from '../../js/props.js';
 
 const suitOf = (who, k) => (who === 'man' ? manSuit : crewSuit)(k);
 
@@ -9,10 +9,10 @@ const suitOf = (who, k) => (who === 'man' ? manSuit : crewSuit)(k);
 export function person(g, who, p) {
   const man = who === 'man', t = p.t || 0, w = p.walk || 0, suit = suitOf(who, p.wear || ''), has = (k) => !!p.props?.includes(k);
   const hop = p.moving ? Math.abs(Math.sin(w)) * 3 : Math.sin(t * 3 + (man ? 0 : 1)) * 0.8;
-  const sleeve = suit?.sleeve || (man ? C.cream : C.red), hand = suit?.hand || C.skin, x = man ? 13 : 11.5;
+  const sleeve = suit?.sleeve || (man ? C.cream : C.red), hand = handOf(p.props, suit?.hand || C.skin), x = man ? 13 : 11.5;
   g.save();
   g.rotate((p.lean || 0) + (p.moving ? Math.sin(w) * 0.04 : 0));
-  legs(g, w, p.moving, suit?.shoe || (man ? C.white : C.red), suit?.leg || (man ? '#4b5a7a' : '#f6cdb6'), man ? -14 : -13, man ? 7 : 5.5, has('shoes'), suit?.sock, suit?.strap);
+  legs(g, w, p.moving, suit?.shoe || (man ? C.white : C.red), suit?.leg || (man ? '#4b5a7a' : '#f6cdb6'), man ? -14 : -13, man ? 7 : 5.5, shod(p.props), suit?.sock, suit?.strap);
   g.translate(0, -hop);
   const arms = () => { for (const [s, a] of [[-1, p.la], [1, p.ra]]) if (a != null) { suit?.wing?.(g, s * x, -30, a, p.up ? 13 : 9); arm(g, s * x, -30, a, p.up ? 13 : 9, sleeve, hand, has('watch') && s === (p.ra == null ? -1 : 1), suit?.short); } };
   if (!p.up) arms();
@@ -47,6 +47,6 @@ export function couple(g, o) {
   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + sag }, sm = suitOf('man', m.wear || ''), sc = suitOf('crew', c.wear || '');
   g.lineCap = 'round';
   for (const [p, col] of [[a, sm?.sleeve || C.cream], [b, sc?.sleeve || C.red]]) { line(g, [p.x, p.y, mid.x, mid.y], 10); line(g, [p.x, p.y, mid.x, mid.y], 6.8, col); }
-  for (const [s, col] of [[-side, sm?.hand || C.skin], [side, sc?.hand || C.skin]]) { ell(g, mid.x + s * 2.2, mid.y, 4.2, 4.2); fs(g, col, C.line, 1.6); }
+  for (const [s, col] of [[-side, handOf(m.props, sm?.hand || C.skin)], [side, handOf(c.props, sc?.hand || C.skin)]]) fist(g, mid.x + s * 2.2, mid.y, 4.2, col, 1.6);
 }
 export { ell, fs, line, star, heart, rr, C };

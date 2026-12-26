@@ -349,7 +349,7 @@ function frame(now) {
   } else {
     const G = gear();
     if (screen === 'title') floor = $('#title .stack').getBoundingClientRect().top;
-    view.title(screen === 'title', dt, G, floor);
+    view.title(screen === 'title', dt, Shop.hair(), floor);
     if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const r = b.dataset.role, on = r === solo.role; portrait(b.firstElementChild, r, on ? t : t * 0.5, { on, fit: G[r] }); }
     if (screen === 'lobby') for (const r of ['man', 'girl']) portrait($(`#seat-${r} canvas`), r, t, { on: !!duo?.peer, fit: r === duo?.role ? G[r] : duo?.gear?.[r] || G[r] });
   }
