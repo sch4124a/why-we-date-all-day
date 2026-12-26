@@ -4,9 +4,9 @@ import { SPOTS, SPOT_KEYS, QUILT, REST, covered } from './sim.js';
 // see: 상대를 살피는 간격, mul: 손과 이불 속도, rub: 문지르는 힘, rest: 손이 쉬는 정도, slip: 엉뚱한 곳을 막거나 문지르는 정도
 export const LEVELS = {
   man: {
-    easy: { see: 0.64, mul: 0.72, slip: 0.38 },
-    normal: { see: 0.5, mul: 0.82, slip: 0.24 },
-    hard: { see: 0.38, mul: 0.92, slip: 0.13 },
+    easy: { see: 0.68, mul: 0.7, slip: 0.42 },
+    normal: { see: 0.55, mul: 0.8, slip: 0.29 },
+    hard: { see: 0.42, mul: 0.9, slip: 0.17 },
   },
   girl: {
     easy: { see: 0.78, mul: 0.65, rub: 0.46, rest: 0.29, slip: 0.34 },
@@ -39,10 +39,10 @@ export class AI {
     const o = this.out, L = this.L;
     if (look) {
       let best = '', bv = 0.2;
-      for (const k of SPOT_KEYS) { const v = (covered(s, k) ? 0 : 1) + (k === this.spot ? 0.15 : 0) + (this.rand() - 0.5) * (0.3 + L.slip * 3); if (v > bv) { bv = v; best = k; } }
+      for (const k of SPOT_KEYS) { const v = (covered(s, k) ? 0 : 0.6 + 0.4 * SPOTS[k].k) + (k === this.spot ? 0.15 : 0) + (this.rand() - 0.5) * (0.3 + L.slip * 3); if (v > bv) { bv = v; best = k; } }
       this.spot = this.rand() < L.rest ? '' : best;
     }
     const p = SPOTS[this.spot]; o.on = !!p; if (!p) return;
-    const a = this.t * (5 + 12 * L.rub), r = 6 + 24 * L.rub; o.x = p.x + 8 + Math.cos(a) * r; o.y = p.y + Math.sin(a * 0.7) * r * 0.4;
+    const a = this.t * (5 + 12 * L.rub), r = 6 + 24 * L.rub; o.x = p.x + (p.d ? 0 : 8) + Math.cos(a) * r; o.y = p.y + Math.sin(a * 0.7) * r * 0.4;
   }
 }

@@ -14,6 +14,8 @@ const SAY = {
   girl: ['일어나 이 뙈지야!', '해가 벌써 중천이야!', '밥 다 식는다~', '간질간질~', '뙈지야~ 꿀꿀아~'],
   tickle: ['푸흡!', '아하하!', '거긴 안 돼~', '간지러!', '으히히!'],
   hair: ['내 뽀글머리~', '머리는 반칙이야~', '헝클어져~!', '으히히!'],
+  side: ['옆구리는 반칙!', '옆구리 간지러!', '으헤헤!'],
+  thigh: ['다리 간지러!', '무릎은 안 돼~', '푸하하!'],
   block: ['막았다!', '어림없지~', '쏙!'],
 };
 
@@ -81,7 +83,7 @@ export class View {
     if (!hot && (this.zt -= dt) <= 0) { this.zt = 0.75; this.parts.push({ x: BX + 42, y: 140, vx: 16 + Math.random() * 10, vy: -20, k: 'z', col: '#8d9ae0', t: 0, d: 1.7, s: 12 + Math.random() * 7 }); }
     if ((this.talk -= dt) <= 0) {
       this.talk = 2.2 + Math.random() * 1.6;
-      if (hot) this.say('man', pick(G.spot === 'hair' ? SAY.hair : SAY.tickle), 1.1); else if (Math.random() < 0.6) this.say('man', Math.random() < 0.7 ? `${span(s.time * FAST)}만~` : pick(SAY.man), 1.8); else this.say('girl', pick(SAY.girl), 1.7); // 남은 시간을 잠꼬대로 알려 줘요
+      if (hot) this.say('man', pick(SAY[G.spot] || SAY.tickle), 1.1); else if (Math.random() < 0.6) this.say('man', Math.random() < 0.7 ? `${span(s.time * FAST)}만~` : pick(SAY.man), 1.8); else this.say('girl', pick(SAY.girl), 1.7); // 남은 시간을 잠꼬대로 알려 줘요
     }
   }
 
@@ -118,7 +120,7 @@ export class View {
     const jig = hot && !calm ? Math.sin(t * 34) * 2.6 : 0;
     g.save(); g.translate(jig, 0);
     // 다리와 발바닥
-    const feet = hot && G.spot === 'feet';
+    const feet = hot && (G.spot === 'feet' || G.spot === 'thigh');
     for (const d of [-1, 1]) {
       const x = BX + d * 25, y = 390, w = feet ? Math.sin(t * 30 + d) * 5 : Math.sin(t * 1.4 + d) * 0.8;
       line(g, [BX + d * 17, 272, x + w * 0.4, 372], 27); line(g, [BX + d * 17, 272, x + w * 0.4, 372], 21.4, leg);
@@ -144,14 +146,17 @@ export class View {
     const wob = this.wob > 0 ? this.wob * 1.4 : hot ? 0.5 : 0;
     if (woke) quiltBall(g, 60, 424, t, 1.05);
     else quilt(g, M.y, len, t, wob, hand);
-    if (hot && G.spot) for (const d of [-1, 1]) { const p = SPOTS[G.spot], up = G.spot === 'hair'; g.save(); g.translate(p.x + d * (up ? 84 : 72), p.y + (up ? 20 : -8)); g.rotate(d * 0.2 + Math.sin(t * 20) * 0.1); this.outlined(d < 0 ? '간질' : '간질', 0, 0, 13 + G.heat * 7, G.heat > 0.8 ? '#ff5f74' : '#ffb347'); g.restore(); }
+    if (hot && G.spot) for (const d of [-1, 1]) { const p = SPOTS[G.spot], up = G.spot === 'hair'; g.save(); g.translate(BX + d * (up ? 84 : p.k > 1 ? 92 : 72), p.y + (up ? 20 : -8)); g.rotate(d * 0.2 + Math.sin(t * 20) * 0.1); this.outlined(d < 0 ? '간질' : '간질', 0, 0, 13 + G.heat * 7, G.heat > 0.8 ? '#ff5f74' : '#ffb347'); g.restore(); }
   }
-  // 이불 밖으로 나온 곳을 알려 줘요
+  // 이불 밖으로 나온 곳을 알려 줘요. 간지러움이 잘 통하는 가운데일수록 진해요
   spots(s, me) {
-    if (s.phase === 'over') return; const { g, t } = this;
+    if (s.phase === 'over') return; const { g, t } = this, hot = s.man.giggle > 0 ? s.girl.spot : '';
     for (const k in SPOTS) {
-      if (covered(s, k)) continue; const p = SPOTS[k], on = s.girl.spot === k && s.man.giggle > 0;
-      g.globalAlpha = on ? 0.8 : 0.42 + Math.sin(t * 5) * 0.12; ell(g, p.x, p.y, p.rx + (k === 'hair' ? 18 : 36), p.ry + 6); fs(g, me === 'girl' ? '#ffe27a' : '#ffc2cb', null); g.globalAlpha = 1;
+      if (k === 'side' || covered(s, k)) continue; // 옆구리는 배와 한 덩어리로 보여 줘요
+      const p = SPOTS[k], on = hot === k || (k === 'belly' && hot === 'side'), best = p.k > 1;
+      g.globalAlpha = on ? 0.85 : (best ? 0.62 : 0.4) + Math.sin(t * 5) * 0.12;
+      for (const d of p.d ? [-1, 1] : [0]) { ell(g, BX + d * (p.d || 0), p.y, p.d ? p.rx + 8 : k === 'hair' ? p.rx + 18 : 96, p.ry + 6); fs(g, me === 'girl' ? (best ? '#ffc93c' : '#ffeaa0') : best ? '#ffa0b0' : '#ffd0d7', null); }
+      g.globalAlpha = 1;
     }
   }
 

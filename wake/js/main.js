@@ -2,7 +2,7 @@ import * as Sim from './sim.js';
 import { AI } from './ai.js';
 import { View, portrait, resultPic, gauge, nap } from './view.js';
 import { quilt, quiltBall, pig } from './room.js';
-import { C, fs, rr, shadow, drawMan } from '../../js/art.js';
+import { C, ell, fs, rr, shadow, drawMan } from '../../js/art.js';
 import * as Fx from './sound.js';
 import { Room, newCode } from '../../js/net.js';
 import * as Snd from '../../js/audio.js';
@@ -50,7 +50,12 @@ for (const b of $$('[data-go]')) b.onclick = () => show(b.dataset.go);
 const sleepy = (g, x, y, k, t) => { g.save(); g.translate(x, y); g.scale(k, k); nap(g, '', [], t, true); g.restore(); };
 const HOW = [
   ['뽀글이가\n더 자고 싶대요', (g, t) => { sleepy(g, 100, 84, 1.02, t); bubble(g, ['7분 14초만~', '6분 15초만~', '8분 8초만~'][Math.floor(t * 0.7) % 3], 100, 24, 18); }],
-  ['여자친구는\n문질문질 간질간질', (g, t) => { sleepy(g, 84, 74, 1.12, t); const x = 96 + Math.sin(t * 11) * 17; finger(g, x, 78, 1.15); word(g, '간질', 34, 28 + Math.sin(t * 9) * 3, 18, '#ffb347'); word(g, '간질', 160, 40 - Math.sin(t * 9) * 3, 18, '#ffb347'); }],
+  ['문질문질! 가운데가\n제일 간지러워요', (g, t) => { // 가운데일수록 진하게. 게임 속 노란 자리와 같은 색이에요
+    rr(g, 26, 5, 148, 150, 18); fs(g, '#fff', C.line, 2.6); rr(g, 52, 11, 96, 46, 15); fs(g, '#d3e6fb', C.line, 2.2);
+    for (const [y, w, h, c] of [[117, 42, 12, '#ffeaa0'], [84, 58, 15 + Math.sin(t * 5) * 1.5, '#ffc93c']]) { ell(g, 100, y, w, h); fs(g, c, null); }
+    g.save(); g.translate(100, 125); g.rotate(Math.sin(t * 17) * 0.03); g.scale(1.36, 1.36); drawMan(g, { t, mood: 'happy', la: 0.7, ra: -0.7 }); g.restore();
+    finger(g, 104 + Math.sin(t * 11) * 14, 85, 1.05); word(g, '간질', 45, 78 + Math.sin(t * 9) * 3, 18, '#ffb347'); word(g, '간질', 160, 62 - Math.sin(t * 9) * 3, 18, '#ffb347');
+  }],
   ['뽀글이는 이불을\n끌어서 막아요', (g, t) => { const u = Math.sin(t * 1.8) * 17; sleepy(g, 88, 52, 1, t); g.save(); g.translate(88, 104 + u); g.scale(0.62, 0.62); g.translate(-162, 0); quilt(g, 0, 96, t, 0, C.skin); g.restore(); finger(g, 128, 84 + u, 1.1); arrow(g, 180, 46, -Math.PI / 2, 0.85); arrow(g, 180, 84, Math.PI / 2, 0.85); }],
   ['눈금이 꽉 차면\n벌떡!', (g, t) => { const q = (t * 0.45) % 1, f = Math.min(1, q * 1.5), up = f >= 1; rr(g, 34, 12, 146, 24, 12); fs(g, '#fff8ec', C.line, 3); g.save(); rr(g, 35.5, 13.5, 143, 21, 10.5); g.clip(); g.fillStyle = up ? '#ff7d8c' : '#ffb055'; g.fillRect(34, 12, 146 * f, 24); g.restore(); g.save(); g.translate(32, 24); pig(g, 13, { lw: 2.2, awake: f > 0.6 }); g.restore(); if (!up) { sleepy(g, 100, 92, 0.86, t); return; } g.save(); g.translate(92, 124 - Math.abs(Math.sin(t * 8)) * 8); g.scale(0.94, 0.94); shadow(g, 0, 0, 17); drawMan(g, { t: t * 2, mood: 'sad', la: 2.2, ra: -2.2 }); g.restore(); quiltBall(g, 160, 100, t, 0.6); word(g, '벌떡!', 40, 62, 24); }],
 ];

@@ -54,7 +54,7 @@ export const POWER = {
   },
   wake: {
     man: { lion: 'fast', bunny: 'fast', bear: 'deep', bird: 'fast', leaf: 'thick', red: 'fast', blue: 'thick', green: 'deep', yellow: 'short', sky: 'fast deep thick', purple: 'thick', duke: 'deep thick', naebok: 'deep' },
-    girl: { ruby: 'tickle', bowler: 'quick', navy: 'tickle quick early', sky: 'heavy', crop: 'quick more', dress: 'tickle', denim: 'quick', knit: 'early', coat: 'heavy', bear: 'hold', hanbok: 'more', lady: 'tickle heavy' },
+    girl: { ruby: 'tickle', bowler: 'quick', navy: 'tickle quick more', sky: 'heavy', crop: 'quick more', dress: 'tickle', denim: 'quick', knit: 'early', coat: 'heavy', bear: 'hold', hanbok: 'more', lady: 'tickle heavy' },
   },
 };
 const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
@@ -85,7 +85,7 @@ const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
     fast: '이불이 20% 빨라요', deep: '30% 빨리 다시 잠들어요', thick: '간지럼을 7% 덜 타요', short: '4.5초 덜 막아도 돼요',
     tickle: '간지럼이 8% 세요', quick: '간지럼이 25% 빨리 세져요', early: '10% 깬 채로 시작해요', heavy: '남친 이불이 12% 느려요', hold: '남친이 25% 늦게 잠들어요', more: '4초 더 간지럽혀요',
     'deep thick': '빨리 잠들고, 간지럼을 덜 타요', 'quick more': '빨리 세지고, 4초 더 간지럽혀요', 'tickle heavy': '간지럼이 세고, 이불이 느려요',
-    'fast deep thick': '이불이 빠르고, 빨리 잠들고, 간지럼을 덜 타요', 'tickle quick early': '세고, 빨리 세지고, 10% 깬 채 시작해요',
+    'fast deep thick': '이불이 빠르고, 빨리 잠들고, 간지럼을 덜 타요', 'tickle quick more': '세고, 빨리 세지고, 4초 더 간지럽혀요',
   },
 };
 const lay = (game) => Object.fromEntries(['man', 'girl'].flatMap((who) => Object.entries(POWER[game][who]).map(([k, e]) => [`${who}-${k}`, SAY[game][e]])));

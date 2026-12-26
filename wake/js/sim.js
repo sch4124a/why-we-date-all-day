@@ -1,6 +1,6 @@
 // '일어나 이 뙈지야!' 규칙. 화면이나 통신을 전혀 모르는 순수 로직이에요.
 // 뽀글이가 "7분 14초만~" 하고 이상한 시간을 말해요. 7분 14초는 434초, 그래서 진짜로는 43초 동안 간지럼을 막아야 해요 (사용자 결정).
-//   여자친구: 이불 밖으로 나온 머리카락, 볼, 배, 발을 문질러서 간지럽혀요.  뽀글이: 짧은 이불을 위아래로 끌어서 막아요.
+//   여자친구: 이불 밖으로 나온 머리카락, 볼, 배, 옆구리, 허벅지, 발을 문질러서 간지럽혀요.  뽀글이: 짧은 이불을 위아래로 끌어서 막아요.
 // 간지럼을 타면 점점 깨고, 막으면 다시 스르르 잠들어요. 다 깨면 벌떡! 여자친구 승. 시간이 끝날 때까지 막으면 뽀글이 승.
 // 심판은 언제나 여자친구 쪽 휴대폰이 맡아요. 뽀글이 쪽은 자기 이불만 바로 보여 주고 나머지는 심판을 따라가요.
 // 할 일은 끌기 하나예요. 카드, 버튼, 아이템을 더하지 않아요 (사용자 요청: 쉽고 간단하게).
@@ -11,15 +11,24 @@ export const W = 400, H = 470;
 export const COUNT_TIME = 4, LAST = 10, FAST = 10; // FAST: 뽀글이가 말한 시간은 진짜보다 열 배 빨리 흘러요
 export const ROLES = ['man', 'girl'];
 
-// 침대에 누운 뽀글이. 이불은 짧아서 네 곳을 한 번에 다 못 덮어요. 나란한 머리와 볼, 볼과 배는 같이 덮이고, 배와 발은 같이 못 덮어요. k: 간지러운 정도 (머리카락은 조금 덜 간지러워요)
+// 침대에 누운 뽀글이. 이불은 짧아서 위아래로 나란한 두 줄까지만 덮여요 (머리와 볼, 볼과 배, 배와 허벅지, 허벅지와 발)
+// k: 간지러운 정도. 몸통 가운데는 막기 쉬운 만큼 눈금이 잘 차고, 위아래 끝으로 갈수록 덜 차요 (사용자 결정)
+// d: 왼쪽과 오른쪽에 하나씩 있는 자리가 가운데에서 떨어진 거리. 배와 허벅지 사이는 일부러 비워 뒀어요
 export const BX = 162; // 침대 가운데
-export const SPOTS = { hair: { x: BX, y: 136, rx: 56, ry: 28, k: 0.85 }, face: { x: BX, y: 194, rx: 58, ry: 34 }, belly: { x: BX, y: 268, rx: 62, ry: 34 }, feet: { x: BX, y: 392, rx: 58, ry: 38 } };
+export const SPOTS = {
+  hair: { x: BX, y: 126, rx: 56, ry: 32, k: 0.7 },
+  face: { x: BX, y: 194, rx: 58, ry: 36, k: 0.9 },
+  belly: { x: BX, y: 250, rx: 40, ry: 24, k: 1.3 },
+  side: { x: BX + 54, y: 250, rx: 28, ry: 26, k: 1.3, d: 54 },
+  thigh: { x: BX + 30, y: 328, rx: 30, ry: 22, k: 1.1, d: 30 },
+  feet: { x: BX, y: 392, rx: 58, ry: 36, k: 0.7 },
+};
 export const SPOT_KEYS = Object.keys(SPOTS);
-const HEAD = ['hair', 'face'];
+const ZONE = { hair: 1, face: 1, belly: 2, side: 2, thigh: 3, feet: 3 }; // 붙어 있는 자리끼리는 오가며 문질러도 간지럼이 이어져요
 export const QUILT = { len: 132, min: 176, max: 390, from: 282, sp: 150 };
 export const REST = { x: 312, y: 300 }; // 여자친구 손이 쉬는 자리
 
-export const FULL = 100, RUB = 8.2, CALM = 1.4; // 다 깨는 눈금, 제대로 간지럽힐 때 1초에 깨는 정도, 막고 있을 때 1초에 다시 잠드는 정도
+export const FULL = 100, RUB = 8.55, CALM = 1.4; // 다 깨는 눈금, 제대로 간지럽힐 때 1초에 깨는 정도, 막고 있을 때 1초에 다시 잠드는 정도
 const HEAT = 0.5; // 간지럼이 다 세지는 데 걸리는 시간
 
 const PERKS = POWER.wake; // 옷의 힘은 js/goods.js에 있어요. 샵 설명과 같은 표예요
@@ -60,15 +69,15 @@ export const hhmm = (m) => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m %
 
 // ───────────── 차림이 바꾸는 숫자 ─────────────
 const quiltSp = (s) => QUILT.sp * (pw(s.man, 'fast') ? 1.2 : 1) * (prop(s.man, 'shoes') ? 1.07 : 1) * (prop(s.man, 'pill') ? 0.97 : 1) * (pw(s.girl, 'heavy') ? 0.88 : 1) * (prop(s.girl, 'sun') ? 0.96 : 1);
-// 늘 아슬아슬하게: 남은 시간에 비해 눈금이 덜 찼으면 간지럼이 두 배까지 잘 통하고, 너무 빨리 차면 덜 통해요. 그래서 손이 느려도, 판이 길거나 짧아도 끝까지 해볼 만해요
-const chase = (s) => clamp(1 + ((1 - s.time / s.round) * FULL - s.wake) / 40, 0.4, 2);
+// 늘 아슬아슬하게: 남은 시간에 비해 눈금이 덜 찼으면 간지럼이 2.4배까지 잘 통하고, 너무 빨리 차면 덜 통해요. 그래서 손이 느려도, 판이 길거나 짧아도 끝까지 해볼 만해요
+const chase = (s) => clamp(1 + ((1 - s.time / s.round) * FULL - s.wake) / 40, 0.4, 2.4);
 const rubK = (s) => RUB * (45 / s.base) * chase(s) * (pw(s.girl, 'tickle') ? 1.08 : 1) * (prop(s.girl, 'clover') ? 1.05 : 1) * (pw(s.man, 'thick') ? 0.93 : 1) * (prop(s.man, 'band') ? 0.95 : 1) * (prop(s.girl, 'pill') ? 0.98 : 1) * (s.time <= LAST ? (prop(s.girl, 'hotpack') ? 1.07 : 1) * (prop(s.man, 'hotpack') ? 0.93 : 1) : 1); // 45 / s.base: 오래 막아야 하는 판은 모든 것이 조금 천천히
 const calmK = (s) => CALM * (45 / s.base) * (pw(s.man, 'deep') ? 1.3 : 1) * (prop(s.man, 'battery') ? 1.15 : 1) * (pw(s.girl, 'hold') ? 0.75 : 1) * (prop(s.girl, 'battery') ? 0.85 : 1);
 const heatT = (s) => HEAT * (pw(s.girl, 'quick') ? 0.75 : 1) * (prop(s.girl, 'shoes') ? 0.9 : 1) * (prop(s.man, 'clover') ? 1.1 : 1) * (prop(s.man, 'sun') ? 1.08 : 1);
 
 // 이불이 덮은 곳인지
 export const covered = (s, k) => Math.abs(SPOTS[k].y - s.man.y) < QUILT.len / 2 - 4;
-export const spotAt = (x, y) => SPOT_KEYS.find((k) => { const p = SPOTS[k]; return ((x - p.x) / p.rx) ** 2 + ((y - p.y) / p.ry) ** 2 < 1; }) || '';
+export const spotAt = (x, y) => SPOT_KEYS.find((k) => { const p = SPOTS[k], dx = p.d ? Math.abs(x - BX) - p.d : x - p.x; return (dx / p.rx) ** 2 + ((y - p.y) / p.ry) ** 2 < 1; }) || '';
 
 // ───────────── 움직이기 ─────────────
 // 뽀글이 inp: { y: 이불을 끌고 갈 높이(없으면 null) }  여자친구 inp: { x, y, on }
@@ -83,7 +92,7 @@ export function stepChar(s, role, inp, dt) {
   if (live && inp.on) { tx = clamp(inp.x, 24, W - 24); ty = clamp(inp.y, 114, H - 16); v = 1000 * (inp.mul || 1); }
   const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy), m = Math.min(d, v * dt), k = d > 0.01 ? m / d : 0;
   c.vx = (dx * k) / dt; c.vy = (dy * k) / dt; c.x += dx * k; c.y += dy * k; c.on = !!inp.on;
-  c.rub += (Math.min(1, Math.hypot(c.vx, c.vy) / 150) - c.rub) * (1 - Math.exp(-dt * 7)); // 문지르는 정도
+  c.rub += (Math.min(1, Math.hypot(c.vx, c.vy) / 80) - c.rub) * (1 - Math.exp(-dt * 7)); // 문지르는 정도. 천천히 문질러도 다 통해요 (손 빠르기보다 빈 곳 찾기가 중요하게)
 }
 
 // ───────────── 심판 ─────────────
@@ -97,10 +106,10 @@ export function stepRules(s, dt) {
   s.time = Math.max(0, s.time - dt); dec(M, 'giggle', dt);
   if (was > LAST && s.time <= LAST) emit(s, 'last');
   const k = G.on ? spotAt(G.x, G.y) : '';
-  if (k !== G.spot) { if (!HEAD.includes(k) || !HEAD.includes(G.spot)) G.heat = 0; G.spot = k; } // 머리카락과 볼은 붙어 있어서 오가며 문질러도 간지럼이 이어져요
+  if (k !== G.spot) { if (!k || ZONE[k] !== ZONE[G.spot]) G.heat = 0; G.spot = k; }
   if (k && !covered(s, k)) {
     G.heat = Math.min(1, G.heat + dt / heatT(s));
-    s.wake = Math.min(FULL, s.wake + rubK(s) * (SPOTS[k].k || 1) * (0.35 + 0.65 * G.heat) * (0.4 + 0.6 * G.rub) * dt); M.giggle = 0.25;
+    s.wake = Math.min(FULL, s.wake + rubK(s) * SPOTS[k].k * (0.35 + 0.65 * G.heat) * (0.5 + 0.5 * G.rub) * dt); M.giggle = 0.25;
   } else {
     if (k && G.heat > 0.25) emit(s, 'block', { i: k });
     G.heat = 0; s.wake = Math.max(0, s.wake - calmK(s) * dt);
