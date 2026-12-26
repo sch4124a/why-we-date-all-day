@@ -7,7 +7,8 @@ let hair = []; // 샵에서 고른 여자친구 머리 모양. 첫 화면 그림
 // id: 기록과 접속 채널에서 게임을 구분하는 이름 (한 번 정하면 바꾸지 않기)
 // screen: 이 페이지 안의 화면 / href: 별도 폴더의 게임
 // ready: false면 '만드는 중'으로 보이고 열리지 않아요
-// pic(g, t): 100×100 칸에 그리는 카드 그림
+// pre: 이름이 길면 앞부분을 똑같이 적어요. 카드에서 작은 글씨로 윗줄에 나와서 3x3 칸에 이름이 다 들어가요 (name은 온전한 이름 그대로). 줄이 어색하게 나뉘면 붙어 있을 자리에 빈칸 대신 \u00a0를 써요
+// pic(g, t): 100×100 칸에 그리는 카드 그림. 작게 보이니 얼굴이나 물건 하나 둘만 크게
 export const GAMES = [
   {
     id: 'bite', name: '볼깨물기 게임', sub: '앙! 찹쌀떡 볼을 지켜라', screen: 'title', ready: true,
@@ -18,7 +19,7 @@ export const GAMES = [
     },
   },
   {
-    id: 'where', name: '어디야? 대체 언제와?', sub: '지각이다! 잔소리를 피해 뛰어라', href: 'where/', ready: true,
+    id: 'where', name: '어디야? 대체\u00a0언제와?', sub: '지각이다! 잔소리를 피해 뛰어라', href: 'where/', ready: true,
     pic(g, t) {
       g.save(); g.translate(40, 98); g.scale(0.82, 0.82); g.rotate(0.1); shadow(g, 0, 0, 16);
       drawMan(g, { t, moving: true, walk: t * 13, fx: 0.7 }); g.restore();
@@ -44,7 +45,7 @@ export const GAMES = [
     },
   },
   {
-    id: 'lunch', name: '변덕쟁이 남자친구의 점심 메뉴를 맞춰라', sub: '중식이냐 아니냐, 카드를 외워라!', href: 'lunch/', ready: true,
+    id: 'lunch', name: '변덕쟁이 남자친구의 점심 메뉴를 맞춰라', pre: '변덕쟁이 남자친구의', sub: '중식이냐 아니냐, 카드를 외워라!', href: 'lunch/', ready: true,
     pic(g, t) {
       g.save(); g.translate(31, 66); manHead(g, 25, { eye: 'sparkle', mo: 'open', fx: 0.6, t: 0, blink: t % 3 < 0.12 }); g.restore();
       const line = (w) => { g.strokeStyle = C.line; g.lineWidth = w; g.stroke(); }, q = Math.min(1, Math.max(0, ((t * 0.4) % 1) * 8 - 3)) - Math.min(1, Math.max(0, ((t * 0.4) % 1) * 8 - 7)); // 카드가 뒤집혔다 돌아와요
@@ -92,12 +93,12 @@ let pics = [];
 
 // open(화면 이름), say(안내 문구)
 export function initHub({ open, say }) {
-  $('#games').classList.toggle('many', GAMES.length > 2);
   pics = GAMES.map((game) => {
     const b = document.createElement('button');
     b.className = 'gcard' + (game.ready ? '' : ' soon'); b.dataset.game = game.id;
     const cv = document.createElement('canvas'), txt = document.createElement('span'), n = document.createElement('b'), s = document.createElement('small');
-    n.textContent = game.name; s.textContent = game.ready ? game.sub : '만드는 중이에요';
+    n.textContent = game.name.slice(game.pre?.length || 0).trim(); s.textContent = game.ready ? game.sub : '만드는 중이에요';
+    if (game.pre) txt.append(Object.assign(document.createElement('i'), { textContent: game.pre }), ' ');
     txt.append(n, s); b.append(cv, txt);
     b.onclick = () => { if (!game.ready) say('곧 나와요! 조금만 기다려 주세요'); else if (game.href) location.href = game.href; else open(game.screen); };
     $('#games').append(b);
@@ -117,7 +118,7 @@ export function drawHub(view, h = []) {
   cloud(g, cx, y + 20 * s, 5.2 * s); cloud(g, cx - 128 * s, y + 30 * s, 3 * s); cloud(g, cx + 122 * s, y + 28 * s, 3.1 * s);
   // 손잡고 나란히
   const sway = Math.sin(t * 1.6) * 0.03;
-  for (const [x, f] of [[-23, drawMan], [23, drawCrew]]) {
+  if (k > 0.45) for (const [x, f] of [[-23, drawMan], [23, drawCrew]]) { // 아주 작은 화면에서는 자리가 없어서 제목만
     g.save(); g.translate(cx + x * k, y); g.scale(k, k); shadow(g, 0, 0, 16);
     g.rotate(sway); f(g, { t, props: f === drawCrew ? hair : [], fx: x < 0 ? 0.35 : -0.35, mood: f === drawCrew ? 'happy' : '', puff: 0.35, blink: (t * 0.9 + x) % 3 < 0.12 });
     g.restore();
@@ -145,7 +146,7 @@ export function drawHub(view, h = []) {
   for (const { cv, game } of pics) {
     const r = cv.getBoundingClientRect();
     if (!r.width) continue;
-    const w = Math.round(r.width * dpr);
+    const w = Math.round(Math.min(r.width, r.height) * dpr);
     if (cv.width !== w) cv.width = cv.height = w;
     const c = cv.getContext('2d');
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, w); c.scale(w / 100, w / 100);

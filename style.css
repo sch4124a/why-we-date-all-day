@@ -67,25 +67,23 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 .steps b { display: block; font-weight: 400; font-size: 19px; line-height: 1.3; } .steps small { display: block; font-size: 15px; line-height: 1.35; }
 #fly-add { margin: 8px 0 4px; }
 #fly .bd > p { font-size: 15px; }
-.gcard { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 10px; width: 100%; padding: 6px 14px 8px 8px; text-align: left; background: var(--cream); border: 3.5px solid var(--line); border-radius: 26px; box-shadow: inset 0 -5px 0 #f1e2cf, 0 4px 0 var(--line); }
+/* 게임 카드: 3x3, 위는 그림 아래는 이름. 아홉 개가 스크롤 없이 휴대폰 한 화면에 다 보여요 (사용자 요청).
+   그림 높이(--pic)만 화면 높이를 따라가요. 여기를 바꾸면 390x844, 390x664, 320x454, 844x340에서 아홉 개가 다 보이는지 확인해요 */
+#games { --pic: clamp(32px, 6.9dvh, 62px); grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; gap: 7px; width: min(100%, 372px); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 4px; scrollbar-width: none; }
+.gcard { grid-column: span 2; display: grid; grid-template-rows: var(--pic) 1fr; gap: 2px; min-width: 0; padding: 3px 3px 7px; text-align: center; background: var(--cream); border: 3px solid var(--line); border-radius: 20px; box-shadow: inset 0 -4px 0 #f1e2cf, 0 4px 0 var(--line); }
 .gcard:active { transform: translateY(4px); box-shadow: inset 0 -3px 0 #f1e2cf; }
-.gcard canvas { width: 84px; height: 84px; display: block; border-radius: 20px; background: #ffdfe2; }
-.gcard:nth-child(even) canvas { background: #d3f0ea; }
-.gcard b { display: block; font-weight: 400; font-size: 22px; line-height: 1.2; }
-.gcard small { display: block; margin-top: 3px; font-size: 15px; }
-.many { grid-template-columns: 1fr 1fr; gap: 10px; }
-.many.stack { width: min(100%, 360px); max-height: 56dvh; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 6px; scrollbar-width: none; }
-.many .gcard { grid-template-columns: 1fr; justify-items: center; align-content: start; gap: 4px; padding: 8px 8px 11px; text-align: center; border-radius: 24px; }
-.many .gcard canvas { width: 78px; height: 78px; }
-.many .gcard:nth-child(4n+3) canvas { background: #eef3cd; }
-.many .gcard:nth-child(4n+4) canvas { background: #ffe9c4; }
-.many .gcard b { font-size: 18px; text-wrap: balance; }
-.many .gcard small { font-size: 14px; margin-top: 2px; }
-@media (max-height: 620px) { .many .gcard { gap: 2px; padding: 6px 6px 9px; } .many .gcard canvas { width: 58px; height: 58px; } .many .gcard b { font-size: 16px; } .many .gcard small { font-size: 13px; } }
-.many .gcard:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 14px; text-align: left; } /* 홀수면 마지막 카드는 한 줄 가득 */
-@media (max-height: 760px) and (orientation: portrait) { .many:has(.gcard:nth-child(5)) .gcard { padding: 6px 6px 9px; } .many:has(.gcard:nth-child(5)) canvas { width: 60px; height: 60px; } .many:has(.gcard:nth-child(5)) .gcard:not(:last-child:nth-child(odd)) small { display: none; } } /* 다섯 개가 스크롤 없이 다 보이게 */
-@media (max-height: 940px) and (orientation: portrait) { .many:has(.gcard:nth-child(6)) .gcard { padding: 6px 6px 9px; } .many:has(.gcard:nth-child(6)) canvas { width: 64px; height: 64px; } .many:has(.gcard:nth-child(6)) .gcard:not(:last-child:nth-child(odd)) small { display: none; } } /* 여섯 개도 */
-@media (max-height: 760px) and (orientation: portrait) { .many:has(.gcard:nth-child(6)) canvas { width: 60px; height: 60px; } }
+.gcard canvas { width: 100%; height: var(--pic); display: block; object-fit: contain; border-radius: 14px; background: #ffdfe2; }
+.gcard:nth-child(4n+2) canvas { background: #d3f0ea; } .gcard:nth-child(4n+3) canvas { background: #eef3cd; } .gcard:nth-child(4n+4) canvas { background: #ffe9c4; }
+.gcard > span { align-self: center; line-height: 1.14; }
+.gcard b { display: block; font-weight: 400; font-size: clamp(13px, 3.9vw, 16px); text-wrap: balance; }
+.gcard i { display: block; font-style: normal; font-size: clamp(10px, 3.05vw, 12.5px); white-space: nowrap; margin: 0 -2px; } /* 긴 이름의 앞부분 */
+.gcard small { display: none; }
+/* 아홉 개가 차기 전에는 마지막 줄을 넓게 채워요 */
+.gcard:nth-child(3n+1):nth-last-child(2), .gcard:nth-child(3n+2):last-child { grid-column: span 3; }
+.gcard:nth-child(3n+1):last-child { grid-column: 1 / -1; }
+@media (max-width: 420px) { #hub { padding-inline: 11px; } }
+@media (min-width: 621px) and (max-width: 900px) and (orientation: portrait) { #hub { padding-bottom: calc(60px + var(--sab)); } } /* 태블릿에서 아래 버튼과 겹치지 않게 */
+@media (min-width: 700px) and (min-height: 700px) { #games { --pic: 84px; width: 560px; } .gcard small { display: block; margin-top: 3px; font-size: 14px; } } /* 넓은 화면에서는 한 줄 소개도 */
 .gcard.soon canvas { opacity: .6; }
 .gcard.soon b { opacity: .72; }
 
@@ -140,8 +138,8 @@ h3 { font-size: 20px; font-weight: 400; margin-bottom: -6px; }
 @media (max-height: 680px) { .card { gap: 9px; padding: 14px 16px 12px; } .who canvas { height: 84px; } .maps canvas { height: 48px; } #res-pic { height: 120px; } h2 { font-size: 23px; } .btn { font-size: 21px; padding: 9px 14px; } }
 @media (orientation: landscape) and (max-height: 480px) {
   #shop, #rank { top: auto; bottom: calc(10px + var(--sab)); } #rank { right: auto; left: 8px; bottom: calc(66px + var(--sab)); } #fly-go { left: 8px; bottom: calc(120px + var(--sab)); }
-  #title, #hub { justify-content: flex-end; align-items: center; padding-right: 40px; } #title .stack, #hub .stack { width: 42%; }
-  .many.stack { max-height: 94dvh; gap: 8px; } .many .gcard { padding: 5px 6px 8px; border-radius: 20px; } .many .gcard canvas { width: 54px; height: 54px; }
+  #title, #hub { justify-content: flex-end; align-items: center; padding-right: 40px; } #title .stack { width: 42%; }
+  #games { --pic: 32px; gap: 5px; width: 46%; } .gcard b { font-size: 14px; } .gcard i { font-size: 11px; } #account { top: auto; right: auto; left: 51%; bottom: calc(10px + var(--sab)); }
   #hud { width: 100%; padding: 0 20px; } #clock { position: absolute; left: 20px; top: 52px; } .round { grid-column: 3; }
 }
 @media (prefers-reduced-motion: reduce) { .card, #clock.hot, #skill.ready { animation: none; } }

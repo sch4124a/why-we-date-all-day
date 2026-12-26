@@ -27,8 +27,7 @@ const CSS = `
 @keyframes uppop { to { scale: 1.06; } }
 @media (max-width: 620px) { #hub, #title { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important; } } /* 카드와 겹치지 않게 자리를 비워요 */
 html:not(.typing) [data-update]:not([data-screen=menu], [data-screen=pick]) .sheet { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important; }
-@media (orientation: landscape) and (max-height: 520px) { #hub { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)) !important; } #hub .stack { max-height: 100% !important; } }
-@media (max-width: 620px) and (max-height: 600px) { #hub .many.stack { max-height: calc(56dvh - 36px); } }
+@media (orientation: landscape) and (max-height: 520px) { #hub { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)) !important; } }
 @media (prefers-reduced-motion: reduce) { #update button, #update svg { animation: none !important; } }
 `;
 
