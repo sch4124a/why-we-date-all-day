@@ -6,11 +6,11 @@
 // 심판은 언제나 다가가는 쪽 휴대폰이 맡아요. 돌아보는 모습을 자기 화면에서 보고 멈추니, 인터넷이 느려도 억울하지 않아요.
 import { POWER, hasPower, side } from '../../js/goods.js';
 
-export const LEN = 29, ROUND = 30, LAST = 8, HOT = 12; // LEN: 문에서 의자까지 몇 걸음인지, ROUND: 영상이 몇 초짜리인지, HOT: 핫팩이 따끈해지는 남은 시간
-export const TURN = 0.8, LOOK = 0.45, BACK = 0.25; // 휙 도는 시간(이때는 움직여도 괜찮아요), 톡 눌렀을 때 보는 시간, 다시 화면으로
+export const LEN = 31, ROUND = 30, LAST = 8, HOT = 12; // LEN: 문에서 의자까지 몇 걸음인지, ROUND: 영상이 몇 초짜리인지, HOT: 핫팩이 따끈해지는 남은 시간
+export const TURN = 0.83, LOOK = 0.45, BACK = 0.25; // 휙 도는 시간(이때는 움직여도 괜찮아요), 톡 눌렀을 때 보는 시간, 다시 화면으로
 export const NECK = 3, REST = 1.6, STARE = 1; // 목 힘: 휙 몇 번까지 모이는지, 휙 한 번이 다시 차는 시간, 노려보는 동안 1초에 닳는 힘
-const WOB = 0.5; // 도는 시간은 그때그때 조금 달라요. 그래서 손이 빨라도 방심할 수 없고, 느려도 기회가 있어요
-export const PACE = 3.3, UP = 1.2, DOWN = 0.55, WALK = 1.5; // 가장 빠른 걸음(1초에 몇 걸음), 다 빨라지는 데 걸리는 시간, 가장 빠를 때 멈추는 데 걸리는 시간, 살금살금 걸음(금방 이만큼 걷고, 여기까지는 거의 바로 멈춰요)
+const WOB = 0.46; // 도는 시간은 그때그때 조금 달라요. 그래서 손이 빨라도 방심할 수 없고, 느려도 기회가 있어요
+export const PACE = 3.3, UP = 1.2, DOWN = 0.54, WALK = 1.55; // 가장 빠른 걸음(1초에 몇 걸음), 다 빨라지는 데 걸리는 시간, 가장 빠를 때 멈추는 데 걸리는 시간, 살금살금 걸음(금방 이만큼 걷고, 여기까지는 거의 바로 멈춰요)
 export const SLIP = 0.9, QUIET = 0.5; // 이보다 느리면 멈춘 것으로 쳐요, 이보다 작으면 발소리가 안 들려요 (살금살금은 조용해요)
 export const NEAR = 0.68; // 길의 이만큼을 오면 몰래 보는 쪽의 등골이 오싹해요
 export const COUNT_TIME = 3, THROWN = 1, FLEE = 3; // 한 번 봐주기: 통! 튕기면 물러나는 걸음, 들킬 뻔하면 물러나는 걸음
@@ -60,7 +60,7 @@ const downOf = (s) => /* 상대가 돌아볼 때만 */ DOWN * (pw(s.sneak, 'hold
 const turnOf = (s) => TURN * (pw(s.look, 'fast') ? 0.94 : 1) * (prop(s.look, 'shoes') ? 0.97 : 1) * (prop(s.sneak, 'sun') ? 1.03 : 1);
 export const restOf = (s) => REST * (prop(s.look, 'battery') ? 0.9 : 1) * (prop(s.look, 'sun') ? 0.93 : 1) * (prop(s.look, 'pill') ? 1.04 : 1) * (late(s, s.look) ? 0.8 : 1) * (early(s, s.look) ? 0.8 : 1) * (prop(s.look, 'flats') ? 0.95 : 1) * (prop(s.sneak, 'battery') ? 1.1 : 1);
 // 몰래 보는 쪽에 들리는 발소리 0~1.4. 살살 걸으면 안 들려요
-export const loud = (s) => (s.sneak.v / paceOf(s)) * (pw(s.sneak, 'ear') ? 0.8 : 1) * (prop(s.sneak, 'bag') ? 0.85 : 1) * (prop(s.sneak, 'flats') ? 0.88 : 1) * (pw(s.look, 'ear') ? 1.5 : 1);
+export const loud = (s) => (s.sneak.v / paceOf(s)) * (pw(s.sneak, 'ear') ? 0.7 : 1) * (prop(s.sneak, 'bag') ? 0.75 : 1) * (prop(s.sneak, 'flats') ? 0.8 : 1) * (pw(s.look, 'ear') ? 1.5 : 1);
 export const heard = (s) => loud(s) > QUIET * (pw(s.look, 'ear') ? 1.35 : 1);
 // 등골이 오싹: 가까이 오면 몰래 보는 쪽이 두근두근해요. 0(아직 멀어요) ~ 1(바로 뒤)
 export const chill = (s) => { const from = NEAR + (pw(s.sneak, 'ear') ? 0.08 : 0) - (pw(s.look, 'ear') ? 0.15 : 0); return clamp((s.sneak.d / s.len - from) / (1 - from), 0, 1); };

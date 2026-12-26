@@ -183,7 +183,7 @@ export class View {
   strip(b) { const { g } = this, q = Math.min(1, b.t / 0.15) * Math.min(1, (b.d - b.t) / 0.2); if (q <= 0) return; g.save(); g.translate(this.vw / 2, this.oy + 172 * this.k); g.scale(q, q); g.font = `20px ${FONT}`; const w = g.measureText(b.text).width + 36; rr(g, -w / 2, -20, w, 40, 20); fs(g, '#ffe27a', C.line, 3); g.fillStyle = C.line; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.text, 0, 1); g.restore(); }
   count(s, me) {
     const { g } = this, pt = Math.min(s.pt, 3), n = Math.max(1, Math.ceil(pt - 0.001)), q = 1 - (pt - Math.floor(pt - 0.001)), cx = this.vw / 2, cy = this.oy + H * this.k * 0.6, k = Math.min(1, this.vw / 350, (H * this.k) / 380);
-    const T = me === 'sneak' ? ['뒤돌아보면 얼음!', '의자까지 몰래 가요'] : ['누가 몰래 와요!', '발소리 나면 휙!'], h = me === 'sneak' ? '오래 누를수록 빠르고, 떼면 멈춰요' : '톡 누르면 휙! 꾹 누르면 계속 노려봐요';
+    const T = me === 'sneak' ? ['뒤돌아보면 얼음!', '의자까지 몰래 가요'] : ['누가 몰래 와요!', '발소리 나면 휙!'], h = me === 'sneak' ? '짧게 누르면 살금, 오래 누르면 우다다!' : '톡 누르면 휙! 꾹 누르면 계속 노려봐요';
     g.font = `27px ${FONT}`; const w = Math.max(g.measureText(T[1]).width, 200) + 44;
     g.save(); g.translate(cx, cy - 96 * k); g.scale(k, k); rr(g, -w / 2, -44, w, 84, 24); fs(g, '#fff8ec', C.line, 3.5); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = C.line; g.font = `21px ${FONT}`; g.fillText(T[0], 0, -21); g.fillStyle = '#d8455d'; g.font = `27px ${FONT}`; g.fillText(T[1], 0, 13); g.restore();
     g.save(); g.translate(cx, cy + 74 * k); g.scale(k, k); g.font = `17px ${FONT}`; const hw = g.measureText(h).width + 30; rr(g, -hw / 2, -17, hw, 34, 17); fs(g, 'rgba(90,52,54,.88)', null); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(h, 0, 1); g.restore();

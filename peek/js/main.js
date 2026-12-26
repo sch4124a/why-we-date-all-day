@@ -67,7 +67,7 @@ const at = (g, x, y, k, f) => { g.save(); g.translate(x, y); g.scale(k, k); f();
 const tip = (g, x, y, k, o) => at(g, x, y, k, () => stander(g, 'crew', { props: [], fx: -0.6, la: 2, ra: -2, over: true, step: 1, puff: 0.35, ...o }));
 const chair = (g, x, y, k, a, o) => at(g, x, y, k, () => sitter(g, 'man', a, { props: [], mo: 'o', eye: 'normal', puff: 0.3, ...o }));
 how($('#help .bd'), [
-  ['다가가는 쪽은\n누르면 살금살금', (g, t) => { const p = t % 2.4 < 1.5; tip(g, 66, 122, 0.98, { t, walk: p ? t * 7 : 1, step: p ? 1 : 0, eye: p ? 'normal' : 'scared', mo: p ? 'smile' : 'eek', fx: 0.6 }); button(g, 150, 60, '살금', '#59c3b5', 34, p ? 1 : 0); finger(g, 160, 74 - (p ? 0 : 9), 1, p ? 0.5 : 0); }],
+  ['짧게 누르면 살금\n오래 누르면 우다다', (g, t) => { const p = t % 2.4 < 1.5; tip(g, 66, 122, 0.98, { t, walk: p ? t * 7 : 1, step: p ? 1 : 0, eye: p ? 'normal' : 'scared', mo: p ? 'smile' : 'eek', fx: 0.6 }); button(g, 150, 60, '살금', '#59c3b5', 34, p ? 1 : 0); finger(g, 160, 74 - (p ? 0 : 9), 1, p ? 0.5 : 0); }],
   ['돌아보면 손 떼기!\n움직이면 져요', (g, t) => { chair(g, 62, 128, 0.96, 1, { t, fx: Math.sin(t * 3) * 0.8 }); tip(g, 146, 122, 0.95, { t, walk: 1.2, step: 1, eye: 'scared', mo: 'eek', sweat: true, fx: 0 }); word(g, '얼음!', 146, 20, 24, '#6db7e8'); }],
   ['보는 쪽은 톡! 휙!\n꾹 누르면 노려봐요', (g, t) => { const u = t % 2.2, a = u < 0.9 ? 0 : u < 1.15 ? (u - 0.9) * 4 : u < 2 ? 1 : 1 - (u - 2) * 5; chair(g, 64, 128, 0.96, a, { t }); button(g, 150, 60, '휙!', '#ff7d8c', 34, u > 0.75 && u < 1 ? 1 : 0); finger(g, 160, 74 - (u > 0.75 && u < 1 ? 0 : 9), 1, u > 0.75 && u < 1.1 ? 0.6 : 0); }],
   ['의자까지 가면\n뒤통수를 톡!', (g, t) => { const u = (t * 0.9) % 1.6, hit = u < 0.35; tv(g, 42, 30, 44, t, 'work'); chair(g, 74, 128, 1, 0, { t, nod: hit ? 1 - u * 2.8 : 0 }); at(g, 132, 122 - (hit ? 8 : 0), 0.95, () => stander(g, 'crew', { t, props: [], fx: -0.7, la: hit ? 1.7 : 2.5, ra: -0.5, over: true, eye: 'squeeze', mo: 'open', puff: 0.8 })); if (u < 0.8) word(g, '톡!', 108, 22, 30, '#ffd35c'); }],
@@ -264,7 +264,7 @@ function hud(t) {
   const { s, me } = game, live = s.phase === 'play', sec = Math.ceil(s.time), b = $('#skill'); gauge($('#gauge'), s, me, view.d ?? 0, t);
   const key = `${sec}|${live}`; if (key !== hudKey) { hudKey = key; $('#clock').textContent = sec; $('#clock').classList.toggle('hot', sec <= Sim.LAST && live); $('#gauge').setAttribute('aria-label', me === 'sneak' ? `의자까지 ${Math.ceil(s.len - s.sneak.d)}걸음` : `영상이 ${sec}초 남았어요`); }
   if (me === 'look') { const c = s.look, on = live && c.st === 'look' && c.on; b.style.setProperty('--e', (c.e / Sim.NECK).toFixed(3)); b.classList.toggle('ready', Sim.canTurn(s)); b.classList.toggle('low', c.e < 1 && c.st === 'watch'); if (b.classList.contains('stare') !== on) { b.classList.toggle('stare', on); b.firstElementChild.textContent = on ? '빤히' : '휙!'; } }
-  else { const stop = live && (s.look.st === 'turn' || s.look.st === 'look'); if (b.classList.contains('stop') !== stop) { b.classList.toggle('stop', stop); b.firstElementChild.textContent = stop ? '얼음!' : '살금'; } b.classList.toggle('ready', live && !stop && !input.go); }
+  else { const stop = live && (s.look.st === 'turn' || s.look.st === 'look'); const run = !stop && input.go && Sim.heard(s), say = stop ? '얼음!' : run ? '우다다' : '살금'; b.classList.toggle('stop', stop); b.classList.toggle('run', run); if (b.firstElementChild.textContent !== say) b.firstElementChild.textContent = say; b.classList.toggle('ready', live && !stop && !input.go); } // 우다다: 발소리가 들리고, 늦게 멈춰요
 }
 let last = performance.now(), acc = 0;
 function frame(now) {

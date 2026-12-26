@@ -84,6 +84,8 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 #skill.on, #skill:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--line); }
 #skill.ready { animation: ready .9s infinite alternate ease-in-out; }
 #skill.stop { background: #ffb347; }
+#skill.run { background: #ff8a5c; }
+#skill.run span { font-size: .84em; }
 @keyframes ready { to { scale: 1.05; } }
 a.btn { text-align: center; text-decoration: none; }
 #res-pic { height: 176px; }

@@ -5,7 +5,7 @@ import { AI } from '../peek/js/ai.js';
 import { PROPS, POWER } from '../js/goods.js';
 
 const N = +process.argv[2] || 400, DT = 1 / 60;
-const HAND = { '손이 느린 사람': { see: 0.43, walk: 0.55, rest: 0.25, dash: 0.3, mul: 1 }, '보통 사람': { see: 0.36, walk: 0.7, rest: 0.25, dash: 0.3, mul: 1 }, '손이 빠른 사람': { see: 0.31, walk: 0.8, rest: 0.2, dash: 0.4, mul: 1 }, '무작정 누르는 사람': { see: 0.36, walk: 99, rest: 0.1, dash: 0, mul: 1 } };
+const HAND = { '손이 느린 사람': { see: 0.43, walk: 0.55, rest: 0.25, dash: 0.3, mul: 1 }, '보통 사람': { see: 0.36, walk: 0.7, rest: 0.25, dash: 0.3, mul: 1 }, '손이 빠른 사람': { see: 0.31, walk: 0.8, rest: 0.2, dash: 0.4, mul: 1 }, '쭉 누르다 돌아보면 떼는 사람': { see: 0.36, walk: 99, rest: 0.1, dash: 0, mul: 1 }, '손을 아예 안 떼는 사람': { see: 99, walk: 99, rest: 0.1, dash: 0, mul: 1 } };
 const EYE = { '아무 때나 휙': { wait: 2.2, ear: 0, trick: 0, stare: 0, mul: 1 }, '발소리 듣고 휙': { wait: 4, ear: 5, trick: 0.1, stare: 0.1, mul: 1 }, '속임수 쓰는 사람': { wait: 3, ear: 3, trick: 0.5, stare: 0.4, mul: 1 } };
 function rate(look, sneak, lk = {}, sk = {}) {
   let w = 0, sec = 0, turns = 0;
