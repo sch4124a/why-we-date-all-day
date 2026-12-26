@@ -235,16 +235,16 @@ export function crewSuit(kind) {
     // 청바지
     g.beginPath(); g.moveTo(-11.5, -17); g.quadraticCurveTo(-15, -11, -13.4, -7); g.lineTo(-1.6, -6.2); g.lineTo(0, -9.4); g.lineTo(1.6, -6.2); g.lineTo(13.4, -7); g.quadraticCurveTo(15, -11, 11.5, -17); g.closePath(); fs(g, '#6f97c9', C.line, 2.1);
     line(g, [-13.2, -8.8, -2.2, -8], 1.1, '#b7cfeb'); line(g, [2.2, -8, 13.2, -8.8], 1.1, '#b7cfeb');
-    // 볼록 뱃살: 찹쌀떡처럼 동그랗게 톡 나온 배. 더 크면 임산부 같고, 납작하면 처져 보여요 (사용자가 두 번 고친 모양)
+    // 볼록 뱃살: 찹쌀떡처럼 동그랗게 톡 나온 배. 더 크면 임산부 같고, 납작하면 처져 보여요 (사용자가 고친 모양). 배 위에는 허리띠나 하트 같은 장식을 얹지 않아요 (사용자 결정)
     const j = jig * 0.75, b = Math.sin(t * 5) * 0.3, y = -20.3;
     ell(g, 0, y + b * 0.5, 12.3 + j, 8.1 - j * 0.5 + b); fs(g, C.skin, C.line, 2);
-    ell(g, -6.4, y - 2.3, 2.2, 1.2, -0.6); fs(g, 'rgba(255,255,255,.8)', null);
-    for (const s of [-1, 1]) { ell(g, s * 6.9, y + 2, 2.2, 1.3); fs(g, 'rgba(255,157,155,.6)', null); }
-    line(g, [-1.3, y + 0.8, 0, y + 3, 1.3, y + 0.8], 1.5); // 배꼽
-    line(g, [-11.2, y + 0.6, 0, y + 6.9 + b, 11.2, y + 0.6], 1.1, GOLD); heart(g, 0, y + 5.4 + b, 1.7); fs(g, '#ff7d8c', C.line, 0.9); // 금 배 사슬과 하트 보석
+    ell(g, 0, y - 0.6, 9.6 + j * 0.8, 5.2 + b); fs(g, 'rgba(255,255,255,.3)', null); // 말랑한 윤기
+    ell(g, -6, y - 2.2, 2.9, 1.5, -0.5); fs(g, 'rgba(255,255,255,.9)', null); ell(g, -2, y - 3.3, 0.9, 0.7); fs(g, 'rgba(255,255,255,.9)', null);
+    for (const s of [-1, 1]) { ell(g, s * 7.2, y + 2.1, 2.5, 1.5); fs(g, 'rgba(255,150,150,.55)', null); }
+    line(g, [-1.3, y + 1.6, 0, y + 3.8, 1.3, y + 1.6], 1.5); // 배꼽
     // 크롭티
     g.beginPath(); g.moveTo(-10, -35.6); g.quadraticCurveTo(-13.6, -30, -12.6, -26.6); g.quadraticCurveTo(0, -24 + b, 12.6, -26.6); g.quadraticCurveTo(13.6, -30, 10, -35.6); g.closePath(); fs(g, '#ffa3b8', C.line, 2.1);
-    line(g, [-12, -27.7, 0, -25.4 + b, 12, -27.7], 1.5, GOLD); // 금빛 밑단
+    line(g, [-12, -27.7, 0, -25.4 + b, 12, -27.7], 1.4, '#ffd3dc'); // 밑단
     for (const [x, y, q] of [[-8.6, -31.4, 0], [8.8, -30.4, 1], [-6, -28.6, 2], [6.6, -33.6, 3]]) { const r = 0.7 + 0.7 * Math.abs(Math.sin(t * 2.4 + q * 1.6)); line(g, [x - r, y, x + r, y], 0.8, '#fff'); line(g, [x, y - r, x, y + r], 0.8, '#fff'); } // 반짝이
     g.beginPath(); g.moveTo(-5, -36.4); g.quadraticCurveTo(0, -33, 5, -36.4); g.closePath(); fs(g, C.skin, C.line, 1.2);
     heart(g, 0, -30, 3); fs(g, GOLD, C.line, 1.1); ell(g, -1, -30.8, 0.7, 0.5); fs(g, '#fff', null);
