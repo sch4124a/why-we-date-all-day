@@ -58,6 +58,18 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 #duo-join .btn { font-size: 19px; }
 #code { width: 100%; min-width: 0; font: 26px Jua, sans-serif; letter-spacing: .12em; text-align: center; color: var(--line); background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 8px; user-select: text; -webkit-user-select: text; }
 #code::placeholder { color: #cbb6a6; }
+#main-pic { width: 100%; height: clamp(178px, 26vh, 230px); display: block; border: 3px solid var(--line); border-radius: 22px; background: #d9efd9; }
+.seats > * { padding: 5px 6px 7px; border-radius: 18px; }
+.who.seats .ok::after { top: -19px; right: -6px; }
+.prep .btn { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 58px; padding: 5px 6px 8px; min-width: 0; }
+.prep b { font-weight: 400; font-size: 18px; line-height: 1.25; }
+.prep small { font-size: 15px; line-height: 25px; color: #a5594c; text-shadow: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prep canvas { width: 118px; max-width: 100%; height: 25px; display: block; }
+.prep .todo { background: #fff6cf; box-shadow: inset 0 -4px 0 #f0dd9a, 0 3px 0 var(--line); }
+.prep .nope { animation: nope .5s; border-color: #d8344f; }
+@keyframes nope { 15%, 55% { translate: -7px 0; } 35%, 75% { translate: 7px 0; } }
+.btn.pink.lack { filter: saturate(.45) brightness(1.06); }
+#lobby .row:not(.prep) .btn { white-space: nowrap; padding-inline: 3px; font-size: min(16px, 4vw); }
 .room b { font-weight: 400; font-size: 30px; letter-spacing: .1em; vertical-align: -3px; margin-left: 6px; color: #c93f57; user-select: text; -webkit-user-select: text; }
 #lobby-msg { min-height: 1.45em; }
 #res-pic { width: 100%; height: 170px; display: block; }
@@ -83,6 +95,7 @@ h2 { font-size: 27px; font-weight: 400; line-height: 1.25; }
 #skill span { position: relative; -webkit-text-stroke: 5px var(--line); paint-order: stroke fill; }
 #skill canvas { position: absolute; left: -26px; top: -22px; width: 54px; height: 54px; background: #fff; border: 3.5px solid var(--line); border-radius: 50%; }
 #skill.dodge canvas { display: none; }
+#skill.cool { filter: saturate(.3) brightness(.9); } /* 뀌고 나서 잠깐 쉬는 동안 */
 #skill:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
 #skill.ready { animation: ready .9s infinite alternate ease-in-out; }
 #skill.full { animation: full .09s infinite alternate; }
@@ -102,16 +115,20 @@ a.btn { text-align: center; text-decoration: none; }
 
 #toast { position: fixed; left: 50%; top: calc(66px + var(--sat)); translate: -50% 0; max-width: calc(100vw - 32px); padding: 9px 18px; background: var(--line); color: #fff; border-radius: 20px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; text-align: center; width: max-content; }
 #toast.on { opacity: 1; }
-@media (max-height: 620px) { .card { gap: 9px; padding: 14px 16px 12px; } .who canvas { height: 84px; } #res-pic { height: 120px; } h2 { font-size: 23px; } .btn { font-size: 21px; padding: 9px 14px; } }
+#toast.warn { background: #d8344f; border: 3px solid var(--line); font-size: min(19px, 5vw); animation: shiver .5s; }
+@keyframes shiver { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } }
+#toast.warn::before { content: '!'; display: inline-block; width: 24px; margin-right: 8px; line-height: 24px; border-radius: 50%; background: #ffe27a; color: var(--line); }
+@media (max-height: 620px) { .card { gap: 9px; padding: 14px 16px 12px; } .who canvas { height: 84px; } h2 { font-size: 23px; } .btn { font-size: 21px; padding: 9px 14px; } }
 @media (orientation: landscape) and (max-height: 480px) {
   #title { justify-content: flex-end; align-items: center; padding-right: 40px; } #title .stack { width: 42%; }
   #hud { width: 100%; padding: 0 20px; } #clock { position: absolute; left: 20px; top: 52px; } .round { grid-column: 3; }
 }
 @media (prefers-reduced-motion: reduce) { .card, #clock.hot, #skill.ready, #skill.full { animation: none; } }
-@media (max-height: 700px) { #pick .bd { gap: 8px; } #pick-pic { height: 92px; } #foods canvas { width: 40px; height: 40px; } }
-@media (max-height: 620px) { #pick-pic { height: 70px; } }
-@media (max-height: 480px) and (orientation: portrait) { #pick-pic { display: none; } }
+@media (max-height: 700px) { #main-pic { height: 158px; } #res-pic { height: 126px; } #pick .bd { gap: 8px; } #pick-pic { height: 92px; } #foods canvas { width: 40px; height: 40px; } }
+@media (max-height: 620px) { #pick-pic { height: 70px; } #main-pic { height: 118px; } #res-pic { height: 104px; } .prep .btn { min-height: 52px; padding-block: 3px 6px; } .prep b { font-size: 17px; line-height: 1.2; } .prep small { line-height: 22px; } .prep canvas { height: 22px; } }
+@media (max-height: 480px) and (orientation: portrait) { #pick-pic { display: none; } #main-pic { height: 88px; } }
 @media (max-width: 340px) { #foods { gap: 6px; } #foods button { font-size: 12.5px; } #pick .btn.mini { font-size: 15px; padding-inline: 6px; } }
 @media (orientation: landscape) and (max-height: 480px) {
+  .card.win > footer { gap: 6px; } #result .nx { gap: 4px 8px; } #result .win > footer { padding-block: 0 9px; } #main-pic { height: 112px; } .prep .btn, #result .btn.mini, #lobby .btn.mini { min-height: 44px; }
   #pick-pic { height: 62px; } #pick .btn.mini { font-size: 15px; padding-inline: 6px; }
 }

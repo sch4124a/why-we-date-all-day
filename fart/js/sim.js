@@ -16,6 +16,7 @@ export const BITES = { 3: [0.55, 1.15, 1.75], 4: [0.4, 0.85, 1.3, 1.75] }; // �
 
 export const GAS_TIME = 1.27; // 가스가 가득 차는 시간
 export const GAS_MIN = 0.36; // 이만큼은 차야 뀔 수 있어요
+export const COOL = 0.25; // 뀌고 나서 잠깐 쉬는 시간. 이동안은 가스가 차지 않아서 다다다 연달아 뀔 수 없어요 (사용자 요청: 쿨타임 아주 조금)
 export const HOLD = 0.95, HOLD_CD = 5; // 흡!
 const EASE = 0.18; // 피하는 쪽이 하트를 잃을 때마다 방구가 이만큼 느려져요. 손이 느린 사람도 끝까지 해볼 만하게 (사용자 의견: 피하는 쪽이 어려워요)
 const TOUCH = 0.76; // 방구 그림의 이만큼 안쪽에 닿아야 맞아요. 가장자리는 봐줘요
@@ -45,7 +46,7 @@ const has = (c, f) => c.foods.includes(f), prop = (c, k) => c.props.includes(k);
 const newChar = (o, x, y) => ({
   who: o.who, foods: o.foods, wear: o.wear || '', props: o.props || [], perk: o.perk || null,
   x, y, vx: 0, vy: 0, fx: 0, walk: 0,
-  gas: 0.2, shot: 0, jumbo: 0, kick: 0, hold: 0, cd: 0, // 조종하는 쪽이 관리. jumbo: 남은 왕방구
+  gas: 0.2, shot: 0, jumbo: 0, kick: 0, hold: 0, cd: 0, // 조종하는 쪽이 관리. jumbo: 남은 왕방구, cd: 버튼 쉬는 시간
   shield: 0, inv: 0, // 심판이 관리. shield: 대신 맞아 줄 떡
 });
 
@@ -103,7 +104,7 @@ export function stepChar(s, role, inp, dt) {
   if (mag > 1) { ix /= mag; iy /= mag; }
   c.cd = Math.max(0, c.cd - dt); c.hold = Math.max(0, c.hold - dt); c.kick = Math.max(0, c.kick - dt * 3);
   if (role === 'puff') {
-    if (live) c.gas = Math.min(1, c.gas + (dt / GAS_TIME) * (s.time <= RUSH ? 1.3 : 1) * (hasPower(c.perk, 'quick') ? 1.14 : 1) * (prop(c, 'battery') ? 1.07 : 1));
+    if (live && c.cd <= 0) c.gas = Math.min(1, c.gas + (dt / GAS_TIME) * (s.time <= RUSH ? 1.3 : 1) * (hasPower(c.perk, 'quick') ? 1.14 : 1) * (prop(c, 'battery') ? 1.07 : 1));
     if (inp.act && live && canPuff(c)) puff(s);
   } else if (inp.act && live && canHold(c)) {
     c.hold = HOLD * (has(c, 'yogurt') ? 1.7 : 1) + (prop(c, 'gloves') ? 0.2 : 0); c.cd = holdCd(c) + c.hold;
@@ -128,7 +129,7 @@ export function animate(c, dt) {
 function puff(s) {
   const c = s.puff, big = c.jumbo > 0 ? 1 : 0;
   const m = { n: c.shot + 1, k: nextFood(c), x: r1(c.x), p: r2(c.gas), dx: r1(c.vx * 0.3 + clamp((s.dodge.x - c.x) * CHASE, -42, 42)), ty: r1(clamp(bodyY(s.dodge) + (rnd(s) - 0.5) * 50, 250, 500)), b: big, v: r2(fartV(s)) };
-  c.jumbo = Math.max(0, c.jumbo - 1); c.shot++;
+  c.jumbo = Math.max(0, c.jumbo - 1); c.shot++; c.cd = COOL;
   addShot(s, m);
 }
 // 두 휴대폰이 똑같은 방구를 만들어요
@@ -245,6 +246,6 @@ export function followNet(s, role, net, dt) {
   c.kick = Math.max(0, c.kick - dt * 3);
   c.shot = net.shot; c.jumbo = net.jumbo;
   c.hold = Math.max(0, net.hold - net.age); c.cd = Math.max(0, net.cd - net.age);
-  c.gas = s.phase === 'play' ? Math.min(1, net.gas + net.age / GAS_TIME) : net.gas;
+  c.gas = s.phase === 'play' ? Math.min(1, net.gas + Math.max(0, net.age - net.cd) / GAS_TIME) : net.gas;
   keepIn(c, role); animate(c, dt);
 }

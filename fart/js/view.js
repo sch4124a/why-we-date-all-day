@@ -303,15 +303,7 @@ export class View {
   title(logo, floor, hair) { // 두 사람은 늘 양복에 롱코트와 승무원 복장, 색만 게임마다 달라요 (사용자 요청). floor: 버튼이 시작하는 높이. 발이 버튼에 가리지 않게 그 위에 세워요
     const { g, vh, t } = this; this.backdrop();
     const vw = this.wide ? this.vw * 0.55 : this.vw, s = Math.min(vw / 390, vh / (this.wide ? 420 : 760), 1.5), top = Math.max(vh * 0.15, 84 * s), y0 = vh * (this.wide ? 0.86 : 0.56), y = floor && !this.wide ? Math.min(y0, Math.max(floor - 45 * s, top + 244 * s)) : y0, turn = Math.floor(t / 5) % 2, A = turn ? 'crew' : 'man', B = turn ? 'man' : 'crew', look = cast('fart', hair);
-    const c = (t % 1.7) / 1.7, gas = c < 0.72 ? c / 0.72 : 0, kick = c >= 0.72 ? 1 - (c - 0.72) / 0.28 : 0;
-    ell(g, vw / 2, y + 8 * s, 176 * s, 34 * s); fs(g, '#ff9fae', C.line, 3 * s); ell(g, vw / 2, y + 7 * s, 158 * s, 26 * s); g.setLineDash([9 * s, 8 * s]); fs(g, null, '#fff', 2.4 * s); g.setLineDash([]);
-    const px = vw / 2 - 78 * s, dx = vw / 2 + 92 * s + Math.sin(t * 1.3) * 10 * s;
-    shadow(g, px, y + 6 * s, 40 * s); shadow(g, dx, y + 6 * s, 30 * s);
-    g.save(); g.translate(px, y + 6 * s); g.scale(1.95 * s, 1.95 * s); drawPuffer(g, { who: A, ...look[A], t, gas, kick, fx: 0.5 }); g.restore();
-    g.save(); g.translate(dx, y + 6 * s); g.scale(1.75 * s, 1.75 * s); drawDodger(g, { who: B, ...look[B], t, moving: true, walk: t * 13, fx: 0.4, mood: 'scared', hold: turn === 0 && c > 0.72 }); g.restore();
-    const F = ['potato', 'tteok', 'beans', 'milk', 'stew', 'soda'], n = Math.floor(t / 1.7);
-    const age = c >= 0.72 ? (c - 0.72) * 1.7 : (c + 0.28) * 1.7, fk = F[(c >= 0.72 ? n : n - 1 + F.length) % F.length];
-    if (age < 1.15) drawGas(g, { k: fk, x: px + (36 + age * 78) * s, y: y - (34 + Math.sin(age * 2.2) * 34) * s, r: (17 + age * 13) * s, age, on: 0, out: age > 0.9 ? (age - 0.9) * 1.2 : 0, vx: 60, vy: -10, id: 1 }, t);
+    duet(g, vw / 2, y, s, t, { who: A, ...look[A] }, { who: B, ...look[B] }, turn === 0);
     if (!logo) return;
     const word = [...'방구 피하기'], sz = 62 * s, col = ['#ffb347', '#8fbf4d', '', '#ff7d8c', '#59c3b5', '#ff7d8c'];
     g.font = `${sz}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
@@ -321,6 +313,37 @@ export class View {
     for (const [st, lw] of [['#fff', 0.42], [C.line, 0.2]]) each((ch) => { g.strokeStyle = st; g.lineWidth = sz * lw; g.strokeText(ch, 0, 0); });
     each((ch, i) => { g.fillStyle = col[i]; g.fillText(ch, 0, 0); });
     g.font = `${19 * s}px ${FONT}`; g.lineWidth = 6 * s; g.strokeStyle = '#fff'; g.strokeText('먹은 만큼 뀐다! 냄새 구름을 피해라', vw / 2, top + 60 * s); g.fillStyle = C.line; g.fillText('먹은 만큼 뀐다! 냄새 구름을 피해라', vw / 2, top + 60 * s);
+  }
+}
+
+// 첫 화면의 두 사람: 분홍 러그 위에서 왼쪽은 뿡, 오른쪽은 요리조리. 대기실에도 같은 그림이 나와요
+const MIX = ['potato', 'tteok', 'beans', 'milk', 'stew', 'soda'];
+function duet(g, cx, y, s, t, A, B, hold, F = MIX) {
+  const c = (t % 1.7) / 1.7, gas = c < 0.72 ? c / 0.72 : 0, kick = c >= 0.72 ? 1 - (c - 0.72) / 0.28 : 0;
+  ell(g, cx, y + 8 * s, 176 * s, 34 * s); fs(g, '#ff9fae', C.line, 3 * s); ell(g, cx, y + 7 * s, 158 * s, 26 * s); g.setLineDash([9 * s, 8 * s]); fs(g, null, '#fff', 2.4 * s); g.setLineDash([]);
+  const px = cx - 78 * s, dx = cx + 92 * s + Math.sin(t * 1.3) * 10 * s;
+  if (A) { shadow(g, px, y + 6 * s, 40 * s); g.save(); g.translate(px, y + 6 * s); g.scale(1.95 * s, 1.95 * s); drawPuffer(g, { ...A, t, gas, kick, fx: 0.5 }); g.restore(); }
+  if (B) { shadow(g, dx, y + 6 * s, 30 * s); g.save(); g.translate(dx, y + 6 * s); g.scale(1.75 * s, 1.75 * s); drawDodger(g, { ...B, t, moving: true, walk: t * 13, fx: 0.4, mood: 'scared', hold: hold && c > 0.72 }); g.restore(); }
+  if (!A) return;
+  const n = Math.floor(t / 1.7), age = c >= 0.72 ? (c - 0.72) * 1.7 : (c + 0.28) * 1.7, fk = F[(c >= 0.72 ? n : n - 1 + F.length) % F.length];
+  if (age < 1.15) drawGas(g, { k: fk, x: px + (36 + age * 78) * s, y: y - (34 + Math.sin(age * 2.2) * 34) * s, r: (17 + age * 13) * s, age, on: 0, out: age > 0.9 ? (age - 0.9) * 1.2 : 0, vx: 60, vy: -10, id: 1 }, t);
+}
+// 대기실에 뜨는 메인 화면 그림 (사용자 요청). p: { puff, dodge } 차림. 아직 안 온 친구 자리는 비워 두고 물음표를 띄워요
+export function mainPic(cv, p, foods, t) {
+  const q = fit(cv); if (!q) return; const { g, w, h } = q;
+  const tall = (c, k) => (c ? Math.max(112, TALL[c.wear] || 0) * k : 0), s = Math.min(h / (Math.max(tall(p.puff, 1.95), tall(p.dodge, 1.75), 200) + 44), w / 370), y = h - 44 * s;
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#bfe8dc'); gr.addColorStop(0.6, '#e6f4d8'); gr.addColorStop(1, '#ffeec2'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.globalAlpha = 0.6; for (let i = 0; i < 5; i++) { const x = ((((i * 0.37 - t * (0.012 + (i % 3) * 0.005)) % 1) + 1) % 1) * (w + 80) - 40; puffy(g, x, h * (0.16 + ((i * 0.618) % 1) * 0.5), 11 + (i * 7) % 12, i % 2 ? '#fff6c4' : '#ffffff', i, 7, i % 2 ? '#fff6c4' : '#ffffff', 0); } g.globalAlpha = 1;
+  duet(g, w / 2, y, s, t, p.puff, p.dodge, true, foods?.length ? foods : MIX);
+  for (const [r, x] of [['puff', -78], ['dodge', 92]]) if (!p[r]) { const b = Math.sin(t * 3) * 5; g.font = `${96 * s}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 16 * s; g.strokeStyle = C.line; g.strokeText('?', w / 2 + x * s, y - (74 + b) * s); g.fillStyle = '#fff'; g.fillText('?', w / 2 + x * s, y - (74 + b) * s); }
+}
+// 음식 고르기 버튼 속 접시: 고른 음식은 그림으로, 남은 자리는 빈 접시로
+export function plates(cv, foods, n, t) {
+  const q = fit(cv); if (!q) return; const { g, w, h } = q, d = Math.min(w / n, h + 3), r = h / 2 - 2;
+  for (let i = 0; i < n; i++) {
+    const x = w / 2 + (i - (n - 1) / 2) * d, y = h / 2;
+    if (foods[i]) pic(g, foods[i], x, y + 0.5, h / 46, t);
+    else { g.beginPath(); g.arc(x, y, r - 1, 0, TAU); g.setLineDash([3.2, 3]); fs(g, '#fdf3e2', '#c9a98f', 1.8); g.setLineDash([]); }
   }
 }
 

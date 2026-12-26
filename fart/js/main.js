@@ -3,7 +3,7 @@ import { drawGas } from './food.js';
 import { how, finger, button, arrow } from '../../js/how.js';
 import * as Sim from './sim.js';
 import { AI } from './ai.js';
-import { View, portrait, resultPic, fit, pic } from './view.js';
+import { View, portrait, mainPic, plates, resultPic, fit, pic } from './view.js';
 import * as Fx from './sound.js';
 import { NAME, ROLE, FOOD, SNACK, perkOf, other } from './data.js';
 import { heart, C } from '../../js/art.js';
@@ -11,7 +11,7 @@ import { Room, newCode } from '../../js/net.js';
 import * as Snd from '../../js/audio.js';
 import * as Account from '../../js/account.js';
 import * as Shop from '../../js/shop.js';
-import { tipOf as tipFor, wearId } from '../../js/goods.js';
+import { tipOf as tipFor, wearId, wearOf } from '../../js/goods.js';
 import { pairUp } from '../../js/pair.js';
 import { watchUpdates, refresh } from '../../js/update.js';
 
@@ -30,12 +30,13 @@ const view = new View($('#stage'));
 const input = { x: 0, y: 0, act: false };
 let screen = 'title', game = null, duo = null;
 // 내 선택. 다음에 와도 그대로 있어요
-const my = { role: store.get('role', 'dodge'), who: store.get('who', 'man'), level: store.get('level', 'normal'), foods: store.get('foods', { puff: ['potato', 'beans', 'soda'], dodge: ['coffee', 'mochi', 'mint', 'salad'] }) };
+const my = { role: store.get('role', 'dodge'), who: store.get('who', 'man'), level: store.get('level', 'normal') };
 if (!ROLE[my.role]) my.role = 'dodge';
 if (!NAME[my.who]) my.who = 'man';
-for (const r of ['puff', 'dodge']) my.foods[r] = (my.foods[r] || []).filter((f) => MENU[r].includes(f)).slice(0, Sim.PICKS[r]);
+// 역할마다 고른 음식. 처음에는 빈 접시라 직접 골라야 하고, 고른 것은 다음 판에도 그대로 남아요
+const foods = { puff: [], dodge: [] };
 // 차림: { wear: 옷 id, props: [소품 id] }. 고르고 사는 것은 모두 샵(js/shop.js)이 맡아요
-const lookFor = (who) => Shop.kit(who);
+const lookFor = (who) => Shop.kit(who, ID);
 const save = () => { for (const k in my) store.set(k, my[k]); };
 
 // ───────────── 화면 전환 ─────────────
@@ -47,7 +48,7 @@ function show(id) {
   if (id !== 'play') { joy.id = null; input.x = input.y = 0; }
 }
 let toastT = 0;
-function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+function toast(msg, ms = 2600, warn = false) { const t = $('#toast'); t.textContent = msg; t.classList.remove('warn'); if (warn) { void t.offsetWidth; t.classList.add('warn'); } t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 function syncMute() { for (const b of $$('.mute')) { b.textContent = Snd.isMuted() ? '소리 꺼짐' : '소리 켜짐'; b.setAttribute('aria-pressed', Snd.isMuted()); } }
 for (const b of $$('.mute')) b.onclick = () => { Snd.setMuted(!Snd.isMuted()); syncMute(); };
 syncMute();
@@ -57,7 +58,7 @@ for (const b of $$('[data-go]')) b.onclick = () => show(b.dataset.go);
 
 // ───────────── 혼자 하기 ─────────────
 function syncSolo() { for (const k of ['role', 'who', 'level']) for (const b of $$(`#solo [data-${k}]`)) b.setAttribute('aria-checked', b.dataset[k] === my[k]); }
-for (const k of ['role', 'who', 'level']) for (const b of $$(`#solo [data-${k}]`)) b.onclick = () => { my[k] = b.dataset[k]; save(); syncSolo(); };
+for (const k of ['role', 'who', 'level']) for (const b of $$(`#solo [data-${k}]`)) b.onclick = () => { my[k] = b.dataset[k]; save(); syncSolo(); syncPrep(); };
 const gas = (g, k, x, y, r, t) => drawGas(g, { id: 1, k, x, y, r, age: 1, on: 0, out: 0, vx: 0, vy: 0 }, t);
 const HOW = [
   ['뀌는 쪽은 뿡!\n세 번 맞히면 승리', (g, t) => { const q = (t * 0.7) % 1; g.save(); g.translate(56, 118); g.scale(1.02, 1.02); drawPuffer(g, { who: 'man', t, fx: 0.4, kick: q < 0.2 ? 1 - q * 5 : 0 }); g.restore(); g.globalAlpha = 1 - Math.max(0, q - 0.75) * 4; gas(g, 'beans', 104 + q * 58, 82 - q * 18, 14 + q * 18, t); }],
@@ -68,20 +69,37 @@ const HOW = [
 // 그림으로 보는 게임 방법
 how($('#help .bd'), HOW);
 syncSolo();
-$('#solo-dress').onclick = () => openDress();
+$('#solo-start').onclick = () => { if (!hungry()) startSolo(); };
 
 // ───────────── 옷과 음식 고르기 ─────────────
 const cast = () => (duo ? { role: duo.role, who: duo.who } : { role: my.role, who: my.who });
-let munch = 0, tipOf = null;
-// 시작 순서: 옷과 소품, 그다음 음식 (사용자 요청). 옷은 샵 창에서 지금 역할의 효과를 보면서 골라요
-function openDress() {
-  const { role, who } = cast();
-  game = null; Snd.music(false); show('dress');
-  Shop.open({ game: ID, who, role, step: { title: role === 'puff' ? '뭘 입고 뀔까요?' : '뭘 입고 피할까요?', label: '음식 고르기', go: openPick, back: () => (duo ? openLobby() : show('solo')) } });
+let munch = 0, tipOf = null, from = 'solo'; // from: 음식 고르기를 연 화면. 다 고르면 거기로 돌아가요
+// 시작(준비 완료) 버튼 바로 아래에 옷 고르기와 음식 고르기가 나란히 있어요 (사용자 요청). 시작 카드, 대기실, 결과 화면이 모두 같아요
+const preps = $$('.prep').map((row) => {
+  const make = (name, sub, go) => { const b = document.createElement('button'), n = document.createElement('b'); b.type = 'button'; b.className = 'btn mini'; b.dataset.shop = ''; n.textContent = name; b.append(n, sub); b.onclick = go; row.append(b); return b; };
+  const label = document.createElement('small'), cv = document.createElement('canvas');
+  return { label, cv, wear: make('옷 고르기', label, () => { const { role, who } = cast(); Shop.open({ game: ID, who, role }); }), food: make('음식 고르기', cv, () => { from = screen; openPick(); }) };
+});
+function syncPrep() {
+  const { role, who } = cast(), max = Sim.PICKS[role], n = foods[role].length;
+  for (const p of preps) {
+    p.label.textContent = wearOf(who, lookFor(who).wear).name;
+    p.food.setAttribute('aria-label', `음식 고르기. ${max}가지 중 ${n}가지 골랐어요`); p.food.classList.toggle('todo', n < max);
+  }
+  for (const b of [$('#solo-start'), $('#lobby-start'), $('#again')]) b.classList.toggle('lack', n < max && !(b.id === 'again' && duo && !duo.peer));
+}
+// 음식을 덜 골랐으면 시작하지 않고 경고해요 (사용자 요청)
+function hungry() {
+  const { role } = cast(), max = Sim.PICKS[role], left = max - foods[role].length;
+  if (left <= 0) return false;
+  toast(left === max ? `음식 ${max}가지를 먼저 골라 주세요!` : `음식을 ${left}가지 더 골라 주세요!`, 3000, true);
+  sfx.bonk(); Snd.buzz([40, 40, 40]);
+  for (const { food } of preps) { food.classList.remove('nope'); void food.offsetWidth; food.classList.add('nope'); food.onanimationend = () => food.classList.remove('nope'); }
+  return true;
 }
 function openPick() {
   const { role } = cast();
-  game = null; munch = 0; tipOf = null; Snd.music(false);
+  munch = 0; tipOf = null; Snd.music(false); $('#toast').classList.remove('on');
   $('#pick-title').textContent = role === 'puff' ? '뭘 먹고 뀔까요?' : '뭘 먹고 피할까요?';
   $('#foods').replaceChildren(...MENU[role].map((f) => {
     const b = document.createElement('button'), cv = document.createElement('canvas'), n = document.createElement('span'), i = document.createElement('i');
@@ -90,34 +108,24 @@ function openPick() {
   show('pick'); syncPick();
 }
 function toggle(f) {
-  const { role } = cast(), L = my.foods[role], i = L.indexOf(f);
-  if (pair.ready()) return;
+  const { role } = cast(), L = foods[role], i = L.indexOf(f);
   if (i >= 0) L.splice(i, 1); else { if (L.length >= Sim.PICKS[role]) L.shift(); L.push(f); munch = 0.7; Fx.nom(); }
   if (i >= 0) sfx.tap();
-  tipOf = f; save(); syncPick();
+  tipOf = f; syncPick();
 }
 function syncPick() {
-  const { role } = cast(), L = my.foods[role], left = Sim.PICKS[role] - L.length;
+  const { role } = cast(), L = foods[role], left = Sim.PICKS[role] - L.length;
   for (const b of $$('#foods button')) { const i = L.indexOf(b.dataset.food), tag = b.querySelector('i'); b.setAttribute('aria-pressed', i >= 0); tag.hidden = i < 0; tag.textContent = i + 1; }
   const say = (p, bold, txt) => { const b = document.createElement('b'); b.textContent = bold; p.replaceChildren(b, txt); };
-  const set = pair.ready(); // 준비 완료를 누르면 취소할 때까지 못 바꿔요
-  syncFit(); $('.fit button').disabled = $('#random').disabled = set;
-  if (set) $('#food-tip').textContent = '친구가 고르는 중이에요…';
-  else if (tipOf) say($('#food-tip'), TEXT[role][tipOf][0], TEXT[role][tipOf][1]);
+  if (tipOf) say($('#food-tip'), TEXT[role][tipOf][0], TEXT[role][tipOf][1]);
   else $('#food-tip').textContent = role === 'puff' ? '고른 순서대로 방구가 나와요' : '먹은 음식이 도와줘요';
-  const b = $('#eat'); b.disabled = left > 0; b.textContent = set ? '준비 취소' : left > 0 ? `${left}가지 더 골라 주세요` : duo ? '준비 완료' : '잘 먹겠습니다!';
-  b.classList.toggle('wait', set); b.classList.toggle('now', !!duo && pair.friend() && !set && !left);
+  const b = $('#eat'); b.disabled = left > 0; b.textContent = left > 0 ? `${left}가지 더 골라 주세요` : '다 골랐어요!';
+  syncPrep();
 }
-const syncFit = Shop.mount($('.fit'), { game: ID, who: () => cast().who, role: () => cast().role, effect: true });
-$('#random').onclick = () => { const { role } = cast(); my.foods[role] = shuffle(MENU[role]).slice(0, Sim.PICKS[role]); tipOf = null; munch = 0.7; Fx.nom(); save(); syncPick(); };
-$('#pick-back').onclick = () => { pair.set(false); openDress(); };
-$('#pick-out').onclick = () => { if (!duo) return show('solo'); pair.set(false); openLobby(); };
-$('#eat').onclick = () => {
-  if (!duo) return startSolo();
-  if (!duo.peer) return openLobby();
-  pair.toggle(); if (screen === 'pick') syncPick();
-};
-const mine = () => { const { role, who } = cast(); return side(role, who, my.foods[role], lookFor(who)); };
+$('#random').onclick = () => { const { role } = cast(); foods[role] = shuffle(MENU[role]).slice(0, Sim.PICKS[role]); tipOf = null; munch = 0.7; Fx.nom(); syncPick(); };
+const closePick = () => { show(from); syncPrep(); if (from === 'lobby') syncLobby(); else if (from === 'result') pair.sync(); };
+$('#pick-back').onclick = $('#pick-out').onclick = $('#eat').onclick = closePick;
+const mine = () => { const { role, who } = cast(); return side(role, who, foods[role], lookFor(who)); };
 // 메뉴에 있는 것만 받아요. 친구가 보낸 값도 여기를 거쳐요
 function side(role, who, f, look) {
   const foods = (Array.isArray(f) ? f : []).filter((x) => MENU[role].includes(x)).slice(0, Sim.PICKS[role]), k = Shop.check(who, look);
@@ -129,12 +137,12 @@ function startSolo() {
   start('solo', my.role, { [my.role]: mine(), [foe]: side(foe, who, shuffle(MENU[foe]), Shop.randomKit(who)) });
 }
 
-// 둘 다 옷과 음식을 고르고 준비 완료를 눌러야 시작하고, 다음 판의 역할을 크게 보여 줘요
+// 둘 다 준비 완료를 눌러야 시작하고, 다음 판의 역할을 크게 보여 줘요
 const pair = pairUp({ duo: () => duo, screen: () => screen, busy: () => !!busy(), role: () => cast().role, other, name: (r) => (r === 'puff' ? '뀌는 쪽' : '피하는 쪽'), job: (r) => (r === 'puff' ? '참았다가 뿡!' : '코를 지켜요'),
   who: (r) => { const c = cast(); return NAME[r === c.role ? c.who : other(c.who)]; }, key: () => (duo.room.lead ? `${duo.role} ${duo.who}` : `${other(duo.role)} ${other(duo.who)}`),
-  begin: () => leadStart(), tell: () => duo.room.send(seatMsg()), last: () => duo.last, screens: ['dress', 'pick'], press: '옷 고르러 가기', ask: '옷과 음식을 고르고 준비 완료!', turn: '나만 고르면 시작해요',
+  begin: () => leadStart(), tell: () => duo.room.send(seatMsg()), last: () => duo.last, screens: ['pick'], ask: '옷과 음식을 고르고 준비 완료!',
   pack: () => { const m = mine(); return { f: m.foods, look: { wear: m.wear, props: m.props } }; },
-  got: (m) => { duo.theirs = { f: m.f, look: m.look }; if (['dress', 'pick'].includes(screen) && !pair.friend()) { if (!pair.ready()) toast('친구는 준비 끝!'); if (screen === 'pick') setTimeout(syncPick); } },
+  got: (m) => { duo.theirs = { f: m.f, look: m.look }; if (screen === 'pick' && !pair.friend()) toast('친구는 준비 끝!'); },
   draw: (cv, r, me, t) => { const { role, who } = cast(), w = r === role ? who : other(who); portrait(cv, r, pose(r, w, true, t, me || !duo ? {} : foeLook(w))); } });
 const foeLook = (who) => (pair.friend() ? Shop.check(who, duo.theirs.look) : { wear: '', props: [] }); // 친구 차림은 준비를 마쳐야 알아요
 
@@ -150,6 +158,7 @@ function start(mode, role, cfg, seed = 1 + ((Math.random() * 1e9) | 0)) {
 }
 let lock = null;
 async function keepAwake() { try { lock = await navigator.wakeLock?.request('screen'); } catch { lock = null; } }
+Shop.watch(syncPrep); syncPrep();
 const judge = () => game.mode === 'solo' || game.role === 'dodge';
 
 function onEvent(e) {
@@ -211,22 +220,22 @@ function result() {
     game.noted = true; $('#res-log').disabled = !!duo;
     Account.note({ game: ID, duo: !!game.wasDuo || mode === 'duo', role, level: mode === 'duo' ? null : game.level, map: null, won, score: role === 'puff' ? hits : s.dodged, secs }, $('#res-log'));
   }
-  show('result'); pair.sync();
+  show('result'); pair.sync(); syncPrep();
 }
 $('#res-log').onclick = () => Account.open(ID);
-$('#again').onclick = () => (duo && !duo.peer ? openLobby() : openDress());
+$('#again').onclick = () => { if (duo && !duo.peer) return openLobby(); if (pair.ready() || !hungry()) duo ? pair.toggle() : startSolo(); };
 $('#res-swap').onclick = () => {
-  if (!duo) { my.role = other(my.role); save(); syncSolo(); return pair.sync(); }
+  if (!duo) { my.role = other(my.role); save(); syncSolo(); syncPrep(); return pair.sync(); }
   if (!duo.peer) return openLobby();
   want({ role: other(duo.role), who: duo.who });
 };
 $('#res-who').onclick = () => {
-  if (!duo) { my.who = other(my.who); save(); syncSolo(); return pair.sync(); }
+  if (!duo) { my.who = other(my.who); save(); syncSolo(); syncPrep(); return pair.sync(); }
   if (!duo.peer) return openLobby();
   want({ role: duo.role, who: other(duo.who) });
 };
 $('#res-home').onclick = goHome;
-function goHome() { game = null; pair.shut(); Snd.music(false); if (duo) leave(); show('title'); }
+function goHome() { game = null; pair.shut(); Snd.music(false); if (duo) leave(); show('title'); syncPrep(); }
 
 // 메뉴
 $('#btn-menu').onclick = () => {
@@ -266,12 +275,12 @@ function onPeer(p, why) {
     sfx.item();
     if (duo.room.lead) { if (duo.fresh && NAME[p.pref?.who] && ROLE[p.pref?.role]) { duo.role = other(p.pref.role); duo.who = other(p.pref.who); } duo.room.send(seatMsg()); }
     duo.fresh = false; duo.score = { me: 0, you: 0 };
-    if (screen === 'result') toast('친구가 돌아왔어요!');
+    if (screen === 'result') toast('친구가 돌아왔어요!'); else if (screen === 'pick') toast('친구가 들어왔어요!');
   } else if (game && game.mode === 'duo' && !game.done) { // 하던 판은 컴퓨터가 이어받기
     Object.assign(game, { mode: 'solo', wasDuo: true, level: 'normal', ai: new AI(other(game.role), 'normal') });
     toast(why === 'bye' ? '친구가 나가서 컴퓨터가 이어서 해요' : '친구 연결이 끊겨서 컴퓨터가 이어서 해요', 3500);
   } else if (screen === 'result') toast('친구가 나갔어요');
-  else if (['dress', 'pick'].includes(screen)) { Shop.shut(); toast('친구가 나갔어요. 다시 오면 이어서 해요', 3500); openLobby(); }
+  else if (screen === 'pick') toast('친구가 나갔어요. 다시 오면 이어서 해요', 3500);
   syncLobby();
 }
 // 역할이나 캐릭터 바꾸기
@@ -283,7 +292,7 @@ function want(seat) {
 }
 $('#swap-role').onclick = () => want({ role: other(duo.role), who: duo.who });
 $('#swap-who').onclick = () => want({ role: duo.role, who: other(duo.who) });
-$('#lobby-start').onclick = openDress;
+$('#lobby-start').onclick = () => { if (pair.ready() || !hungry()) pair.toggle(); };
 $('#lobby-refresh').onclick = refresh;
 $('#lobby-leave').onclick = goHome;
 const pack = (c) => [c.foods, { wear: c.wear, props: c.props }];
@@ -294,8 +303,8 @@ function leadStart() { // 방장 휴대폰에서 시작해요
 }
 const busy = () => game && game.mode === 'duo' && !game.done;
 function reseat(role, who) { // 옷이나 음식을 고르는 중에 친구가 역할이나 캐릭터를 바꿨을 때
-  if (screen === 'pick') duo.role !== role ? openPick() : syncPick();
-  if (screen === 'dress' && (duo.role !== role || duo.who !== who)) openDress();
+  if (screen === 'pick' && duo.role !== role) openPick();
+  if (duo.role !== role || duo.who !== who) Shop.shut(); // 다른 캐릭터의 옷장을 고치지 않게
 }
 function onMsg(m) {
   const lead = duo.room.lead;
@@ -342,7 +351,7 @@ function syncLobby() {
     : duo.status === 'full' ? '이미 두 명이 놀고 있는 방이에요.'
     : duo.status !== 'online' ? '연결하는 중이에요…'
     : duo.guest ? '친구를 기다려요. 친구가 게임 화면을 열면 바로 만나요.' : '링크를 받은 친구가 열면 바로 만나요.';
-  pair.sync();
+  pair.sync(); syncPrep();
 }
 $('#invite').onclick = async () => {
   const url = `${location.origin}${location.pathname}#${duo.room.code}`, data = { title: '방구 피하기', text: '뿡! 방구 피하기 한 판 하자', url };
@@ -401,7 +410,7 @@ function hud(t) {
   if (key !== hudKey) { hudKey = key; $('#clock').textContent = sec; $('#clock').classList.toggle('hot', sec <= 10 && s.phase === 'play'); $('#lives').setAttribute('aria-label', `남은 하트 ${s.lives}개`); }
   const b = $('#skill'), live = s.phase === 'play';
   if (role === 'puff') {
-    b.style.setProperty('--q', c.gas.toFixed(2)); b.classList.toggle('ready', live && Sim.canPuff(c) && c.gas < 1); b.classList.toggle('full', live && c.gas >= 1);
+    b.style.setProperty('--q', c.gas.toFixed(2)); b.classList.toggle('cool', live && c.cd > 0); b.classList.toggle('ready', live && Sim.canPuff(c) && c.gas < 1); b.classList.toggle('full', live && c.gas >= 1);
     const f = Sim.nextFood(c); if (f !== food) { food = f; const p = fit(b.querySelector('canvas')); if (p) pic(p.g, f, p.w / 2, p.h / 2, p.w / 46, 0); else food = ''; }
   } else { b.style.setProperty('--q', Math.min(1, c.cd / Sim.holdCd(c)).toFixed(3)); b.classList.toggle('ready', live && Sim.canHold(c)); }
 }
@@ -414,12 +423,13 @@ function drawJoy() {
 const pose = (role, who, live, t, o = {}) => ({ who, ...lookFor(who), t: live ? t : t * 0.4, fx: Math.sin(t * 1.2) * 0.3, blink: t % 3 < 0.12, ...(role === 'puff' ? { gas: live ? (t * 0.45) % 1.1 : 0.1, kick: live && (t * 0.45) % 1.1 > 1 ? 1 : 0 } : { moving: live, walk: t * 10 }), ...o });
 function cards(t) { // 카드 속 그림
   if (screen === 'solo') for (const b of $$('#solo [data-role]')) { const r = b.dataset.role, on = r === my.role; portrait(b.firstElementChild, r, pose(r, on ? my.who : other(my.who), on, t)); }
-  if (screen === 'lobby' && duo) for (const r of ['puff', 'dodge']) { const me = r === duo.role; portrait($(`#seat-${r} canvas`), r, pose(r, me ? duo.who : other(duo.who), !!duo.peer, t, me ? {} : foeLook(other(duo.who)))); }
+  if (screen === 'lobby' && duo) { const foe = other(duo.who); mainPic($('#main-pic'), { [duo.role]: { who: duo.who, ...lookFor(duo.who) }, [other(duo.role)]: duo.peer ? { who: foe, ...foeLook(foe) } : null }, duo.role === 'puff' ? foods.puff : null, t); }
   if (screen === 'pick') {
     const { role, who } = cast(); portrait($('#pick-pic'), munch > 0 ? 'dodge' : role, munch > 0 ? { who, ...lookFor(who), t, mood: 'chew' } : pose(role, who, true, t));
     for (const b of $$('#foods button')) { const q = fit(b.firstElementChild); if (q) pic(q.g, b.dataset.food, q.w / 2, q.h / 2 + 1, (q.w / 46) * (b.getAttribute('aria-pressed') === 'true' ? 1.04 + Math.sin(t * 5) * 0.04 : 0.96), t); }
   }
 }
+function prepPics(t) { const { role } = cast(); for (const p of preps) plates(p.cv, foods[role], Sim.PICKS[role], t); }
 let last = performance.now(), acc = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -431,10 +441,11 @@ function frame(now) {
     view.game(game.s, { role: game.role, tip: game.tip }); if (screen !== 'result') hud(view.t); drawJoy();
     if (screen === 'result') resultPic($('#res-pic'), game.s, view.t);
   } else { view.title(screen === 'title', screen === 'title' && $('#title .stack').getBoundingClientRect().top, Shop.hair()); cards(view.t); }
+  if (['solo', 'lobby', 'result'].includes(screen)) prepPics(view.t);
 }
 document.fonts?.load('20px Jua', '방구').catch(() => {});
 requestAnimationFrame(frame);
 watchUpdates(() => { if (screen === 'play') toast('새 버전이 나왔어요. 이 판이 끝나면 새로고침해 주세요', 3500); });
 show('title');
 fromHash();
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__t = { get game() { return game; }, get duo() { return duo; }, view, input, my }; // 개발용
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__t = { get game() { return game; }, get duo() { return duo; }, view, input, my, foods }; // 개발용
