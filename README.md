@@ -193,7 +193,7 @@ node dev/balance.mjs   # 컴퓨터끼리 붙여 난이도 균형 확인 (방구 
 node dev/where-balance.mjs 60 all   # '어디야?'의 난이도와 옷 균형 확인
 node dev/balance-lunch.mjs          # 점심 메뉴의 난이도 균형 확인 (man이나 crew를 붙이면 옷별로)
 node dev/clean-balance.mjs 60 room  # '치웠어?'의 균형 확인 (room이나 living, 뒤에 man이나 girl을 붙이면 옷별로)
-node dev/wake-balance.mjs 300      # '뙈지야!'의 난이도 균형 확인 (뒤에 man이나 girl을 붙이면 옷별로)
+node dev/wake-balance.mjs 300      # '뙈지야!'의 난이도 균형 확인 (뒤에 hand를 붙이면 손이 느린 사람과 빠른 사람, man이나 girl은 옷별로)
 node dev/release.mjs   # 올리기 직전에 실행: 버전 갱신 (자세한 규칙은 CLAUDE.md)
 ```
 
