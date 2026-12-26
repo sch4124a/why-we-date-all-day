@@ -147,9 +147,9 @@ const fartTips = Object.fromEntries(['puff', 'dodge'].flatMap((role) => ['man', 
 // '이상한거 봤어 안봤어'도 역할마다 하는 일이 달라요: sneak은 다가가는 쪽, look은 몰래 보는 쪽. 숫자는 peek/js/sim.js에 있어요
 const PEEK = {
   sneak: {
-    'man-red': '걸음이 10% 빨라요', 'man-blue': '시간이 2초 늘어요', 'man-green': '15% 빨리 딱! 멈춰요', 'man-yellow': '두 걸음 앞에서 시작해요', 'man-purple': '발소리가 30% 작아져요', 'man-leaf': '화분인 척! 한 번은 안 들켜요',
+    'man-red': '걸음이 10% 빨라요', 'man-blue': '시간이 2초 늘어요', 'man-green': '15% 빨리 딱! 멈춰요', 'man-yellow': '두 걸음 앞에서 시작해요', 'man-purple': '발소리가 25% 작아져요', 'man-leaf': '화분인 척! 한 번은 안 들켜요',
     'man-bear': '푹신한 발이라 조용하고, 딱 멈춰요', 'man-lion': '사냥꾼 발이라 빠르고, 조용해요', 'man-bunny': '깡충깡충 빠르고, 2초 더 있어요', 'man-bird': '빠르고, 조용하고, 두 걸음 앞에서', 'man-naebok': '맨발이라 빠르고, 딱 멈춰요', 'man-brown': '신사답게 빠르고, 딱 멈추고, 2초 더', 'man-army': '낮은 포복! 조용하고, 두 걸음 앞에서', 'man-duke': '망토에 숨어 한 번 안 들키고, 빨라요', 'man-sky': '한 번 안 들키고, 빠르고, 딱 멈추고, 2초 더',
-    'girl-dress': '두 걸음 앞에서 시작해요', 'girl-denim': '걸음이 10% 빨라요', 'girl-knit': '발소리가 30% 작아져요', 'girl-coat': '15% 빨리 딱! 멈춰요', 'girl-bear': '곰 발바닥이라 발소리가 작아요', 'girl-hanbok': '시간이 2초 늘어요', 'girl-ruby': '걸음이 빠르고, 2초 더 있어요', 'girl-bowler': '탐정처럼 딱 멈추고, 2초 더',
+    'girl-dress': '두 걸음 앞에서 시작해요', 'girl-denim': '걸음이 10% 빨라요', 'girl-knit': '발소리가 25% 작아져요', 'girl-coat': '15% 빨리 딱! 멈춰요', 'girl-bear': '곰 발바닥이라 발소리가 작아요', 'girl-hanbok': '시간이 2초 늘어요', 'girl-ruby': '걸음이 빠르고, 2초 더 있어요', 'girl-bowler': '탐정처럼 딱 멈추고, 2초 더',
     'girl-sky': '빠르고, 조용하고, 두 걸음 앞에서', 'girl-lady': '우아하게 빠르고, 딱 멈추고, 2초 더', 'girl-black': '어둠에 숨어 빠르고, 조용하고, 딱 멈춰요', 'girl-crop': '배달인 척 한 번 안 들키고, 빨라요', 'girl-navy': '한 번 안 들키고, 빠르고, 딱 멈추고, 2초 더',
   },
   look: {

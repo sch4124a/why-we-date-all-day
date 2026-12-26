@@ -3,7 +3,7 @@ import { canTurn, away, loud, heard, chill, NECK } from './sim.js';
 
 export const LEVELS = {
   // wait: 조용할 때 평균 몇 초마다 돌아보는지, ear: 발소리를 듣고 돌아보는 정도, trick: 돌아오자마자 또 휙! 속이는 정도, stare: 오래 노려볼 때가 많은 정도, mul: 도는 시간(1이면 사람과 같아요)
-  look: { easy: { wait: 3.8, ear: 0.5, trick: 0.05, stare: 0.1, mul: 1.3 }, normal: { wait: 2.8, ear: 2, trick: 0.2, stare: 0.25, mul: 1.08 }, hard: { wait: 2.6, ear: 5, trick: 0.35, stare: 0.25, mul: 1 } },
+  look: { easy: { wait: 3.8, ear: 0.5, trick: 0.05, stare: 0.1, mul: 1.3 }, normal: { wait: 2.9, ear: 2, trick: 0.2, stare: 0.25, mul: 1.11 }, hard: { wait: 2.6, ear: 5, trick: 0.35, stare: 0.25, mul: 1.03 } },
   // see: 돌아보는 것을 알아채는 데 걸리는 시간, walk: 한 번에 걷는 시간, rest: 쉬는 시간, dash: 돌아보고 난 뒤 오래 달리는 정도, mul: 걸음
   sneak: { easy: { see: 0.41, walk: 0.75, rest: 0.4, dash: 0.3, mul: 0.95 }, normal: { see: 0.35, walk: 0.7, rest: 0.27, dash: 0.3, mul: 1 }, hard: { see: 0.32, walk: 0.75, rest: 0.24, dash: 0.35, mul: 1 } },
 };
