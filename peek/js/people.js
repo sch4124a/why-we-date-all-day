@@ -80,6 +80,25 @@ export function stander(g, who, p) {
   g.restore();
 }
 
+// 돌아보면 시치미 떼는 자세. 돌아볼 때마다 하나씩, 두 휴대폰에서 같은 것이 나와요. p는 stander에 그대로 넣어요
+export const ACTS = [
+  { say: '얼음!', p: { la: 2.3, ra: -1.1, step: 0.6, walk: 1.3 } },
+  { say: '저는 화분이에요', prop: 'plant', p: { la: 2.2, ra: -2.2, eye: 'closed', mo: 'smile' } },
+  { say: '휘이~♪', prop: 'note', p: { la: 0.35, ra: -0.35, over: false, eye: 'normal', mo: 'o', fx: 0.95, fy: -0.8 } },
+  { say: '하아암~', p: { la: 2.75, ra: -2.75, eye: 'closed', mo: 'open' } },
+  { say: '옷걸이예요', prop: 'hook', p: { la: 1.57, ra: -1.57, over: false, eye: 'closed', mo: 'smile' } },
+  { say: '저는 동상이에요', prop: 'torch', p: { la: 0.5, ra: -2.9, eye: 'normal', mo: 'smile' } },
+];
+export const actOf = (s) => ACTS[Math.abs(s.id + s.look.n) % ACTS.length];
+const hand = (s, a, r = 17) => [s * 13 - Math.sin(a) * r, -30 + Math.cos(a) * r];
+export function actProp(g, act, t) {
+  const { prop, p } = act;
+  if (prop === 'plant') { for (const [s, a] of [[-1, p.la], [1, p.ra]]) { const [x, y] = hand(s, a); g.save(); g.translate(x, y); for (const r of [-0.6, 0, 0.6]) { g.save(); g.rotate(r + s * 0.25); ell(g, 0, -11 - (r ? 0 : 3), 4.4, 9.5); fs(g, '#6cbf73', C.line, 1.9); g.restore(); } g.restore(); } for (const s of [-1, 1]) { ell(g, s * 6, -86, 7, 4.2, s * -0.5); fs(g, '#8ed48f', C.line, 1.9); } }
+  if (prop === 'note') { g.fillStyle = C.line; g.textAlign = 'center'; for (const k of [0, 1]) { const u = (t * 0.7 + k * 0.5) % 1; g.globalAlpha = Math.sin(u * Math.PI); g.font = '15px Jua, sans-serif'; g.fillText('♪', 30 + u * 12 + k * 4, -58 - u * 22); } g.globalAlpha = 1; }
+  if (prop === 'hook') { line(g, [0, -80, 0, -90, 5, -95, 1, -101, -5, -97], 5.4); line(g, [0, -80, 0, -90, 5, -95, 1, -101, -5, -97], 2.4, '#c9c3e0'); }
+  if (prop === 'torch') { const [x, y] = hand(1, p.ra); g.save(); g.translate(x, y); g.beginPath(); g.moveTo(-5, -4); g.lineTo(5, -4); g.lineTo(2.4, 9); g.lineTo(-2.4, 9); g.closePath(); fs(g, '#c98f77', C.line, 1.9); const k = 1 + Math.sin(t * 14) * 0.08; g.scale(k, k); ell(g, 0, -11, 5, 7.6); fs(g, '#ffb347', C.line, 1.9); ell(g, 0, -9, 2.3, 3.8); fs(g, '#fff2b0', null); g.restore(); }
+}
+
 // ───────────── 의자에 앉은 사람 (몰래 보는 쪽). 의자 바퀴 밑이 원점 ─────────────
 // a: 얼마나 돌았는지 0(화면을 봐요) ~ 1(완전히 뒤를 봐요)
 // p: { t, wear, props, nod(고개 숙임), type(타자), hold(머리 감싸기), jolt(움찔), eye, mo, fx, fy, blink, puff, sweat }

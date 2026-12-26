@@ -46,6 +46,8 @@ function sched() {
 export const step = (v) => { if (on()) { hiss(420 + Math.random() * 160, 240, 0.07, 0.12 + v * 0.42, 0, 1.4); if (v > 0.75 && Math.random() < 0.3) tone(230, 330, 0.12, 0.05 + v * 0.05, 0.02, 'sawtooth'); } };
 export const alert = () => { if (on()) { tone(1320, 1760, 0.09, 0.34, 0, 'square'); hiss(700, 3600, 0.22, 0.4, 0.02, 0.8); } };
 export const spin = () => { if (on()) hiss(600, 3200, 0.26, 0.42, 0, 0.8); };
+export const heartbeat = (v) => { if (on()) { tone(95, 55, 0.12, 0.3 + v * 0.4, 0, 'sine'); tone(80, 48, 0.14, 0.2 + v * 0.3, 0.14, 'sine'); } };
+export const stiff = () => { if (on()) { tone(240, 180, 0.08, 0.2, 0, 'square'); } };
 export const itch = () => { if (on()) { tone(700, 520, 0.07, 0.16); tone(640, 480, 0.07, 0.14, 0.1); } };
 export const click = () => { if (on()) { tone(1900, 160, 0.17, 0.3, 0, 'square'); hiss(3000, 900, 0.08, 0.3); } };
 let typing = null;

@@ -1,7 +1,7 @@
 // 화면 그리기: 밤의 작업실, 몰래 보는 사람과 다가가는 사람, 두 가지 엔딩, 첫 화면, 카드 속 작은 그림
-import { facing } from './sim.js';
-import { stander, sitter, C, ell, fs, rr, line, star, TAU } from './people.js';
-import { shadow, manHead, crewHead } from '../../js/art.js';
+import { facing, chill } from './sim.js';
+import { stander, sitter, actOf, actProp, C, ell, fs, rr, line, star, TAU } from './people.js';
+import { shadow, heart, manHead, crewHead } from '../../js/art.js';
 import { W, H, CHAIR, FONT, road, bake, screen, badge, mosaic } from './room.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,7 +11,8 @@ const SK = 1.55; // 다가가는 사람의 크기
 const SAY = {
   watch: ['아무도 없지?', 'ㅋㅋㅋ', '집중 집중…', '문은 닫았고…', '조금만 더…'],
   sneak: ['살금살금…', '쉿!', '거의 다 왔어…', '뭘 보는 거야…'],
-  stone: ['나는 화분이다…', '숨 참기!', '못 봤겠지…?', '나는 옷걸이다…'],
+  stare: ['흐음…?', '수상한데…', '빤히…', '방금 뭐였지?'],
+  cold: ['등골이 오싹…', '누가 있나…?', '왜 이리 서늘해…'],
 };
 // 한 번 봐주는 힘이 나올 때 하는 말
 const HIDE = { 'man-leaf': '저는 화분인데요', 'man-duke': '바람이었나…', 'man-sky': '야옹~', 'girl-crop': '배달 왔는데요~', 'girl-navy': '손님, 안전벨트요~' };
@@ -20,7 +21,7 @@ const idOf = (c) => `${c.who === 'man' ? 'man' : 'girl'}-${c.wear}`;
 
 export class View {
   constructor(canvas) { this.cv = canvas; this.g = canvas.getContext('2d'); this.t = 0; this.bot = 104; this.reset(); this.resize(); }
-  reset() { Object.assign(this, { parts: [], pops: [], bubs: {}, shake: 0, jolt: 0, talk: 2.4, d: null, foot: 0, ghost: null, banner: null, open: 0, fake: null, overT: null, bump: 0 }); }
+  reset() { Object.assign(this, { parts: [], pops: [], bubs: {}, shake: 0, jolt: 0, talk: 2.4, d: null, foot: 0, ghost: null, banner: null, open: 0, fake: null, overT: null, bump: 0, st: '', stare: 0, wob: 0, cold: 0 }); }
   resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2.5); this.vw = innerWidth; this.vh = innerHeight; this.dpr = dpr;
     this.cv.width = Math.round(this.vw * dpr); this.cv.height = Math.round(this.vh * dpr);
@@ -59,7 +60,7 @@ export class View {
     this.parts.push({ x: p.x, y: p.y, vx: -p.dx * 20, vy: -10, k: 'dust', col: 'rgba(255,255,255,.7)', t: 0, d: 0.4, s: 3 + loud * 3 });
   }
   step(dt, s) {
-    this.t += dt; for (const k of ['shake', 'jolt', 'bump']) this[k] = Math.max(0, this[k] - dt);
+    this.t += dt; for (const k of ['shake', 'jolt', 'bump', 'wob']) this[k] = Math.max(0, this[k] - dt);
     for (const p of this.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k !== 'dust') p.vy += 220 * dt; p.vx *= 1 - dt * 2; } this.parts = this.parts.filter((p) => p.t < p.d);
     for (const p of this.pops) p.t += dt; this.pops = this.pops.filter((p) => p.t < p.d);
     if (this.banner && (this.banner.t += dt) > this.banner.d) this.banner = null; if (this.fake && (this.fake.t += dt) > this.fake.d) this.fake = null;
@@ -67,9 +68,11 @@ export class View {
     if (!s) return;
     const S = s.sneak; this.d = this.d == null || Math.abs(S.d - this.d) < 0.6 ? S.d : this.d + (S.d - this.d) * (1 - Math.exp(-dt * 7)); // 튕기거나 물러날 때는 쪼르르
     this.foot += ((s.phase === 'play' && S.v > 0.25 ? 1 : 0) - this.foot) * (1 - Math.exp(-dt * 14));
-    const a = facing(s.look); this.open = s.phase === 'over' ? Math.min(1, this.open + dt * 5) : s.phase === 'count' ? 0 : clamp((a - 0.45) / 0.45, 0, 1);
+    const a = facing(s.look); this.open = s.phase === 'over' ? Math.min(1, this.open + dt * 5) : s.phase === 'count' ? 0 : clamp((a - 0.3) / 0.5, 0, 1); this.cold += ((s.phase === 'play' ? chill(s) : 0) - this.cold) * (1 - Math.exp(-dt * 4));
+    const st = s.phase === 'play' ? s.look.st : ''; if (st !== this.st) { this.st = st; this.stare = 0; if (st === 'look' && !this.fake) { this.say('sneak', actOf(s).say, 1.2); this.talk = 2.4; if (S.v > 0.12) { const q = road(this.d / s.len); this.wob = 0.55; this.pop(q.x + (q.x > 230 ? -74 : 74), q.y - 34, '비틀!', '#ffb347', 27, 0.8); } } } // 겨우 멈췄으면 비틀!
+    if (st === 'look' && this.stare < 0.85 && (this.stare += dt) >= 0.85) this.say('look', pick(SAY.stare), 1.3); // 오래 노려보면 한마디
     if (s.phase === 'play' && this.open > 0.9) this.ghost = this.d;
-    if (s.phase === 'play' && (this.talk -= dt) <= 0) { this.talk = 2.6 + Math.random() * 2; const a0 = s.look.st; if (a0 === 'look') this.say('sneak', pick(SAY.stone), 0.9); else if (a0 === 'watch') Math.random() < 0.5 ? this.say('look', pick(SAY.watch), 1.3) : this.say('sneak', S.d / s.len > 0.6 ? '거의 다 왔어…' : pick(SAY.sneak), 1.3); }
+    if (s.phase === 'play' && (this.talk -= dt) <= 0) { this.talk = 2.6 + Math.random() * 2; const a0 = s.look.st; if (a0 === 'watch') Math.random() < 0.5 ? this.say('look', pick(this.cold > 0 ? SAY.cold : SAY.watch), 1.3) : this.say('sneak', S.d / s.len > 0.6 ? '거의 다 왔어…' : pick(SAY.sneak), 1.3); }
   }
 
   // ───────────── 게임 화면 ─────────────
@@ -85,6 +88,7 @@ export class View {
     if (!over && me === 'sneak' && s.look.st === 'look') this.beam(1);
     if (show && !(E && E.front)) this.sneaker(s, p, E);
     if (dark > 0) this.night(dark, s);
+    if (!over && me === 'look' && this.cold > 0) this.shiver(dark);
     this.watcher(s, a, E);
     if (E && E.front) this.sneaker(s, p, E);
     this.sparks();
@@ -103,6 +107,14 @@ export class View {
     const c = mode === 'show' ? '255,190,170' : '210,240,255', gl = g.createRadialGradient(200, 120, 40, 200, 170, 230); gl.addColorStop(0, `rgba(${c},.34)`); gl.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gl; g.fillRect(-40, 0, 480, 400);
   }
   beam(q) { const { g, t } = this, gr = g.createLinearGradient(0, 215, 0, 560); gr.addColorStop(0, 'rgba(255,240,150,.62)'); gr.addColorStop(1, 'rgba(255,240,150,.12)'); g.globalAlpha = q * (0.85 + Math.sin(t * 20) * 0.08); g.fillStyle = gr; g.beginPath(); g.moveTo(178, 214); g.lineTo(222, 214); g.lineTo(520, 620); g.lineTo(-120, 620); g.closePath(); g.fill(); g.globalAlpha = 1; }
+  // 등골이 오싹: 상대가 가까이 왔어요. 등 뒤가 빨갛게 두근거리고, 가까울수록 빨리 뛰어요
+  get beat() { return Math.pow(Math.max(0, Math.sin(this.t * (6 + this.cold * 7))), 3); }
+  shiver(q) {
+    const { g, t } = this, b = calm ? 0.5 : this.beat, c = 0.35 + this.cold * 0.65, x0 = -this.ox / this.k - 20, x1 = (this.vw - this.ox) / this.k + 20, y1 = (this.vh - this.oy) / this.k + 20, gr = g.createLinearGradient(0, y1, 0, y1 - 330);
+    gr.addColorStop(0, `rgba(255,74,104,${(0.3 + b * 0.4) * c * q})`); gr.addColorStop(1, 'rgba(255,74,104,0)'); g.fillStyle = gr; g.fillRect(x0, y1 - 330, x1 - x0, 330);
+    for (const s of [-1, 1]) for (const i of [0, 1]) { const x = CHAIR.x + s * (62 + i * 15 + Math.sin(t * 30 + i) * 1.4), y = CHAIR.y - 148 + i * 9; g.globalAlpha = q * c; line(g, [x, y, x + s * 6, y + 9, x, y + 18, x + s * 6, y + 27], 6.5); line(g, [x, y, x + s * 6, y + 9, x, y + 18, x + s * 6, y + 27], 3, '#9fdcff'); }
+    g.save(); g.translate(CHAIR.x - 88, CHAIR.y - 58); g.scale(1 + b * 0.3, 1 + b * 0.3); heart(g, 0, 0, 19); fs(g, '#ff5f74', C.line, 3); g.restore(); g.globalAlpha = 1;
+  }
   // 몰래 보는 쪽의 등 뒤: 깜깜하고, 마지막으로 본 자리만 어렴풋해요
   night(q, s) {
     const { g } = this, x0 = -this.ox / this.k - 20, x1 = (this.vw - this.ox) / this.k + 20, y1 = (this.vh - this.oy) / this.k + 20, gr = g.createRadialGradient(200, 150, 120, 200, 190, 330);
@@ -113,7 +125,7 @@ export class View {
 
   watcher(s, a, E) {
     const { g, t } = this, c = s.look, j = this.jolt > 0;
-    const p = { t, wear: c.wear, props: c.props, jolt: j && !calm, blink: (t * 0.9) % 3 < 0.12, puff: 0.3, fx: Math.sin(t * 3.4) * 0.8, fy: 0.3, eye: 'normal', mo: 'o', tilt: 0 };
+    const p = { t, wear: c.wear, props: c.props, jolt: j && !calm, blink: c.st !== 'look' && (t * 0.9) % 3 < 0.12, puff: 0.3, fx: Math.sin(t * 3.4) * 0.8, fy: 0.3, eye: 'normal', mo: 'o', tilt: 0 };
     if (!E && c.st === 'watch') { p.nod = Math.max(0, Math.sin(t * 1.6)) * 0.2; p.fx = 0; }
     if (E) Object.assign(p, E.look);
     shadow(g, CHAIR.x, CHAIR.y - 2, 48); g.save(); g.translate(CHAIR.x + (this.bump > 0 ? Math.sin(t * 40) * this.bump * 9 : 0), CHAIR.y); g.scale(CHAIR.k, CHAIR.k); sitter(g, c.who, a, p); g.restore();
@@ -122,10 +134,10 @@ export class View {
     const { g, t } = this, c = s.sneak, L = s.look, seen = !E && L.st === 'look', warn = !E && L.st === 'turn', fast = c.v > 2.4, w = this.d * 2.7, fx = clamp(p.dx * 0.75, -0.75, 0.75);
     const o = { t, wear: c.wear, props: c.props, walk: w, step: this.foot, fx, fy: 0, blink: (t * 0.8 + 1) % 3 < 0.12, puff: 0.35, la: 2.0 + Math.sin(w) * 0.16, ra: -2.0 + Math.sin(w) * 0.16, over: true, lean: this.foot * 0.07 * Math.sign(p.dx || 1), eye: 'normal', mo: c.who === 'man' ? 'cat' : 'smile' };
     if (s.phase === 'count') { o.la = 0.3; o.ra = -1.9 + Math.sin(t * 5) * 0.1; }
-    if (fast) { o.mo = 'open'; o.eye = 'squeeze'; } if (warn) { o.eye = 'scared'; o.mo = 'eek'; } if (seen) { o.eye = this.fake ? 'closed' : 'scared'; o.mo = this.fake ? 'smile' : 'eek'; o.sweat = true; o.fx = 0; }
-    let { x, y } = p, hop = 0; if (seen && !calm) x += Math.sin(t * 46) * 0.7;
+    if (fast) { o.mo = 'open'; o.eye = 'squeeze'; } if (warn) { o.eye = 'scared'; o.mo = 'eek'; } const act = seen && !this.fake ? actOf(s) : null; if (seen) { o.sweat = true; o.fx = 0; act ? Object.assign(o, act.p) : ((o.eye = 'closed'), (o.mo = 'smile')); if (this.wob > 0) o.tilt = Math.sin(t * 22) * this.wob * 0.5; }
+    let { x, y } = p, hop = 0; if (seen && !calm) x += Math.sin(t * 46) * (0.5 + this.stare * 1.3); // 오래 노려보면 더 부들부들
     if (E) { Object.assign(o, E.sneak); x += E.dx || 0; y += E.dy || 0; hop = E.hop || 0; }
-    shadow(g, x, y, 26); g.save(); g.translate(x, y - hop); g.scale(SK, SK); stander(g, c.who, o); g.restore();
+    shadow(g, x, y, 26); g.save(); g.translate(x, y - hop); g.scale(SK, SK); if (this.wob > 0 && seen) g.rotate(Math.sin(t * 20) * this.wob * 0.22); stander(g, c.who, o); if (act) actProp(g, act, t); g.restore();
     if (this.fake && !E) for (const s1 of [-1, 1]) { g.save(); g.translate(x + s1 * 44, y - 40 + Math.sin(t * 5) * 3); g.rotate(s1 * 0.3); star(g, 0, 0, 8, t); fs(g, '#ffe27a', C.line, 1.6); g.restore(); }
   }
 
@@ -170,7 +182,7 @@ export class View {
   strip(b) { const { g } = this, q = Math.min(1, b.t / 0.15) * Math.min(1, (b.d - b.t) / 0.2); if (q <= 0) return; g.save(); g.translate(this.vw / 2, this.oy + 172 * this.k); g.scale(q, q); g.font = `20px ${FONT}`; const w = g.measureText(b.text).width + 36; rr(g, -w / 2, -20, w, 40, 20); fs(g, '#ffe27a', C.line, 3); g.fillStyle = C.line; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.text, 0, 1); g.restore(); }
   count(s, me) {
     const { g } = this, pt = Math.min(s.pt, 3), n = Math.max(1, Math.ceil(pt - 0.001)), q = 1 - (pt - Math.floor(pt - 0.001)), cx = this.vw / 2, cy = this.oy + H * this.k * 0.6, k = Math.min(1, this.vw / 350, (H * this.k) / 380);
-    const T = me === 'sneak' ? ['뒤돌아보면 얼음!', '의자까지 몰래 가요'] : ['누가 몰래 와요!', '움직일 때 휙! 잡아요'], h = me === 'sneak' ? '누르고 있으면 걷고, 떼면 멈춰요' : '버튼을 톡 누르면 뒤돌아봐요';
+    const T = me === 'sneak' ? ['뒤돌아보면 얼음!', '의자까지 몰래 가요'] : ['누가 몰래 와요!', '발소리 나면 휙!'], h = me === 'sneak' ? '오래 누를수록 빠르고, 떼면 멈춰요' : '톡 누르면 휙! 꾹 누르면 계속 노려봐요';
     g.font = `27px ${FONT}`; const w = Math.max(g.measureText(T[1]).width, 200) + 44;
     g.save(); g.translate(cx, cy - 96 * k); g.scale(k, k); rr(g, -w / 2, -44, w, 84, 24); fs(g, '#fff8ec', C.line, 3.5); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = C.line; g.font = `21px ${FONT}`; g.fillText(T[0], 0, -21); g.fillStyle = '#d8455d'; g.font = `27px ${FONT}`; g.fillText(T[1], 0, 13); g.restore();
     g.save(); g.translate(cx, cy + 74 * k); g.scale(k, k); g.font = `17px ${FONT}`; const hw = g.measureText(h).width + 30; rr(g, -hw / 2, -17, hw, 34, 17); fs(g, 'rgba(90,52,54,.88)', null); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(h, 0, 1); g.restore();

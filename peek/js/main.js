@@ -16,13 +16,13 @@ const ID = 'peek';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], { sfx } = Snd;
 const ROLES = Sim.ROLES, other = (x) => ({ look: 'sneak', sneak: 'look', man: 'crew', crew: 'man' })[x];
 // 역할(look 몰래 보는 쪽, sneak 다가가는 쪽)과 캐릭터(man 뽀글이, crew 승무원)는 따로 골라요. 상대는 늘 다른 역할, 다른 캐릭터예요
-const NAME = { man: '뽀글이', crew: '승무원' }, ROLE = { look: '몰래 보는 쪽', sneak: '다가가는 쪽' }, JOB = { look: '눈치 보다가 휙! 돌아봐요', sneak: '돌아보면 얼음! 의자까지 가요' };
+const NAME = { man: '뽀글이', crew: '승무원' }, ROLE = { look: '몰래 보는 쪽', sneak: '다가가는 쪽' }, JOB = { look: '발소리 나면 휙! 돌아봐요', sneak: '돌아보면 얼음! 의자까지 가요' };
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('cheekbite:peek:' + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('cheekbite:peek:' + k, JSON.stringify(v)); } catch { /* 저장 못 해도 괜찮아요 */ } },
 };
 
-const view = new View($('#stage')), input = { go: false, act: false };
+const view = new View($('#stage')), input = { go: false, act: false, hold: false };
 let screen = 'title', game = null; // { s, mode: 'solo'|'duo', me, judge, ai, net, … }
 let duo = null; // { room, peer, role, who, kits(친구가 고른 차림), score }
 const solo = { role: store.get('role', 'sneak'), who: store.get('who', 'crew'), level: store.get('level', 'normal') };
@@ -68,8 +68,8 @@ const tip = (g, x, y, k, o) => at(g, x, y, k, () => stander(g, 'crew', { props: 
 const chair = (g, x, y, k, a, o) => at(g, x, y, k, () => sitter(g, 'man', a, { props: [], mo: 'o', eye: 'normal', puff: 0.3, ...o }));
 how($('#help .bd'), [
   ['다가가는 쪽은\n누르면 살금살금', (g, t) => { const p = t % 2.4 < 1.5; tip(g, 66, 122, 0.98, { t, walk: p ? t * 7 : 1, step: p ? 1 : 0, eye: p ? 'normal' : 'scared', mo: p ? 'smile' : 'eek', fx: 0.6 }); button(g, 150, 60, '살금', '#59c3b5', 34, p ? 1 : 0); finger(g, 160, 74 - (p ? 0 : 9), 1, p ? 0.5 : 0); }],
-  ['돌아보면 손을 떼요!\n움직이면 져요', (g, t) => { chair(g, 62, 128, 0.96, 1, { t, fx: Math.sin(t * 3) * 0.8 }); tip(g, 146, 122, 0.95, { t, walk: 1.2, step: 1, eye: 'scared', mo: 'eek', sweat: true, fx: 0 }); word(g, '얼음!', 146, 20, 24, '#6db7e8'); }],
-  ['보는 쪽은 버튼으로\n휙! 돌아봐요', (g, t) => { const u = t % 2.2, a = u < 0.9 ? 0 : u < 1.15 ? (u - 0.9) * 4 : u < 2 ? 1 : 1 - (u - 2) * 5; chair(g, 64, 128, 0.96, a, { t }); button(g, 150, 60, '휙!', '#ff7d8c', 34, u > 0.75 && u < 1 ? 1 : 0); finger(g, 160, 74 - (u > 0.75 && u < 1 ? 0 : 9), 1, u > 0.75 && u < 1.1 ? 0.6 : 0); }],
+  ['돌아보면 손 떼기!\n움직이면 져요', (g, t) => { chair(g, 62, 128, 0.96, 1, { t, fx: Math.sin(t * 3) * 0.8 }); tip(g, 146, 122, 0.95, { t, walk: 1.2, step: 1, eye: 'scared', mo: 'eek', sweat: true, fx: 0 }); word(g, '얼음!', 146, 20, 24, '#6db7e8'); }],
+  ['보는 쪽은 톡! 휙!\n꾹 누르면 노려봐요', (g, t) => { const u = t % 2.2, a = u < 0.9 ? 0 : u < 1.15 ? (u - 0.9) * 4 : u < 2 ? 1 : 1 - (u - 2) * 5; chair(g, 64, 128, 0.96, a, { t }); button(g, 150, 60, '휙!', '#ff7d8c', 34, u > 0.75 && u < 1 ? 1 : 0); finger(g, 160, 74 - (u > 0.75 && u < 1 ? 0 : 9), 1, u > 0.75 && u < 1.1 ? 0.6 : 0); }],
   ['의자까지 가면\n뒤통수를 톡!', (g, t) => { const u = (t * 0.9) % 1.6, hit = u < 0.35; tv(g, 42, 30, 44, t, 'work'); chair(g, 74, 128, 1, 0, { t, nod: hit ? 1 - u * 2.8 : 0 }); at(g, 132, 122 - (hit ? 8 : 0), 0.95, () => stander(g, 'crew', { t, props: [], fx: -0.7, la: hit ? 1.7 : 2.5, ra: -0.5, over: true, eye: 'squeeze', mo: 'open', puff: 0.8 })); if (u < 0.8) word(g, '톡!', 108, 22, 30, '#ffd35c'); }],
 ]);
 // 둘 다 준비 완료를 눌러야 시작하고, 다음 판의 역할을 크게 보여 줘요
@@ -82,7 +82,7 @@ syncSolo();
 const rival = () => { const who = other(solo.who); return { who, ...Shop.randomKit(who) }; }; // 컴퓨터 상대
 // 심판(judge)은 혼자 할 때는 이 휴대폰, 둘이 할 때는 다가가는 쪽 휴대폰이에요
 function start(mode, me, seed = 1 + ((Math.random() * 1e9) | 0), wear = { [me]: lookOf(me), [other(me)]: rival() }) {
-  game = { s: Sim.newGame(seed, wear), mode, me, mid: seed, judge: mode === 'solo' || me === 'sneak', ai: mode === 'solo' ? new AI(other(me), solo.level) : null, net: null, lastEv: 0, remEv: 0, sendT: 0, paused: false, done: 0, lastTick: 0, stepAt: 0 };
+  game = { s: Sim.newGame(seed, wear), mode, me, mid: seed, judge: mode === 'solo' || me === 'sneak', ai: mode === 'solo' ? new AI(other(me), solo.level) : null, net: null, lastEv: 0, remEv: 0, sendT: 0, paused: false, done: 0, lastTick: 0, stepAt: 0, beat: 0 };
   view.reset(); letGo(); input.act = false; hudKey = '';
   const b = $('#skill'); b.className = me; b.firstElementChild.textContent = me === 'sneak' ? '살금' : '휙!'; b.setAttribute('aria-label', me === 'sneak' ? '누르고 있으면 걸어요' : '뒤돌아보기');
   $('#res-score').hidden = true; pair.clear(); Snd.music(false); Fx.rewind(); Fx.type(false); keepAwake(); show('play');
@@ -104,7 +104,7 @@ function onEvent(e) {
 }
 const DT = 1 / 60;
 function tick() {
-  const G = game, { s, me, mode, judge } = G, foe = other(me), phase = s.phase, turns = s.look.n;
+  const G = game, { s, me, mode, judge } = G, foe = other(me), phase = s.phase, was = String(Sim.packLook(s.look));
   Sim.stepChar(s, me, input, DT, !judge);
   if (mode === 'solo') Sim.stepChar(s, foe, G.ai.step(s, DT), DT); else if (G.net) Sim.followNet(s, foe, G.net, DT);
   judge ? Sim.stepRules(s, DT) : Sim.stepTimers(s, DT);
@@ -112,11 +112,12 @@ function tick() {
   // 발소리: 한 걸음마다. 몰래 보는 쪽에는 크게 걸을 때만 들려요
   const foot = Math.floor(s.sneak.d * 0.86); if (foot !== G.stepAt) { const v = Sim.loud(s); if (foot > G.stepAt && s.phase === 'play' && (me === 'sneak' || Sim.heard(s))) { view.step1(s, v, me); Fx.step(me === 'sneak' ? v * 0.4 : v * (0.5 + 0.6 * (s.sneak.d / s.len))); } G.stepAt = foot; }
   Fx.tiptoe(s.phase === 'play' && s.look.st === 'watch' && !G.paused, s.time <= Sim.LAST); // 화면을 보는 동안만 음악이 나와요
+  if (me === 'look' && s.phase === 'play' && Sim.chill(s) > 0 && (G.beat -= DT) <= 0) { const v = Sim.chill(s); G.beat = 1 - v * 0.55; Fx.heartbeat(v); Snd.buzz(12); } // 가까이 왔어요. 두근두근
   const sec = Math.ceil(s.phase === 'count' ? s.pt : s.time);
   if (sec !== G.lastTick) { G.lastTick = sec; if (s.phase === 'count' && sec > 0) sfx.count(); if (s.phase === 'play' && sec <= 5 && sec > 0) sfx.tick(); }
   if (mode !== 'solo' && duo?.room) {
     G.sendT -= DT;
-    if (G.sendT <= 0 || (judge && s.phase !== phase) || (me === 'look' && s.look.n !== turns)) { // 휙 돌아본 것은 바로 알려 줘요
+    if (G.sendT <= 0 || (judge && s.phase !== phase) || (me === 'look' && String(Sim.packLook(s.look)) !== was)) { // 휙 돌아본 것과 다시 화면을 본 것은 바로 알려 줘요
       G.sendT = 1 / duo.room.hz; const m = { t: 's', m: G.mid, c: me === 'look' ? Sim.packLook(s.look) : Sim.packSneak(s.sneak) }; if (judge) m.r = Sim.packRules(s); duo.room.send(m);
     }
   }
@@ -235,10 +236,13 @@ function fromHash() { const m = /^#(\d{5})$/.exec(location.hash); if (m && duo?.
 addEventListener('hashchange', fromHash);
 
 // ───────────── 조작 ─────────────
-// 버튼이든 화면 아무 데나든 똑같아요. 다가가는 쪽은 누르고 있는 동안 걷고, 몰래 보는 쪽은 누르면 휙!
+// 버튼이든 화면 아무 데나든 똑같아요. 다가가는 쪽은 누르고 있는 동안 걷고, 몰래 보는 쪽은 누르면 휙! 누르고 있는 동안 계속 노려봐요
 const holds = new Set();
-function letGo() { holds.clear(); input.go = false; $('#skill').classList.remove('on'); }
-function press(id) { if (screen !== 'play' || !game) return; if (game.me === 'look') { if (Sim.canTurn(game.s)) input.act = true; return; } holds.add(id); input.go = true; $('#skill').classList.add('on'); }
+function letGo() { holds.clear(); input.go = input.hold = false; $('#skill').classList.remove('on'); }
+function press(id) { if (screen !== 'play' || !game) return; holds.add(id); $('#skill').classList.add('on'); if (game.me === 'sneak') { input.go = true; return; }
+  const c = game.s.look; if (c.st === 'watch' && c.e < 1 && game.s.phase === 'play') { Fx.stiff(); $('#skill').classList.remove('no'); void $('#skill').offsetWidth; $('#skill').classList.add('no'); return; } // 아직 목이 뻐근해요
+  input.act = input.hold = true;
+}
 function release(id) { if (!holds.delete(id)) return; if (!holds.size) letGo(); }
 for (const el of [$('#stage'), $('#skill')]) {
   el.addEventListener('pointerdown', (e) => { if (screen !== 'play') return; e.preventDefault(); el.setPointerCapture?.(e.pointerId); press(e.pointerId); });
@@ -259,7 +263,7 @@ let hudKey = '';
 function hud(t) {
   const { s, me } = game, live = s.phase === 'play', sec = Math.ceil(s.time), b = $('#skill'); gauge($('#gauge'), s, me, view.d ?? 0, t);
   const key = `${sec}|${live}`; if (key !== hudKey) { hudKey = key; $('#clock').textContent = sec; $('#clock').classList.toggle('hot', sec <= Sim.LAST && live); $('#gauge').setAttribute('aria-label', me === 'sneak' ? `의자까지 ${Math.ceil(s.len - s.sneak.d)}걸음` : `영상이 ${sec}초 남았어요`); }
-  if (me === 'look') { const c = s.look; b.style.setProperty('--cd', (c.st === 'watch' ? Math.min(1, c.cd / Sim.restOf(s)) : 1).toFixed(3)); b.classList.toggle('ready', Sim.canTurn(s)); }
+  if (me === 'look') { const c = s.look, on = live && c.st === 'look' && c.on; b.style.setProperty('--e', (c.e / Sim.NECK).toFixed(3)); b.classList.toggle('ready', Sim.canTurn(s)); b.classList.toggle('low', c.e < 1 && c.st === 'watch'); if (b.classList.contains('stare') !== on) { b.classList.toggle('stare', on); b.firstElementChild.textContent = on ? '빤히' : '휙!'; } }
   else { const stop = live && (s.look.st === 'turn' || s.look.st === 'look'); if (b.classList.contains('stop') !== stop) { b.classList.toggle('stop', stop); b.firstElementChild.textContent = stop ? '얼음!' : '살금'; } b.classList.toggle('ready', live && !stop && !input.go); }
 }
 let last = performance.now(), acc = 0;
