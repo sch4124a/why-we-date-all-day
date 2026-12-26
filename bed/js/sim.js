@@ -39,7 +39,7 @@ export function newGame(cfg = {}) {
 export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.ev.length > 18) s.ev.shift(); }
 
 // ───────────── 차림이 바꾸는 숫자 ─────────────
-const pushK = (s, c) => (pw(c, 'push') ? 1.02 : 1) * (pw(c, 'hold') && (c.role === 'wall' ? s.x < 0 : s.x > 0) ? 1.04 : 1) * (prop(c, 'shoes') ? 1.02 : 1) * (prop(c, 'flats') ? 1.01 : 1) * (prop(c, 'pad') ? 1.015 : 1) * (s.time > ROUND - FIRST ? (prop(c, 'watch') ? 1.06 : 1) * (prop(c, 'cleats') ? 1.06 : 1) : 1) * (s.time <= LAST ? (pw(c, 'late') ? 1.05 : 1) * (prop(c, 'hotpack') ? 1.04 : 1) : 1);
+const pushK = (s, c) => (pw(c, 'push') ? 1.02 : 1) * (pw(c, 'hold') && (c.role === 'wall' ? s.x < 0 : s.x > 0) ? 1.04 : 1) * (prop(c, 'shoes') ? 1.02 : 1) * (prop(c, 'flats') ? 1.01 : 1) * (prop(c, 'pad') ? 1.015 : 1) * (s.time > ROUND - FIRST ? (prop(c, 'watch') ? 1.06 : 1) * (prop(c, 'cleats') ? 1.06 : 1) : 1) * (s.time <= LAST ? (pw(c, 'late') ? 1.05 : 1) * (prop(c, 'hotpack') ? 1.04 : 1) * (prop(c, 'tag') ? 1.03 : 1) : 1);
 const takeK = (c) => (pw(c, 'firm') ? 0.98 : 1) * (prop(c, 'sun') ? 0.99 : 1) * (prop(c, 'gloves') ? 0.985 : 1) * (prop(c, 'bag') ? 0.98 : 1) * (prop(c, 'pill') ? 1.01 : 1) * (prop(c, 'clover') && c.took < LUCK ? 0.5 : 1);
 const holdK = (c) => (prop(c, 'band') ? 0.8 : 1) * (prop(c, 'pad') ? 0.8 : 1); // 벽과 침대 끝에서 버티기
 const extra = (c, n) => (pw(c, 'quick') && n % 40 === 0 ? 1 : 0) + (prop(c, 'battery') && n % 60 === 0 ? 1 : 0); // 가끔 한 번 더 밀기

@@ -4,6 +4,7 @@
 //   시작 화면에서는 drawMan(g, { ...cast('bite').man, t })처럼 불러요. 샵에서 고른 옷은 게임 안에서만 보여요.
 // 좌표계는 art.js와 같아요. art.js와 서로 불러서, 처음 읽을 때는 C를 쓸 수 없어요.
 import { C, ell, fs, rr, line } from './art.js';
+import { ARMY, camo } from './army.js';
 
 const SKIN = '#ffe3cf', GOLD = '#ffd66b';
 export const tone = (hex, to, q) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - q) + parseInt(to.slice(i, i + 2), 16) * q).toString(16).padStart(2, '0')).join(''); // 두 색 섞기
@@ -97,6 +98,7 @@ function uniform([col, scarf]) {
 
 // 방구 피하기의 뒷모습에 쓰는 색 (fart/js/chars.js)
 export function backLook(who, kind) {
+  if (kind === 'army') return { kind: 'army', top: camo(), bot: camo(), trim: ARMY.seam };
   if (who === 'man') { const c = coatColors(kind); return c && { kind: 'long', top: c[0], bot: c[0], in: dark(c[0], 0.5), belt: dark(c[0]), lapel: light(c[0]), trim: GOLD }; }
   if (kind === 'black') return { kind: 'long', top: BLACK.coat, bot: BLACK.coat, in: BLACK.hi, belt: BLACK.lo, lapel: BLACK.hi, trim: BLACK.gold };
   const c = crewColors(kind); return c && { kind: 'uni', top: c[0], bot: dark(c[0], 0.2), scarf: c[1], trim: GOLD };

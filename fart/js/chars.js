@@ -130,17 +130,18 @@ function bum(g, L, t, sq) {
   if (k === 'suit') {
     B(); fs(g, L.bot, C.line, 2.3); ell(g, -10, -6, 5, 3, -0.6); fs(g, 'rgba(255,255,255,.35)', null);
     tail(g, L, 0, -3, t, 1.15);
-  } else if (['jacket', 'kit', 'denim', 'crop'].includes(k)) {
+  } else if (['jacket', 'kit', 'denim', 'crop', 'army'].includes(k)) {
     B(); fs(g, L.bot, C.line, 2.3);
     if (k === 'kit') { for (const s of [-1, 1]) ln(g, [s * 19, -8, s * 21.5, 2, s * 14, 12], 2.6, L.top); ln(g, [0, 6, 0, 15], 1.8); text(g, '7', 10, -3, 11, L.bot === '#ffffff' ? L.top : '#fff'); }
     else { // 뒷주머니와 반창고
-      const d = k === 'crop' || k === 'denim' ? '#4f7cbc' : '#43547d';
+      const d = k === 'army' ? L.trim : k === 'crop' || k === 'denim' ? '#4f7cbc' : '#43547d';
       ln(g, [0, 4, 0, 15], 1.7, d);
       for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 5, -7); g.lineTo(s * 15, -8); g.lineTo(s * 15, 1); g.lineTo(s * 10, 4.4); g.lineTo(s * 5.4, 1.4); g.closePath(); fs(g, 'rgba(255,255,255,.14)', d, 1.7); }
       heart(g, 10.2, -2.6, 2.3); fs(g, '#ff8a98', null);
     }
     if (k === 'crop') { rr(g, -14.5, -18.5, 29, 6, 3); fs(g, C.skin, C.line, 1.8); }
     if (k === 'jacket') { rr(g, -15.5, -18.5, 31, 6.5, 3); fs(g, L.trim, C.line, 1.8); ln(g, [-14, -15.2, 14, -15.2], 1.4, L.top); }
+    if (k === 'army') { rr(g, -16, -19, 32, 7.4, 3); fs(g, L.top, C.line, 1.8); ln(g, [-14, -14.4, 14, -14.4], 1.2, L.trim); } // 윗옷 밑단
     if (k === 'denim') for (const s of [-1, 1]) ln(g, [s * 8, -15, s * 3, -25], 3, L.bot);
   } else if (k === 'naebok') { // 착 붙는 쫄쫄이라 반들반들해요
     B(); fs(g, L.bot, C.line, 2.3); ln(g, [-15, -14.4, 0, -11.8, 15, -14.4], 1.5, L.trim); ln(g, [0, 5, 0, 15], 1.5, L.trim);

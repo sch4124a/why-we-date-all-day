@@ -27,6 +27,15 @@ function patch(g, x, y, w, a) { // 이마에 붙이는 열 내리는 시트 (감
   g.save(); g.translate(x, y); g.rotate(a); rr(g, -w / 2, -w * 0.21, w, w * 0.42, w * 0.13); fs(g, '#bfe6f7', C.line, w * 0.085);
   line(g, [-w * 0.3, -w * 0.05, w * 0.3, -w * 0.05], w * 0.05, '#fff'); line(g, [-w * 0.3, w * 0.08, w * 0.12, w * 0.08], w * 0.05, '#fff'); g.restore();
 }
+function plate(g, x, y, s, a, col) { // 군번줄 인식표 한 장. 원점은 구멍
+  g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); rr(g, -3.4, -1.8, 6.8, 11, 3.1); fs(g, col, C.line, 1.5); ell(g, 0, 0.6, 0.9, 0.9); fs(g, C.line, null);
+  line(g, [-1.7, 3.6, 1.7, 3.6], 0.8, '#8c96a8'); line(g, [-1.7, 5.4, 0.9, 5.4], 0.8, '#8c96a8'); line(g, [-2.2, 0.6, -2.3, 3], 0.8, '#fff'); g.restore();
+}
+function dogtag(g, w, h, y, s, lw) { // 목에 거는 구슬 줄과 인식표 두 장. w: 목 너비의 반, h: 늘어진 길이
+  const chain = [-w, y, -w * 0.72, y + h * 0.62, 0, y + h, w * 0.72, y + h * 0.62, w, y];
+  line(g, chain, lw * 1.9); g.save(); g.setLineDash([lw * 0.2, lw * 1.25]); line(g, chain, lw * 1.15, '#e6ebf3'); g.restore();
+  plate(g, -s * 0.8, y + h + s * 0.6, s, 0.26, '#b9c2d0'); plate(g, s * 0.8, y + h + s * 0.6, s, -0.16, '#dfe5ee');
+}
 function warmer(g, x, y, s) { // 핫팩
   for (const d of [-1, 0, 1]) line(g, [x + d * 4 * s, y - 8 * s, x + d * 4 * s + 1.4 * s, y - 10 * s, x + d * 4 * s - 0.6 * s, y - 12.4 * s], 1.5 * s, '#ff9a76');
   rr(g, x - 7.4 * s, y - 6.4 * s, 14.8 * s, 13.4 * s, 3.2 * s); fs(g, '#fff6e4', C.line, 1.8 * s);
@@ -74,6 +83,7 @@ const ICON = {
       rr(g, -10, 3.2, 20.6, 2.8, 1.2); fs(g, '#f3dcb8', C.line, 1.3); line(g, [-0.4, -4, 1.6, -0.6, 0.6, 2.4], 2.2, '#8f5632'); ell(g, 1.4, -0.6, 1.2, 1.2); fs(g, '#ffd66b', C.line, 0.8); line(g, [5, -0.8, 7.6, 0.6], 1.2, '#dba77c'); g.restore();
     }
   },
+  tag(g) { dogtag(g, 9.6, 11, -13, 1.36, 1.9); },
   pad(g) { tablet(g, -1.6, 0, 1.14, -0.1); g.save(); g.translate(9.4, 1); g.rotate(0.22); rr(g, -1.7, -10, 3.4, 18, 1.5); fs(g, '#fff', C.line, 1.4); g.beginPath(); g.moveTo(-1.7, 8); g.lineTo(0, 12); g.lineTo(1.7, 8); g.closePath(); fs(g, '#ffd66b', C.line, 1.1); g.restore(); },
   pill(g) { // 약봉지와 알약
     g.save(); g.rotate(-0.1); rr(g, -10, -11.5, 17, 22, 3); fs(g, '#fff', C.line, 1.8); rr(g, -10, -11.5, 17, 6, 2.4); fs(g, '#8ecdf0', C.line, 1.5); line(g, [-6.6, -1.6, 3.6, -1.6], 1.5, '#c9d6e4'); line(g, [-6.6, 2.2, 0.6, 2.2], 1.5, '#c9d6e4'); g.restore();
@@ -120,6 +130,7 @@ export function onWrist(g, y) { // 팔 안쪽 좌표: 손목 자리
 }
 export function onBody(g, props) { // 몸에 지닌 것. 발밑이 원점
   if (!props?.length) return;
+  if (props.includes('tag')) dogtag(g, 7, 10, -36.4, 0.86, 1.3); // 가방끈과 다른 소품보다 먼저 그려요
   if (props.includes('pad')) tablet(g, -15, -12.6, 0.66, 0.16);
   if (props.includes('hotpack')) warmer(g, -5.4, -18.4, 0.6);
   if (props.includes('bag')) { line(g, [-8.4, -35.4, 2, -27.6, 12, -19.6], 4.6); line(g, [-8.4, -35.4, 2, -27.6, 12, -19.6], 2.5, '#8f5a3a'); sack(g, 17, -13.4, 1.04); }

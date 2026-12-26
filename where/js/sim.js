@@ -161,9 +161,9 @@ const J = { v: 250, g: 960 }, JB = { v: 345, g: 800 }; // 보통 폴짝, 높이�
 export const grav = (m) => { const q = can(m, 'jump'); return { v: mix(J.v, JB.v, q), g: mix(J.g, JB.g, q) }; };
 export const waveCd = (g) => mix(10, 7.4, gcan(g, 'wave')) - (has(g, 'band') ? 1 : 0) - (has(g, 'gloves') ? 1.5 : 0);
 const START = 12; // 축구화는 처음 12초에 힘이 나요
-const chargeRate = (s) => 1 / mix(2, 1.55, gcan(s.girl, 'charge')) * (has(s.girl, 'battery') ? 1.14 : 1) * (has(s.girl, 'pad') ? 1.12 : 1) * (has(s.girl, 'cleats') && s.limit - s.time < START ? 1.4 : 1) * (has(s.girl, 'pill') ? 0.95 : 1) * (s.time <= LATE ? (1 + 0.8 * gcan(s.girl, 'last')) * (has(s.girl, 'hotpack') ? 1.5 : 1) : 1);
+const chargeRate = (s) => 1 / mix(2, 1.55, gcan(s.girl, 'charge')) * (has(s.girl, 'battery') ? 1.14 : 1) * (has(s.girl, 'pad') ? 1.12 : 1) * (has(s.girl, 'cleats') && s.limit - s.time < START ? 1.4 : 1) * (has(s.girl, 'pill') ? 0.95 : 1) * (s.time <= LATE ? (1 + 0.8 * gcan(s.girl, 'last')) * (has(s.girl, 'hotpack') ? 1.5 : 1) * (has(s.girl, 'tag') ? 1.3 : 1) : 1);
 const nagSpeed = (g) => mix(365, 440, gcan(g, 'zip')) * (has(g, 'shoes') ? 1.07 : 1) * (has(g, 'flats') ? 1.05 : 1);
-export const speedNow = (s) => { const m = s.man; return SPEED * (1 + 0.06 * can(m, 'fast')) * (s.time <= LATE ? (1 + 0.12 * can(m, 'late')) * (has(m, 'hotpack') ? 1.08 : 1) : 1) * (has(m, 'shoes') ? 1.02 : 1) * (has(m, 'cleats') && s.limit - s.time < START ? 1.08 : 1) * (has(m, 'pill') ? 0.99 : 1) * (m.boost > 0 ? 1.4 : 1) * (m.reply > 0 ? 0.3 : 1); };
+export const speedNow = (s) => { const m = s.man; return SPEED * (1 + 0.06 * can(m, 'fast')) * (s.time <= LATE ? (1 + 0.12 * can(m, 'late')) * (has(m, 'hotpack') ? 1.08 : 1) * (has(m, 'tag') ? 1.05 : 1) : 1) * (has(m, 'shoes') ? 1.02 : 1) * (has(m, 'cleats') && s.limit - s.time < START ? 1.08 : 1) * (has(m, 'pill') ? 0.99 : 1) * (m.boost > 0 ? 1.4 : 1) * (m.reply > 0 ? 0.3 : 1); };
 
 function nextSeg(s) {
   s.seg++; s.d = 0; s.got = []; s.nags = [];

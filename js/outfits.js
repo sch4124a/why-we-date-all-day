@@ -3,6 +3,7 @@
 import { C, ell, fs, rr, line, heart, star } from './art.js';
 import { kitOf, dayOf, dayHat } from './closet.js';
 import { coatMan, coatCrew, cap } from './coats.js';
+import { armyOf, armyCap } from './army.js';
 
 const TAU = Math.PI * 2;
 const GOLD = '#ffd66b', NAVY = '#33456e', SKY = '#86b0d3', GLOVE = '#fffdf6';
@@ -99,6 +100,7 @@ export function hoodBack(g, R, kind, fx, t) {
 }
 // 머리카락 위로 덮이는 모자 앞쪽. 앞머리는 뽀글뽀글 그대로 보여요
 export function hoodFront(g, R, kind, fx, t) {
+  if (kind === 'army') return armyCap(g, R, fx);
   const S = SUITS[kind], lw = R * 0.085, x0 = -fx * R * 0.08, x1 = fx * R * 0.05;
   if (!S) return;
   const ring = () => { g.beginPath(); g.ellipse(x0, -R * 0.18, R * 1.2, R * 1.18, 0, 0, TAU); g.moveTo(x1 + R * 0.99, R * 0.1); g.ellipse(x1, R * 0.1, R * 0.99, R * 0.95, 0, 0, TAU); };
@@ -127,7 +129,7 @@ export function hoodFront(g, R, kind, fx, t) {
 export function manSuit(kind) {
   if (kind === 'duke') return duke;
   const S = SUITS[kind];
-  if (!S) return coatMan(kind) || kitOf(kind);
+  if (!S) return coatMan(kind) || armyOf(kind) || kitOf(kind);
   return {
     leg: S.f, shoe: S.paw, sleeve: S.f, hand: S.paw,
     body(g, t, fx) {

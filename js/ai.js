@@ -1,5 +1,5 @@
 // 혼자 놀 때 상대해 주는 컴퓨터. 격자 위에서 길을 찾아요.
-import { MAPS, FLOOR, RADIUS, canDash, gapTo, power } from './sim.js';
+import { MAPS, FLOOR, RADIUS, canDash, gapTo, power, can } from './sim.js';
 
 const G = 14;
 const NX = Math.floor((FLOOR.x1 - FLOOR.x0) / G), NY = Math.floor((FLOOR.y1 - FLOOR.y0) / G);
@@ -112,7 +112,7 @@ export class AI {
     while (this.hist.length > 1 && this.hist[1].t <= this.t - this.L.react) this.hist.shift();
     if (s.phase !== 'play') { this.out.x = this.out.y = 0; return this.out; }
     let seen = this.hist[0];
-    if (power(foe) === 'hide' && this.lost) { // 풀숲인 척하면 가까이 와야 알아봐요
+    if (can(foe, 'hide') && this.lost) { // 풀숲인 척하면 가까이 와야 알아봐요
       if (Math.hypot(foe.x - s[this.who].x, foe.y - s[this.who].y) > 95) seen = { ...this.lost, vx: 0, vy: 0, dash: 0 };
     } else this.lost = seen;
     this.who === 'man' ? this.chase(s, seen, dt) : this.flee(s, seen, dt);

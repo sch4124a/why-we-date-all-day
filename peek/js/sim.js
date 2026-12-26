@@ -56,7 +56,7 @@ export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.e
 const early = (s, c) => s.round - s.time < 8 && prop(c, 'cleats'); // 축구화는 처음 8초에 힘이 나요
 const late = (s, c) => s.time <= HOT && prop(c, 'hotpack');
 export const paceOf = (s) => PACE * (pw(s.sneak, 'fast') ? 1.1 : 1) * (prop(s.sneak, 'shoes') ? 1.06 : 1) * (prop(s.sneak, 'pill') ? 0.97 : 1) * (late(s, s.sneak) ? 1.15 : 1) * (early(s, s.sneak) ? 1.15 : 1);
-const downOf = (s) => /* 상대가 돌아볼 때만 */ DOWN * (pw(s.sneak, 'hold') ? 0.85 : 1) * (prop(s.sneak, 'band') ? 0.92 : 1) * (pw(s.look, 'hold') ? 1.15 : 1) * (prop(s.look, 'band') ? 1.06 : 1) * (prop(s.sneak, 'gloves') ? 0.9 : 1) * (prop(s.look, 'gloves') ? 1.08 : 1);
+const downOf = (s) => /* 상대가 돌아볼 때만 */ DOWN * (pw(s.sneak, 'hold') ? 0.85 : 1) * (prop(s.sneak, 'band') ? 0.92 : 1) * (pw(s.look, 'hold') ? 1.15 : 1) * (prop(s.look, 'band') ? 1.06 : 1) * (prop(s.sneak, 'gloves') ? 0.9 : 1) * (prop(s.look, 'gloves') ? 1.08 : 1) * (prop(s.sneak, 'tag') ? 0.93 : 1) * (prop(s.look, 'tag') ? 1.05 : 1);
 const turnOf = (s) => TURN * (pw(s.look, 'fast') ? 0.94 : 1) * (prop(s.look, 'shoes') ? 0.97 : 1) * (prop(s.sneak, 'sun') ? 1.03 : 1);
 export const restOf = (s) => REST * (prop(s.look, 'battery') ? 0.9 : 1) * (prop(s.look, 'sun') ? 0.93 : 1) * (prop(s.look, 'pill') ? 1.04 : 1) * (late(s, s.look) ? 0.8 : 1) * (early(s, s.look) ? 0.8 : 1) * (prop(s.look, 'flats') ? 0.95 : 1) * (prop(s.sneak, 'battery') ? 1.1 : 1);
 // 몰래 보는 쪽에 들리는 발소리 0~1.4. 살살 걸으면 안 들려요

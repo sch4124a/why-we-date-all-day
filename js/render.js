@@ -123,7 +123,7 @@ export class View {
     }
     for (const c of [man, crew]) {
       if ((c.boost > 0 || can(c, 'fast')) && Math.random() < dt * 14) this.parts.push({ x: c.x, y: c.y - 4, vx: 0, vy: -10, k: 'dust', col: '#fff', t: 0, d: 0.4, s: 4 });
-      if (power(c) === 'hide' && Math.hypot(c.vx, c.vy) > 40 && Math.random() < dt * 5) this.parts.push({ x: c.x, y: c.y - 10, vx: (Math.random() - 0.5) * 40, vy: -40, k: 'leaf', col: '#5cbf5f', t: 0, d: 0.7, s: 4 });
+      if (can(c, 'hide') && Math.hypot(c.vx, c.vy) > 40 && Math.random() < dt * 5) this.parts.push({ x: c.x, y: c.y - 10, vx: (Math.random() - 0.5) * 40, vy: -40, k: 'leaf', col: '#5cbf5f', t: 0, d: 0.7, s: 4 });
     }
     for (const p of this.pets) if (Math.hypot(p.x - crew.x, p.y + 11 - crew.y) < 50 && p.hop <= 0 && Math.random() < dt * 2) { p.hop = 0.35; p.wow = 0.9; }
   }
@@ -197,7 +197,7 @@ export class View {
     if (c.slip > 0) { g.translate(0, -38); g.rotate(Math.sin(c.slip * 11) * 0.55); g.translate(0, 38); }
   }
   // 잎사귀 옷으로 숨었을 때: 나에게는 보이고, 상대에게는 가까이 와야 보여요
-  hidden(s, c, d, o) { return power(c) !== 'hide' || s.phase !== 'play' ? 1 : o.me === c.role ? 0.6 : c.dash > 0 || d < 60 ? 0.55 : 0.13; }
+  hidden(s, c, d, o) { return !can(c, 'hide') || s.phase !== 'play' ? 1 : o.me === c.role ? 0.6 : c.dash > 0 || d < 60 ? 0.55 : 0.13; }
   wings(c) { // 하늘색 제복으로 날 때 등에 달린 작은 날개. 파랑새 옷은 옷에 날개가 있어요
     if (power(c) !== 'fly' || c.who === 'man') return;
     const { g, t } = this;

@@ -94,7 +94,7 @@ export const fartV = (s) => (1 - (LIVES - s.lives) * EASE) * (prop(s.puff, 'glov
 export const nextFood = (c) => c.foods[c.shot % c.foods.length];
 export const canPuff = (c) => c.gas >= GAS_MIN;
 export const canHold = (c) => c.cd <= 0 && c.hold <= 0;
-export const holdCd = (c) => HOLD_CD * (has(c, 'mint') ? 0.55 : 1) * (hasPower(c.perk, 'quick') ? 0.85 : 1) * (prop(c, 'battery') ? 0.92 : 1);
+export const holdCd = (c) => HOLD_CD * (has(c, 'mint') ? 0.55 : 1) * (hasPower(c.perk, 'quick') ? 0.85 : 1) * (prop(c, 'battery') ? 0.92 : 1) * (prop(c, 'tag') ? 0.95 : 1);
 
 // inp: {x, y, act, mul}
 export function stepChar(s, role, inp, dt) {
@@ -104,7 +104,7 @@ export function stepChar(s, role, inp, dt) {
   if (mag > 1) { ix /= mag; iy /= mag; }
   c.cd = Math.max(0, c.cd - dt); c.hold = Math.max(0, c.hold - dt); c.kick = Math.max(0, c.kick - dt * 3);
   if (role === 'puff') {
-    if (live && c.cd <= 0) c.gas = Math.min(1, c.gas + (dt / GAS_TIME) * (s.time <= RUSH ? 1.3 : 1) * (hasPower(c.perk, 'quick') ? 1.14 : 1) * (prop(c, 'battery') ? 1.07 : 1));
+    if (live && c.cd <= 0) c.gas = Math.min(1, c.gas + (dt / GAS_TIME) * (s.time <= RUSH ? 1.3 : 1) * (hasPower(c.perk, 'quick') ? 1.14 : 1) * (prop(c, 'battery') ? 1.07 : 1) * (prop(c, 'tag') ? 1.04 : 1));
     if (inp.act && live && canPuff(c)) puff(s);
   } else if (inp.act && live && canHold(c)) {
     c.hold = HOLD * (has(c, 'yogurt') ? 1.7 : 1) + (prop(c, 'gloves') ? 0.2 : 0); c.cd = holdCd(c) + c.hold;

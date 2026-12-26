@@ -73,7 +73,7 @@ const quiltSp = (s) => QUILT.sp * (pw(s.man, 'fast') ? 1.2 : 1) * (prop(s.man, '
 // 늘 아슬아슬하게: 남은 시간에 비해 눈금이 덜 찼으면 간지럼이 2.4배까지 잘 통하고, 너무 빨리 차면 덜 통해요. 그래서 손이 느려도, 판이 길거나 짧아도 끝까지 해볼 만해요
 const chase = (s) => clamp(1 + ((1 - s.time / s.round) * FULL - s.wake) / 40, 0.4, 2.4);
 const rubK = (s) => RUB * (45 / s.base) * chase(s) * (pw(s.girl, 'tickle') ? 1.08 : 1) * (prop(s.girl, 'clover') ? 1.05 : 1) * (pw(s.man, 'thick') ? 0.93 : 1) * (prop(s.man, 'band') ? 0.95 : 1) * (prop(s.man, 'gloves') ? 0.95 : 1) * (prop(s.girl, 'gloves') ? 1.03 : 1) * (prop(s.girl, 'cleats') && early(s) ? 1.07 : 1) * (prop(s.girl, 'pill') ? 0.98 : 1) * (s.time <= LAST ? (prop(s.girl, 'hotpack') ? 1.07 : 1) * (prop(s.man, 'hotpack') ? 0.93 : 1) : 1); // 45 / s.base: 오래 막아야 하는 판은 모든 것이 조금 천천히
-const calmK = (s) => CALM * (45 / s.base) * (pw(s.man, 'deep') ? 1.3 : 1) * (prop(s.man, 'battery') ? 1.15 : 1) * (prop(s.man, 'pad') ? 1.08 : 1) * (pw(s.girl, 'hold') ? 0.75 : 1) * (prop(s.girl, 'battery') ? 0.85 : 1);
+const calmK = (s) => CALM * (45 / s.base) * (pw(s.man, 'deep') ? 1.3 : 1) * (prop(s.man, 'battery') ? 1.15 : 1) * (prop(s.man, 'tag') ? 1.08 : 1) * (prop(s.man, 'pad') ? 1.08 : 1) * (pw(s.girl, 'hold') ? 0.75 : 1) * (prop(s.girl, 'battery') ? 0.85 : 1) * (prop(s.girl, 'tag') ? 0.92 : 1);
 const heatT = (s) => HEAT * (pw(s.girl, 'quick') ? 0.75 : 1) * (prop(s.girl, 'shoes') ? 0.9 : 1) * (prop(s.girl, 'flats') ? 0.94 : 1) * (prop(s.girl, 'gloves') ? 0.95 : 1) * (prop(s.man, 'clover') ? 1.1 : 1) * (prop(s.man, 'sun') ? 1.08 : 1);
 
 // 이불이 덮은 곳인지

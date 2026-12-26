@@ -76,7 +76,7 @@ export function rnd(s) { // 작은 난수 생성기 (mulberry32)
 export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.ev.length > 18) s.ev.shift(); }
 
 // ───────────── 차림이 바꾸는 숫자 ─────────────
-const stunK = (c) => (hasPower(c.perk, 'tough') ? 0.55 : hasPower(c.perk, 'calm') ? 0.7 : 1) * (prop(c, 'band') ? 0.8 : 1) * (prop(c, 'gloves') ? 0.88 : 1);
+const stunK = (c) => (hasPower(c.perk, 'tough') ? 0.55 : hasPower(c.perk, 'calm') ? 0.7 : 1) * (prop(c, 'band') ? 0.8 : 1) * (prop(c, 'gloves') ? 0.88 : 1) * (prop(c, 'tag') ? 0.85 : 1);
 const cdK = (c) => (prop(c, 'battery') ? 0.88 : 1);
 const handK = (s, c) => (1 - lag(s, c.role) * (c.role === 'man' ? 0.45 : 0.5)) * (hasPower(c.perk, 'quick') ? 0.7 : 1) * (hasPower(c.perk, 'early') && s.time > ROUND - 10 ? 0.66 : 1) * (hasPower(c.perk, 'late') && s.time <= RUSH ? (c.role === 'man' ? 0.7 : 0.66) : 1) * (prop(c, 'hotpack') ? 0.9 : 1) * (prop(c, 'gloves') ? 0.93 : 1) * (prop(c, 'pad') ? 0.96 : 1);
 export const skillCd = (s, role) => (role === 'girl' ? NAG.cd : SHAKE.cd) * cdK(s[role]);

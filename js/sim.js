@@ -64,18 +64,18 @@ export function tramX(s) {
 // 이어지는 시간은 역할과 힘마다 달라요 (컴퓨터끼리 붙여 맞춘 값). 바꾸면 goods.js의 BITE도 같이 바꿔요
 export const WAKE = [45, 15];
 export const HOLD = {
-  man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7, duke: 7, comfy: 4, belly: 9, lady: 4, coat: 5 },
-  crew: { dash: 9, fast: 9, tough: 9, fly: 5, hide: 5, ace: 14, duke: 11, comfy: 7, belly: 8, lady: 6, coat: 9 },
+  man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7, duke: 7, comfy: 4, belly: 9, lady: 4, coat: 5, camo: 3 },
+  crew: { dash: 9, fast: 9, tough: 9, fly: 5, hide: 5, ace: 14, duke: 11, comfy: 7, belly: 8, lady: 6, coat: 9, camo: 6 },
 };
 // 샵에서 가져온 소품의 힘 (goods.js의 PROPS). 옷보다 작게, 처음부터 끝까지
-export const PERK = { shoes: 1.04, battery: 1.15, band: 1.6, watch: 3, pill: 0.99, hotpack: 1.08, bag: 1.15, cleats: 1.08, gloves: 1.06, flats: 1.02, pad: 1.08, padTime: 2 }; // 핫팩은 막판 15초, 가방은 돌진과 쏙!의 길이, 축구화는 처음 15초, 장갑은 깨무는 거리, 아이패드는 버튼과 시간
+export const PERK = { shoes: 1.04, battery: 1.15, band: 1.6, watch: 3, pill: 0.99, hotpack: 1.08, bag: 1.15, cleats: 1.08, gloves: 1.06, flats: 1.02, pad: 1.08, padTime: 2, tag: 1.06 }; // 핫팩은 막판 15초, 가방은 돌진과 쏙!의 길이, 축구화는 처음 15초, 장갑은 깨무는 거리, 아이패드는 버튼과 시간
 export const perk = (c, k) => (c.props.includes(k) ? PERK[k] : 1);
 const DAZE = ['stun', 'slip']; // 반창고를 붙이면 빨리 지나가는 것
 const fade = (c, k, dt) => { c[k] = Math.max(0, c[k] - dt * (DAZE.includes(k) ? perk(c, 'band') : 1)); };
 // 지금 나는 옷의 힘. 힘이 나는 시간이 아니면 ''
 export const power = (c) => (c.wt > 0 ? OUTFITS[c.who][c.base]?.fx || '' : '');
 // 비싼 옷은 여러 힘이 한꺼번에 나요. ace는 하늘 유니폼과 남색 제복, duke는 북부대공 롱코트, belly는 뱃살 크롭티(피할 때는 배로 튕기고, 깨물 때는 배로 밀고 나가서 돌진이 길어요), lady는 미시룩 원피스, comfy는 쫄쫄이 내복, coat는 갈색 롱코트와 블랙 롱코트
-const MIX = { ace: ['fast', 'dash', 'tough'], duke: ['fast', 'dash'], belly: ['fast'], lady: ['fast', 'dash'], comfy: ['fast'], coat: ['fast', 'tough'] };
+const MIX = { ace: ['fast', 'dash', 'tough'], duke: ['fast', 'dash'], belly: ['fast'], lady: ['fast', 'dash'], comfy: ['fast'], coat: ['fast', 'tough'], camo: ['hide', 'tough'] };
 export const can = (c, k) => { const p = power(c); return p === k || !!MIX[p]?.includes(k) || (k === 'dash' && p === 'belly' && c.role === 'man'); };
 
 // ── 역할과 캐릭터 ──
@@ -183,7 +183,7 @@ export function stepChar(s, who, inp, dt) {
     const d = Math.hypot(dx, dy) || 1;
     c.dx = dx / d; c.dy = dy / d;
     if (!c.dx && !c.dy) c.dx = 1;
-    c.dash = K.dash * (can(c, 'dash') ? 1.5 : 1) * perk(c, 'bag'); c.cd = K.cd;
+    c.dash = K.dash * (can(c, 'dash') ? 1.5 : 1) * perk(c, 'bag') * perk(c, 'tag'); c.cd = K.cd;
     emit(s, 'dash', { who });
   }
   inp.act = false;

@@ -1,6 +1,7 @@
 // 몰래 보는 사람(의자에 앉은 뒷모습과 휙 돌아본 앞모습)과 살금살금 다가가는 사람. 얼굴과 옷은 공용 그림을 쓰고 자세만 여기서 정해요.
 import { C, ell, fs, rr, line, star, legs, arm, varsity, redJacket, manHead, crewHead } from '../../js/art.js';
 import { manSuit, crewSuit, hoodBack, hasHat, crewHat } from '../../js/outfits.js';
+import { armyCap } from '../../js/army.js';
 import { hairBehind } from '../../js/hair.js';
 import { dayHat } from '../../js/closet.js';
 import { onBody, onHead, handOf, shod } from '../../js/props.js';
@@ -34,6 +35,7 @@ function manBack(g, R, { wear = '', t = 0 }) {
   ell(g, 0, -R * 0.42, R * 0.72, R * 0.6); fs(g, C.hairM, null);
   BACK.forEach(([x, y, r], i) => curl(g, x * R, y * R + bob(i), r * R, i * 1.3));
   if (wear === 'duke') hoodBack(g, R, wear, 0, t);
+  if (wear === 'army') armyCap(g, R, 0, true);
 }
 function crewBack(g, R, { wear = '', props, t = 0 }) {
   const lw = R * 0.085, hair = hairOf(props), perm = hair === 'hair-curl', col = perm ? '#63423d' : C.hairW, hi = perm ? '#a37567' : C.hairWLight;

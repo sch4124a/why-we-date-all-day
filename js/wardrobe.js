@@ -19,6 +19,7 @@ export const OUTFITS = {
     { k: 'duke', name: '북부대공 롱코트', fx: 'duke', price: 280, cost: 6 }, // 하늘 유니폼 바로 아래 (사용자 요청)
     { k: 'naebok', name: '쫄쫄이 내복', fx: 'comfy', price: 180, cost: 5 }, // 편해서 발이 빨라요 (사용자 요청)
     { k: 'brown', name: '갈색 롱코트', fx: 'coat', price: 240, cost: 6 }, // 멋있는 양복 위에 갈색 롱코트 (사용자 요청)
+    { k: 'army', name: '군복', fx: 'camo', price: 200, cost: 5 }, // 풀색 전투복에 챙 모자 (사용자 요청)
   ],
   crew: [
     { k: '', name: '빨간 재킷', fx: '', price: 0, cost: 0 },
