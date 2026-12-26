@@ -7,7 +7,7 @@
 // 할 일은 언제나 카드 한 장 누르기뿐이에요. 게임 안 아이템이나 다른 버튼을 더하지 않아요 (사용자 요청: 쉽고 귀엽게).
 import { check, POWER, side } from '../../js/goods.js';
 
-export const COLS = 6, SIZE = 36, EACH = 17, BOOMS = 2, HEARTS = 3; // EACH: 중식과 다른 음식이 똑같이 몇 장씩인지. // 세 번 틀리면 져요
+export const COLS = 6, SIZE = 36, EACH = 17, BOOMS = 2, HEARTS = 3; // EACH: 중식과 다른 음식이 똑같이 몇 장씩인지. // 누구나 세 번 틀리면 져요. 옷이나 소품으로 늘지 않아요 (사용자 결정)
 export const T = { intro: 3, look: 11, hide: 1.1, pick: 6, open: 1.4, boom: 2.4, end: 2.8, go: 3.6, over: 99 };
 
 // 음식 종류. 몇 장씩 나오는지는 아래 deal이 정해요
@@ -27,9 +27,9 @@ export const kindOf = (id) => KIND_OF[id] || 'boom';
 export const ownerOf = (id) => (id === 'boom' ? '' : KIND_OF[id] === 'cn' ? 'man' : 'crew'); // 누가 찾는 카드인지
 export const other = (who) => (who === 'man' ? 'crew' : 'man');
 
-// 옷과 소품의 힘은 세 가지뿐이에요 (사용자 결정): heart 틀려도 되는 하트, look 외우는 시간, pick 고르는 시간.
+// 옷과 소품의 힘은 두 가지뿐이에요: look 외우는 시간, pick 고르는 시간.
 // 옷의 힘과 샵 설명은 js/goods.js의 POWER.lunch, 소품은 아래 표. 바꾸면 goods.js의 TIPS.lunch도 같이 바꿔요
-const PROP = { shoes: 'heart1', battery: 'pick2', clover: 'look1', band: 'pick1', watch: 'look1', pill: 'pick-1', sun: 'pick1', hotpack: 'pick2', bag: 'look1 pick2', cleats: 'pick2', gloves: 'look1', flats: 'pick1', pad: 'look2' }; // 감기약은 졸려서 고를 시간이 줄어요
+const PROP = { shoes: 'pick3', battery: 'pick2', clover: 'look1', band: 'pick1', watch: 'look1', pill: 'pick-1', sun: 'pick1', hotpack: 'pick2', bag: 'look1 pick2', cleats: 'pick2', gloves: 'look1', flats: 'pick1', pad: 'look2' }; // 감기약은 졸려서 고를 시간이 줄어요
 export const more = (s, who, k) => [POWER.lunch[side(who)][s.wear[who]], ...s.prop[who].map((p) => PROP[p])].join(' ').split(' ').reduce((n, e) => n + (e.startsWith(k) ? +e.slice(k.length) : 0), 0);
 
 export function rnd(s) { // 작은 난수 생성기 (mulberry32)
@@ -39,8 +39,6 @@ export function rnd(s) { // 작은 난수 생성기 (mulberry32)
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 const pick = (s, a) => a[Math.floor(rnd(s) * a.length)];
-
-export const heartsOf = (who, kit) => HEARTS + more({ wear: { [who]: kit.wear }, prop: { [who]: kit.props } }, who, 'heart'); // 이 차림의 하트 수
 
 // 카드 나누기: 중식은 여섯 가지가 석 장씩인데 한 가지만 두 장, 다른 음식은 열두 가지가 한 장씩에 종류마다 한 장 더, 그리고 아무거나 한 장 더 (한 종류만 다섯 장)
 const draw = (s, a) => a.splice(Math.floor(rnd(s) * a.length), 1)[0];
@@ -57,11 +55,11 @@ export function newGame(seed = (Math.random() * 1e9) | 0, gear = {}) {
   const s = {
     seed, phase: 'intro', pt: T.intro, pd: T.intro, time: 0, rev: 1, wear: { man: gm.wear, crew: gc.wear }, prop: { man: gm.props, crew: gc.props },
     deck: [], open: Array(SIZE).fill(0), look: {}, turn: 'crew', k: 0, // k: 몇 번째 차례인지
-    score: { man: 0, crew: 0 }, got: { man: [], crew: [] }, heart: {}, full: {}, // got: 찾은 카드 번호, heart: 남은 하트, full: 처음 하트
+    score: { man: 0, crew: 0 }, got: { man: [], crew: [] }, heart: { man: HEARTS, crew: HEARTS }, // got: 찾은 카드 번호, heart: 남은 하트
     last: null, winner: null, how: '', kind: '', food: '', ev: [], evn: 0,
   };
   s.deck = deal(s);
-  for (const w of ['man', 'crew']) { s.look[w] = T.look + more(s, w, 'look'); s.heart[w] = s.full[w] = heartsOf(w, w === 'man' ? gm : gc); }
+  for (const w of ['man', 'crew']) s.look[w] = T.look + more(s, w, 'look');
   return s;
 }
 export function emit(s, k, d = {}) { s.rev++; s.ev.push({ n: ++s.evn, k, ...d }); if (s.ev.length > 10) s.ev.shift(); }

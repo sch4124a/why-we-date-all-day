@@ -51,9 +51,9 @@ export const POWER = {
     man: { red: 'fast', blue: 'jump', green: 'tough', yellow: 'late', sky: 'fast shrug late', purple: 'cover', lion: 'fast tough', bunny: 'jump late', bear: 'tough shrug', bird: 'fast jump', leaf: 'cover shrug', duke: 'fast tough shrug', naebok: 'fast late', brown: 'fast cover shrug' },
     girl: { dress: 'charge', knit: 'hint', denim: 'zip', bear: 'last', hanbok: 'long', coat: 'wave', ruby: 'charge zip', bowler: 'hint last', navy: 'charge zip wave long', sky: 'zip last', crop: 'charge long last', lady: 'charge long', black: 'charge wave' },
   },
-  lunch: { // 세 가지뿐이에요 (사용자 결정): heart 틀려도 되는 하트, look 외우는 시간, pick 고르는 시간. 숫자는 몇 개, 몇 초인지예요
-    man: { red: 'pick2', blue: 'look1', green: 'pick2', yellow: 'look1', purple: 'pick3', bear: 'look1 pick2', leaf: 'look1 pick2', lion: 'heart1', bunny: 'look2', bird: 'look2 pick2', duke: 'heart1 look2', sky: 'heart1 look3 pick3', naebok: 'look2 pick1', brown: 'heart1 look1' },
-    girl: { dress: 'look1', denim: 'pick2', knit: 'look1', coat: 'pick2', bear: 'pick3', hanbok: 'look1 pick1', ruby: 'heart1', bowler: 'look2', sky: 'look2 pick2', crop: 'heart1 look2', navy: 'heart1 look3 pick3', lady: 'heart1 look1', black: 'heart1 pick2' },
+  lunch: { // 두 가지뿐이에요: look 외우는 시간, pick 고르는 시간. 숫자는 몇 초인지예요. 하트를 늘리는 힘은 없어요 (누구나 세 번 틀리면 져요, 사용자 결정)
+    man: { red: 'pick2', blue: 'look1', green: 'pick2', yellow: 'look1', purple: 'pick3', bear: 'look1 pick2', leaf: 'look1 pick2', lion: 'look3', bunny: 'look2', bird: 'look2 pick2', duke: 'look4 pick2', sky: 'look5 pick3', naebok: 'look2 pick1', brown: 'look3 pick2' },
+    girl: { dress: 'look1', denim: 'pick2', knit: 'look1', coat: 'pick2', bear: 'pick3', hanbok: 'look1 pick1', ruby: 'look3', bowler: 'look2', sky: 'look2 pick2', crop: 'look4 pick2', navy: 'look5 pick3', lady: 'look3 pick1', black: 'look3 pick2' },
   },
   clean: {
     man: { lion: 'roar', bunny: 'fast', bear: 'tough', bird: 'fly', leaf: 'hide', red: 'early', blue: 'more', green: 'calm', yellow: 'late', sky: 'fast more late', purple: 'brave', duke: 'fast tough late', naebok: 'fast late', brown: 'fast early late' },
@@ -92,9 +92,9 @@ const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
     'fast shrug late': '발이 빠르고, 잔소리를 털고, 막판에 더 빨라요', 'charge zip wave long': '잔소리와 큰소리가 빠르고, 답장도 길어요',
   },
   lunch: {
-    heart1: '틀려도 되는 하트 1개 더', look1: '외울 시간 1초 더', look2: '외울 시간 2초 더', pick2: '고를 시간 2초 더', pick3: '고를 시간 3초 더',
-    'look1 pick1': '외울 시간 1초, 고를 시간 1초 더', 'look1 pick2': '외울 시간 1초, 고를 시간 2초 더', 'look2 pick1': '외울 시간 2초, 고를 시간 1초 더', 'look2 pick2': '외울 시간 2초, 고를 시간 2초 더', 'heart1 look1': '하트 1개 더, 외울 시간 1초 더',
-    'heart1 pick2': '하트 1개 더, 고를 시간 2초 더', 'heart1 look2': '하트 1개 더, 외울 시간 2초 더', 'heart1 look3 pick3': '하트 1개 더, 외울 시간 3초, 고를 시간 3초 더',
+    look1: '외울 시간 1초 더', look2: '외울 시간 2초 더', look3: '외울 시간 3초 더', pick2: '고를 시간 2초 더', pick3: '고를 시간 3초 더',
+    'look1 pick1': '외울 시간 1초, 고를 시간 1초 더', 'look1 pick2': '외울 시간 1초, 고를 시간 2초 더', 'look2 pick1': '외울 시간 2초, 고를 시간 1초 더', 'look2 pick2': '외울 시간 2초, 고를 시간 2초 더',
+    'look3 pick1': '외울 시간 3초, 고를 시간 1초 더', 'look3 pick2': '외울 시간 3초, 고를 시간 2초 더', 'look4 pick2': '외울 시간 4초, 고를 시간 2초 더', 'look5 pick3': '외울 시간 5초, 고를 시간 3초 더',
   },
   clean: {
     roar: '"치웠어?"를 되받아쳐요', fast: '발이 10% 빨라요', tough: '놀란 시간이 절반이에요', fly: '가구와 빨래를 넘어가요', hide: '가까이 와야만 들켜요', early: '처음 10초에 손이 빨라요', more: '한 번에 하나 더 들어요', calm: '놀란 시간이 30% 짧아요', late: '마지막 10초에 손이 빨라요', brave: '놀란 뒤 2초 더 안 놀라요',
@@ -197,7 +197,7 @@ export const TIPS = {
     name: '점심 메뉴 맞히기',
     note: '',
     ...lay('lunch'),
-    shoes: '틀려도 되는 하트 1개 더', battery: '고를 시간 2초 더', clover: '외울 시간 1초 더', band: '고를 시간 1초 더', watch: '외울 시간 1초 더',
+    shoes: '고를 시간 3초 더', battery: '고를 시간 2초 더', clover: '외울 시간 1초 더', band: '고를 시간 1초 더', watch: '외울 시간 1초 더',
     pill: '졸려서 고를 시간 1초 덜', sun: '고를 시간 1초 더', hotpack: '고를 시간 2초 더', bag: '외울 시간 1초, 고를 시간 2초 더',
     cleats: '고를 시간 2초 더', gloves: '외울 시간 1초 더', flats: '고를 시간 1초 더', pad: '외울 시간 2초 더',
   },

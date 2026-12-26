@@ -89,11 +89,7 @@ how($('#help .bd'), [
 ]);
 
 // ───────────── 게임 시작과 진행 ─────────────
-function rival(w, max) { // 컴퓨터의 차림. 하트가 나보다 많으면 억울하니 다시 골라요
-  for (let i = 0; i < 30; i++) { const k = Shop.randomKit(w); if (S.heartsOf(w, k) <= max) return k; }
-  return { wear: '', props: [] };
-}
-function start(mode, me, seed, g = { ...gear(), ...(mode === 'solo' && { [other(me)]: rival(other(me), S.heartsOf(me, gear()[me])) }) }) {
+function start(mode, me, seed, g = { ...gear(), ...(mode === 'solo' && { [other(me)]: Shop.randomKit(other(me)) }) }) {
   const s = S.newGame(seed, g);
   game = { s, mode, me, mid: seed ?? 0, ai: mode === 'solo' ? new AI(other(me), solo.level) : null, lastEv: 0, sendT: 0, sentRev: -1, fullT: 0, acts: [], an: 0, seen: 0, sent: -1, paused: false, done: 0, tickSec: 0, turnK: 0 };
   view.reset(); $('#res-score').hidden = true;
@@ -115,7 +111,7 @@ function onEvent(e) {
     if (e.r === 'good') at(260, sfx.item); if (e.r === 'bad') at(260, sfx.shrink);
     if (e.r === 'boom') at(260, () => { sfx.bonk(); sfx.rumble(); Snd.buzz([60, 50, 120]); });
   }
-  if (e.k === 'pass') { sfx.dashC(); toast(e.who === me ? '시간이 지나서 하트가 하나 줄었어요' : `시간이 지나서 ${SHORT[e.who]} 하트가 줄었어요`, 1600); }
+  if (e.k === 'pass') { sfx.dashC(); toast(e.who === me ? '시간이 지나서 틀린 걸로 쳐요' : `시간이 지나서 ${SHORT[e.who]}이 틀렸어요`, 1600); }
   if (e.k === 'end') (e.winner === me ? sfx.win : sfx.lose)();
 }
 
@@ -149,7 +145,7 @@ function result() {
   const { s, me } = game, won = s.winner === me, kind = S.KIND[s.kind].name;
   $('#res-title').textContent = `${kind} 먹으러 가요!`;
   $('#res-sub').textContent = s.how === 'boom' ? (won ? `${SHORT[other(me)]}이 꽝을 골라서 내가 이겼어요!` : '꽝을 골라서 졌어요. 새까맣게 탔네!')
-    : s.how === 'out' ? (won ? `${SHORT[other(me)]}이 하트를 다 써서 내가 이겼어요!` : '하트를 다 써서 졌어요. 다음엔 꼭!')
+    : s.how === 'out' ? (won ? `${SHORT[other(me)]}이 세 번 틀려서 내가 이겼어요!` : '세 번 틀려서 졌어요. 다음엔 꼭!')
     : `${won ? '' : SHORT[s.winner] + '이 '}${s.winner === 'man' ? '중식을' : '다른 음식을'} 먼저 다 찾아서 ${won ? '내가 이겼어요!' : '졌어요. 다음엔 꼭!'}`;
   if (s.winner === 'crew' && s.score.crew) $('#res-sub').textContent += ` ${me === 'crew' ? '내가' : '여친이'} 제일 많이 찾은 건 ${kind}!`;
   const L = $('#res-list'); L.replaceChildren();
@@ -197,8 +193,8 @@ function buildBoard() { // 판마다 카드를 새로 깔아요
   const goal = $('#goal'); goal.className = 't-' + me; goal.firstChild.textContent = me === 'man' ? '중식을 찾아요!' : '중식 말고 다른 음식!';
   const [bg, eg] = cardTint(me === 'man' ? 'jjajang' : 'pizza'); goal.style.setProperty('--bg', bg); goal.style.setProperty('--eg', eg);
   goal.children[1].replaceChildren(...(me === 'man' ? S.KIND.cn.foods : ['bibimbap', 'sushi', 'pasta', 'tteok', 'burger', 'udon']).map((k) => { const c = el('canvas'); c.dataset.k = k; return c; }));
-  $('#goal-miss').textContent = `${['세', '네', '다섯'][s.full[me] - S.HEARTS]} 번 틀리면 져요`; $('#goal p canvas').dataset.k = 'boom'; goal.hidden = false; for (const c of $$('#goal canvas')) still(c, (g) => drawFood(g, c.dataset.k, 25, { t: 0.3 }));
-  for (const w of ['man', 'crew']) $(`#sc-${w} i`).replaceChildren(...Array.from({ length: s.full[w] }, () => el('u')));
+  $('#goal p canvas').dataset.k = 'boom'; goal.hidden = false; for (const c of $$('#goal canvas')) still(c, (g) => drawFood(g, c.dataset.k, 25, { t: 0.3 }));
+  for (const w of ['man', 'crew']) $(`#sc-${w} i`).replaceChildren(...Array.from({ length: S.HEARTS }, () => el('u')));
   paint(); layout();
 }
 let inkW = 0;
@@ -211,9 +207,9 @@ function guide(s, me) {
   if (s.phase === 'look') return S.faceUp(s, me) ? (me === 'man' ? '중식 자리를 외워요!' : '중식 말고 다른 음식을 외워요!') : `${SHORT[other(me)]}이 ${s.look[other(me)] - s.look[me]}초 먼저 봐요. 곧 나도!`;
   if (s.phase === 'hide') return '카드가 뒤집혀요~';
   if (s.phase === 'pick') return !mine ? `${who}이 고르고 있어요` : `${s.heart[me] === 1 ? '마지막 하트!' : '내 차례!'} ${me === 'man' ? '중식을 골라요' : '중식 말고 골라요'}`;
-  if (s.phase === 'open') return L.r === 'good' ? `${name}! ${mine ? '한 장 찾았어요' : who + '이 찾았어요'}` : `앗, ${name}! ${mine ? '' : who + ' '}하트가 줄었어요`;
+  if (s.phase === 'open') return L.r === 'good' ? `${name}! ${mine ? '한 장 찾았어요' : who + '이 찾았어요'}` : `앗, ${name}! ${mine ? '' : who + '이 '}${['한', '두', '세'][S.HEARTS - 1 - s.heart[s.turn]]} 번 틀렸어요`;
   if (s.phase === 'boom') return `꽝! ${who}이 탄 냄비를 골랐어요`;
-  if (s.phase === 'end') return s.how === 'boom' ? `${SHORT[s.winner]} 승리!` : s.how === 'out' ? `${SHORT[other(s.winner)]}이 하트를 다 썼어요!` : `${SHORT[s.winner]}이 다 찾았어요!`;
+  if (s.phase === 'end') return s.how === 'boom' ? `${SHORT[s.winner]} 승리!` : s.how === 'out' ? `${SHORT[other(s.winner)]}이 세 번 틀렸어요!` : `${SHORT[s.winner]}이 다 찾았어요!`;
   return me === 'man' ? '오늘은 중식이 당겨요!' : '중식은 이제 질렸어요!';
 }
 function panel() {
