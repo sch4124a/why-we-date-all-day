@@ -34,6 +34,16 @@ const jar = {
   removeItem(k) { mem.delete(k); try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch { /* 무시 */ } },
 };
 const AUTH = 'playroom:auth'; // 바꾸면 모두 다시 로그인해야 하니 그대로 둬요
+// 아이폰은 홈 화면 아이콘, 사파리, 크롬, 다른 앱 안의 창이 저장 공간을 따로 써서 로그인도 여는 곳마다 한 번씩 해야 해요
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const icon = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+// 로그인이 풀렸다고 할 때 서버 기록에서 이유를 찾게 연결할 때 붙이는 꼬리표. 창 종류와 로그인 유지 여부만 있고 누구인지는 없어요
+//   seen: new(이 창에서 로그인한 적 없음), out(직접 로그아웃함), yes(로그인한 적 있음. 이 상태로 비밀번호를 다시 넣었다면 풀린 거예요)
+const trace = (url, o) => { // 부를 때마다 지금 상태로 적어요
+  const headers = new Headers(o?.headers);
+  headers.set('X-Client-Info', `playroom; window=${icon ? 'icon' : 'tab'}; seen=${!ls.get('been') ? 'new' : ls.get('out') ? 'out' : 'yes'}; keep=${once() ? 'no' : 'yes'}`);
+  return fetch(url, { ...o, headers });
+};
 const KEEP = 300, ONCE = 30; // 로그인 전이거나 인터넷이 없을 때 휴대폰이 기억하는 판 수 (긴 비행도 넉넉하게), 서버가 한 번에 받는 판 수
 // 내 기록 창과 랭킹 창에 보이는 게임들. 새 게임은 여기에 한 묶음 더하면 두 창에 탭이 생겨요 (서버는 고칠 것이 없어요).
 //   roles: 역할 id와 이름, level: 컴퓨터 이름, best: 역할마다 한 줄 자랑 (t는 그 역할의 누적 기록, 없으면 undefined)
@@ -98,7 +108,7 @@ function link() {
     }
     // 같은 주소를 쓰는 다른 앱과 섞이지 않게 저장 이름을 따로 써요
     const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
-      auth: { storage: jar, storageKey: AUTH, detectSessionInUrl: false },
+      auth: { storage: jar, storageKey: AUTH, detectSessionInUrl: false }, global: { fetch: trace },
     });
     sb.auth.onAuthStateChange((_e, s) => setUser(s?.user || null));
     const { data } = await sb.auth.getSession();
@@ -222,9 +232,10 @@ const CSS = `
 #ac .idrow span { display: flex; gap: 8px; } #ac .idrow button { min-height: 40px; padding: 2px 12px 4px; font-size: 15px; background: #fff; border: 3px solid #5a3436; border-radius: 15px; }
 #ac .b.no { background: #fff; color: #5a3436; text-shadow: none; box-shadow: inset 0 -5px 0 #f1e2cf, 0 4px 0 #5a3436; }
 #ac .b.no:active { box-shadow: inset 0 -3px 0 #f1e2cf, 0 1px 0 #5a3436; }
-#ac .keep { display: flex; justify-content: center; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#ac .keep { display: flex; width: fit-content; max-width: 100%; margin: 0 auto; justify-content: center; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #ac .keep input { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 28px; padding: 0; border-radius: 10px; display: grid; place-items: center; cursor: pointer; }
 #ac .keep input:checked { background: #59c3b5; }
+#ac .keep:has(input:not(:checked)) { color: #b3283f; }
 #ac .keep input:checked::after { content: ''; width: 7px; height: 13px; margin-top: -4px; border: solid #fff; border-width: 0 4px 4px 0; border-radius: 2px; transform: rotate(45deg); }
 #ac .say:empty { display: none; }
 #ac .say.bad { color: #b3283f; }
@@ -262,6 +273,7 @@ const HTML = `
     </div>
     <div class="in" hidden>
       <div class="idrow"><p class="tip uid"></p><span><button type="button" class="renick">닉네임 바꾸기</button><button type="button" class="gift">포인트 선물하기</button></span></div>
+      <div class="idrow off" hidden><p class="tip">창을 닫으면 로그아웃돼요</p><span><button type="button">로그인 유지하기</button></span></div>
       <div class="seg games" role="radiogroup" aria-label="게임 고르기"></div>
       <div class="two"></div>
       <div class="three"></div>
@@ -288,12 +300,13 @@ function build() {
   box = el('section'); box.id = 'ac'; box.hidden = true; box.innerHTML = HTML; // 정해진 틀만 넣어요. 이름은 항상 textContent로
   document.body.append(box);
   $('a').href = new URL('../privacy.html', import.meta.url).href;
-  $('form').onsubmit = submit;
+  $('form').onsubmit = submit; $('.keep input').onchange = kept;
   for (const b of $$('[data-join]')) b.onclick = () => { joining = !!b.dataset.join; paint(); };
   for (const g in GAMES) { const b = el('button', '', GAMES[g].name); b.type = 'button'; b.role = 'radio'; b.dataset.game = g; b.onclick = () => load(g); $('.games').append(b); }
   $('.games').hidden = Object.keys(GAMES).length < 2;
   $('.rank').onclick = () => import('./rank.js').then((R) => R.open(tab), () => say('인터넷 연결을 확인해 주세요.', true));
   $('.logout').onclick = logout; $('.drop').onclick = drop;
+  $('.off button').onclick = () => { const v = jar.getItem(AUTH); once(false); if (v) jar.setItem(AUTH, v); stay(); paint(); say(mem.has(AUTH) ? FORGET : '이제 다시 로그인하지 않아도 돼요!', mem.has(AUTH)); };
   $('.renick').onclick = () => { renaming = true; paint(); $('[name=newnick]').value = mine[tab]?.name || ''; $('[name=newnick]').focus(); };
   $('.gift').onclick = () => import('./gift.js').then((G) => G.open(), () => say('인터넷 연결을 확인해 주세요.', true));
   $('.no').onclick = () => { renaming = false; paint(); }; $('#ac-n').onsubmit = rename;
@@ -301,6 +314,8 @@ function build() {
   $('.ok').onclick = () => { close(); if (fresh) import('./shop.js').then((m) => m.open()); }; // 막 가입했으면 선물 포인트로 하나 골라 보게
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape' && !busy) close(); });
 }
+// 자판을 내리려고 빈 곳을 누르다가 체크가 풀리면 모르고 지나가기 쉬워서, 글자를 누를 때만 바뀌고 꺼지면 글자로도 알려 줘요
+function kept() { $('.keep span').textContent = $('.keep input').checked ? '이 기기에서 로그인 유지' : '창을 닫으면 로그아웃돼요'; }
 let back = null;
 let fresh = false; // 방금 가입했는지
 let renaming = false; // 닉네임을 바꾸는 중인지
@@ -312,7 +327,7 @@ export function mount(place) {
   slots.push(b); place.replaceChildren(b);
 }
 export function open(game = tab) {
-  build(); fresh = renaming = false; back = document.activeElement; tab = GAMES[game] ? game : 'bite'; box.hidden = false; paint();
+  build(); $('.keep input').checked = true; kept(); fresh = renaming = false; back = document.activeElement; tab = GAMES[game] ? game : 'bite'; box.hidden = false; paint();
   if (signedIn()) load(game);
 }
 async function load(game) {
@@ -332,7 +347,7 @@ function paint() {
   $('.foot').hidden = false;
   if (!inn) {
     $('#ac-t').textContent = '기록 남기기';
-    $('.wait').textContent = (joining ? `가입하면 ${EARN.gift}포인트를 선물로 드려요. 샵에서 하나 살 수 있어요.` : '') + (n ? ` 이 휴대폰에서 한 ${n}판도 같이 넣어 드려요.` : joining ? '' : '한 계정에 두 캐릭터 기록이 모두 남아요.');
+    $('.wait').textContent = (joining ? `가입하면 ${EARN.gift}포인트를 선물로 드려요. 샵에서 하나 살 수 있어요.` : '') + (!joining && apple ? (icon ? '홈 화면 아이콘은 로그인이 따로예요. 여기서 한 번만 하면 돼요.' : '사파리, 크롬, 홈 화면 아이콘은 로그인이 따로예요. 늘 같은 곳에서 열어 주세요.') : n ? ` 이 휴대폰에서 한 ${n}판도 같이 넣어 드려요.` : joining ? '' : '한 계정에 두 캐릭터 기록이 모두 남아요.');
     for (const b of $$('[data-join]')) b.setAttribute('aria-checked', !!b.dataset.join === joining);
     $('form .tip').hidden = $('[name=nickname]').hidden = !joining; $('.go').textContent = joining ? '가입하고 시작' : '로그인';
     $('[name=password]').autocomplete = joining ? 'new-password' : 'current-password';
@@ -341,7 +356,7 @@ function paint() {
   const me = mine[tab], G = GAMES[tab], T = me?.tally || {};
   $('#ac-t').textContent = me ? `${me.name}의 기록` : offline() ? '내 기록' : '기록을 가져오는 중…';
   const login = user?.user_metadata?.login;
-  $('.uid').hidden = !login; $('.uid').textContent = `아이디 ${login}`; $('.renick').hidden = !me; $('.gift').hidden = me?.wallet?.can == null;
+  $('.off').hidden = !once(); $('.uid').hidden = !login; $('.uid').textContent = `아이디 ${login}`; $('.renick').hidden = !me; $('.gift').hidden = me?.wallet?.can == null;
   for (const b of $$('[data-game]')) b.setAttribute('aria-checked', b.dataset.game === tab);
   const wins = (a, b) => (me ? `${a || 0}판 ${b || 0}승` : '…');
   $('.two').hidden = !Object.keys(G.roles).length;
@@ -376,6 +391,7 @@ const WHY = {
   invalid_credentials: '아이디나 비밀번호가 달라요.',
   over_request_rate_limit: '너무 여러 번 했어요. 조금 뒤에 다시 해 주세요.',
 };
+const FORGET = '이 창은 로그인을 기억하지 못해요. 사파리나 크롬에서 직접 열어 주세요.'; // 저장이 막혔거나 가득 찬 창
 const NICK = /^[\p{L}\p{N}_ ]{1,10}$/u;
 const oops = (x) => WHY[x.code] || WHY[x.message] || (x instanceof TypeError || x.message === 'load' || x.name === 'AuthRetryableFetchError' ? '인터넷 연결을 확인해 주세요.' : '잘 안 됐어요. 잠시 뒤에 다시 해 주세요.');
 async function submit(e) {
@@ -402,10 +418,11 @@ async function submit(e) {
 // 오래 안 와도 브라우저가 저장한 것을 지우지 않게 부탁해 둬요 (파이어폭스는 허락 창이 떠서 빼요)
 function stay() { if (!once() && !/Firefox\//.test(navigator.userAgent)) try { navigator.storage?.persist?.().catch(() => {}); } catch { /* 무시 */ } }
 async function welcome() {
-  ls.set('been', 1); fresh = joining; joining = false; stay();
+  ls.set('been', 1); ls.set('out', null); fresh = joining; joining = false; stay();
   let n = 0, ok = true;
   try { n = await flush(tab); } catch { ok = false; /* 기록은 휴대폰에 남아 있으니 다음에 보내요 */ }
   wait(false); paint();
+  if (mem.has(AUTH)) return say(FORGET, true);
   say(!ok ? '로그인했어요. 기록은 잠시 뒤에 다시 열어 주세요.' : fresh ? `반가워요! 가입 선물 ${EARN.gift}포인트를 받았어요.${n ? ` 이 휴대폰에서 한 ${n}판도 넣었어요.` : ''}` : n ? `반가워요! 이 휴대폰에서 한 ${n}판을 넣었어요.` : '반가워요!');
 }
 
@@ -430,7 +447,7 @@ async function logout() {
   fresh = false;
   wait(true);
   try { await (await supa()).auth.signOut({ scope: 'local' }); } catch { /* 아래에서 이 휴대폰의 로그인을 지워요 */ }
-  jar.removeItem(AUTH); once(false); setUser(null); wait(false); paint();
+  jar.removeItem(AUTH); once(false); ls.set('out', 1); setUser(null); wait(false); paint();
 }
 async function drop() {
   if (Date.now() - armed > 6000) { armed = Date.now(); $('.drop').textContent = '한 번 더 누르면 기록까지 지워져요'; return; }
