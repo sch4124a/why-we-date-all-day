@@ -8,12 +8,13 @@ let hair = []; // 샵에서 고른 여자친구 머리 모양. 첫 화면 그림
 // screen: 이 페이지 안의 화면 / href: 별도 폴더의 게임
 // ready: false면 '만드는 중'으로 보이고 열리지 않아요
 // pre: 이름이 길면 앞부분을 똑같이 적어요. 카드에서 작은 글씨로 윗줄에 나와서 3x3 칸에 이름이 다 들어가요 (name은 온전한 이름 그대로). 줄이 어색하게 나뉘면 붙어 있을 자리에 빈칸 대신 \u00a0를 써요
-// pic(g, t): 100×100 칸에 그리는 카드 그림. 작게 보이니 얼굴이나 물건 하나 둘만 크게
+// pic(g, t): 100×100 칸에 그리는 카드 그림. 작게 보이니 얼굴이나 물건 하나 둘만 크게. 칸을 넘으면 뚝 잘려 보이니 (사용자 의견) 여자친구가 긴 머리(hair-long, hair-curl)일 때도 칸 안에 다 들어가는지 봐요
 export const GAMES = [
   {
     id: 'bite', name: '볼깨물기 게임', sub: '앙! 찹쌀떡 볼을 지켜라', screen: 'title', ready: true,
     pic(g, t) {
       const st = 0.22 + Math.max(0, Math.sin(t * 2.2)) * 0.26;
+      g.translate(6, 4); g.scale(0.9, 0.9); // 긴 머리도 칸 안에 다 들어가게
       g.save(); g.translate(70, 60); crewHead(g, 25, { props: hair, eye: 'squeeze', mo: 'eek', t: 0, stretch: st, puff: 0.6 }); g.restore();
       g.save(); g.translate(28 - st * 10, 58); g.rotate(0.06); manHead(g, 24, { eye: 'happy', mo: 'open', fx: 0.9, t: 0 }); g.restore();
     },
@@ -96,12 +97,14 @@ export const GAMES = [
   },
   {
     id: 'bed', name: '자는데 찌부해서 백룸에\u00a0가뒀어', pre: '자는데 찌부해서', sub: '침대가 좁아! 밀어서 독차지', href: 'bed/', ready: true,
-    pic(g, t) { // 노란 벽에 찌부된 뽀글이
-      const q = 0.5 + Math.sin(t * 2.4) * 0.5, w = 0.74 - q * 0.2, line = (l, c = C.line) => { g.strokeStyle = c; g.lineWidth = l; g.stroke(); };
-      rr(g, 12, 24, 86, 64, 15); g.fillStyle = '#ffe1e8'; g.fill(); line(2.2); // 베개
-      g.beginPath(); g.rect(0, 6, 15, 92); g.fillStyle = '#f0dc84'; g.fill(); g.beginPath(); for (let y = 16; y < 94; y += 13) { g.moveTo(2, y + 4); g.lineTo(7, y); g.lineTo(12, y + 4); } line(1.8, '#d9bb58'); g.beginPath(); g.moveTo(15, 6); g.lineTo(15, 98); line(2.6);
-      g.save(); g.translate(16 + 27 * w, 60); g.scale(w, 1.06 + q * 0.06); manHead(g, 26, { eye: 'squeeze', mo: 'eek', t: 0 }); g.restore();
-      g.save(); g.translate(18 + 54 * w + 21, 61); g.rotate(-0.1 - q * 0.05); crewHead(g, 25, { props: hair, eye: 'closed', mo: 'cat', t: 0, puff: 0.6 }); g.restore();
+    pic(g, t) { // 노란 벽에 찌부된 뽀글이. 어떤 머리 모양이어도 칸 밖으로 잘리지 않게, 머리끝은 이불 속에 넣어요
+      const q = 0.5 + Math.sin(t * 2.4) * 0.5, w = 0.74 - q * 0.18, line = (l, c = C.line) => { g.strokeStyle = c; g.lineWidth = l; g.stroke(); };
+      rr(g, 9, 24, 88, 68, 13); g.fillStyle = '#fffdf7'; g.fill(); line(2.2); rr(g, 17, 30, 74, 40, 12); g.fillStyle = '#ffd6dd'; g.fill(); line(2); // 침대와 베개
+      g.save(); g.translate(14 + 23 * w, 56); g.scale(w, 1.06 + q * 0.06); manHead(g, 21, { eye: 'squeeze', mo: 'eek', t: 0 }); g.restore();
+      g.save(); g.translate(14 + 46 * w + 21, 57); g.rotate(-0.08 - q * 0.05); crewHead(g, 19.5, { props: hair, eye: 'closed', mo: 'cat', t: 0, puff: 0.6 }); g.restore();
+      g.beginPath(); g.moveTo(9, 79); g.quadraticCurveTo(31, 72, 53, 78); g.quadraticCurveTo(74, 83, 93, 78); g.quadraticCurveTo(98, 77, 98, 81); g.lineTo(98, 90); g.quadraticCurveTo(98, 98, 90, 98); g.lineTo(9, 98); g.closePath(); g.fillStyle = '#bcdcfb'; g.fill(); line(2.2); // 이불
+      for (const x of [31, 53, 75]) { heart(g, x, 89, 3.2); g.fillStyle = '#fff'; g.fill(); }
+      rr(g, 2, 8, 13, 90, 4); g.fillStyle = '#f0dc84'; g.fill(); line(2.2); g.beginPath(); for (let y = 18; y < 94; y += 13) { g.moveTo(5, y + 3); g.lineTo(8.5, y); g.lineTo(12, y + 3); } line(1.6, '#d9bb58'); // 백룸 벽
     },
   },
   {
@@ -112,7 +115,7 @@ export const GAMES = [
       for (let i = 0; i < 40; i++) { g.fillStyle = skin[(i * 7 + (i % 5) * 3 + Math.floor(t * 2 + i * 0.37)) % 6]; g.fillRect(42 + (i % 8) * 6.5, 12 + ((i / 8) | 0) * 7.2, 6.8, 7.4); }
       g.beginPath(); g.arc(68, 30, 14, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#ee3f4d'; g.lineWidth = 3.6; g.stroke(); g.fillStyle = '#3a2226'; g.font = '17px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('19', 68, 31.5);
       g.save(); g.translate(36, 64); g.rotate(u ? Math.sin(t * 30) * 0.03 : 0); manHead(g, 27, { eye: u ? 'scared' : 'normal', mo: u ? 'eek' : 'o', fx: u ? -0.7 : 0.8, fy: u ? 0.2 : -0.6, t: 0 }); g.restore();
-      g.save(); g.translate(82, 78); crewHead(g, 17, { props: hair, eye: u ? 'closed' : 'happy', mo: 'smile', fx: -0.7, t: 0, puff: 0.5 }); g.restore();
+      g.save(); g.translate(77, 71); crewHead(g, 16, { props: hair, eye: u ? 'closed' : 'happy', mo: 'smile', fx: -0.7, t: 0, puff: 0.5 }); g.restore();
     },
   },
 ];
