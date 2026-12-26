@@ -5,6 +5,8 @@ import { C, rr, cloud, shadow, heart, dizzyStars, drawMochi, drawPet } from '../
 import { ell, fs, ln, drawDodger, drawPuffer, head } from './chars.js';
 import { pic, puffy, drawGas, GAS } from './food.js';
 import { FOOD } from './data.js';
+import { wearOf, propOf } from '../../js/goods.js';
+import { propIcon } from '../../js/props.js';
 
 const TAU = Math.PI * 2, CHAR = 0.84, PUFFER = 0.98;
 const FONT = 'Jua, "Apple SD Gothic Neo", sans-serif';
@@ -157,7 +159,7 @@ export class View {
 
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (s.phase === 'play' && this.rush > 0) this.banner('막판 뿡뿡 타임!', '#ffd84d');
-    if (s.phase === 'eat') this.eat(s, o.role);
+    if (s.phase === 'eat') this.eat(s, o.role, o.tip);
     if (s.phase === 'count') this.count(s.pt, o.role);
     if (s.phase === 'play' && s.time > s.round - 0.8 && s.lives === 3) this.big(o.role === 'dodge' ? '피해!' : '뿡!', (s.round - s.time) / 0.8);
     if (s.phase === 'hit') this.hit(s);
@@ -233,10 +235,10 @@ export class View {
   big(txt, q) { const { g } = this; g.save(); g.globalAlpha = Math.min(1, (1 - q) * 3); g.translate(this.vw / 2, this.oy + H * this.k * 0.54); const s = 0.6 + Math.min(1, q * 6) * 0.5; g.scale(s, s); this.outlined(txt, 0, 0, 72); g.restore(); }
 
   // 먹고 시작하기: 냠, 냠, 냠, 꾸르륵…
-  eat(s, role) {
+  eat(s, role, tip) { // tip: 내 옷의 효과 한 줄
     const { g, vw, vh, t } = this, el = EAT_TIME - s.pt, a = Math.min(1, el / 0.2) * Math.min(1, s.pt / 0.2);
     g.fillStyle = `rgba(90,52,54,${0.34 * a})`; g.fillRect(0, 0, vw, vh);
-    const k = Math.min((vw - 28) / 340, (vh - 40) / 300, 1.3); g.save(); g.translate(vw / 2, vh * 0.47); g.scale(k * (0.8 + 0.2 * a), k * (0.8 + 0.2 * a)); g.globalAlpha = a;
+    const k = Math.min((vw - 28) / 340, (vh - 24) / 330, 1.3); g.save(); g.translate(vw / 2, vh * 0.47 - 18 * k); g.scale(k * (0.8 + 0.2 * a), k * (0.8 + 0.2 * a)); g.globalAlpha = a;
     rr(g, -168, -140, 336, 262, 28); g.save(); g.fillStyle = '#ffeccf'; g.fill(); g.clip(); for (let i = -8; i < 9; i++) { g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(i * 26, -140, 12, 170); } g.restore();
     rr(g, -168, -140, 336, 262, 28); fs(g, null, C.line, 4);
     this.outlined(el < 2.2 ? '잘 먹겠습니다!' : '꾸르르륵…', 0, -112, 25, el < 2.2 ? '#ff9f43' : '#8fbf4d');
@@ -256,6 +258,13 @@ export class View {
     });
     g.font = `16px ${FONT}`; g.fillStyle = C.line; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const [i, r] of ['puff', 'dodge'].entries()) { const me = role === r; g.font = `15px ${FONT}`; const txt = (me ? '나 · ' : '') + (i ? '피하는 사람' : '뀌는 사람'); g.fillText(txt, i ? 82 : -82, 109); }
+    if (tip) { // 무슨 힘으로 하는지: 내 옷과 효과, 챙긴 소품
+      const c = s[role], name = wearOf(c.who, c.wear).name, P = c.props.filter(propOf);
+      rr(g, -168, 130, 336, 54, 20); fs(g, '#ffe27a', C.line, 3.5); g.fillStyle = C.line; g.font = `15px ${FONT}`;
+      const nw = g.measureText(name).width, x0 = -(nw + P.length * 24 + (P.length ? 6 : 0)) / 2; g.textAlign = 'left'; g.fillText(name, x0, 146);
+      P.forEach((p, i) => { g.save(); g.translate(x0 + nw + 18 + i * 24, 145); g.scale(0.62, 0.62); propIcon(g, p); g.restore(); });
+      g.fillStyle = '#a3223a'; g.font = `17px ${FONT}`; const w = g.measureText(tip).width; g.save(); g.translate(0, 168); g.scale(Math.min(1, 312 / w), 1); g.textAlign = 'center'; g.fillText(tip, 0, 0); g.restore();
+    }
     g.restore();
   }
 

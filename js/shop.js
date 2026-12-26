@@ -5,13 +5,15 @@
 //   import * as Shop from './shop.js';
 //   Shop.mount(자리, { game: 'fart', who: () => 'man' })   시작 카드나 대기실에 넣는 차림 고르기 줄. 역할이 바뀌면 돌려받은 함수를 불러요.
 //                                 이 페이지의 게임도 여기서 정해져서, 아래 kit은 그 게임의 차림이에요
-//                                 역할마다 효과가 다른 게임은 role: () => 지금 역할 도 같이 넘겨요 (goods.js TIPS의 roles)
+//                                 역할마다 효과가 다른 게임은 role: () => 지금 역할 도 같이 넘겨요 (goods.js TIPS의 roles). effect: true면 옷의 효과도 한 줄 보여요
 //   Shop.watch(() => …)           차림이나 포인트가 바뀔 때마다 불러 줘요 (상대에게 새 차림을 보낼 때)
 //   Shop.kit('man')               이 게임에서 입으려고 골라 둔 차림 { wear: 'lion', props: ['shoes'] }. 늘 가진 것만, 예산 안에서
 //   Shop.check('man', 받은 차림)   상대가 보낸 차림을 규칙에 맞게 고쳐요
 //   Shop.randomKit('man')         컴퓨터 상대의 차림
 //   Shop.badge(자리)              첫 화면의 샵 버튼 (포인트 표시)
 //   Shop.open({ game, who, role })      샵 창 열기. game이 없으면 첫 화면의 샵, who가 없으면 두 옷장 모두
+//                                 step: { title, label, go, back } 를 넘기면 시작 순서의 한 단계가 돼요. 아래 버튼이 늘 label이고, ✕는 back (방구 피하기: 옷 고르기, 그다음 음식)
+//   Shop.shut()                   샵 창 닫기 (친구가 나가거나 판이 시작될 때)
 //   Shop.guide()                  포인트가 언제 얼마나 쌓이는지 설명표 열기
 import * as Account from './account.js';
 import { drawMan, drawCrew, shadow, manHead, crewHead } from './art.js';
@@ -112,7 +114,7 @@ const CSS = `
 #sh h2 { font-size: 24px; font-weight: 400; line-height: 1.2; } #sh .hd h2 { white-space: nowrap; }
 #sh button, .shrow button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 #sh button:focus-visible, .shrow button:focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
-#sh .hd { display: grid; grid-template-columns: 1fr auto 44px; align-items: center; gap: 8px; padding-left: 6px; } @media (max-width: 350px) { #sh .hd h2 { font-size: 21px; } #sh .hd { padding-left: 2px; } }
+#sh .st .hd h2 { white-space: normal; font-size: 21px; line-height: 1.15; } #sh .hd { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 8px; padding-left: 6px; } @media (max-width: 350px) { #sh .hd h2 { font-size: 21px; } #sh .hd { padding-left: 2px; } }
 #sh .pt { display: flex; align-items: center; gap: 7px; min-height: 40px; } #sh .pt b { font-weight: 400; } #sh .pt span { font-size: 15px; line-height: 1.2; color: #fff; background: #ff7d8c; border: 2px solid #5a3436; border-radius: 11px; padding: 2px 8px 3px; margin-right: -5px; } #sh .pt:active { translate: 0 2px; } #sh .pt:disabled { pointer-events: none; }
 #sh .pt, .shbadge b { font-weight: 400; background: #ffe27a; border: 3px solid #5a3436; border-radius: 16px; padding: 2px 11px; font-variant-numeric: tabular-nums; }
 #sh .x { grid-column: 3; } /* 모양은 win.js */
@@ -153,7 +155,7 @@ const CSS = `
 #sh .b:active { transform: translateY(2px); } #sh .b:disabled { opacity: .55; }
 .shrow { width: 100%; } .shrow > button { width: 100%; display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 9px; text-align: left; padding: 3px 10px 3px 4px; background: #fff; border: 3px solid #5a3436; border-radius: 18px; box-shadow: inset 0 -4px 0 #f1e2cf; }
 .shrow > button:active { transform: translateY(2px); } .shrow > button:disabled { opacity: .6; }
-.shrow canvas { width: 48px; height: 48px; display: block; } .shrow span { font-size: 16px; line-height: 1.25; } .shrow small { display: block; font-size: 13.5px; } .shrow em { font-style: normal; font-size: 15px; padding: 5px 11px; border-radius: 13px; background: #ffe27a; }
+.shrow canvas { width: 48px; height: 48px; display: block; } .shrow span { font-size: 16px; line-height: 1.25; } .shrow small { display: block; font-size: 13.5px; } .shrow .fx { color: #c94a5c; } .shrow em { font-style: normal; font-size: 15px; padding: 5px 11px; border-radius: 13px; background: #ffe27a; }
 .shbadge b { margin-left: 7px; padding: 0 8px; border-width: 2px; border-radius: 11px; font-size: 15px; }
 #pg { position: fixed; inset: 0; z-index: 8; display: flex; justify-content: center; align-items: center; background: rgba(90, 52, 54, .42); color: #5a3436; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); font: 17px/1.4 Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; }
 #pg[hidden] { display: none; } #pg * { box-sizing: border-box; margin: 0; }
@@ -174,7 +176,7 @@ body:has(#pg:not([hidden])) #sh .c, body:has(#ac:not([hidden])) #sh .c { visibil
 `;
 let styled = false;
 function style() { if (!styled) { styled = true; document.head.append(el('style', '', CSS)); } }
-let box = null, who = 'man', game = '', role = '', pick = null, busy = false, back = null, trying = null, raf = 0;
+let box = null, who = 'man', game = '', role = '', pick = null, busy = false, back = null, trying = null, raf = 0, step = null;
 const $ = (s) => box.querySelector(s);
 function build() {
   if (box) return;
@@ -194,23 +196,25 @@ function build() {
   </div>`;
   document.body.append(box);
   for (const w of ['man', 'girl']) { const b = el('button', '', NAME[w]); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.w = w; b.onclick = () => { who = w; pick = trying = null; tiles(); }; $('.seg').append(b); }
-  $('.x').onclick = close; $('.info .b').onclick = act; $('.how').onclick = guide; $('.pt').onclick = gift; $('.to button').onclick = () => { const l = $('.list'), top = l.scrollTop + $('.buy').getBoundingClientRect().top - l.getBoundingClientRect().top - 44; l.scrollTo({ top, behavior: 'smooth' }); };
-  box.addEventListener('pointerdown', (e) => { if (e.target === box) close(); });
+  $('.x').onclick = close; $('.pt').onclick = gift; $('.to button').onclick = () => { const l = $('.list'), top = l.scrollTop + $('.buy').getBoundingClientRect().top - l.getBoundingClientRect().top - 44; l.scrollTo({ top, behavior: 'smooth' }); };
+  box.addEventListener('pointerdown', (e) => { if (e.target === box && !step) close(); });
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
   watchers.add(() => { if (!box.hidden) paint(); });
 }
 export function open(o = {}) {
   if (box && !box.hidden && !o.game && !o.who) return; // 샵에서 가입하고 돌아왔으면 보던 그대로
   build(); back = document.activeElement;
-  game = o.game || ''; role = o.role; who = side(o.who || who); pick = trying = null;
+  game = o.game || ''; role = o.role; step = o.step || null; who = side(o.who || who); pick = trying = null;
   $('.seg').hidden = !!o.who; $('.c').classList.toggle('one', !!o.who); // 게임 안에서는 지금 맡은 역할만
-  $('.c').classList.toggle('in', !!game); $('#sh-t').textContent = game ? '차려입기' : '아이템 샵';
+  $('.c').classList.toggle('in', !!game); $('.c').classList.toggle('st', !!step); $('#sh-t').textContent = step ? step.title : game ? '차려입기' : '아이템 샵';
   $('.pips').hidden = !game; $('.mine small').textContent = game ? TIPS[game]?.note || '' : '모든 게임에서 입을 수 있어요';
   box.hidden = false; tiles(); $('.x').focus({ preventScroll: true });
   if (Account.signedIn()) Account.refresh(game || undefined).catch(() => {});
   cancelAnimationFrame(raf); loop();
 }
-function close() { if (busy) return; box.hidden = true; cancelAnimationFrame(raf); back?.focus?.({ preventScroll: true }); }
+export function shut() { if (!box) return; box.hidden = true; step = null; cancelAnimationFrame(raf); }
+function close() { if (busy) return; const s = step; shut(); s ? s.back() : back?.focus?.({ preventScroll: true }); }
+function next() { if (busy) return; const s = step; shut(); s.go(); }
 function loop() { raf = requestAnimationFrame(loop); person($('.me'), who, trying || kit(who, game), performance.now() / 1000, !!pick); }
 
 // 가진 것은 '내 옷장'에, 아직 없는 것은 '포인트로 사기'에. 산 것은 산 차례대로 내 옷장 맨 뒤에 와요.
@@ -281,23 +285,21 @@ function paint() {
     const has = own(x.id); b.className = [has ? '' : 'no', game && wearing(x, k) ? 'on' : '', pick?.id === x.id ? 'sel' : ''].join(' ').trim();
     b.setAttribute('aria-pressed', game ? wearing(x, k) : pick?.id === x.id); b.lastChild.textContent = !has ? `${x.price}P` : game ? `예산 ${x.cost}` : '내 것';
   }
-  const b = $('.info .b'), x = pick; b.classList.remove('go'); b.disabled = busy; $('.how').hidden = !!x;
+  const b = $('.info .b'), how = $('.how'), x = pick, got = !x || own(x.id), buy = step ? how : b; // 시작 순서의 한 단계일 때는 다음 버튼이 늘 같은 자리에 있고, 사기는 왼쪽 버튼이 맡아요
+  const set = (e, text, f, off = busy) => { e.textContent = text; e.onclick = f; e.disabled = off; };
   const named = x && (!game || !own(x.id)); $('.info b').hidden = !named; $('.info b').textContent = named ? `${x.name} (예산 ${x.cost})` : ''; $('.info p').textContent = tips(x); $('.info p').className = x?.k === PILL.k ? '' : 'def';
-  if (!x || own(x.id)) {
-    if (game && x && trying && want > BUDGET) { $('.info p').className = ''; $('.info p').textContent = short(x, want - BUDGET); }
-    b.textContent = game ? '다 골랐어요' : '다 봤어요'; b.classList.add('go'); b.onclick = close;
-  } else {
-    b.onclick = act;
-    if (!inn) b.textContent = '로그인하고 포인트 모으기';
-    else if (!open_) { b.textContent = '샵을 준비하고 있어요'; b.disabled = true; }
-    else { const lack = x.price - wallet.points; b.textContent = lack > 0 ? `${lack}포인트 더 모으면 돼요` : `${x.price}포인트로 사기`; if (lack > 0) b.onclick = guide; } // 모자라면 모으는 법을 보여 줘요
-  }
+  b.classList.toggle('go', got || !!step); how.hidden = !!x && !step; set(how, '포인트 모으는 법', guide);
+  set(b, step ? step.label : game ? '다 골랐어요' : '다 봤어요', step ? next : close);
+  if (got) { if (game && x && trying && want > BUDGET) { $('.info p').className = ''; $('.info p').textContent = short(x, want - BUDGET); } }
+  else if (!inn) set(buy, step ? '로그인하고 모으기' : '로그인하고 포인트 모으기', act);
+  else if (!open_) set(buy, '샵을 준비하고 있어요', act, true);
+  else { const lack = x.price - wallet.points; set(buy, lack > 0 ? `${lack}포인트 더${step ? '!' : ' 모으면 돼요'}` : `${x.price}포인트로 사기`, lack > 0 ? guide : act); } // 모자라면 모으는 법을 보여 줘요
 }
 async function act() {
   const x = pick;
   if (!x || busy) return;
   if (!Account.signedIn()) return Account.open(game || undefined);
-  busy = true; paint(); $('.info .b').textContent = '사는 중…';
+  busy = true; paint(); $(step ? '.how' : '.info .b').textContent = '사는 중…';
   let msg = '', bought = false;
   try {
     take(await Account.call('playroom_buy', { item: x.id, price: x.price })); ls.set('got', [...(ls.get('got') || []).filter((k) => k !== x.id), x.id]);
@@ -360,7 +362,7 @@ export function mount(place, o) {
   b.onclick = () => open({ game: o.game, who: now(), role: o.role?.() });
   const sync = () => {
     const w = now(), k = kit(w, o.game);
-    txt.replaceChildren(wearOf(w, k.wear).name, el('small', '', k.props.map((p) => propOf(p)?.name).filter(Boolean).join(', ') || '소품 없음'));
+    txt.replaceChildren(wearOf(w, k.wear).name, ...(o.effect ? [el('small', 'fx', tipOf(o.game, w, wearId(w, k.wear), o.role?.()))] : []), el('small', '', k.props.map((p) => propOf(p)?.name).filter(Boolean).join(', ') || '소품 없음'));
     b.setAttribute('aria-label', `차림 바꾸기. 지금은 ${txt.textContent}`);
     if (cv.getBoundingClientRect().width) face(cv, w, k);
   };

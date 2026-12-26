@@ -110,6 +110,7 @@ a.btn { text-align: center; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .card, #clock.hot, #skill.ready, #skill.full { animation: none; } }
 @media (max-height: 700px) { #pick .bd { gap: 8px; } #pick-pic { height: 92px; } #foods canvas { width: 40px; height: 40px; } }
 @media (max-height: 620px) { #pick-pic { height: 70px; } }
+@media (max-height: 480px) and (orientation: portrait) { #pick-pic { display: none; } }
 @media (max-width: 340px) { #foods { gap: 6px; } #foods button { font-size: 12.5px; } #pick .btn.mini { font-size: 15px; padding-inline: 6px; } }
 @media (orientation: landscape) and (max-height: 480px) {
   #pick-pic { height: 62px; } #pick .btn.mini { font-size: 15px; padding-inline: 6px; }

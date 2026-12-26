@@ -36,9 +36,9 @@ export const ACE = { man: 'sky', girl: 'navy' };
 export const hasPower = (list, k) => !!list && list.split(' ').includes(k);
 // POWER: 옷마다 나는 힘의 이름. 게임 규칙(sim.js)과 샵 설명이 이 표 하나를 같이 봐요. 예산을 많이 쓰는 옷은 힘이 두 가지예요 (볼깨물기의 힘은 wardrobe.js의 fx)
 export const POWER = {
-  fart: {
-    man: { '': 'fast', lion: 'quick', bunny: 'fast', bear: 'size', bird: 'late', leaf: 'gift', red: 'fast', blue: 'quick', green: 'size', yellow: 'gift', sky: 'fast quick size gifts', purple: 'late', duke: 'fast size gifts', naebok: 'fast quick' },
-    girl: { '': 'quick', ruby: 'fast', bowler: 'gift', navy: 'fast quick size gifts', sky: 'fast', crop: 'quick gifts', dress: 'late', knit: 'size', denim: 'fast', bear: 'gift', hanbok: 'quick', coat: 'size', lady: 'quick size' },
+  fart: { // 기본 옷은 힘이 없고, 예산 2짜리는 한 가지, 더 비싼 옷은 두 가지부터예요
+    man: { '': '', red: 'fast', blue: 'quick', green: 'size', yellow: 'gift', purple: 'late', lion: 'quick size', bunny: 'fast quick', bear: 'size gift', bird: 'fast size gift', leaf: 'quick gift', naebok: 'fast quick late', duke: 'fast size gifts', sky: 'fast quick size gifts' },
+    girl: { '': '', dress: 'late', denim: 'fast', knit: 'size', coat: 'size', bear: 'gift', hanbok: 'quick', ruby: 'fast size', bowler: 'quick gift', sky: 'fast quick late', lady: 'fast quick size', crop: 'quick gifts', navy: 'fast quick size gifts' },
   },
   where: {
     man: { red: 'fast', blue: 'jump', green: 'tough', yellow: 'late', sky: 'fast shrug late', purple: 'cover', lion: 'fast tough', bunny: 'jump late', bear: 'tough shrug', bird: 'fast jump', leaf: 'cover shrug', duke: 'fast tough shrug', naebok: 'fast late' },
@@ -60,7 +60,8 @@ export const POWER = {
 const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
   fart: { // 한 사람이 뀌기도 하고 피하기도 해서, 둘 다에 맞는 말로 적어요
     fast: '발이 9% 빨라요', quick: '버튼이 14% 빨리 차요', size: '방구는 크게, 몸은 작게', late: '막판 12초에 발이 빨라요', gift: '왕방구 2번이나 떡 1개로 시작',
-    'fast quick size gifts': '발과 버튼이 빠르고, 몸은 작게, 왕방구 4번이나 떡 2개', 'fast size gifts': '발이 빠르고, 몸은 작게, 왕방구 4번이나 떡 2개', 'quick gifts': '버튼이 빠르고, 왕방구 4번이나 떡 2개로 시작', 'fast quick': '발과 버튼이 모두 빨라요', 'quick size': '버튼이 빠르고, 방구는 크게 몸은 작게',
+    'quick size': '버튼이 빠르고, 방구는 크게 몸은 작게', 'fast quick late': '발과 버튼이 빠르고, 막판엔 더 빨라요', 'size gift': '몸은 작게, 왕방구 2번이나 떡 1개', 'fast size gift': '발이 빠르고, 몸은 작게, 왕방구 2번이나 떡 1개', 'fast size': '발이 빠르고, 방구는 크게 몸은 작게', 'quick gift': '버튼이 빠르고, 왕방구 2번이나 떡 1개', 'fast quick': '발과 버튼이 모두 빨라요',
+    'fast quick size': '발과 버튼이 빠르고, 몸은 작게', 'quick gifts': '버튼이 빠르고, 왕방구 4번이나 떡 2개로 시작', 'fast size gifts': '발이 빠르고, 몸은 작게, 왕방구 4번이나 떡 2개', 'fast quick size gifts': '발과 버튼이 빠르고, 몸은 작게, 왕방구 4번이나 떡 2개',
   },
   where: {
     fast: '발이 6% 빨라요', jump: '높이 뛰어 사람도 넘어요', tough: '넘어진 시간이 절반이에요', shrug: '잔소리 멈춤이 절반이에요', late: '막판 12초에 발이 빨라요', cover: '우산이 1.5초 더 막아 줘요',
@@ -95,6 +96,20 @@ const BITE = {
   man: { '': '시작하고 2초 동안 쌩 달려요', dash: '두 번 5초씩 돌진이 길어요', fast: '두 번 4초씩 발이 빨라요', tough: '두 번 6초씩 안 미끄러져요', fly: '두 번 2초씩 날아요', hide: '두 번 2초씩 숨어요', ace: '세 번 7초씩 빠르고, 돌진이 길고, 안 미끄러져요', duke: '세 번 7초씩 빠르고, 돌진이 길어요', comfy: '세 번 4초씩 발이 빨라요', belly: '두 번 9초씩 배로 밀고 나가서 빨라요', lady: '두 번 4초씩 빠르고, 돌진이 길어요' },
   crew: { '': '물린 뒤 0.6초 더 안전해요', dash: '두 번 9초씩 쏙!이 길어요', fast: '두 번 9초씩 발이 빨라요', tough: '두 번 9초씩 안 미끄러져요', fly: '두 번 5초씩 날아요', hide: '두 번 5초씩 숨어요', ace: '세 번 14초씩 빠르고, 쏙!이 길고, 안 미끄러져요', duke: '세 번 11초씩 빠르고, 쏙!이 길어요', comfy: '세 번 7초씩 발이 빨라요', belly: '두 번 8초씩 배로 튕기고, 발이 빨라요', lady: '두 번 6초씩 빠르고, 쏙!이 길어요' },
 };
+// 방구 피하기는 같은 힘도 뀔 때와 피할 때 하는 일이 달라요. 시작 전 샵에서는 지금 고른 역할의 말로 보여 줘요 (첫 화면 샵은 SAY.fart). 숫자는 fart/js/sim.js에 있어요
+const FART = {
+  puff: {
+    fast: '발이 9% 빨라요', quick: '방구가 14% 빨리 차요', size: '방구가 8% 커져요', late: '막판 12초에 발이 15% 빨라요', gift: '왕방구 2번으로 시작해요',
+    'quick size': '방구가 빨리 차고, 크게 나가요', 'fast quick late': '발과 방구가 빠르고, 막판엔 더 빨라요', 'size gift': '방구가 크고, 왕방구 2번으로 시작', 'fast size gift': '발이 빠르고, 방구가 크고, 왕방구 2번', 'fast size': '발이 빠르고, 방구가 커져요', 'quick gift': '방구가 빨리 차고, 왕방구 2번', 'fast quick': '발이 빠르고, 방구도 빨리 차요',
+    'fast quick size': '발이 빠르고, 방구가 빨리 차고 커요', 'quick gifts': '방구가 빨리 차고, 왕방구 4번으로 시작', 'fast size gifts': '발이 빠르고, 방구가 크고, 왕방구 4번', 'fast quick size gifts': '발이 빠르고, 방구가 빨리 차고 크고, 왕방구 4번',
+  },
+  dodge: {
+    fast: '발이 9% 빨라요', quick: '흡!이 15% 빨리 돌아와요', size: '몸이 12% 작아져서 덜 맞아요', late: '막판 12초에 발이 15% 빨라요', gift: '떡 1개가 대신 맞아 줘요',
+    'quick size': '흡!이 빨리 돌아오고, 몸이 작아져요', 'fast quick late': '발과 흡!이 빠르고, 막판엔 더 빨라요', 'size gift': '몸이 작고, 떡 1개가 대신 맞아요', 'fast size gift': '발이 빠르고, 몸이 작고, 떡 1개', 'fast size': '발이 빠르고, 몸이 작아져요', 'quick gift': '흡!이 빨리 돌아오고, 떡 1개', 'fast quick': '발이 빠르고, 흡!도 빨리 돌아와요',
+    'fast quick size': '발과 흡!이 빠르고, 몸이 작아져요', 'quick gifts': '흡!이 빨리 돌아오고, 떡 2개가 대신 맞아요', 'fast size gifts': '발이 빠르고, 몸이 작고, 떡 2개', 'fast quick size gifts': '발과 흡!이 빠르고, 몸이 작고, 떡 2개',
+  },
+};
+const fartTips = Object.fromEntries(['puff', 'dodge'].flatMap((role) => ['man', 'girl'].flatMap((w) => Object.entries(POWER.fart[w]).filter(([k]) => k).map(([k, e]) => [`${role}:${w}-${k}`, FART[role][e]]))));
 const biteTips = Object.fromEntries(['man', 'crew'].flatMap((role) => ['man', 'crew'].flatMap((w) => OUTFITS[w].slice(1).map((o) => [`${role}:${w === 'man' ? 'man' : 'girl'}-${o.k}`, BITE[role][o.fx]]))));
 // TIPS: 샵에서 물건을 누르면 보이는 게임별 설명. 옷은 'man-lion'이나 'girl-navy', 소품은 'shoes', 역할마다 다르면 'man-shoes'와 'girl-shoes'
 // 역할과 캐릭터를 따로 고르는데 효과가 역할마다 다르면 roles에 역할 이름을 적고, 옷은 '역할:man-lion', 소품은 '역할:shoes'로 적어요
@@ -120,7 +135,9 @@ export const TIPS = {
   fart: {
     name: '방구 피하기',
     note: '',
-    ...lay('fart'),
+    ...lay('fart'), ...fartTips,
+    'puff:battery': '방구가 7% 빨리 차요', 'dodge:battery': '흡!이 8% 빨리 돌아와요', 'puff:clover': '왕방구 1번으로 시작해요', 'dodge:clover': '처음 3초는 안 맞아요', 'puff:band': '맞힌 뒤에 방구가 빨리 차요', 'dodge:band': '맞은 뒤 0.8초 더 안전해요',
+    'puff:watch': '맞힐 시간이 2초 늘어요', 'dodge:watch': '버틸 시간이 2초 줄어요', 'puff:sun': '방구가 3% 커져요', 'dodge:sun': '몸이 5% 작아져요', 'puff:bag': '왕방구 2번으로 시작해요', 'dodge:bag': '떡 1개가 대신 맞아 줘요',
     shoes: '발이 5% 빨라요', battery: '버튼이 7% 빨리 차요', clover: '왕방구 1번이나 3초 안전', band: '한 번 맞은 뒤에 조금 유리해요', watch: '시간이 2초 내 편이에요',
     pill: '졸려서 발이 2% 느려요', sun: '방구는 3% 크게, 몸은 5% 작게', hotpack: '막판 12초에 발이 7% 빨라요', bag: '왕방구 2번이나 떡 1개로 시작',
   },

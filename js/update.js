@@ -14,7 +14,7 @@ if (u.searchParams.has('u')) { // 새로고침 때 붙인 꼬리표 정리
 const CSS = `
 #update { position: fixed; z-index: 5; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(9px + env(safe-area-inset-bottom, 0px)); display: none; align-items: center; gap: 7px; color: #5a3436; pointer-events: none; }
 [data-screen=hub] #update, [data-screen=title] #update, [data-update] #update { display: flex; }
-[data-screen=play] #update, [data-screen=menu] #update, [data-screen=pick] #update, .typing #update { display: none; }
+[data-screen=play] #update, [data-screen=menu] #update, [data-screen=pick] #update, [data-screen=dress] #update, .typing #update { display: none; }
 #update span { display: none; padding: 3px 11px 4px; font-size: 14px; line-height: 1.3; background: #fff; border-radius: 14px; box-shadow: 0 2px 0 rgba(90, 52, 54, .25); }
 [data-update] #update span { display: block; }
 #update button { position: relative; pointer-events: auto; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 11px 2px 9px; font-size: 14px; line-height: 1; white-space: nowrap; background: #fff8ec; border: 3px solid #5a3436; border-radius: 17px; opacity: .55; }
