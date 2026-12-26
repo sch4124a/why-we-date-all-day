@@ -75,6 +75,15 @@ const GAMES = {
       return s[s.winner].who === 'man';
     };
   },
+  async peek() { // 몰래 보는 쪽과 다가가는 쪽을 번갈아 해요
+    const S = await import('../peek/js/sim.js'), { AI } = await import('../peek/js/ai.js');
+    return (man, girl, i, rand) => {
+      const m = { who: 'man', ...man }, g = { who: 'crew', ...girl }, turn = i % 2;
+      const s = S.newGame(1 + i * 7919, turn ? { look: g, sneak: m } : { look: m, sneak: g }), a = new AI('look', L, rand), b = new AI('sneak', L, rand);
+      while (s.phase !== 'over') { S.stepChar(s, 'sneak', b.step(s, DT), DT); S.stepChar(s, 'look', a.step(s, DT), DT); S.stepRules(s, DT); }
+      return (s.winner === 'look') === !turn;
+    };
+  },
 };
 function fill(who, wear, rand, bare) { // 그 옷에 남은 예산만큼 소품
   const kit = { wear, props: [] };

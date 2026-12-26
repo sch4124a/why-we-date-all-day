@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>이상한거 봤어 안봤어</title>
+<meta name="description" content="한 명은 몰래 보고, 한 명은 살금살금! 뒤돌아보면 얼음. 링크만 열면 둘이서도 혼자서도 바로 할 수 있어요.">
+<meta property="og:title" content="이상한거 봤어 안봤어">
+<meta property="og:description" content="누가 이상한거 보래!! 뒤돌아보면 얼음, 의자까지 살금살금">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sch4124a.github.io/why-we-date-all-day/img/og-peek.png">
+<meta name="theme-color" content="#5d6399">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="봤어 안봤어">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="../img/icon-192.png">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="preload" href="../fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
+<!-- build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) -->
+<script>window.BUILD = { v: 'f9d27d6f20', rules: 1 };</script>
+<script type="importmap">{"imports":{"../js/account.js":"../js/account.js?v=f9d27d6f20","../js/ai.js":"../js/ai.js?v=f9d27d6f20","../js/art.js":"../js/art.js?v=f9d27d6f20","../js/audio.js":"../js/audio.js?v=f9d27d6f20","../js/closet.js":"../js/closet.js?v=f9d27d6f20","../js/config.js":"../js/config.js?v=f9d27d6f20","../js/gift.js":"../js/gift.js?v=f9d27d6f20","../js/goods.js":"../js/goods.js?v=f9d27d6f20","../js/hair.js":"../js/hair.js?v=f9d27d6f20","../js/how.js":"../js/how.js?v=f9d27d6f20","../js/hub.js":"../js/hub.js?v=f9d27d6f20","../js/main.js":"../js/main.js?v=f9d27d6f20","../js/net.js":"../js/net.js?v=f9d27d6f20","../js/offline.js":"../js/offline.js?v=f9d27d6f20","../js/outfits.js":"../js/outfits.js?v=f9d27d6f20","../js/pair.js":"../js/pair.js?v=f9d27d6f20","../js/props.js":"../js/props.js?v=f9d27d6f20","../js/rank.js":"../js/rank.js?v=f9d27d6f20","../js/render.js":"../js/render.js?v=f9d27d6f20","../js/scenes.js":"../js/scenes.js?v=f9d27d6f20","../js/shop.js":"../js/shop.js?v=f9d27d6f20","../js/sim.js":"../js/sim.js?v=f9d27d6f20","../js/update.js":"../js/update.js?v=f9d27d6f20","../js/wardrobe.js":"../js/wardrobe.js?v=f9d27d6f20","../js/win.js":"../js/win.js?v=f9d27d6f20","./js/ai.js":"./js/ai.js?v=f9d27d6f20","./js/main.js":"./js/main.js?v=f9d27d6f20","./js/people.js":"./js/people.js?v=f9d27d6f20","./js/room.js":"./js/room.js?v=f9d27d6f20","./js/sim.js":"./js/sim.js?v=f9d27d6f20","./js/sound.js":"./js/sound.js?v=f9d27d6f20","./js/view.js":"./js/view.js?v=f9d27d6f20"}}</script>
+<link rel="stylesheet" href="style.css?v=f9d27d6f20">
+<script type="module" src="js/main.js?v=f9d27d6f20"></script>
+<!-- build:end -->
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header id="hud" hidden>
+  <canvas id="gauge" role="img" aria-label="의자까지 얼마나 왔는지"></canvas>
+  <div id="clock" role="timer">40</div>
+  <button id="btn-menu" class="round" aria-label="메뉴"><i class="pause"></i></button>
+</header>
+<button id="skill" hidden><span></span></button>
+
+<section id="title" class="screen">
+  <h1 class="sr">이상한거 봤어 안봤어</h1>
+  <div class="stack">
+    <button class="btn pink" data-go="solo">혼자 하기<small>컴퓨터랑 한 판</small></button>
+    <button class="btn mint" data-go="duo">둘이 하기<small>링크로 친구 부르기</small></button>
+    <div class="row">
+      <a class="btn mini" href="../">다른 게임</a>
+      <button class="btn mini" data-go="help">놀이 방법</button>
+      <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
+    </div>
+  </div>
+</section>
+
+<section id="solo" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2>어느 쪽을 할까요?</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
+    <div class="bd">
+      <div class="who" role="radiogroup" aria-label="역할">
+        <button role="radio" data-role="look"><canvas></canvas><b>몰래 보는 쪽</b><small>눈치 보다 휙!</small></button>
+        <button role="radio" data-role="sneak"><canvas></canvas><b>다가가는 쪽</b><small>돌아보면 얼음!</small></button>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="캐릭터">
+        <button role="radio" data-who="man">뽀글이</button>
+        <button role="radio" data-who="crew">승무원</button>
+      </div>
+      <div class="fit"></div>
+      <div class="seg" role="radiogroup" aria-label="컴퓨터 실력">
+        <button role="radio" data-level="easy">순한맛</button>
+        <button role="radio" data-level="normal">보통맛</button>
+        <button role="radio" data-level="hard">매운맛</button>
+      </div>
+    </div>
+    <footer>
+      <button class="btn pink" id="solo-start">시작!</button>
+    </footer>
+  </div>
+</section>
+
+<section id="duo" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2>둘이 하기</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
+    <div class="bd">
+      <button class="btn pink" id="duo-make">방 만들기<small>링크를 보내면 바로 들어와요</small></button>
+      <div class="or">받은 방 번호가 있다면</div>
+      <form id="duo-join">
+        <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="12345" aria-label="방 번호 다섯 자리">
+        <button class="btn mint">들어가기</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="lobby" class="screen sheet" hidden>
+  <div class="card win">
+    <header><p class="room">방 번호 <b id="room-code">00000</b></p><button class="x" data-click="#lobby-leave" aria-label="닫기"></button></header>
+    <div class="bd">
+      <div class="who">
+        <div id="seat-look"><canvas></canvas><b>몰래 보는 쪽</b><small></small></div>
+        <div id="seat-sneak"><canvas></canvas><b>다가가는 쪽</b><small></small></div>
+      </div>
+      <div class="fit"></div>
+      <p id="lobby-msg" aria-live="polite"></p>
+    </div>
+    <footer>
+      <button class="btn pink" id="lobby-refresh" hidden>새로고침하고 만나기</button>
+      <button class="btn mint" id="invite">친구에게 링크 보내기</button>
+      <button class="btn pink" id="lobby-start" hidden>준비 완료</button>
+      <div class="row">
+        <button class="btn mini" id="swap-role">역할 바꾸기</button>
+        <button class="btn mini" id="swap-who">캐릭터 바꾸기</button>
+      </div>
+      <button class="btn mini" id="lobby-leave">나가기</button>
+    </footer>
+  </div>
+</section>
+
+<section id="result" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2 id="res-title"></h2><button class="x" id="res-home" aria-label="닫기"></button></header>
+    <div class="bd">
+      <canvas id="res-pic"></canvas>
+      <p id="res-sub"></p>
+      <p id="res-score" hidden></p>
+      <button class="link" id="res-log"></button>
+    </div>
+    <footer>
+      <button class="btn pink" id="again">한 판 더!</button>
+      <div class="row">
+        <button class="btn mini" id="res-swap">역할 바꾸기</button>
+        <button class="btn mini" id="res-who">캐릭터 바꾸기</button>
+        <button class="btn mini" id="res-fit">차려입기</button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<section id="menu" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2 id="menu-title">잠깐 쉬어요</h2><button class="x" data-click="#resume" aria-label="닫기"></button></header>
+    <footer>
+      <button class="btn pink" id="resume">계속하기</button>
+      <div class="row">
+        <button class="btn mini mute" aria-pressed="false">소리 켜짐</button>
+        <button class="btn mini" id="quit">그만하기</button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<section id="help" class="screen sheet" hidden>
+  <div class="card win">
+    <header><h2>이렇게 놀아요</h2><button class="x" data-go="title" aria-label="닫기"></button></header>
+    <div class="bd"></div>
+    <footer>
+      <button class="btn pink" data-go="title">알겠어요</button>
+    </footer>
+  </div>
+</section>
+
+<div id="update" role="status"><span>새 버전이 나왔어요!</span><button>새로고침</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>이 게임은 자바스크립트가 필요해요.</noscript>
+</body>
+</html>

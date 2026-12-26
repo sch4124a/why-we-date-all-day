@@ -104,6 +104,17 @@ export const GAMES = [
       g.save(); g.translate(18 + 54 * w + 21, 61); g.rotate(-0.1 - q * 0.05); crewHead(g, 25, { props: hair, eye: 'closed', mo: 'cat', t: 0, puff: 0.6 }); g.restore();
     },
   },
+  {
+    id: 'peek', name: '이상한거 봤어 안봤어', sub: '뒤돌아보면 얼음! 살금살금', href: 'peek/', ready: true,
+    pic(g, t) { // 눈치 보는 뽀글이와 19 화면. 살색은 뜻 없는 네모 무늬예요
+      const u = t % 3.2 > 1.7, line = (w) => { g.strokeStyle = C.line; g.lineWidth = w; g.stroke(); }, skin = ['#f6c7a8', '#eeb08f', '#ffd9c2', '#e79f7f', '#f9b9a6', '#ffe6d6'];
+      rr(g, 38, 8, 60, 44, 8); g.fillStyle = '#3d3f5c'; g.fill(); line(2.2);
+      for (let i = 0; i < 40; i++) { g.fillStyle = skin[(i * 7 + (i % 5) * 3 + Math.floor(t * 2 + i * 0.37)) % 6]; g.fillRect(42 + (i % 8) * 6.5, 12 + ((i / 8) | 0) * 7.2, 6.8, 7.4); }
+      g.beginPath(); g.arc(68, 30, 14, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#ee3f4d'; g.lineWidth = 3.6; g.stroke(); g.fillStyle = '#3a2226'; g.font = '17px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('19', 68, 31.5);
+      g.save(); g.translate(36, 64); g.rotate(u ? Math.sin(t * 30) * 0.03 : 0); manHead(g, 27, { eye: u ? 'scared' : 'normal', mo: u ? 'eek' : 'o', fx: u ? -0.7 : 0.8, fy: u ? 0.2 : -0.6, t: 0 }); g.restore();
+      g.save(); g.translate(82, 78); crewHead(g, 17, { props: hair, eye: u ? 'closed' : 'happy', mo: 'smile', fx: -0.7, t: 0, puff: 0.5 }); g.restore();
+    },
+  },
 ];
 
 const $ = (s) => document.querySelector(s);

@@ -64,6 +64,10 @@ export const POWER = {
     man: { red: 'push', blue: 'quick', green: 'firm', yellow: 'start', purple: 'late', lion: 'push late', bunny: 'quick start', bear: 'firm hold', leaf: 'hold start', bird: 'push quick', naebok: 'quick firm', duke: 'push firm hold', sky: 'push quick firm late' },
     girl: { dress: 'push', denim: 'quick', knit: 'start', coat: 'firm', bear: 'hold', hanbok: 'late', ruby: 'push late', bowler: 'quick start', sky: 'quick firm', lady: 'push firm start', crop: 'push firm hold', navy: 'push quick firm late' },
   },
+  peek: { // 같은 힘도 다가갈 때와 몰래 볼 때 하는 일이 달라요. 무엇을 하는지는 peek/js/sim.js, 설명은 아래 PEEK에 있어요. save(한 번 봐주기)가 가장 세요
+    man: { red: 'fast', blue: 'time', green: 'hold', yellow: 'head', purple: 'ear', leaf: 'save', bear: 'ear hold', lion: 'fast ear', bunny: 'time fast', bird: 'fast ear head', naebok: 'fast hold', duke: 'save fast', sky: 'save fast time hold' },
+    girl: { dress: 'head', denim: 'fast', knit: 'ear', coat: 'hold', bear: 'ear', hanbok: 'time', ruby: 'fast time', bowler: 'hold time', sky: 'fast ear head', lady: 'fast hold time', crop: 'save fast', navy: 'save fast time hold' },
+  },
 };
 const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
   fart: { // 한 사람이 뀌기도 하고 피하기도 해서, 둘 다에 맞는 말로 적어요
@@ -127,6 +131,22 @@ const FART = {
   },
 };
 const fartTips = Object.fromEntries(['puff', 'dodge'].flatMap((role) => ['man', 'girl'].flatMap((w) => Object.entries(POWER.fart[w]).filter(([k]) => k).map(([k, e]) => [`${role}:${w}-${k}`, FART[role][e]]))));
+// '이상한거 봤어 안봤어'도 역할마다 하는 일이 달라요: sneak은 다가가는 쪽, look은 몰래 보는 쪽. 숫자는 peek/js/sim.js에 있어요
+const PEEK = {
+  sneak: {
+    'man-red': '걸음이 10% 빨라요', 'man-blue': '시간이 3초 늘어요', 'man-green': '8% 빨리 딱! 멈춰요', 'man-yellow': '두 걸음 앞에서 시작해요', 'man-purple': '발소리가 60% 작아져요', 'man-leaf': '화분인 척! 한 번은 안 들켜요',
+    'man-bear': '푹신한 발이라 조용하고, 딱 멈춰요', 'man-lion': '사냥꾼 발이라 빠르고, 조용해요', 'man-bunny': '깡충깡충 빠르고, 3초 더 있어요', 'man-bird': '빠르고, 조용하고, 두 걸음 앞에서', 'man-naebok': '맨발이라 빠르고, 딱 멈춰요', 'man-duke': '망토에 숨어 한 번 안 들키고, 빨라요', 'man-sky': '한 번 안 들키고, 빠르고, 딱 멈추고, 3초 더',
+    'girl-dress': '두 걸음 앞에서 시작해요', 'girl-denim': '걸음이 10% 빨라요', 'girl-knit': '발소리가 60% 작아져요', 'girl-coat': '8% 빨리 딱! 멈춰요', 'girl-bear': '곰 발바닥이라 발소리가 작아요', 'girl-hanbok': '시간이 3초 늘어요', 'girl-ruby': '걸음이 빠르고, 3초 더 있어요', 'girl-bowler': '탐정처럼 딱 멈추고, 3초 더',
+    'girl-sky': '빠르고, 조용하고, 두 걸음 앞에서', 'girl-lady': '우아하게 빠르고, 딱 멈추고, 3초 더', 'girl-crop': '배달인 척 한 번 안 들키고, 빨라요', 'girl-navy': '한 번 안 들키고, 빠르고, 딱 멈추고, 3초 더',
+  },
+  look: {
+    'man-red': '4% 빨리 돌아봐요', 'man-blue': '영상이 3초 일찍 끝나요', 'man-green': '바닥이 미끌! 상대가 늦게 멈춰요', 'man-yellow': '상대가 두 걸음 더 와야 해요', 'man-purple': '발소리가 50% 크게 들려요', 'man-leaf': '가시 따끔! 한 번은 막아요',
+    'man-bear': '곰 귀라 잘 들리고, 바닥이 미끌', 'man-lion': '귀가 쫑긋! 잘 듣고, 빨리 돌아봐요', 'man-bunny': '빨리 돌아보고, 3초 일찍 끝나요', 'man-bird': '빨리 돌고, 잘 듣고, 두 걸음 더 멀리', 'man-naebok': '가벼워서 빨리 돌고, 바닥이 미끌', 'man-duke': '위엄으로 한 번 막고, 빨리 돌아봐요', 'man-sky': '한 번 막고, 빨리 돌고, 미끌, 3초 일찍 끝',
+    'girl-dress': '상대가 두 걸음 더 와야 해요', 'girl-denim': '4% 빨리 돌아봐요', 'girl-knit': '발소리가 50% 크게 들려요', 'girl-coat': '빙판이 미끌! 상대가 늦게 멈춰요', 'girl-bear': '곰 귀라 발소리가 크게 들려요', 'girl-hanbok': '영상이 3초 일찍 끝나요', 'girl-ruby': '빨리 돌아보고, 3초 일찍 끝나요', 'girl-bowler': '바닥이 미끌하고, 3초 일찍 끝나요',
+    'girl-sky': '빨리 돌고, 잘 듣고, 두 걸음 더 멀리', 'girl-lady': '빨리 돌고, 바닥이 미끌, 3초 일찍 끝', 'girl-crop': '배로 통! 한 번 막고, 빨리 돌아봐요', 'girl-navy': '한 번 막고, 빨리 돌고, 미끌, 3초 일찍 끝',
+  },
+};
+const peekTips = Object.fromEntries(Object.entries(PEEK).flatMap(([role, o]) => Object.entries(o).map(([id, text]) => [`${role}:${id}`, text])));
 const biteTips = Object.fromEntries(['man', 'crew'].flatMap((role) => ['man', 'crew'].flatMap((w) => OUTFITS[w].slice(1).map((o) => [`${role}:${w === 'man' ? 'man' : 'girl'}-${o.k}`, BITE[role][o.fx]]))));
 // TIPS: 샵에서 물건을 누르면 보이는 게임별 설명. 옷은 'man-lion'이나 'girl-navy', 소품은 'shoes', 역할마다 다르면 'man-shoes'와 'girl-shoes'
 // 역할과 캐릭터를 따로 고르는데 효과가 역할마다 다르면 roles에 역할 이름을 적고, 옷은 '역할:man-lion', 소품은 '역할:shoes'로 적어요
@@ -194,6 +214,15 @@ export const TIPS = {
     ...lay('bed'),
     shoes: '3% 세게 밀어요', battery: '힘이 10% 빨리 차요', clover: '처음 한 번은 절반만 밀려요', band: '벽과 침대 끝에서 20% 더 버텨요', watch: '꽉 찬 힘이 0.1초 더 가요',
     pill: '졸려서 1% 더 밀려요', sun: '2% 덜 밀려요', hotpack: '막판 10초에 7% 세게 밀어요', bag: '무거워서 3% 덜 밀려요',
+  },
+  peek: {
+    name: '이상한거 봤어 안봤어',
+    note: '',
+    roles: ['look', 'sneak'],
+    ...peekTips,
+    'sneak:shoes': '걸음이 8% 빨라요', 'look:shoes': '3% 빨리 돌아봐요', 'sneak:battery': '상대 휙!이 12% 늦게 차요', 'look:battery': '휙!이 12% 빨리 차요', 'sneak:clover': '한 걸음 앞에서 시작해요', 'look:clover': '상대가 한 걸음 더 와야 해요',
+    'sneak:band': '6% 빨리 멈춰요', 'look:band': '상대가 6% 늦게 멈춰요', 'sneak:watch': '시간이 3초 늘어요', 'look:watch': '영상이 3초 일찍 끝나요', 'sneak:pill': '졸려서 걸음이 3% 느려요', 'look:pill': '졸려서 휙!이 4% 늦게 차요',
+    'sneak:sun': '눈부셔서 상대가 3% 늦게 돌아요', 'look:sun': '휙!이 8% 빨리 차요', 'sneak:hotpack': '남은 20초부터 15% 빨라요', 'look:hotpack': '남은 20초부터 휙!이 20% 빨리 차요', 'sneak:bag': '덧신을 신어서 발소리가 40% 작아요', 'look:bag': '짐을 늘어놔서 두 걸음 더 와야 해요',
   },
 };
 // 효과가 빠진 물건 찾기. games: 확인할 게임 id들. 처음부터 입는 옷('')은 없어도 돼요

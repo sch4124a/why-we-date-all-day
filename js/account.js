@@ -103,6 +103,11 @@ const GAMES = {
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
     best: { wall: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '침대 독차지 도전!'), floor: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '침대 독차지 도전!') },
   },
+  peek: {
+    name: '봤어 안봤어', roles: { look: '몰래 보기', sneak: '다가가기' },
+    level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
+    best: { look: (t) => (t?.best_streak ? `최고 ${+t.best_streak}연속 시치미` : '첫 시치미 도전!'), sneak: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '첫 뒤통수 톡 도전!') },
+  },
 };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
