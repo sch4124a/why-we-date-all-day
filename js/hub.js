@@ -1,5 +1,5 @@
 // 첫 화면: 게임 고르기. 새 게임은 아래 GAMES에 한 줄 더하면 카드가 생겨요.
-import { C, cloud, shadow, heart, rr, manHead, crewHead, drawMan, drawCrew } from './art.js';
+import { C, cloud, shadow, heart, rr, blushMark, manHead, crewHead, drawMan, drawCrew } from './art.js';
 
 export const SITE = '오래 사귀는 이유를 맞춰봐';
 let hair = []; // 샵에서 고른 여자친구 머리 모양. 첫 화면 그림에도 바로 보여요
@@ -97,13 +97,15 @@ export const GAMES = [
   },
   {
     id: 'bed', name: '자는데 찌부해서 백룸에\u00a0가뒀어', pre: '자는데 찌부해서', sub: '침대가 좁아! 밀어서 독차지', href: 'bed/', ready: true,
-    pic(g, t) { // 노란 벽에 찌부된 뽀글이. 어떤 머리 모양이어도 칸 밖으로 잘리지 않게, 머리끝은 이불 속에 넣어요
-      const q = 0.5 + Math.sin(t * 2.4) * 0.5, w = 0.74 - q * 0.18, line = (l, c = C.line) => { g.strokeStyle = c; g.lineWidth = l; g.stroke(); };
-      rr(g, 9, 24, 88, 68, 13); g.fillStyle = '#fffdf7'; g.fill(); line(2.2); rr(g, 17, 30, 74, 40, 12); g.fillStyle = '#ffd6dd'; g.fill(); line(2); // 침대와 베개
-      g.save(); g.translate(14 + 23 * w, 56); g.scale(w, 1.06 + q * 0.06); manHead(g, 21, { eye: 'squeeze', mo: 'eek', t: 0 }); g.restore();
-      g.save(); g.translate(14 + 46 * w + 21, 57); g.rotate(-0.08 - q * 0.05); crewHead(g, 19.5, { props: hair, eye: 'closed', mo: 'cat', t: 0, puff: 0.6 }); g.restore();
-      g.beginPath(); g.moveTo(9, 79); g.quadraticCurveTo(31, 72, 53, 78); g.quadraticCurveTo(74, 83, 93, 78); g.quadraticCurveTo(98, 77, 98, 81); g.lineTo(98, 90); g.quadraticCurveTo(98, 98, 90, 98); g.lineTo(9, 98); g.closePath(); g.fillStyle = '#bcdcfb'; g.fill(); line(2.2); // 이불
-      for (const x of [31, 53, 75]) { heart(g, x, 89, 3.2); g.fillStyle = '#fff'; g.fill(); }
+    pic(g, t) { // 여자친구는 노란 벽에 찌부, 뽀글이는 볼이 침대 밖으로 삐져나와 떨어질락 말락 (사용자 결정). 어떤 머리 모양이어도 칸 안에 다 들어가요
+      const q = 0.5 + Math.sin(t * 2.4) * 0.5, w = 0.68 - q * 0.12, line = (l, c = C.line) => { g.strokeStyle = c; g.lineWidth = l; g.stroke(); };
+      rr(g, 9, 24, 67, 68, 12); g.fillStyle = '#fffdf7'; g.fill(); line(2.2); rr(g, 17, 30, 53, 40, 11); g.fillStyle = '#ffd6dd'; g.fill(); line(2); // 침대와 베개
+      g.save(); g.translate(15 + 23 * w, 57); g.scale(w, 1.08 + q * 0.06); crewHead(g, 20, { props: hair, eye: 'squeeze', mo: 'eek', t: 0 }); g.restore();
+      g.beginPath(); g.moveTo(9, 79); g.quadraticCurveTo(27, 73, 45, 78); g.quadraticCurveTo(60, 82, 72, 78); g.quadraticCurveTo(77, 77, 77, 81); g.lineTo(77, 90); g.quadraticCurveTo(77, 98, 69, 98); g.lineTo(9, 98); g.closePath(); g.fillStyle = '#bcdcfb'; g.fill(); line(2.2); // 이불
+      for (const x of [27, 44, 61]) { heart(g, x, 89, 3.2); g.fillStyle = '#fff'; g.fill(); }
+      g.save(); g.translate(63 - q * 1.5, 56); g.rotate(0.17 + Math.sin(t * 5) * 0.03); manHead(g, 21, { eye: 'closed', mo: 'o', fx: 0.2, t: 0 });
+      const cheek = () => { g.beginPath(); g.moveTo(19.6, 0.5); g.bezierCurveTo(26, -0.5, 31 + q, 5, 30 + q, 12 + q); g.bezierCurveTo(29 + q, 20.5 + q, 17, 21 + q, 6, 18); }; // 말랑한 볼은 침대 밖으로 처져서 출렁여요
+      cheek(); g.lineTo(9, 12.5); g.lineTo(16, 7.5); g.closePath(); g.fillStyle = C.skin; g.fill(); cheek(); line(1.9); blushMark(g, 21, 11 + q * 0.8, 4.4); g.restore();
       rr(g, 2, 8, 13, 90, 4); g.fillStyle = '#f0dc84'; g.fill(); line(2.2); g.beginPath(); for (let y = 18; y < 94; y += 13) { g.moveTo(5, y + 3); g.lineTo(8.5, y); g.lineTo(12, y + 3); } line(1.6, '#d9bb58'); // 백룸 벽
     },
   },
