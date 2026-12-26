@@ -11,7 +11,7 @@
 const CSS = `
 .win { display: flex !important; flex-direction: column; gap: 0 !important; padding: 0 !important; max-height: 100%; overflow: hidden; }
 .win > header { position: relative; flex: none; display: grid; align-content: center; min-height: 62px; padding: 9px 62px 5px; text-align: center; }
-.win > .bd { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; display: grid; gap: 13px; align-content: start; padding: 7px 18px 9px;
+.win > .bd { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; display: grid; grid-auto-rows: max-content; gap: 13px; align-content: start; padding: 7px 18px 9px;
   background: linear-gradient(#fff8ec 35%, rgba(255, 248, 236, 0)) top / 100% 34px, linear-gradient(rgba(255, 248, 236, 0), #fff8ec 65%) bottom / 100% 34px, linear-gradient(rgba(90, 52, 54, .2), rgba(90, 52, 54, 0)) top / 100% 9px, linear-gradient(rgba(90, 52, 54, 0), rgba(90, 52, 54, .2)) bottom / 100% 9px;
   background-repeat: no-repeat; background-attachment: local, local, scroll, scroll; }
 .win > .bd:last-child { padding-bottom: 20px; }

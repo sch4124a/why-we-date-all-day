@@ -98,6 +98,11 @@ const GAMES = {
     level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
     best: { man: (t) => (t?.best_score ? `한 번에 코인 ${+t.best_score}개` : '첫 코인 도전!'), crew: (t) => (t?.best_score ? `한 번에 코인 ${+t.best_score}개` : '첫 코인 도전!') },
   },
+  bed: {
+    name: '찌부 백룸', roles: { wall: '벽 쪽', floor: '바닥 쪽' },
+    level: { easy: '순한맛 컴퓨터', normal: '보통맛 컴퓨터', hard: '매운맛 컴퓨터' },
+    best: { wall: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '침대 독차지 도전!'), floor: (t) => (t?.best_secs != null ? `가장 빨리 ${+t.best_secs}초` : '침대 독차지 도전!') },
+  },
 };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 

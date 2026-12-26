@@ -67,6 +67,14 @@ const GAMES = {
     const { play } = await import('./hit-balance.mjs');
     return (man, girl, i) => { const L2 = [{ who: 'man', ...man, cpu: L }, { who: 'crew', ...girl, cpu: L }], s = play(1 + i, i % 2 ? L2.reverse() : L2); return s.seats[s.winner].who === 'man'; };
   },
+  async bed() { // 벽 쪽과 바닥 쪽에 번갈아 누워요
+    const S = await import('../bed/js/sim.js'), { AI } = await import('../bed/js/ai.js');
+    return (man, girl, i, rand) => {
+      const m = { who: 'man', ...man }, g = { who: 'crew', ...girl }, turn = i % 2, s = S.newGame(turn ? { wall: g, floor: m } : { wall: m, floor: g }), a = new AI('wall', L, rand), b = new AI('floor', L, rand);
+      while (s.phase !== 'over') { S.stepChar(s, 'wall', a.step(s, DT), DT); S.stepChar(s, 'floor', b.step(s, DT), DT); S.stepRules(s, DT); }
+      return s[s.winner].who === 'man';
+    };
+  },
 };
 function fill(who, wear, rand, bare) { // 그 옷에 남은 예산만큼 소품
   const kit = { wear, props: [] };

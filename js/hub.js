@@ -94,6 +94,16 @@ export const GAMES = [
       if (q < 0.3) { g.globalAlpha = 1 - q / 0.3; for (let i = 0; i < 7; i++) { const a = i * 0.9, d = 26 + q * 60; cloud(g, 50 + Math.cos(a) * d, 54 + Math.sin(a) * d, 0.3 - q * 0.4, '#fff'); } g.globalAlpha = 1; } // 뿅
     },
   },
+  {
+    id: 'bed', name: '자는데 찌부해서 백룸에\u00a0가뒀어', pre: '자는데 찌부해서', sub: '침대가 좁아! 밀어서 독차지', href: 'bed/', ready: true,
+    pic(g, t) { // 노란 벽에 찌부된 뽀글이
+      const q = 0.5 + Math.sin(t * 2.4) * 0.5, w = 0.74 - q * 0.2, line = (l, c = C.line) => { g.strokeStyle = c; g.lineWidth = l; g.stroke(); };
+      rr(g, 12, 24, 86, 64, 15); g.fillStyle = '#ffe1e8'; g.fill(); line(2.2); // 베개
+      g.beginPath(); g.rect(0, 6, 15, 92); g.fillStyle = '#f0dc84'; g.fill(); g.beginPath(); for (let y = 16; y < 94; y += 13) { g.moveTo(2, y + 4); g.lineTo(7, y); g.lineTo(12, y + 4); } line(1.8, '#d9bb58'); g.beginPath(); g.moveTo(15, 6); g.lineTo(15, 98); line(2.6);
+      g.save(); g.translate(16 + 27 * w, 60); g.scale(w, 1.06 + q * 0.06); manHead(g, 26, { eye: 'squeeze', mo: 'eek', t: 0 }); g.restore();
+      g.save(); g.translate(18 + 54 * w + 21, 61); g.rotate(-0.1 - q * 0.05); crewHead(g, 25, { props: hair, eye: 'closed', mo: 'cat', t: 0, puff: 0.6 }); g.restore();
+    },
+  },
 ];
 
 const $ = (s) => document.querySelector(s);

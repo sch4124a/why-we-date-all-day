@@ -472,6 +472,7 @@ function varsity(g) {
 
 // p: {walk, moving, fx, fy, mood, t, dash, stun, puff, wear, props, la, ra, ...}
 // props: 몸에 지닌 소품 이름들 (goods.js의 PROPS). 예: ['shoes', 'clover']
+// face: 표정을 직접 정하고 싶을 때만 { eye, mo } (자는 얼굴처럼 mood에 없는 것)
 // wear: wardrobe.js의 옷 이름(k). la, ra: 왼팔과 오른팔 각도(라디안)를 직접 정하고 싶을 때만 넘겨요
 const hands = (g, c) => { for (const s of [-1, 1]) { ell(g, s * 20, 14, 5, 5.6); fs(g, c, C.line, 1.8); } }; // 두 손으로 볼 감싸기
 export function drawMan(g, p) {
@@ -496,7 +497,7 @@ export function drawMan(g, p) {
   if (up) arms();
   // 머리
   const m = p.mood;
-  const face = p.stun ? { eye: 'dizzy', mo: 'eek' }
+  const face = p.face || (p.stun ? { eye: 'dizzy', mo: 'eek' }
     : p.dash && !['scared', 'cover'].includes(m) ? { eye: 'sparkle', mo: 'open' }
     : m === 'hunt' ? { eye: 'sparkle', mo: 'open', drool: true }
     : m === 'win' ? { eye: 'happy', mo: 'chew', chew: 1 }
@@ -507,7 +508,7 @@ export function drawMan(g, p) {
     : m === 'cover' ? { eye: 'cry', mo: 'sad' }
     : m === 'yay' || m === 'taunt' ? { eye: 'happy', mo: 'tongue' }
     : m === 'happy' ? { eye: 'happy', mo: 'cat' }
-    : { eye: 'normal', mo: 'cat' };
+    : { eye: 'normal', mo: 'cat' });
   g.translate((p.fx || 0) * 1.5, -56);
   g.rotate(-tilt * 1.4);
   manHead(g, 23, { ...face, wear: p.wear, fx: p.fx || 0, fy: p.fy || 0, blink: p.blink, t: mv || p.stun ? t : t * 0.3, bitten: p.bitten || 0, puff: p.bitten ? p.puff || 0 : 0 });
@@ -567,7 +568,7 @@ export function drawCrew(g, p) {
   if (suit) suit.body(g, t, p.belly ? Math.sin(p.belly * 40) * 3.2 * p.belly * 2 : mv ? Math.sin(w * 2) : 0); else redJacket(g);
   onBody(g, p.props);
   if (up) { arm(g, -11.5, -29, la, 13, sleeve, hand, false, suit?.short); arm(g, 11.5, -29, ra, m === 'win' ? 8 : 13, sleeve, hand, has('watch'), suit?.short); }
-  const face = p.stun ? { eye: 'dizzy', mo: 'eek' }
+  const face = p.face || (p.stun ? { eye: 'dizzy', mo: 'eek' }
     : grab ? { eye: 'sparkle', mo: 'open', drool: true }
     : m === 'chew' || feast ? { eye: 'happy', mo: 'chew', chew: 1 }
     : m === 'sad' ? { eye: 'cry', mo: 'sad' }
@@ -577,7 +578,7 @@ export function drawCrew(g, p) {
     : m === 'win' ? { eye: 'happy', mo: 'tongue' }
     : m === 'happy' ? { eye: 'happy', mo: 'smile' }
     : m === 'taunt' ? { eye: 'happy', mo: 'tongue' }
-    : { eye: 'normal', mo: 'smile' };
+    : { eye: 'normal', mo: 'smile' });
   g.translate((p.fx || 0) * 1.5, -54);
   g.rotate(-tilt * 1.4);
   crewHead(g, 23, {

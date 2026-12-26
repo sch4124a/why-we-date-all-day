@@ -60,6 +60,10 @@ export const POWER = {
     man: { red: 'time3', blue: 'pick3', green: 'time3', yellow: 'pick3', purple: 'time5', bear: 'time5 pick2', leaf: 'time5 pick2', lion: 'coin1 time3', bunny: 'time10', bird: 'coin1 time5', naebok: 'time10 pick3', duke: 'coin2 time5', sky: 'coin2 time10 pick3' },
     girl: { dress: 'time3', denim: 'pick3', knit: 'time3', coat: 'pick3', bear: 'time5', hanbok: 'time3 pick2', ruby: 'coin1 time3', bowler: 'time10', sky: 'coin1 time5', lady: 'coin1 time10', crop: 'coin2 time5', navy: 'coin2 time10 pick3' },
   },
+  bed: { // 벽 쪽이든 바닥 쪽이든 똑같이 좋은 힘만 써요. 예산 2짜리는 한 가지, 더 비싼 옷은 두 가지부터예요
+    man: { red: 'push', blue: 'quick', green: 'firm', yellow: 'start', purple: 'late', lion: 'push late', bunny: 'quick start', bear: 'firm hold', leaf: 'hold start', bird: 'push quick', naebok: 'quick firm', duke: 'push firm hold', sky: 'push quick firm late' },
+    girl: { dress: 'push', denim: 'quick', knit: 'start', coat: 'firm', bear: 'hold', hanbok: 'late', ruby: 'push late', bowler: 'quick start', sky: 'quick firm', lady: 'push firm start', crop: 'push firm hold', navy: 'push quick firm late' },
+  },
 };
 const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
   fart: { // 한 사람이 뀌기도 하고 피하기도 해서, 둘 다에 맞는 말로 적어요
@@ -91,6 +95,11 @@ const SAY = { // 힘의 이름을 샵에 보이는 한 줄로
     tickle: '간지럼이 8% 세요', quick: '간지럼이 25% 빨리 세져요', early: '10% 깬 채로 시작해요', heavy: '남친 이불이 12% 느려요', hold: '남친이 25% 늦게 잠들어요', more: '4초 더 간지럽혀요',
     'deep thick': '빨리 잠들고, 간지럼을 덜 타요', 'quick more': '빨리 세지고, 4초 더 간지럽혀요', 'tickle heavy': '간지럼이 세고, 이불이 느려요',
     'fast deep thick': '이불이 빠르고, 빨리 잠들고, 간지럼을 덜 타요', 'tickle quick more': '세고, 빨리 세지고, 4초 더 간지럽혀요',
+  },
+  bed: {
+    push: '4% 세게 밀어요', quick: '힘이 15% 빨리 차요', firm: '4% 덜 밀려요', hold: '벽과 침대 끝에서 28% 더 버텨요', start: '자리를 14% 넓게 시작해요', late: '막판 10초에 10% 세게 밀어요',
+    'push late': '세게 밀고, 막판 10초에 더 세요', 'quick start': '힘이 빨리 차고, 넓게 시작해요', 'firm hold': '덜 밀리고, 끝에서 더 버텨요', 'hold start': '끝에서 더 버티고, 넓게 시작해요', 'push quick': '세게 밀고, 힘이 빨리 차요', 'quick firm': '힘이 빨리 차고, 덜 밀려요', 'push firm start': '세게 밀고, 덜 밀리고, 넓게 시작해요',
+    'push firm hold': '세게 밀고, 덜 밀리고, 끝에서 더 버텨요', 'push quick firm late': '세고, 빨리 차고, 덜 밀리고, 막판에 더 세요',
   },
 };
 SAY.hit = Object.fromEntries(Object.values(POWER.hit).flatMap(Object.values).map((e) => { // 'coin2 time5' → '코인 2개 더, 고민 시간 5초 더'
@@ -178,6 +187,13 @@ export const TIPS = {
     ...lay('hit'),
     shoes: '코인 1개 더 가지고 시작', battery: '고민 시간 5초 더', clover: '공개 고르기 3초 더', band: '고민 시간 3초 더', watch: '고민 시간 5초 더',
     pill: '졸려서 고민 시간 3초 덜', sun: '공개 고르기 2초 더', hotpack: '고민 시간 5초 더', bag: '코인 1개 더, 고민 시간 5초 더',
+  },
+  bed: {
+    name: '찌부해서 백룸에',
+    note: '',
+    ...lay('bed'),
+    shoes: '3% 세게 밀어요', battery: '힘이 10% 빨리 차요', clover: '처음 한 번은 절반만 밀려요', band: '벽과 침대 끝에서 20% 더 버텨요', watch: '꽉 찬 힘이 0.1초 더 가요',
+    pill: '졸려서 1% 더 밀려요', sun: '2% 덜 밀려요', hotpack: '막판 10초에 7% 세게 밀어요', bag: '무거워서 3% 덜 밀려요',
   },
 };
 // 효과가 빠진 물건 찾기. games: 확인할 게임 id들. 처음부터 입는 옷('')은 없어도 돼요
