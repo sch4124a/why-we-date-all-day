@@ -1,7 +1,10 @@
-// 아홉 게임을 진짜 브라우저(크롬)로 열어 사람처럼 눌러 보는 검사예요: node dev/check-play.mjs [게임 id,…] [look|solo|duo|offline]
-//   look     창마다 ✕와 버튼이 휴대폰 화면 네 크기에서 스크롤 없이 다 보이고 눌리는지 (첫 화면은 카드 아홉 개까지)
+// 아홉 게임을 진짜 브라우저(크롬)로 열어 사람처럼 눌러 보는 검사예요: node dev/check-play.mjs [게임 id,…] [look|solo|duo|direct|stale|offline]
+//   look     창마다 ✕와 버튼이 휴대폰 화면 네 크기와 PC 화면에서 스크롤 없이 다 보이고 눌리는지 (첫 화면은 카드 아홉 개까지)
 //   solo     혼자 한 판을 끝까지: 시작되고, 움직이고, 결과가 나오고, 기록이 꼭 한 줄 남는지
-//   duo      두 휴대폰이 방에서 만나기: 한 명만 준비하면 시작하지 않고, 둘 다 누르면 시작하고, 두 화면의 승부가 같은지, 역할 바꾸기까지
+//   duo      두 휴대폰이 방에서 만나기: 한 명만 준비하면 시작하지 않고, 둘 다 누르면 시작하고, 두 화면의 승부가 같은지, 역할 바꾸기, 한 판 더,
+//            하던 중에 친구가 새로고침하면 컴퓨터가 이어받고 다시 만나지는지까지
+//   direct   duo와 같은데 두 휴대폰을 직접 이어서 (duo는 직접 연결이 안 되는 통신망처럼 중계 서버로만). 접속 코드를 같이 쓰니 게임을 고르지 않으면 하나만 봐요. 세 번째 사람이 못 들어오는 것도 여기서 봐요
+//   stale    휴대폰에 저장된 값이 깨졌거나 없어진 옷이 적혀 있어도 시작되는지
 //   offline  한 번 연 뒤 서버를 꺼도 모든 게임이 열리는지
 // 그동안 난 오류(콘솔, 못 찾은 파일, 조용히 삼킨 통신 오류)와 밖으로 나간 연결도 모두 실패로 쳐요. 실제 서버(Supabase)에는 닿지 않아요.
 // 새 게임은 hub.js의 GAMES에서 저절로 들어와요. 판을 빨리 끝내는 방법이 다르면 아래 END에, 시작 전에 할 일이 있으면 PREP에 한 줄 더해요.
@@ -16,11 +19,11 @@ import { fileURLToPath } from 'node:url';
 const free = (n) => new Promise((ok) => { const s = net.createServer().once('error', () => ok(false)).once('listening', () => s.close(() => ok(true))).listen(n); });
 let PORT = 8200; while (!(await free(PORT)) || !(await free(PORT + 1))) PORT += 2; // 개발 서버(8123)를 켜 둔 채로도, 여러 개를 같이 돌려도 돼요
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE = `http://localhost:${PORT}/`, RT = `?rt=http://localhost:${PORT + 1}&nop2p`;
-const TESTS = ['look', 'solo', 'duo', 'offline'], args = process.argv.slice(2);
+const TESTS = ['look', 'solo', 'duo', 'direct', 'stale', 'offline'], args = process.argv.slice(2);
 const ALL = [...fs.readFileSync(path.join(ROOT, 'js/hub.js'), 'utf8').split('export const GAMES')[1].split('\n];')[0].matchAll(/\bid: '(\w+)'/g)].map((m) => m[1]);
 const picked = (args.find((a) => !TESTS.includes(a)) || '').split(',').filter(Boolean), games = picked.length ? picked : ALL, tests = args.filter((a) => TESTS.includes(a)), on = (t) => !tests.length || tests.includes(t);
 if (!ALL.length || games.some((g) => !ALL.includes(g))) { console.error(`모르는 게임이에요: ${games}. 있는 게임: ${ALL}`); process.exit(2); }
-const SIZES = [[390, 844], [390, 664], [320, 454], [844, 340]];
+const SIZES = [[390, 844], [390, 664], [320, 454], [844, 340], [1280, 800]];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // 판을 빨리 끝내기. 이 휴대폰에서 부르는 글자라서 게임 안의 값(window.__t)만 써요. 시간이 있는 게임은 시간을 거의 다 쓰게 해요
@@ -42,7 +45,7 @@ class Chrome {
   async open() {
     const bin = chromePath(); if (!bin) throw new Error('크롬을 찾지 못했어요. CHROME=/경로/chrome 으로 알려 주세요');
     this.dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-play-'));
-    const flags = ['--headless=new', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost', '--proxy-server=direct://', '--remote-debugging-port=0', `--user-data-dir=${this.dir}`];
+    const flags = ['--headless=new', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--disable-features=WebRtcHideLocalIpsWithMdns', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost', '--proxy-server=direct://', '--remote-debugging-port=0', `--user-data-dir=${this.dir}`];
     if (process.getuid?.() === 0) flags.push('--no-sandbox'); // 컨테이너의 root에서만
     this.proc = spawn(bin, [...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
     const url = await new Promise((yes, no) => { let t = ''; const late = setTimeout(() => no(new Error('크롬이 20초 안에 켜지지 않았어요')), 20000), ok = (v) => { clearTimeout(late); yes(v); }; this.proc.stderr.on('data', (d) => { t += d; const m = /ws:\/\/\S+/.exec(t); if (m) ok(m[0]); }); this.proc.on('exit', () => no(new Error('크롬이 켜지지 않았어요\n' + t.slice(-600)))); });
@@ -57,7 +60,7 @@ class Chrome {
     const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true }), p = new Page(this, sessionId, browserContextId, name); this.pages.set(sessionId, p);
     for (const d of ['Page', 'Runtime', 'Network', 'Log', 'Debugger']) await p.cdp(`${d}.enable`);
     await p.cdp('Debugger.setPauseOnExceptions', { state: 'all' }); await p.cdp('Emulation.setFocusEmulationEnabled', { enabled: true }); await p.cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
-    await p.size(size); await p.go(url); return p;
+    await p.size(size); if (url) await p.go(url); return p;
   }
   close() { this.ws?.close(); this.proc?.kill(); setTimeout(() => { try { fs.rmSync(this.dir, { recursive: true, force: true, maxRetries: 5 }); } catch { /* 윈도우에서 아직 잡고 있으면 임시 폴더에 남겨 둬요 */ } }, 500); }
 }
@@ -136,22 +139,39 @@ const Test = {
     const why = one(id, await plays(p), false); if (why) p.oops(why);
     await p.click('#again'); await p.until('한 판 더', "return document.body.dataset.screen === 'play'");
   },
-  async duo(id, open) {
-    const a = await open('방장', home(id) + RT); await title(a, id); await a.click('#title [data-go=duo]'); await a.click('#duo-make'); await a.until('방 만들기', "return /^\\d{5}$/.test(document.querySelector('#room-code').textContent)");
-    const code = await a.run("return document.querySelector('#room-code').textContent"), b = await open('친구', `${home(id)}${RT}#${code}`), both = [a, b], start = '#lobby-start';
+  async duo(id, open, rt = RT, during) {
+    const a = await open('방장', home(id) + rt); await title(a, id); await a.click('#title [data-go=duo]'); await a.click('#duo-make'); await a.until('방 만들기', "return /^\\d{5}$/.test(document.querySelector('#room-code').textContent)");
+    const code = await a.run("return document.querySelector('#room-code').textContent"), b = await open('친구', `${home(id)}${rt}#${code}`), both = [a, b], start = '#lobby-start';
     for (const p of both) await p.until('둘이 만나기', `return document.body.dataset.screen === 'lobby' && !document.querySelector('${start}').hidden`, 15000);
     for (const p of both) await p.run(id === 'hit' ? hook('__t.R.party', 'relay', 'f n') : hook('__t.duo.room', 'send', 'f to')); // 게임이 적은 값이 보낸 사람 이름표에 덮이지 않는지
     await looks(a, '대기실'); for (const p of both) await PREP[id]?.(p, start); const chose = id === 'fart' && (await Promise.all(both.map((p) => p.run('return String(__t.foods[__t.duo.role])'))));
     await a.click(start); await wait(1500); if ((await a.screen()) !== 'lobby' || (await b.screen()) !== 'lobby') a.oops('한 명만 준비했는데 시작됐어요');
     await b.click(start); for (const p of both) await p.until('둘 다 준비하면 시작', "return document.body.dataset.screen === 'play'"); if (chose) for (const [i, p] of both.entries()) { const [me, foe] = await p.run('const { s, role } = __t.game; return [s[role], s[role === "puff" ? "dodge" : "puff"]].map((c) => String(c.foods))'); if (me !== chose[i] || foe !== chose[1 - i]) p.oops(`고른 음식이 달라졌어요: 나 ${chose[i]} → ${me}, 친구 ${chose[1 - i]} → ${foe}`); }
-    await wait(3800); await finish(id, both);
+    await wait(3800); if (rt !== RT) for (const p of both) if (!(await p.run('return __t.duo.room.p2p'))) p.oops('두 휴대폰이 직접 이어지지 않았어요');
+    await during?.(code); await finish(id, both);
     await wait(500); const logs = await Promise.all(both.map(plays)); logs.forEach((l, i) => { const why = one(id, l, true); if (why) both[i].oops(why); });
     if (logs.flat().filter((r) => r.won).length !== 1) a.oops(`두 휴대폰의 승부가 달라요: ${JSON.stringify(logs)}`);
-    if (id === 'hit') return; // 역할이 없는 게임
-    const role = (p) => p.run('return __t.duo.role'), was = await role(a); if (was === (await role(b))) a.oops('두 사람의 역할이 같아요');
-    await a.click('#res-swap'); await wait(700); const now = [await role(a), await role(b)]; if (now[0] === was || now[0] === now[1]) a.oops(`역할 바꾸기가 안 맞아요: ${was} → ${now}`);
-    for (const p of both) if (!(await p.run("const e = document.querySelector('#pn'); return !!e && !e.hidden"))) p.oops('바뀐 역할 카드가 안 떠요');
+    if (id !== 'hit') { // 역할이 없는 게임만 빼고
+      const role = (p) => p.run('return __t.duo.role'), was = await role(a); if (was === (await role(b))) a.oops('두 사람의 역할이 같아요');
+      await a.click('#res-swap'); await wait(700); const now = [await role(a), await role(b)]; if (now[0] === was || now[0] === now[1]) a.oops(`역할 바꾸기가 안 맞아요: ${was} → ${now}`);
+      for (const p of both) if (!(await p.run("const e = document.querySelector('#pn'); return !!e && !e.hidden"))) p.oops('바뀐 역할 카드가 안 떠요');
+    }
+    for (const p of both) await PREP[id]?.(p, '#again'); for (const p of both) await p.click('#again'); for (const p of both) await p.until('한 판 더', "return document.body.dataset.screen === 'play'", 12000);
+    await wait(3800); if (id === 'hit') await b.close(); else await b.cdp('Page.navigate', { url: 'about:blank' });
+    await finish(id, [a]); await wait(300); const n = (await plays(a)).length; if (n !== 2) a.oops(`친구가 나간 판까지 두 판인데 기록이 ${n}줄이에요`);
+    if (id === 'hit') return;
+    await b.go(`${home(id)}${rt}#${code}`); for (const p of both) await p.until('나갔던 친구를 다시 만나기', 'return !!__t.duo?.peer', 12000);
     await a.click('#res-home'); await b.until('친구가 나간 것 알기', 'return !__t.duo?.peer', 8000);
+  },
+  async direct(id, open) {
+    await Test.duo(id, open, RT.replace('&nop2p', ''), async (code) => { const c = await open('셋째', `${home(id)}${RT}#${code}`); await c.until('이미 두 명인 방이라고 알려 주기', "return __t.duo?.status === 'full'"); await c.close(); });
+  },
+  async stale(id, open) { // 저장된 값마다 엉뚱한 것이 들어 있던 휴대폰. 로그인(auth)은 supabase-js가 스스로 다루는 값이라 빼요
+    for (const junk of ['{"x', '"없는값"', '-7', '[]', '{"wear":"없는옷","props":["없는소품"],"role":"없는역할","who":"없는사람"}']) {
+      const p = await open('', ''); await p.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `const S = Storage.prototype, { getItem, setItem, removeItem } = S, mine = new Set(); S.getItem = function (k) { return mine.has(k) || !/^(cheekbite|playroom):(?!auth)/.test(k) ? getItem.call(this, k) : ${JSON.stringify(junk)}; }; S.setItem = function (k, v) { mine.add(k); setItem.call(this, k, v); }; S.removeItem = function (k) { mine.add(k); removeItem.call(this, k); };` });
+      await p.go(home(id)); await title(p, id); await p.click('#title [data-go=solo]'); await PREP[id]?.(p, '#solo-start'); await p.click('#solo-start');
+      await p.until(`저장값이 ${junk}일 때 시작`, "return document.body.dataset.screen === 'play'"); await wait(400); await p.close(); // 한꺼번에 열어 두면 메모리가 모자라요
+    }
   },
 };
 
@@ -167,7 +187,7 @@ async function attempt(kind, id, test) {
   if (L.length) { bad++; for (const p of pages) await p.shot().then((f) => console.log('    화면 그림: ' + f), () => {}); }
   for (const p of pages) await p.close();
 }
-const jobs = ['look', 'solo', 'duo'].filter(on).flatMap((t) => games.map((id) => () => attempt(t, id, Test[t])));
+const jobs = ['look', 'solo', 'duo', 'direct', 'stale'].filter(on).flatMap((t) => (t === 'direct' && !picked.length ? ['bite'] : games.filter((id) => t !== 'direct' || id !== 'hit')).map((id) => () => attempt(t, id, Test[t])));
 await Promise.all(Array.from({ length: Math.min(6, Math.ceil(os.availableParallelism() * 1.5)) }, async () => { while (jobs.length) await jobs.shift()(); }));
 if (on('offline')) await attempt('offline', 'all', async (_, open) => { // 맨 마지막: 서버를 끄니까요
   if (spawnSync(process.execPath, [path.join(ROOT, 'dev/release.mjs'), '--check']).status) throw new Error('저장 목록이 옛것이에요. node dev/release.mjs를 먼저 실행해 주세요');

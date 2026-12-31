@@ -29,7 +29,7 @@ let screen = 'hub';
 let game = null; // {s, mode:'solo'|'lead'|'guest', me, ai, net, mid, lastEv, remEv, sendT, paused, done}
 let duo = null; // {room, peer, role, who, map, kits(친구가 고른 차림), score:{me,you}}
 let solo = { role: store.get('role', 'crew'), who: '', level: store.get('level', 'normal'), map: Sim.safeMap(store.get('map', 'plane')) };
-if (!ROLE[solo.role]) solo.role = 'crew';
+if (!ROLE[solo.role]) solo.role = 'crew'; if (!['easy', 'normal', 'hard'].includes(solo.level)) solo.level = 'normal';
 solo.who = NAME[store.get('who', '')] ? store.get('who') : solo.role;
 const cast = () => duo || solo; // 지금 내가 맡은 { role, who }
 const whoOf = (role) => (role === cast().role ? cast().who : other(cast().who));

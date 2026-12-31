@@ -29,7 +29,7 @@ let screen = 'title', game = null, duo = null;
 // 내 선택. 다음에 와도 그대로 있어요
 const my = { role: store.get('role', 'girl'), map: store.get('map', 'room'), level: store.get('level', 'normal') };
 if (!NAME[my.role]) my.role = 'girl';
-if (!MAP[my.map]) my.map = 'room';
+if (!MAP[my.map]) my.map = 'room'; if (!['easy', 'normal', 'hard'].includes(my.level)) my.level = 'normal';
 const save = () => { for (const k in my) store.set(k, my[k]); };
 
 // ───────────── 화면 전환 ─────────────

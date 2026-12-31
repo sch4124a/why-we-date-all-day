@@ -233,8 +233,13 @@ Supabase 프로젝트는 다른 앱과 같이 쓰고 있어서, 게임은 `cheek
 
 ### 개발
 
+작업 규칙은 `CLAUDE.md`, 하는 중인 일과 알려진 문제는 `STATUS.md`에 있어요. Node 22와 크롬이 필요하고 따로 설치할 패키지는 없어요.
+
 ```
 node dev/serve.mjs     # http://localhost:8123, 가짜 Realtime 서버 포함
+node dev/check-rules.mjs            # 규칙 자동 검사: 판이 끝나는지, 옷과 소품이 다 효과를 내는지, 산 물건이 안 잠기는지
+node dev/check-play.mjs             # 크롬으로 모든 게임을 눌러 보는 자동 검사: 혼자, 둘이, 끊김, 화면 크기, 오프라인
+node dev/wear-balance.mjs 60 bite,swap  # 샵의 옷마다 승률 확인 (게임 id를 골라서)
 node dev/balance.mjs   # 컴퓨터끼리 붙여 난이도 균형 확인 (방구 피하기는 dev/fart-balance.mjs)
 node dev/where-balance.mjs 60 all   # '어디야?'의 난이도와 옷 균형 확인
 node dev/balance-lunch.mjs          # 점심 메뉴의 난이도 균형 확인 (man이나 crew를 붙이면 옷별로)
@@ -243,7 +248,7 @@ node dev/wake-balance.mjs 300      # '뙈지야!'의 난이도 균형 확인 (�
 node dev/hit-balance.mjs 200       # 옷 갈아입기의 난이도와 옷 균형 확인 (옷은 승률이 비슷해야 해요)
 node dev/bed-balance.mjs 600 hand  # 찌부 백룸의 벽 쪽과 바닥 쪽이 반반인지 확인 (손이 느린 사람부터 빠른 사람까지)
 node dev/peek-balance.mjs 400      # 봤어 안봤어를 손이 느린 사람부터 빠른 사람까지 흉내 내서 확인 (kit을 붙이면 옷과 소품마다)
-node dev/release.mjs   # 올리기 직전에 실행: 버전 갱신 (자세한 규칙은 CLAUDE.md)
+node dev/release.mjs   # 올리기 직전에 실행: 버전 갱신과 자동 검사 (자세한 규칙은 CLAUDE.md)
 ```
 
 `http://localhost:8123/?rt=http://localhost:8124`로 창 두 개를 열면 인터넷 없이 2명 접속을 시험할 수 있어요.

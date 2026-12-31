@@ -2,6 +2,7 @@
 //   판     컴퓨터끼리 붙여서, 어떤 옷과 소품을 들어도 판이 제때 끝나고 이상한 숫자(NaN)가 안 나오는지
 //   효과   샵의 옷과 소품이 하나하나 규칙에서 정말 효과를 내는지 (사용자 결정). 똑같은 판을 맨몸과 나란히 돌려서 끝까지 똑같으면 실패예요. 설명이 빠졌는지는 release가 봐요
 //   산 것   이미 공개한 것과 견줘서, 산 옷이 다시 잠기거나 통신에서 다른 옷으로 바뀌지 않는지
+//   비밀   옷 갈아입기의 숨긴 카드가 남의 휴대폰으로 나가지 않는지, 저장소에 비밀 키나 개인 메일 주소가 없는지
 //   연결   첫 화면의 모든 게임이 내 기록, 샵, 랭킹에 이어져 있는지
 // 승률이 반반인지는 균형 검사(dev/*balance*.mjs)가 봐요. 새 게임은 아래 PLAY에 한 줄 더해요. 빠지면 실패로 알려 줘요.
 import { execFileSync } from 'node:child_process';
@@ -46,7 +47,7 @@ async function rules(id, part) { // part: 'play'는 판, 역할 이름이면 그
     try { for (; g.s.phase !== 'over' && i < MOST; i++) { g.step(); if (i % EVERY === 0 && Number.isNaN(print(g.s))) { oops(`${note}: ${(i * DT).toFixed(1)}초에 이상한 숫자가 나왔어요`); break; } } } catch (e) { oops(`${note}: ${(i * DT).toFixed(1)}초에 멈췄어요. ${e.stack.split('\n').slice(0, 2).join(' ')}`); continue; }
     if (i >= MOST) oops(`${note}: 끝나지 않아요`); else if (g.s.phase === 'over' && !(P.roles.includes(g.s.winner) || (id === 'hit' && g.s.seats[g.s.winner]))) oops(`${note}: 이긴 사람이 없어요 (${g.s.winner})`);
   }
-  if (part === 'play') return 0;
+  if (part === 'play') { if (id === 'hit') secret(S, make); if (id === 'bite') leaks(); return 0; }
   // 2. 효과: 같은 씨앗의 맨몸 판과 나란히. 한 번이라도 달라지면 효과가 있는 거예요
   const bare = {}, SEEDS = 40;
   const base = (role, who, n) => (bare[[role, who, n]] ||= { g: make(n, kitsOf(role, who), 'normal'), L: [] }); // 필요한 만큼만 돌려 두고 다음 물건과 견줄 때 다시 써요
@@ -58,6 +59,17 @@ async function rules(id, part) { // part: 'play'는 판, 역할 이름이면 그
     for (const p of G.PROPS) { count++; if (!works(part, who, { props: [p.k] })) oops(`${id} ${part}: ${p.name}(${p.k})을 들어도 아무 효과가 없어요 (${who})`); }
   }
   return count;
+}
+
+// 옷 갈아입기: 다른 휴대폰으로 나가는 view()에 숨긴 카드, 남은 더미, 다음 운(rs)이 들어 있지 않은지. 처음 석 장 가운데 고른 한 장만 보여야 해요 (README의 규칙)
+function secret(S, make) {
+  for (let n = 1; n <= 6; n++) { const g = make(n, { a: { who: 'man' }, b: { who: 'crew' } }, 'normal'); for (let i = 0; g.s.phase !== 'over' && i < MOST; i++) { g.step(); if (i % 30) continue; const v = S.view(g.s, -1); if ('deck' in v || 'rs' in v) return oops('hit: 남은 카드 더미나 운이 다른 휴대폰으로 나가요'); if (!v.open) for (const x of v.seats) if (x.cards.slice(0, 3).filter((c) => c != null).length > (v.phase === 'open' ? 0 : 1)) return oops(`hit: 숨긴 카드가 다른 휴대폰으로 나가요 (${v.phase})`); } }
+}
+// 공개 저장소라서, 비밀 키나 개인 메일 주소가 적힌 파일이 있으면 막아요. 값은 화면에 찍지 않아요 (js/config.js의 sb_publishable_ 키는 공개해도 되는 키예요)
+function leaks() {
+  const SECRET = /sb_secret_\w{6}|eyJhbGciOi[\w-]{10}|gh[pousr]_\w{10}|github_pat_\w{6}|sk-[\w-]{20}|AKIA[0-9A-Z]{8}|-----BEGIN [A-Z ]*PRIVATE KEY|postgres(ql)?:\/\/\S+:\S+@|[\w.+-]+@(gmail|naver|daum|kakao|hanmail|nate)\.\w+/;
+  let L = []; try { L = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((f) => /\.(m?js|html|css|sql|ts|json|md|txt|webmanifest|ya?ml|env)$|\/?\.env/.test(f) && fs.existsSync(path.join(ROOT, f))); } catch { return console.log('  비밀 키   git이 없어서 건너뛰었어요'); }
+  for (const f of L) { const m = SECRET.exec(rd(f)); if (m) oops(`${f} ${rd(f).slice(0, m.index).split('\n').length}번째 줄에 비밀 키나 개인 메일 주소로 보이는 글자가 있어요. 공개 저장소라 올리면 안 돼요`); }
 }
 
 // 3. 산 것: 이미 공개한 버전(origin/main)과 바로 전 커밋 둘 다와 견줘요. 올린 뒤에는 앞의 것이 지금과 같아서요

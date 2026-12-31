@@ -32,7 +32,7 @@ let screen = 'title', game = null, duo = null;
 // 내 선택. 다음에 와도 그대로 있어요
 const my = { role: store.get('role', 'dodge'), who: store.get('who', 'man'), level: store.get('level', 'normal') };
 if (!ROLE[my.role]) my.role = 'dodge';
-if (!NAME[my.who]) my.who = 'man';
+if (!NAME[my.who]) my.who = 'man'; if (!['easy', 'normal', 'hard'].includes(my.level)) my.level = 'normal';
 // 역할마다 고른 음식. 처음에는 빈 접시라 직접 골라야 하고, 고른 것은 다음 판에도 그대로 남아요
 const foods = { puff: [], dodge: [] };
 // 차림: { wear: 옷 id, props: [소품 id] }. 고르고 사는 것은 모두 샵(js/shop.js)이 맡아요
