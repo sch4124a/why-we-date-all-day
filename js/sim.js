@@ -64,7 +64,7 @@ export function tramX(s) {
 // 이어지는 시간은 역할과 힘마다 달라요 (컴퓨터끼리 붙여 맞춘 값). 바꾸면 goods.js의 BITE도 같이 바꿔요
 export const WAKE = [45, 15];
 export const HOLD = {
-  man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7, duke: 7, comfy: 4, belly: 9, lady: 4, coat: 5, camo: 3 },
+  man: { dash: 5, fast: 4, tough: 6, fly: 2, hide: 2, ace: 7, duke: 7, comfy: 4, belly: 9, lady: 4, coat: 5, camo: 2 },
   crew: { dash: 9, fast: 9, tough: 9, fly: 5, hide: 5, ace: 14, duke: 11, comfy: 7, belly: 8, lady: 6, coat: 9, camo: 6 },
 };
 // 샵에서 가져온 소품의 힘 (goods.js의 PROPS). 옷보다 작게, 처음부터 끝까지
@@ -85,6 +85,12 @@ export const SKILL = {
   man: { speed: 140, dash: 0.26, dashSpeed: 350, cd: 2.6 },
   crew: { speed: 154, dash: 0.24, dashSpeed: 360, cd: 2.8 },
 };
+
+// 늘 반반에 가깝게 (사용자 결정: 모든 게임은 두 역할의 승률이 50:50). 깨무는 쪽이 시간에 비해 덜 깨물었으면 발이 빨라지고, 앞서면 느려져요
+// 한 판을 셋으로 나눠 볼 하나씩이 딱 맞는 빠르기예요. 숫자를 바꾸면 node dev/fair.mjs bite로 봐요
+const EVEN = { plane: 1.01, campus: 0.975, market: 1.01 }, PULL = 0.13; // EVEN: 의자를 끼고 도는 비행기에서 가장 못 잡아서 맵마다 조금 달라요
+export const behind = (s) => Math.max(-0.8, Math.min(1.5, (1 - s.time / s.round) * LIVES - (LIVES - s.lives)));
+export const paceOf = (s, who) => SKILL[who].speed * (who === 'man' ? EVEN[s.map] * (1 + PULL * behind(s)) : 1);
 
 const EARLY = ['ace', 'duke', 'comfy']; // 시작할 때도 힘이 나는 옷
 const newChar = (role, x, y, fx) => ({
@@ -193,7 +199,7 @@ export function stepChar(s, who, inp, dt) {
     c.vx = c.dx * K.dashSpeed; c.vy = c.dy * K.dashSpeed;
     if (c.dash === 0) { c.vx *= 0.3; c.vy *= 0.3; if (who === 'man' && !c.props.includes('clover')) c.tired = 0.3; } // 네잎클로버: 돌진해도 안 지쳐요
   } else {
-    const sp = K.speed * (inp.mul || 1) * perk(c, 'shoes') * perk(c, 'flats') * perk(c, 'pill') * (s.time <= WAKE[1] ? perk(c, 'hotpack') : 1) * (s.round - s.time < 15 ? perk(c, 'cleats') : 1) * (c.boost > 0 ? 1.35 : can(c, 'fast') ? (who === 'man' ? 1.2 : 1.25) : 1) * (c.tired > 0 ? 0.55 : 1);
+    const sp = paceOf(s, who) * (inp.mul || 1) * perk(c, 'shoes') * perk(c, 'flats') * perk(c, 'pill') * (s.time <= WAKE[1] ? perk(c, 'hotpack') : 1) * (s.round - s.time < 15 ? perk(c, 'cleats') : 1) * (c.boost > 0 ? 1.35 : can(c, 'fast') ? (who === 'man' ? 1.2 : 1.25) : 1) * (c.tired > 0 ? 0.55 : 1);
     // 눈길에서는 천천히 방향이 바뀌고, 볼록 배에 튕기면 뒤로 주르륵
     const k = 1 - Math.exp(-dt * (c.slip > 0 ? 0.8 : on === 'snow' ? 4 : 14));
     c.vx += (ix * sp - c.vx) * k;

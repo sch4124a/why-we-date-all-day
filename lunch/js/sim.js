@@ -2,13 +2,17 @@
 // 카드 36장(6x6: 중식 17장, 다른 음식 17장, 꽝 2장, 사용자 결정)을 잠깐 보고 뒤집어요. 번갈아 한 장씩 골라서 남자친구는 중식을, 여자친구는 중식이 아닌 음식을 찾아요.
 // 틀리면 하트가 하나 줄고, 세 번 틀리면 져요 (사용자 결정). 꽝을 고르면 바로 져요. 시간이 지나도 틀린 것으로 쳐요 (모를 때 버티기만 하면 안 지는 것을 막아요).
 // 자기 음식을 먼저 다 찾아도 이겨요. 여자친구가 먼저 시작해요. 그래야 둘 다 하나도 안 틀렸을 때 여자친구가 이기고 (동점이면 여자친구 승, 사용자 결정),
-// 대신 하트는 여자친구가 먼저 걸어서, 실력이 같은 둘이 하면 반반에 가까워요 (남자친구가 먼저 하면 여자친구가 60~75% 이겨요).
+// 대신 하트는 여자친구가 먼저 걸어서 1초쯤 먼저 외워요(first). 그러면 실력이 같은 둘이 하면 반반이에요 (남자친구가 먼저 하면 여자친구가 60~75% 이겨요).
 // 남자친구가 이기면 중식을, 여자친구가 이기면 가장 많이 찾은 종류를 먹으러 가요.
 // 할 일은 언제나 카드 한 장 누르기뿐이에요. 게임 안 아이템이나 다른 버튼을 더하지 않아요 (사용자 요청: 쉽고 귀엽게).
 import { check, POWER, side } from '../../js/goods.js';
 
 export const COLS = 6, SIZE = 36, EACH = 17, BOOMS = 2, HEARTS = 3; // EACH: 중식과 다른 음식이 똑같이 몇 장씩인지. // 누구나 세 번 틀리면 져요. 옷이나 소품으로 늘지 않아요 (사용자 결정)
 export const T = { intro: 3, look: 11, hide: 1.1, pick: 6, open: 1.4, boom: 2.4, end: 2.8, go: 3.6, over: 99 };
+
+// 먼저 고르는 여자친구는 하트도 먼저 잃기 쉬워서 1초 먼저 봐요. 그래야 실력이 같은 둘이 반반이에요 (사용자 결정: 모든 게임은 50:50).
+// 둘 다 오래 외우는 옷이면 다 외워 버려서 먼저 고르는 쪽이 유리해지니, 그만큼 줄여요. 바꾸면 node dev/fair.mjs lunch와 node dev/fair.mjs lunch kit을 같이 봐요
+const first = (s) => Math.max(-1, 1 - 0.5 * Math.min(more(s, 'man', 'look'), more(s, 'crew', 'look')));
 
 // 음식 종류. 몇 장씩 나오는지는 아래 deal이 정해요
 export const KIND = {
@@ -59,7 +63,7 @@ export function newGame(seed = (Math.random() * 1e9) | 0, gear = {}) {
     last: null, winner: null, how: '', kind: '', food: '', ev: [], evn: 0,
   };
   s.deck = deal(s);
-  for (const w of ['man', 'crew']) s.look[w] = T.look + more(s, w, 'look');
+  for (const w of ['man', 'crew']) s.look[w] = T.look + (w === 'crew' ? first(s) : 0) + more(s, w, 'look');
   return s;
 }
 export function emit(s, k, d = {}) { s.rev++; s.ev.push({ n: ++s.evn, k, ...d }); if (s.ev.length > 10) s.ev.shift(); }

@@ -1,33 +1,22 @@
-// 모든 게임에서 옷마다 얼마나 센지 컴퓨터끼리 붙여 봐요: node dev/wear-balance.mjs [판 수] [게임 id,…] [bare] [옷 이름,…]
+// 모든 게임에서 옷마다 얼마나 센지 서로 붙여 봐요: node dev/wear-balance.mjs [판 수] [게임 id,…] [bare] [옷 이름,…]
 // 상대는 예산을 채운 아무 차림. 내 차림은 그 옷에 남은 예산만큼 아무 소품 (bare를 붙이면 옷만).
 // 남색 제복과 하늘 유니폼(goods.js의 ACE)이 모든 게임에서 맨 위에 있어야 해요 (사용자 결정). hit만 반대로, 모두 50 가까이여야 해요 (옷이 승률에 영향을 주지 않게, 사용자 결정).
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import os from 'node:os';
 import * as G from '../js/goods.js';
+import { GAMES as People } from './people.mjs';
 
 const DT = 1 / 60, L = 'normal';
 const mul = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-async function biteGame(swap) {
-  const S = await import('../js/sim.js'), { AI } = await import('../js/ai.js');
-  return (man, girl, i) => {
-    const m = { who: 'man', ...man }, g = { who: 'crew', ...girl };
-    const s = S.newGame(1 + i * 7919, S.MAP_KEYS[i % 3], swap ? { man: g, crew: m } : { man: m, crew: g }), a = new AI('man', L), b = new AI('crew', L);
-    while (s.phase !== 'over') { S.stepChar(s, 'man', a.step(s, DT), DT); S.stepChar(s, 'crew', b.step(s, DT), DT); S.stepRules(s, DT); }
-    return (s.winner === 'man') !== swap;
-  };
+async function biteGame(swap) { // 볼깨물기와 어디야?는 컴퓨터가 역할마다 일부러 느려서(ai.js의 LEVELS) 사람 흉내끼리 붙여요
+  const g = await People.bite();
+  return (man, girl, i) => { const m = { who: 'man', ...man }, w = { who: 'crew', ...girl }; return (g.play(i, 1, 1, swap ? { man: w, crew: m } : { man: m, crew: w }, g.maps[i % 3]).win === 'man') !== swap; };
 }
 // 게임마다 한 판. man과 girl 차림을 받아 남자가 이겼는지 돌려줘요
 const GAMES = {
   // 볼깨물기는 역할마다 힘이 달라서 따로 봐요. bite는 뽀글이가 깨무는 판, swap은 승무원이 깨무는 판
   bite: () => biteGame(false), swap: () => biteGame(true),
-  async where() {
-    const S = await import('../where/js/sim.js'), { AI } = await import('../where/js/ai.js');
-    return (man, girl, i) => {
-      const s = S.newGame(1 + i * 7919, man, girl), a = new AI('man', L), b = new AI('girl', L);
-      for (let t = 0; s.phase !== 'over' && t < 200; t += DT) { b.step(s, DT); S.step(s, a.step(s, DT), DT); }
-      return s.winner === 'man';
-    };
-  },
+  async where() { const g = await People.where(); return (man, girl, i) => g.play(i, 1, 1, { man, girl }).win === 'man'; },
   async fart() { // 뀌는 쪽과 피하는 쪽을 번갈아 해요
     const S = await import('../fart/js/sim.js'), { AI } = await import('../fart/js/ai.js'), FK = Object.keys(S.FOODS);
     const perk = (who, k) => G.POWER.fart[who][k] || G.POWER.fart[who][''];

@@ -8,7 +8,7 @@ export const SPOTS = 4; // 지하철과 버스 안에서 숨을 곳
 export const RUG = 92; // 우산 자리의 앞뒤 반폭. 여기 있는 동안은 잔소리를 우산으로 막아요 (사용자 요청: 피할 곳을 더)
 const MID = (LANES - 1) / 2;
 export const COUNT_TIME = 3;
-export const SPEED = 205;
+export const SPEED = 201;
 export const HIDE_TIME = 4, REVEAL_TIME = 2.1, BOARD_TIME = 0.75, WAIT_TIME = 3.6;
 export const CAUGHT = 3; // 숨바꼭질에서 들키면 줄어드는 시간
 export const LATE = 12; // 막판에 힘이 나는 옷은 이만큼 남았을 때부터
@@ -38,6 +38,10 @@ export function progress(s) {
   const q = g.k === 'run' ? s.d / (g.len + (g.end === 'goal' ? 0 : 700)) : 1 - s.pt / (s.phase === 'hide' ? HIDE_TIME + REVEAL_TIME : REVEAL_TIME * 3);
   return a + (b - a) * Math.max(0, Math.min(1, q));
 }
+
+// 늘 반반에 가깝게 (사용자 결정: 모든 게임은 50:50): 약속에 늦을 것 같으면 발이 조금 빨라지고, 너무 일찍 갈 것 같으면 조금 느려져요. 숫자를 바꾸면 node dev/fair.mjs where로 봐요
+const ROAD = SEGS.map((_, i) => SEGS.slice(i).reduce((n, g) => n + (g.len || 0), 0)), PULL = 0.4;
+export const late = (s) => Math.max(0.6, Math.min(1.4, ((ROAD[s.seg] - Math.min(s.d, SEGS[s.seg].len || 0)) / ROAD[0]) * (s.limit / Math.max(4, s.time)))); // 1이면 딱 맞게 가는 중, 크면 늦었어요
 
 export const DOORS = [240, 500, 760, 1020]; // 승강장이 시작된 뒤 지하철 문까지의 거리
 const TRAIN_END = 1110;
@@ -143,7 +147,7 @@ export const laneOf = (e, off) => (e.drift ? e.lane + e.drift * smooth((250 - of
 // 차림: { wear: 옷 id, props: [소품 id] }
 const has = (c, p) => c.props.includes(p);
 export function newGame(seed = 1 + ((Math.random() * 1e9) | 0), gearM = null, gearG = null) {
-  const M = check('man', gearM), G = check('girl', gearG), limit = LIMIT + (has(M, 'watch') ? 1 : 0) - (has(G, 'watch') ? 1 : 0) + (has(M, 'pad') ? 1.5 : 0);
+  const M = check('man', gearM), G = check('girl', gearG), limit = LIMIT + (has(M, 'watch') ? 1 : 0) - (has(G, 'watch') ? 1 : 0) + (has(M, 'pad') ? 1 : 0);
   return {
     seed, phase: 'count', pt: COUNT_TIME, time: limit, limit, winner: null, seg: 0, d: 0, got: [],
     man: { lane: MID, y: MID, z: 0, vz: 0, spd: 0, stun: 0, reply: 0, boost: 0, inv: 0, cover: 0, wish: 0, luck: (has(M, 'bag') ? 2 : 0) + (has(M, 'flats') ? 1 : 0), guard: has(M, 'gloves') ? 1 : 0, wear: M.wear, props: M.props },
@@ -159,11 +163,11 @@ export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.e
 export const canJump = (s) => s.man.z <= 0 && s.man.stun <= 0 && s.phase === 'run';
 const J = { v: 250, g: 960 }, JB = { v: 345, g: 800 }; // 보통 폴짝, 높이뛰기
 export const grav = (m) => { const q = can(m, 'jump'); return { v: mix(J.v, JB.v, q), g: mix(J.g, JB.g, q) }; };
-export const waveCd = (g) => mix(10, 7.4, gcan(g, 'wave')) - (has(g, 'band') ? 1 : 0) - (has(g, 'gloves') ? 1.5 : 0);
+export const waveCd = (g) => mix(10, 6, gcan(g, 'wave')) - (has(g, 'band') ? 1 : 0) - (has(g, 'gloves') ? 2 : 0);
 const START = 12; // 축구화는 처음 12초에 힘이 나요
-const chargeRate = (s) => 1 / mix(2, 1.55, gcan(s.girl, 'charge')) * (has(s.girl, 'battery') ? 1.14 : 1) * (has(s.girl, 'pad') ? 1.12 : 1) * (has(s.girl, 'cleats') && s.limit - s.time < START ? 1.4 : 1) * (has(s.girl, 'pill') ? 0.95 : 1) * (s.time <= LATE ? (1 + 0.8 * gcan(s.girl, 'last')) * (has(s.girl, 'hotpack') ? 1.5 : 1) * (has(s.girl, 'tag') ? 1.3 : 1) : 1);
-const nagSpeed = (g) => mix(365, 440, gcan(g, 'zip')) * (has(g, 'shoes') ? 1.07 : 1) * (has(g, 'flats') ? 1.05 : 1);
-export const speedNow = (s) => { const m = s.man; return SPEED * (1 + 0.06 * can(m, 'fast')) * (s.time <= LATE ? (1 + 0.12 * can(m, 'late')) * (has(m, 'hotpack') ? 1.08 : 1) * (has(m, 'tag') ? 1.05 : 1) : 1) * (has(m, 'shoes') ? 1.02 : 1) * (has(m, 'cleats') && s.limit - s.time < START ? 1.08 : 1) * (has(m, 'pill') ? 0.99 : 1) * (m.boost > 0 ? 1.4 : 1) * (m.reply > 0 ? 0.3 : 1); };
+const chargeRate = (s) => 1 /  mix(2, 1.4, gcan(s.girl, 'charge')) * (has(s.girl, 'battery') ? 1.25 : 1) * (has(s.girl, 'pad') ? 1.25 : 1) * (has(s.girl, 'cleats') && s.limit - s.time < START ? 1.8 : 1) * (has(s.girl, 'pill') ? 0.95 : 1) * (s.time <= LATE ? (1 + 1.2 * gcan(s.girl, 'last')) * (has(s.girl, 'hotpack') ? 1.9 : 1) * (has(s.girl, 'tag') ? 1.5 : 1) : 1);
+const nagSpeed = (g) => mix(365, 475, gcan(g, 'zip')) * (has(g, 'shoes') ? 1.15 : 1) * (has(g, 'flats') ? 1.08 : 1);
+export const speedNow = (s) => { const m = s.man; return SPEED * (1 + PULL * (late(s) - 1)) * (1 + 0.02 * can(m, 'fast')) * (s.time <= LATE ? (1 + 0.08 * can(m, 'late')) * (has(m, 'hotpack') ? 1.06 : 1) * (has(m, 'tag') ? 1.04 : 1) : 1) * (has(m, 'shoes') ? 1.01 : 1) * (has(m, 'cleats') && s.limit - s.time < START ? 1.06 : 1) * (has(m, 'pill') ? 0.99 : 1) * (m.boost > 0 ? 1.4 : 1) * (m.reply > 0 ? 0.3 : 1); };
 
 function nextSeg(s) {
   s.seg++; s.d = 0; s.got = []; s.nags = [];
@@ -274,7 +278,7 @@ export function step(s, inp, dt) {
     s.got.push(e.id);
     if (m.luck > 0) { m.luck--; m.inv = 0.9; emit(s, 'block'); continue; } // 보부상 가방이 대신 부딪혀 줘요
     s.stat.bump++;
-    m.stun = K.stun * (1 - 0.5 * can(m, 'tough')) * (has(m, 'band') ? 0.9 : 1); m.inv = m.stun + 0.9; m.spd *= 0.2; m.reply = 0; m.boost = 0;
+    m.stun = K.stun * (1 - 0.25 * can(m, 'tough')) * (has(m, 'band') ? 0.93 : 1); m.inv = m.stun + 0.9; m.spd *= 0.2; m.reply = 0; m.boost = 0;
     emit(s, 'bump', { i: e.k, id: e.id });
   }
 
@@ -289,7 +293,7 @@ export function step(s, inp, dt) {
     q.done = 1;
     if (m.cover > 0) { s.stat.dodge++; emit(s, 'block'); continue; }
     if (m.guard > 0) { m.guard--; m.inv = 0.6; s.stat.dodge++; emit(s, 'block'); continue; } // 골키퍼 장갑으로 쳐내요
-    const long = (1 + 0.4 * gcan(g, 'long')) * (1 - 0.5 * can(m, 'shrug')) * (has(m, 'band') ? 0.92 : 1) * (has(g, 'sun') ? 1.1 : 1) * (has(g, 'pad') ? 1.08 : 1);
+    const long = (1 + 0.6 * gcan(g, 'long')) * (1 - 0.3 * can(m, 'shrug')) * (has(m, 'band') ? 0.93 : 1) * (has(g, 'sun') ? 1.2 : 1) * (has(g, 'pad') ? 1.15 : 1);
     s.stat.nag++; m.boost = 0;
     if (q.k === 'msg') { m.reply = 1.5 * long; m.inv = m.reply * 0.5; emit(s, 'nag'); }
     else { m.stun = 1.1 * long; m.inv = m.stun + 0.6; m.spd *= 0.2; emit(s, 'boom'); }

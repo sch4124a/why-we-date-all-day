@@ -48,7 +48,7 @@ export function newGame(seed, cfg = {}) {
   const s = { phase: 'count', pt: COUNT_TIME, say: 0, base: 0, round: 0, time: 0, winner: null, seed: seed | 0, man, girl, wake: (pw(girl, 'early') ? 10 : 0) + (prop(girl, 'band') ? 6 : 0) + (prop(girl, 'pad') ? 3 : 0), ev: [], evn: 0 };
   // 5분 1초부터 8분 59초까지. 딱 떨어지면 재미없으니 늘 어중간하게
   s.say = (5 + ((rnd(s) * 4) | 0)) * 60 + pickSec(s); s.base = s.say / FAST;
-  s.say += (prop(girl, 'watch') ? 15 : 0) - (prop(man, 'watch') ? 15 : 0) + (prop(girl, 'pad') ? 15 : 0) - (prop(man, 'pad') ? 15 : 0) + (prop(girl, 'bag') ? 20 : 0) - (prop(man, 'bag') ? 20 : 0) + (pw(girl, 'more') ? 40 : 0) - (pw(man, 'short') ? 45 : 0);
+  s.say += (prop(girl, 'watch') ? 15 : 0) - (prop(man, 'watch') ? 15 : 0) + (prop(girl, 'pad') ? 15 : 0) - (prop(man, 'pad') ? 15 : 0) + (prop(girl, 'bag') ? 20 : 0) - (prop(man, 'bag') ? 20 : 0) + (pw(girl, 'more') ? 40 : 0) - (pw(man, 'short') ? 35 : 0);
   s.round = s.time = Math.floor(s.say / FAST);
   return s;
 }
@@ -70,9 +70,9 @@ export const hhmm = (m) => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m %
 // ───────────── 차림이 바꾸는 숫자 ─────────────
 const early = (s) => s.round - s.time < 10; // 축구화는 처음 10초에 힘이 나요
 const quiltSp = (s) => QUILT.sp * (pw(s.man, 'fast') ? 1.2 : 1) * (prop(s.man, 'shoes') ? 1.07 : 1) * (prop(s.man, 'flats') ? 1.04 : 1) * (prop(s.man, 'cleats') && early(s) ? 1.15 : 1) * (prop(s.man, 'pill') ? 0.97 : 1) * (pw(s.girl, 'heavy') ? 0.88 : 1) * (prop(s.girl, 'sun') ? 0.96 : 1);
-// 늘 아슬아슬하게: 남은 시간에 비해 눈금이 덜 찼으면 간지럼이 2.4배까지 잘 통하고, 너무 빨리 차면 덜 통해요. 그래서 손이 느려도, 판이 길거나 짧아도 끝까지 해볼 만해요
-const chase = (s) => clamp(1 + ((1 - s.time / s.round) * FULL - s.wake) / 40, 0.4, 2.4);
-const rubK = (s) => RUB * (45 / s.base) * chase(s) * (pw(s.girl, 'tickle') ? 1.08 : 1) * (prop(s.girl, 'clover') ? 1.05 : 1) * (pw(s.man, 'thick') ? 0.93 : 1) * (prop(s.man, 'band') ? 0.95 : 1) * (prop(s.man, 'gloves') ? 0.95 : 1) * (prop(s.girl, 'gloves') ? 1.03 : 1) * (prop(s.girl, 'cleats') && early(s) ? 1.07 : 1) * (prop(s.girl, 'pill') ? 0.98 : 1) * (s.time <= LAST ? (prop(s.girl, 'hotpack') ? 1.07 : 1) * (prop(s.man, 'hotpack') ? 0.93 : 1) : 1); // 45 / s.base: 오래 막아야 하는 판은 모든 것이 조금 천천히
+// 늘 아슬아슬하게: 남은 시간에 비해 눈금이 덜 찼으면 간지럼이 3.4배까지 잘 통하고, 너무 빨리 차면 덜 통해요. 그래서 손이 느려도, 판이 길거나 짧아도 끝까지 해볼 만해요
+const chase = (s) => clamp(1 + ((1 - s.time / s.round) * FULL - s.wake) / 12, 0.4, 3.4);
+const rubK = (s) => RUB * (45 / s.base) * chase(s) * (pw(s.girl, 'tickle') ? 1.08 : 1) * (prop(s.girl, 'clover') ? 1.05 : 1) * (pw(s.man, 'thick') ? 0.94 : 1) * (prop(s.man, 'band') ? 0.95 : 1) * (prop(s.man, 'gloves') ? 0.95 : 1) * (prop(s.girl, 'gloves') ? 1.03 : 1) * (prop(s.girl, 'cleats') && early(s) ? 1.07 : 1) * (prop(s.girl, 'pill') ? 0.98 : 1) * (s.time <= LAST ? (prop(s.girl, 'hotpack') ? 1.07 : 1) * (prop(s.man, 'hotpack') ? 0.93 : 1) : 1); // 45 / s.base: 오래 막아야 하는 판은 모든 것이 조금 천천히
 const calmK = (s) => CALM * (45 / s.base) * (pw(s.man, 'deep') ? 1.3 : 1) * (prop(s.man, 'battery') ? 1.15 : 1) * (prop(s.man, 'tag') ? 1.08 : 1) * (prop(s.man, 'pad') ? 1.08 : 1) * (pw(s.girl, 'hold') ? 0.75 : 1) * (prop(s.girl, 'battery') ? 0.85 : 1) * (prop(s.girl, 'tag') ? 0.92 : 1);
 const heatT = (s) => HEAT * (pw(s.girl, 'quick') ? 0.75 : 1) * (prop(s.girl, 'shoes') ? 0.9 : 1) * (prop(s.girl, 'flats') ? 0.94 : 1) * (prop(s.girl, 'gloves') ? 0.95 : 1) * (prop(s.man, 'clover') ? 1.1 : 1) * (prop(s.man, 'sun') ? 1.08 : 1);
 

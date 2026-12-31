@@ -1,10 +1,11 @@
 // 혼자 놀 때 상대해 주는 컴퓨터. 남자친구도 여자친구도 할 수 있어요.
 import { track, offOf, laneOf, KINDS, doorOff, DOOR, LANES, SPOTS, canJump, girlAct, manSpot, SEGS, SPEED } from './sim.js';
 
+// wild: 노리지 않을 때 아무 줄에나 던지는 정도. 보통 사람이 순한맛은 75%, 보통맛은 50%, 매운맛은 30%쯤 이기게, 두 역할이 비슷하게 맞췄어요. 바꾸면 node dev/fair.mjs where solo로 봐요
 export const LEVELS = {
-  easy: { see: 180, slip: 0.4, think: 0.34, rate: 0.22, aim: 0.2, wave: 0.06, guess: 0.0 },
-  normal: { see: 215, slip: 0.25, think: 0.25, rate: 0.5, aim: 0.6, wave: 0.2, guess: 0.15 },
-  hard: { see: 270, slip: 0.11, think: 0.15, rate: 0.95, aim: 0.85, wave: 0.4, guess: 0.3 },
+  easy: { see: 180, slip: 0.4, think: 0.34, rate: 0.18, aim: 0, wild: 0.8, wave: 0.03, guess: 0 },
+  normal: { see: 201, slip: 0.32, think: 0.29, rate: 0.4, aim: 0.3, wild: 0.6, wave: 0.1, guess: 0.1 },
+  hard: { see: 242, slip: 0.19, think: 0.2, rate: 0.6, aim: 0.6, wild: 0.4, wave: 0.25, guess: 0.2 },
 };
 
 export class AI {
@@ -89,7 +90,7 @@ export class AI {
       const at = s.d + (430 / 365) * SPEED, full = Array(LANES).fill(0);
       for (const e of track(s.seed, s.seg)) if (e.rug && Math.abs(e.x - at) < 90) full[e.lane] += 2; else if (Math.abs(e.x - at) < 70) for (let i = 0; i < e.span; i++) full[Math.round(laneOf(e, 0)) + i] += KINDS[e.k].low ? 0.5 : 1;
       if (zone) l = 0; else { const lo = Math.min(...full), c = full.map((v, i) => i).filter((i) => full[i] === lo && Math.abs(i - m.lane) < 2); l = c.includes(m.lane) || !c.length ? m.lane : c[(this.rand() * c.length) | 0]; }
-    } else if (this.rand() < 0.4) l = (this.rand() * LANES) | 0;
+    } else if (this.rand() < L.wild) l = (this.rand() * LANES) | 0;
     girlAct(s, 'msg', l);
   }
 }

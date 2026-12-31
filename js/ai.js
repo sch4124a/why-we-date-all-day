@@ -91,10 +91,11 @@ function steer(me, D) {
   return { x: dx / d, y: dy / d, d };
 }
 
+// 보통 사람이 순한맛은 75%, 보통맛은 50%, 매운맛은 30%쯤 이기게, 두 역할이 비슷하게 맞췄어요. 바꾸면 node dev/fair.mjs bite solo로 봐요
 export const LEVELS = {
-  easy: { man: 0.8, crew: 0.8, react: 0.42, dash: 0.8, aim: 0.3, think: 0.34 },
-  normal: { man: 0.9, crew: 0.92, react: 0.24, dash: 1.8, aim: 0.55, think: 0.22 },
-  hard: { man: 1.0, crew: 1.0, react: 0.12, dash: 4, aim: 0.8, think: 0.14 },
+  easy: { man: 0.8, crew: 0.7, react: 0.42, dash: 0.8, aim: 0.3, think: 0.34 },
+  normal: { man: 0.8, crew: 0.82, react: 0.24, dash: 1.8, aim: 0.55, think: 0.22 },
+  hard: { man: 0.84, crew: 1, react: 0.12, dash: 4, aim: 0.8, think: 0.14 },
 };
 
 export class AI {

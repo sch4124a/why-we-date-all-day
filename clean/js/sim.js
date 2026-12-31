@@ -63,7 +63,7 @@ export function newGame(seed, map, cfg = {}) {
 export const count = (s) => (s.map === 'room' ? s.trash.length : s.pegs.reduce((n, p) => n + !!p, 0));
 // 끝까지 아슬아슬하게: 지고 있는 쪽의 손이 빨라지고, 앞선 쪽은 조금 느려져요 (사용자 요청: 공평하게). -1(한참 앞섬) ~ 1(한참 뒤짐)
 // 여자친구는 돌아다니며 치우느라 손이 느린 사람일수록 불리해서, 뒤지면 발도 조금 빨라지고 멀리서도 주워요
-const EVEN = { room: { mid: 0.5, by: 3.2, foot: 0.45 }, living: { mid: -0.5, by: 2.7, foot: 0.25 } }; // foot: 밀리는 여자친구 발이 빨라지는 만큼
+const EVEN = { room: { mid: 0.2, by: 2, foot: 0.65 }, living: { mid: -0.9, by: 2, foot: 0.35 } }; // foot: 밀리는 여자친구 발이 빨라지는 만큼. 숫자를 바꾸면 node dev/fair.mjs clean으로 봐요
 export const lag = (s, role) => clamp(((count(s) - s.goal + EVEN[s.map].mid) / EVEN[s.map].by) * (role === 'girl' ? 1 : -1), -1, 1);
 export const leader = (s) => (count(s) > s.goal ? 'man' : 'girl');
 
@@ -78,7 +78,7 @@ export function emit(s, k, d = {}) { s.ev.push({ n: ++s.evn, k, ...d }); if (s.e
 // ───────────── 차림이 바꾸는 숫자 ─────────────
 const stunK = (c) => (hasPower(c.perk, 'tough') ? 0.55 : hasPower(c.perk, 'calm') ? 0.7 : 1) * (prop(c, 'band') ? 0.8 : 1) * (prop(c, 'gloves') ? 0.88 : 1) * (prop(c, 'tag') ? 0.85 : 1);
 const cdK = (c) => (prop(c, 'battery') ? 0.88 : 1);
-const handK = (s, c) => (1 - lag(s, c.role) * (c.role === 'man' ? 0.45 : 0.5)) * (hasPower(c.perk, 'quick') ? 0.7 : 1) * (hasPower(c.perk, 'early') && s.time > ROUND - 10 ? 0.66 : 1) * (hasPower(c.perk, 'late') && s.time <= RUSH ? (c.role === 'man' ? 0.7 : 0.66) : 1) * (prop(c, 'hotpack') ? 0.9 : 1) * (prop(c, 'gloves') ? 0.93 : 1) * (prop(c, 'pad') ? 0.96 : 1);
+const handK = (s, c) => (1 - lag(s, c.role) * 0.55) * (hasPower(c.perk, 'quick') ? 0.7 : 1) * (hasPower(c.perk, 'early') && s.time > ROUND - 10 ? 0.66 : 1) * (hasPower(c.perk, 'late') && s.time <= RUSH ? (c.role === 'man' ? 0.7 : 0.66) : 1) * (prop(c, 'hotpack') ? 0.9 : 1) * (prop(c, 'gloves') ? 0.93 : 1) * (prop(c, 'pad') ? 0.96 : 1);
 export const skillCd = (s, role) => (role === 'girl' ? NAG.cd : SHAKE.cd) * cdK(s[role]);
 export const ammoMax = (c) => AMMO + (hasPower(c.perk, 'more') ? 1 : 0);
 export const cap = (s, role) => (role === 'girl' ? BAG[s.map] + (hasPower(s.girl.perk, 'more') ? 1 : 0) + (prop(s.girl, 'bag') ? 1 : 0) : LOAD + (hasPower(s.man.perk, 'more') ? 1 : 0));

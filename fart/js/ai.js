@@ -1,11 +1,12 @@
 // 혼자 놀 때 상대해 주는 컴퓨터
 import { W, BAND, YARD, FOODS, bodyY, bodyR, speedOf, canHold, canPuff, nextFood, fartV, stepFarts } from './sim.js';
 
+// 보통 사람이 순한맛은 75%, 보통맛은 50%, 매운맛은 30%쯤 이기게, 두 역할이 비슷하게 맞췄어요. 바꾸면 node dev/fair.mjs fart solo로 봐요
 export const LEVELS = {
   // react: 방구를 알아채는 시간, wobble: 헷갈림, hold: 흡!을 제때 쓰는 정도 / aim: 조준, gap: 뜸 들이기
-  easy: { mul: 0.82, react: 0.6, think: 0.4, wobble: 2.6, far: 0.5, hold: 0.15, aim: 0, off: 96, gap: 1.7, wait: [0.4, 0.7] },
-  normal: { mul: 0.89, react: 0.52, think: 0.33, wobble: 2, far: 0.66, hold: 0.3, aim: 0.35, off: 46, gap: 0.6, wait: [0.4, 0.9] },
-  hard: { mul: 0.94, react: 0.48, think: 0.29, wobble: 1.8, far: 0.74, hold: 0.42, aim: 0.35, off: 40, gap: 0.05, wait: [0.36, 0.5] },
+  easy: { mul: 0.6, react: 0.85, think: 0.5, wobble: 3.5, far: 0.5, hold: 0.1, aim: 0, off: 96, gap: 2.1, wait: [0.4, 0.7] },
+  normal: { mul: 0.89, react: 0.68, think: 0.42, wobble: 2.8, far: 0.66, hold: 0.3, aim: 0.35, off: 46, gap: 0.6, wait: [0.4, 0.9] },
+  hard: { mul: 0.94, react: 0.6, think: 0.36, wobble: 2.3, far: 0.74, hold: 0.42, aim: 0, off: 80, gap: 0, wait: [0.36, 0.4] },
 };
 const DIRS = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)])];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

@@ -18,7 +18,7 @@ export const GAS_TIME = 1.27; // 가스가 가득 차는 시간
 export const GAS_MIN = 0.36; // 이만큼은 차야 뀔 수 있어요
 export const COOL = 0.25; // 뀌고 나서 잠깐 쉬는 시간. 이동안은 가스가 차지 않아서 다다다 연달아 뀔 수 없어요 (사용자 요청: 쿨타임 아주 조금)
 export const HOLD = 0.95, HOLD_CD = 5; // 흡!
-const EASE = 0.18; // 피하는 쪽이 하트를 잃을 때마다 방구가 이만큼 느려져요. 손이 느린 사람도 끝까지 해볼 만하게 (사용자 의견: 피하는 쪽이 어려워요)
+const START = 0.8, PULL = 0.12, EASE = 0.22; // 피하는 쪽이 하트를 잃을 때마다 방구가 이만큼 느려져요. 손이 느린 사람도 끝까지 해볼 만하게 (사용자 의견: 피하는 쪽이 어려워요)
 const TOUCH = 0.76; // 방구 그림의 이만큼 안쪽에 닿아야 맞아요. 가장자리는 봐줘요
 const CHASE = 0.22; // 방구가 피하는 사람 쪽으로 살짝 쏠려요. 조준이 조금 빗나가도 재미있게 (사용자 의견: 뀌는 쪽이 너무 불리해요)
 
@@ -90,7 +90,9 @@ export function speedOf(s, role) {
 }
 export const bodyR = (c) => (has(c, 'salad') ? 10 : 14) * (hasPower(c.perk, 'size') ? 0.88 : 1) * (prop(c, 'sun') ? 0.95 : 1); // 맞는 크기
 export const bodyY = (c) => c.y - 28; // 맞는 자리는 발이 아니라 몸 가운데
-export const fartV = (s) => (1 - (LIVES - s.lives) * EASE) * (prop(s.puff, 'gloves') ? 1.06 : 1); // 지금 뀌면 나가는 빠르기
+// 지금 뀌면 나가는 빠르기. 늘 반반에 가깝게 (사용자 결정: 모든 게임은 50:50): 하트를 잃을 때마다 느려지고, 시간이 가도 못 맞히면 조금씩 빨라져요. 숫자를 바꾸면 node dev/fair.mjs fart로 봐요
+export const behind = (s) => clamp((1 - s.time / s.round) * LIVES - (LIVES - s.lives), -1, 1.5); // 뀌는 쪽이 뒤진 만큼 (하트 몇 개)
+export const fartV = (s) => (START - (LIVES - s.lives) * EASE + PULL * behind(s)) * (prop(s.puff, 'gloves') ? 1.06 : 1);
 export const nextFood = (c) => c.foods[c.shot % c.foods.length];
 export const canPuff = (c) => c.gas >= GAS_MIN;
 export const canHold = (c) => c.cd <= 0 && c.hold <= 0;
@@ -140,7 +142,7 @@ export function addShot(s, m) {
   if (s.shots.length > 5) s.shots.shift();
   s.puff.kick = 1; s.puff.gas = 0;
   const r = K.r * (0.82 + 0.42 * m.p) * (m.b ? 1.3 : 1) * (hasPower(s.puff.perk, 'size') ? 1.08 : 1) * (prop(s.puff, 'sun') ? 1.03 : 1), y = BAND.y + 14;
-  const mk = (i, o = {}) => s.farts.push({ id: m.n * 10 + i, k: m.k, x: m.x, y, x0: m.x, vx: m.dx, vy: K.v, v: clamp(+m.v || 1, 0.5, 1.06), r, age: 0, on: 0, out: 0, ty: m.ty, ...o });
+  const mk = (i, o = {}) => s.farts.push({ id: m.n * 10 + i, k: m.k, x: m.x, y, x0: m.x, vx: m.dx, vy: K.v, v: clamp(+m.v || 1, 0.4, 1.1), r, age: 0, on: 0, out: 0, ty: m.ty, ...o });
   if (m.k === 'beans') [-1, 0, 1].forEach((d, i) => mk(i, { vx: m.dx * 0.5 + d * 72, y: y - Math.abs(d) * 8 }));
   else if (m.k === 'milk') mk(0, { vx: (m.dx < 0 ? -1 : 1) * 270 });
   else mk(0);
