@@ -2,7 +2,7 @@
 //   look     창마다 ✕와 버튼이 휴대폰 화면 네 크기와 PC 화면에서 스크롤 없이 다 보이고 눌리는지 (첫 화면은 카드 아홉 개까지)
 //   solo     혼자 한 판을 끝까지: 시작되고, 움직이고, 결과가 나오고, 기록이 꼭 한 줄 남는지
 //   duo      두 휴대폰이 방에서 만나기: 한 명만 준비하면 시작하지 않고, 둘 다 누르면 시작하고, 두 화면의 승부가 같은지, 역할 바꾸기, 한 판 더,
-//            하던 중에 친구가 새로고침하면 컴퓨터가 이어받고 다시 만나지는지까지
+//            옷 갈아입기는 세 명이 같이, 하던 중에 친구가 새로고침하면 컴퓨터가 이어받고 다시 만나지는지까지
 //   direct   duo와 같은데 두 휴대폰을 직접 이어서 (duo는 직접 연결이 안 되는 통신망처럼 중계 서버로만). 접속 코드를 같이 쓰니 게임을 고르지 않으면 하나만 봐요. 세 번째 사람이 못 들어오는 것도 여기서 봐요
 //   stale    휴대폰에 저장된 값이 깨졌거나 없어진 옷이 적혀 있어도 시작되는지
 //   offline  한 번 연 뒤 서버를 꺼도 모든 게임이 열리는지
@@ -142,11 +142,13 @@ const Test = {
   async duo(id, open, rt = RT, during) {
     const a = await open('방장', home(id) + rt); await title(a, id); await a.click('#title [data-go=duo]'); await a.click('#duo-make'); await a.until('방 만들기', "return /^\\d{5}$/.test(document.querySelector('#room-code').textContent)");
     const code = await a.run("return document.querySelector('#room-code').textContent"), b = await open('친구', `${home(id)}${rt}#${code}`), both = [a, b], start = '#lobby-start';
+    if (id === 'hit') both.push(await open('셋째', `${home(id)}${rt}#${code}`)); // 여럿이 하는 게임은 세 명으로
     for (const p of both) await p.until('둘이 만나기', `return document.body.dataset.screen === 'lobby' && !document.querySelector('${start}').hidden`, 15000);
+    if (id === 'hit') for (const p of both) await p.until('셋이 서로 만나기', 'return __t.R.party.all.size === 2');
     for (const p of both) await p.run(id === 'hit' ? hook('__t.R.party', 'relay', 'f n') : hook('__t.duo.room', 'send', 'f to')); // 게임이 적은 값이 보낸 사람 이름표에 덮이지 않는지
     await looks(a, '대기실'); for (const p of both) await PREP[id]?.(p, start); const chose = id === 'fart' && (await Promise.all(both.map((p) => p.run('return String(__t.foods[__t.duo.role])'))));
-    await a.click(start); await wait(1500); if ((await a.screen()) !== 'lobby' || (await b.screen()) !== 'lobby') a.oops('한 명만 준비했는데 시작됐어요');
-    await b.click(start); for (const p of both) await p.until('둘 다 준비하면 시작', "return document.body.dataset.screen === 'play'"); if (chose) for (const [i, p] of both.entries()) { const [me, foe] = await p.run('const { s, role } = __t.game; return [s[role], s[role === "puff" ? "dodge" : "puff"]].map((c) => String(c.foods))'); if (me !== chose[i] || foe !== chose[1 - i]) p.oops(`고른 음식이 달라졌어요: 나 ${chose[i]} → ${me}, 친구 ${chose[1 - i]} → ${foe}`); }
+    for (const p of both.slice(0, -1)) await p.click(start); await wait(1500); for (const p of both) if ((await p.screen()) !== 'lobby') p.oops('한 명이 아직 준비하지 않았는데 시작됐어요');
+    await both.at(-1).click(start); for (const p of both) await p.until('둘 다 준비하면 시작', "return document.body.dataset.screen === 'play'"); if (chose) for (const [i, p] of both.entries()) { const [me, foe] = await p.run('const { s, role } = __t.game; return [s[role], s[role === "puff" ? "dodge" : "puff"]].map((c) => String(c.foods))'); if (me !== chose[i] || foe !== chose[1 - i]) p.oops(`고른 음식이 달라졌어요: 나 ${chose[i]} → ${me}, 친구 ${chose[1 - i]} → ${foe}`); }
     await wait(3800); if (rt !== RT) for (const p of both) if (!(await p.run('return __t.duo.room.p2p'))) p.oops('두 휴대폰이 직접 이어지지 않았어요');
     await during?.(code); await finish(id, both);
     await wait(500); const logs = await Promise.all(both.map(plays)); logs.forEach((l, i) => { const why = one(id, l, true); if (why) both[i].oops(why); });
@@ -158,7 +160,7 @@ const Test = {
     }
     for (const p of both) await PREP[id]?.(p, '#again'); for (const p of both) await p.click('#again'); for (const p of both) await p.until('한 판 더', "return document.body.dataset.screen === 'play'", 12000);
     await wait(3800); if (id === 'hit') await b.close(); else await b.cdp('Page.navigate', { url: 'about:blank' });
-    await finish(id, [a]); await wait(300); const n = (await plays(a)).length; if (n !== 2) a.oops(`친구가 나간 판까지 두 판인데 기록이 ${n}줄이에요`);
+    const stay = both.filter((p) => p !== b); await finish(id, stay); await wait(300); for (const p of stay) { const n = (await plays(p)).length; if (n !== 2) p.oops(`친구가 나간 판까지 두 판인데 기록이 ${n}줄이에요`); }
     if (id === 'hit') return;
     await b.go(`${home(id)}${rt}#${code}`); for (const p of both) await p.until('나갔던 친구를 다시 만나기', 'return !!__t.duo?.peer', 12000);
     await a.click('#res-home'); await b.until('친구가 나간 것 알기', 'return !__t.duo?.peer', 8000);
