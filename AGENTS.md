@@ -1,6 +1,6 @@
 # AI 도구에게
 
-이 저장소의 규칙은 모두 [CLAUDE.md](CLAUDE.md)에 있어요. Claude가 아니어도 똑같이 지켜요. 40KB가 넘어서 한 번에 잘릴 수 있으니 나눠서 끝까지 읽고, 그다음 [STATUS.md](STATUS.md)(하는 중인 일, 알려진 문제)를 읽어요. 규칙을 여기에 베끼지 말고 CLAUDE.md만 고쳐요.
+이 저장소의 규칙은 [CLAUDE.md](CLAUDE.md)에 있어요. Claude가 아니어도 똑같이 지켜요. 끝까지 읽고, 게임을 고칠 때는 그 게임 폴더의 `CLAUDE.md`(예: `peek/CLAUDE.md`), `js/`를 고치거나 새 게임을 만들 때는 [js/CLAUDE.md](js/CLAUDE.md)도 읽어요. 그다음 [STATUS.md](STATUS.md)(하는 중인 일, 알려진 문제)를 읽어요. 규칙을 여기에 베끼지 말고 그 CLAUDE.md들만 고쳐요.
 
 못 읽었을 때도 꼭 지킬 것:
 

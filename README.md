@@ -233,7 +233,7 @@ Supabase 프로젝트는 다른 앱과 같이 쓰고 있어서, 게임은 `cheek
 
 ### 개발
 
-작업 규칙은 `CLAUDE.md`, 하는 중인 일과 알려진 문제는 `STATUS.md`에 있어요. Node 22와 크롬이 필요하고 따로 설치할 패키지는 없어요.
+작업 규칙은 `CLAUDE.md`(게임마다의 결정은 그 게임 폴더, 같이 쓰는 코드는 `js/`의 `CLAUDE.md`), 하는 중인 일과 알려진 문제는 `STATUS.md`에 있어요. Node 22와 크롬이 필요하고 따로 설치할 패키지는 없어요.
 
 ```
 node dev/serve.mjs     # http://localhost:8123, 가짜 Realtime 서버 포함
