@@ -1,0 +1,2 @@
+# 윈도우에서도 줄바꿈을 그대로 둬요. 바뀌면 파일 확인표가 달라져서 release --check가 실패해요
+* text=auto eol=lf

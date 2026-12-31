@@ -130,13 +130,13 @@ function tick() {
   }
   if (G.done) { G.done += DT; if (G.done > 0.2 && screen === 'play') result(); }
 }
-// 주고받기. 방장은 남은 시간(f)을 계속, 전체(d)는 바뀌었거나 1초가 지났을 때 보내요
+// 주고받기. 방장은 남은 시간(tm)을 계속, 전체(d)는 바뀌었거나 1초가 지났을 때 보내요
 function net(G) {
   const { s } = G; G.sendT -= DT; G.fullT -= DT;
   if (G.sendT > 0 && !(G.mode === 'lead' && s.rev !== G.sentRev)) return;
   G.sendT = 1 / duo.room.hz;
   if (G.mode === 'guest') return duo.room.send({ t: 'i', m: G.mid, a: G.acts });
-  const m = { t: 's', m: G.mid, r: s.rev, a: G.seen, f: [s.pt, s.time] };
+  const m = { t: 's', m: G.mid, r: s.rev, a: G.seen, tm: [s.pt, s.time] };
   if (s.rev !== G.sentRev || G.fullT <= 0) { m.d = s; G.sentRev = s.rev; G.fullT = 1; }
   duo.room.send(m);
 }
@@ -303,9 +303,9 @@ function onMsg(m) {
   else if (m.t === 'i' && game.mode === 'lead') {
     for (const [n, k, v] of m.a || []) if (n > game.seen) { game.seen = n; S.act(game.s, other(game.me), k, v); }
   } else if (m.t === 's' && game.mode === 'guest') {
-    const s = game.s, f = m.f; game.acts = game.acts.filter(([n]) => n > m.a);
+    const s = game.s, tm = m.tm; game.acts = game.acts.filter(([n]) => n > m.a);
     if (m.d && okState(m.d) && m.d.rev >= (game.rev || 0)) { game.rev = m.d.rev; Object.assign(s, m.d); }
-    if (m.r === game.rev && f.every(Number.isFinite)) { s.pt = f[0]; s.time = f[1]; }
+    if (m.r === game.rev && tm.every(Number.isFinite)) { s.pt = tm[0]; s.time = tm[1]; }
   }
 }
 function syncLobby() {

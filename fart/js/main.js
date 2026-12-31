@@ -141,8 +141,8 @@ function startSolo() {
 const pair = pairUp({ duo: () => duo, screen: () => screen, busy: () => !!busy(), role: () => cast().role, other, name: (r) => (r === 'puff' ? '뀌는 쪽' : '피하는 쪽'), job: (r) => (r === 'puff' ? '참았다가 뿡!' : '코를 지켜요'),
   who: (r) => { const c = cast(); return NAME[r === c.role ? c.who : other(c.who)]; }, key: () => (duo.room.lead ? `${duo.role} ${duo.who}` : `${other(duo.role)} ${other(duo.who)}`),
   begin: () => leadStart(), tell: () => duo.room.send(seatMsg()), last: () => duo.last, screens: ['pick'], ask: '옷과 음식을 고르고 준비 완료!',
-  pack: () => { const m = mine(); return { f: m.foods, look: { wear: m.wear, props: m.props } }; },
-  got: (m) => { duo.theirs = { f: m.f, look: m.look }; if (screen === 'pick' && !pair.friend()) toast('친구는 준비 끝!'); },
+  pack: () => { const m = mine(); return { eat: m.foods, look: { wear: m.wear, props: m.props } }; }, // f는 net.js가 보낸 사람 이름표로 써서 못 써요
+  got: (m) => { duo.theirs = { eat: m.eat, look: m.look }; if (screen === 'pick' && !pair.friend()) toast('친구는 준비 끝!'); },
   draw: (cv, r, me, t) => { const { role, who } = cast(), w = r === role ? who : other(who); portrait(cv, r, pose(r, w, true, t, me || !duo ? {} : foeLook(w))); } });
 const foeLook = (who) => (pair.friend() ? Shop.check(who, duo.theirs.look) : { wear: '', props: [] }); // 친구 차림은 준비를 마쳐야 알아요
 
@@ -297,7 +297,7 @@ $('#lobby-refresh').onclick = refresh;
 $('#lobby-leave').onclick = goHome;
 const pack = (c) => [c.foods, { wear: c.wear, props: c.props }];
 function leadStart() { // 방장 휴대폰에서 시작해요
-  const foe = other(duo.role), cfg = { [duo.role]: mine(), [foe]: side(foe, other(duo.who), duo.theirs.f, duo.theirs.look) }, sd = 1 + ((Math.random() * 1e9) | 0);
+  const foe = other(duo.role), cfg = { [duo.role]: mine(), [foe]: side(foe, other(duo.who), duo.theirs.eat, duo.theirs.look) }, sd = 1 + ((Math.random() * 1e9) | 0);
   duo.last = { t: 'start', sd, role: duo.role, who: duo.who, p: pack(cfg.puff), d: pack(cfg.dodge) };
   duo.room.send(duo.last); start('duo', duo.role, cfg, sd);
 }

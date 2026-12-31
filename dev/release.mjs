@@ -3,8 +3,12 @@
 //   --rules, --rules=bite, --rules=where : 두 휴대폰이 주고받는 내용이 달라졌을 때 규칙 번호를 직접 올려요 (sim.js, net.js 변경은 자동).
 //   --same-rules : sim.js나 net.js를 고쳤지만 예전 버전과 같이 놀아도 괜찮을 때 번호를 그대로 둬요.
 //   --check : 고치지 않고, 실행을 빠뜨렸으면 실패로 끝나요.
+//   마지막에 자동 검사(TESTS)를 돌려요. 1분 남짓 걸리고, 하나라도 실패하면 실패로 끝나니 올리지 말고 고쳐요. 같은 내용으로 이미 통과했으면 건너뛰어요.
+//   --no-test : 검사 없이 버전만 바꿔요 (여러 번 고치는 중간에만). 올리기 직전에는 이것 없이 한 번 더 실행해요.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { cheapAce, gaps } from '../js/goods.js';
@@ -75,3 +79,13 @@ if (process.argv.includes('--check')) {
 }
 for (const [f, t] of Object.entries(out)) fs.writeFileSync(path.join(ROOT, f), t);
 console.log(same ? '바뀐 내용이 없어요' : `버전 ${old.v || '-'} → ${v}, 규칙 bite ${ver.rules}${games.map((id) => `, ${id} ${ver.games[id].rules}`).join('')}`);
+
+// 올려도 되는지 자동 검사. 새 검사를 만들면 여기에 한 줄 더해요
+const TESTS = ['dev/check-rules.mjs', 'dev/check-play.mjs'];
+const done = path.join(os.tmpdir(), `why-we-date-ok-${sha([...Object.keys(files), 'sw.js', ...TESTS].map((f) => sha(fs.readFileSync(path.join(ROOT, f)))).join())}`); // 이 내용으로 통과한 적이 있으면 이 파일이 있어요
+if (process.argv.includes('--no-test')) console.log('검사는 하지 않았어요. 올리기 전에 --no-test 없이 한 번 더 실행해 주세요');
+else if (fs.existsSync(done)) console.log('이미 검사를 통과한 내용이에요');
+else { // 서로 상관없는 검사라 같이 돌려요
+  const fail = (await Promise.all(TESTS.map((f) => new Promise((ok) => { spawn(process.execPath, [path.join(ROOT, f)], { stdio: 'inherit' }).on('exit', (code) => ok(code === 0 ? '' : f)); })))).filter(Boolean);
+  if (fail.length) { console.error(`\n✗ 아직 올리면 안 돼요: ${fail.join(', ')}`); process.exitCode = 1; } else { fs.writeFileSync(done, ''); console.log('\n✓ 올려도 돼요'); }
+}

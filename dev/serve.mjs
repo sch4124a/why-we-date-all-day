@@ -11,15 +11,17 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LAG = +process.env.LAG || 0; // 중계 지연(ms) 흉내
+const PORT = +process.env.PORT || 8123; // 가짜 Realtime 서버는 그다음 번호 (check-play.mjs가 빈 번호를 골라 줘요)
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 http.createServer((q, r) => {
-  let p = path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname));
-  if (p.endsWith('/')) p += 'index.html';
+  let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+  if (p.endsWith('/')) p += 'index.html'; // 윈도우에서는 path가 /를 \로 바꾸니 그 전에 봐요
+  p = path.normalize(p);
   fs.readFile(path.join(ROOT, p), (e, b) => {
     if (e) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'content-type': TYPE[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(b);
   });
-}).listen(8123, () => console.log('http://localhost:8123'));
+}).listen(PORT, () => console.log(`http://localhost:${PORT}`));
 
 // ── 아주 작은 Phoenix/Realtime 흉내 (외부 패키지 없이) ──
 const socks = new Set();
@@ -63,4 +65,4 @@ srv.on('upgrade', (q, s) => {
   });
   const bye = () => { socks.delete(me); };
   s.on('close', bye); s.on('error', bye);
-}).listen(8124);
+}).listen(PORT + 1);
