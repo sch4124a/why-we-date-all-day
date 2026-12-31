@@ -14,7 +14,9 @@ import { fileURLToPath } from 'node:url';
 import { cheapAce, gaps } from '../js/goods.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+// 윈도우에서 예전에 받은 폴더는 줄바꿈이 CRLF로 남아 있을 수 있어요. 올라가는 것은 늘 LF라서 LF로 바꿔 읽고, 고쳐 쓸 때 파일도 LF로 맞춰요
+const raw = (f) => fs.readFileSync(path.join(ROOT, f)), crlf = (f) => /\.(m?js|css|html|svg|json|webmanifest|txt|sql|md)$/.test(f) && raw(f).includes('\r\n');
+const read = (f) => (crlf(f) ? Buffer.from(raw(f).toString('utf8').replaceAll('\r\n', '\n')) : raw(f)), rd = (f) => read(f).toString('utf8');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
 const MARK = /<!-- build:start[\s\S]*?build:end -->/;
 
@@ -67,7 +69,7 @@ out['version.json'] = JSON.stringify(ver) + '\n';
 const SW = /\/\* build:start[\s\S]*?build:end \*\//;
 const vendor = [...new Set(all.flatMap((f) => [...rd(f).matchAll(/vendor\/[\w.-]+\.js/g)].map((m) => m[0])))]; // 지금 쓰는 것만
 const assets = [...pages.flatMap((p) => [p.dir + 'index.html', p.dir + 'style.css']), ...all, ...vendor, ...fs.readdirSync(path.join(ROOT, 'fonts')).filter((f) => f.endsWith('.woff2')).map((f) => 'fonts/' + f), 'img/icon-180.png', 'img/icon-192.png', 'manifest.webmanifest', 'privacy.html'].filter(has);
-const files = Object.fromEntries(assets.map((f) => [f, sha(out[f] ?? fs.readFileSync(path.join(ROOT, f)))]));
+const files = Object.fromEntries(assets.map((f) => [f, sha(out[f] ?? read(f))]));
 if (!SW.test(rd('sw.js'))) throw new Error('sw.js에 build:start ~ build:end 표시가 없어요');
 out['sw.js'] = rd('sw.js').replace(SW, () => `/* build:start (dev/release.mjs가 채워요. 손으로 고치지 마세요) */
 const V = '${v}', KEY = '${sha(JSON.stringify(files))}', FILES = ${JSON.stringify(files)};
@@ -78,11 +80,12 @@ if (process.argv.includes('--check')) {
   process.exit(same ? 0 : 1);
 }
 for (const [f, t] of Object.entries(out)) fs.writeFileSync(path.join(ROOT, f), t);
+for (const f of Object.keys(files)) if (crlf(f)) fs.writeFileSync(path.join(ROOT, f), read(f));
 console.log(same ? '바뀐 내용이 없어요' : `버전 ${old.v || '-'} → ${v}, 규칙 bite ${ver.rules}${games.map((id) => `, ${id} ${ver.games[id].rules}`).join('')}`);
 
 // 올려도 되는지 자동 검사. 새 검사를 만들면 여기에 한 줄 더해요
 const TESTS = ['dev/check-rules.mjs', 'dev/check-play.mjs'];
-const done = path.join(os.tmpdir(), `why-we-date-ok-${sha([...Object.keys(files), 'sw.js', ...TESTS].map((f) => sha(fs.readFileSync(path.join(ROOT, f)))).join())}`); // 이 내용으로 통과한 적이 있으면 이 파일이 있어요
+const done = path.join(os.tmpdir(), `why-we-date-ok-${sha([...Object.keys(files), 'sw.js', ...TESTS].map((f) => sha(raw(f))).join())}`); // 이 내용으로 통과한 적이 있으면 이 파일이 있어요
 if (process.argv.includes('--no-test')) console.log('검사는 하지 않았어요. 올리기 전에 --no-test 없이 한 번 더 실행해 주세요');
 else if (fs.existsSync(done)) console.log('이미 검사를 통과한 내용이에요');
 else { // 서로 상관없는 검사라 같이 돌려요
