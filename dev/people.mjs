@@ -73,9 +73,9 @@ export const GAMES = {
       return { win: s.winner, n: s.score[s.winner], t: s.time };
     } };
   },
-  async peek() { // 실제로 둘이 한 판(22~26초, 돌아보기 7~8번)과 비슷하게 길게 걷는 사람이에요. 다가가는 쪽이 불리하다던 둘째 판과 보는 쪽이 불리하다던 셋째 판의 가운데가 50%가 되게 맞췄어요 (사용자 의견 기준)
+  async peek() { // 쓰레기 던지기로 바꾼 판 (2027-01-01). see: 점을 찾아 콕 누르기까지, err: 게이지를 멈출 때 어긋나는 시간(초). 둘이 한 기록이 쌓이면 맞힌 비율(1번에 0.17쯤)과 견줘서 err부터 맞춰요. 다가가는 쪽은 쉬엄쉬엄 걸을 까닭이 없어서 거의 쭉 누르는 사람이에요
     const S = await import('../peek/js/sim.js'), { AI } = await import('../peek/js/ai.js');
-    const EYE = [{ wait: 2.2, ear: 0, trick: 0, stare: 0, mul: 1 }, { wait: 4, ear: 5, trick: 0.1, stare: 0.1, mul: 1 }, { wait: 3, ear: 3, trick: 0.5, stare: 0.4, mul: 1 }], WALK = [0.35, 0.335, 0.325].map((see) => ({ see, walk: 1.3, rest: 0.2, dash: 0, mul: 1 }));
+    const EYE = [{ see: 1.2, slip: 0.2, err: 0.08, calm: 0.6 }, { see: 0.95, slip: 0.15, err: 0.058, calm: 0.45 }, { see: 0.75, slip: 0.08, err: 0.042, calm: 0.35 }], WALK = [[0.42, 2, 0.3, 0.3], [0.35, 3, 0.25, 0.4], [0.3, 4, 0.2, 0.5]].map(([see, walk, rest, dash]) => ({ see, walk, rest, dash, mul: 1 }));
     return { name: '이상한거 봤어', roles: ['look', 'sneak'], say: ['몰래 보는 쪽', '다가가는 쪽'], play(i, a, b, kits) {
       const rand = mul(i * 131 + 7), s = S.newGame(1 + i * 7919, kits), L = new AI('look', EYE[a] || a, rand), W = new AI('sneak', WALK[b] || b, rand);
       while (s.phase !== 'over') { S.stepChar(s, 'sneak', W.step(s, DT), DT); S.stepChar(s, 'look', L.step(s, DT), DT); S.stepRules(s, DT); }

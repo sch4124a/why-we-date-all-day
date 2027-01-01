@@ -147,16 +147,16 @@ const fartTips = Object.fromEntries(['puff', 'dodge'].flatMap((role) => ['man', 
 // '이상한거 봤어 안봤어'도 역할마다 하는 일이 달라요: sneak은 다가가는 쪽, look은 몰래 보는 쪽. 숫자는 peek/js/sim.js에 있어요
 const PEEK = {
   sneak: {
-    'man-red': '걸음이 10% 빨라요', 'man-blue': '시간이 2초 늘어요', 'man-green': '15% 빨리 딱! 멈춰요', 'man-yellow': '두 걸음 앞에서 시작해요', 'man-purple': '발소리가 25% 작아져요', 'man-leaf': '화분인 척! 한 번은 안 들켜요',
-    'man-bear': '푹신한 발이라 조용하고, 딱 멈춰요', 'man-lion': '사냥꾼 발이라 빠르고, 조용해요', 'man-bunny': '깡충깡충 빠르고, 2초 더 있어요', 'man-bird': '빠르고, 조용하고, 두 걸음 앞에서', 'man-naebok': '맨발이라 빠르고, 딱 멈춰요', 'man-brown': '신사답게 빠르고, 딱 멈추고, 2초 더', 'man-army': '낮은 포복! 조용하고, 두 걸음 앞에서', 'man-duke': '망토에 숨어 한 번 안 들키고, 빨라요', 'man-sky': '한 번 안 들키고, 빠르고, 딱 멈추고, 2초 더',
-    'girl-dress': '두 걸음 앞에서 시작해요', 'girl-denim': '걸음이 10% 빨라요', 'girl-knit': '발소리가 25% 작아져요', 'girl-coat': '15% 빨리 딱! 멈춰요', 'girl-bear': '곰 발바닥이라 발소리가 작아요', 'girl-hanbok': '시간이 2초 늘어요', 'girl-ruby': '걸음이 빠르고, 2초 더 있어요', 'girl-bowler': '탐정처럼 딱 멈추고, 2초 더',
-    'girl-sky': '빠르고, 조용하고, 두 걸음 앞에서', 'girl-lady': '우아하게 빠르고, 딱 멈추고, 2초 더', 'girl-black': '어둠에 숨어 빠르고, 조용하고, 딱 멈춰요', 'girl-crop': '배달인 척 한 번 안 들키고, 빨라요', 'girl-navy': '한 번 안 들키고, 빠르고, 딱 멈추고, 2초 더',
+    'man-red': '걸음이 15% 빨라요', 'man-blue': '상대가 첫 쓰레기를 2초 늦게 주워요', 'man-green': '멈추면 초록 칸이 20% 좁아져요', 'man-yellow': '네 걸음 앞에서 시작해요', 'man-purple': '조용해서 가까이 가도 덜 들켜요', 'man-leaf': '화분인 척! 맞아도 한 번은 안 들켜요',
+    'man-bear': '푹신한 발이라 덜 들키고, 초록 칸이 좁아요', 'man-lion': '사냥꾼 발이라 빠르고, 덜 들켜요', 'man-bunny': '깡충깡충 빠르고, 첫 쓰레기를 늦게 해요', 'man-bird': '빠르고, 덜 들키고, 네 걸음 앞에서', 'man-naebok': '맨발이라 빠르고, 멈추면 초록 칸이 좁아요', 'man-brown': '빠르고, 초록 칸이 좁고, 첫 쓰레기를 늦게', 'man-army': '낮은 포복! 덜 들키고, 네 걸음 앞에서', 'man-duke': '망토에 숨어 한 번 안 들키고, 빨라요', 'man-sky': '한 번 안 들키고, 빠르고, 초록 칸이 좁아요',
+    'girl-dress': '네 걸음 앞에서 시작해요', 'girl-denim': '걸음이 15% 빨라요', 'girl-knit': '조용해서 가까이 가도 덜 들켜요', 'girl-coat': '멈추면 초록 칸이 20% 좁아져요', 'girl-bear': '곰 발바닥이라 가까이 가도 덜 들켜요', 'girl-hanbok': '상대가 첫 쓰레기를 2초 늦게 주워요', 'girl-ruby': '걸음이 빠르고, 첫 쓰레기를 늦게 해요', 'girl-bowler': '탐정처럼 초록 칸이 좁고, 첫 쓰레기를 늦게',
+    'girl-sky': '빠르고, 덜 들키고, 네 걸음 앞에서', 'girl-lady': '빠르고, 초록 칸이 좁고, 첫 쓰레기를 늦게', 'girl-black': '어둠에 숨어 빠르고, 덜 들키고, 초록 칸이 좁아요', 'girl-crop': '배달인 척 한 번 안 들키고, 빨라요', 'girl-navy': '한 번 안 들키고, 빠르고, 초록 칸이 좁아요',
   },
   look: {
-    'man-red': '6% 빨리 돌아봐요', 'man-blue': '영상이 2초 일찍 끝나요', 'man-green': '바닥이 미끌! 상대가 늦게 멈춰요', 'man-yellow': '상대가 두 걸음 더 와야 해요', 'man-purple': '발소리가 크고, 등골이 빨리 오싹해요', 'man-leaf': '가시 따끔! 한 번은 막아요',
-    'man-bear': '곰 귀라 잘 들리고, 바닥이 미끌', 'man-lion': '귀가 쫑긋! 잘 듣고, 빨리 돌아봐요', 'man-bunny': '빨리 돌아보고, 2초 일찍 끝나요', 'man-bird': '빨리 돌고, 잘 듣고, 두 걸음 더 멀리', 'man-naebok': '가벼워서 빨리 돌고, 바닥이 미끌', 'man-brown': '빨리 돌고, 바닥이 미끌, 2초 일찍 끝', 'man-army': '경계 근무! 잘 듣고, 두 걸음 더 멀리', 'man-duke': '위엄으로 한 번 막고, 빨리 돌아봐요', 'man-sky': '한 번 막고, 빨리 돌고, 미끌, 2초 일찍 끝',
-    'girl-dress': '상대가 두 걸음 더 와야 해요', 'girl-denim': '6% 빨리 돌아봐요', 'girl-knit': '발소리가 크고, 등골이 빨리 오싹해요', 'girl-coat': '빙판이 미끌! 상대가 늦게 멈춰요', 'girl-bear': '곰 귀라 잘 들리고, 빨리 오싹해요', 'girl-hanbok': '영상이 2초 일찍 끝나요', 'girl-ruby': '빨리 돌아보고, 2초 일찍 끝나요', 'girl-bowler': '바닥이 미끌하고, 2초 일찍 끝나요',
-    'girl-sky': '빨리 돌고, 잘 듣고, 두 걸음 더 멀리', 'girl-lady': '빨리 돌고, 바닥이 미끌, 2초 일찍 끝', 'girl-black': '빨리 돌고, 잘 듣고, 바닥이 미끌', 'girl-crop': '배로 통! 한 번 막고, 빨리 돌아봐요', 'girl-navy': '한 번 막고, 빨리 돌고, 미끌, 2초 일찍 끝',
+    'man-red': '쓰레기를 12% 빨리 주워요', 'man-blue': '첫 쓰레기를 2초 일찍 주워요', 'man-green': '손이 안 떨려서 게이지가 10% 느려요', 'man-yellow': '상대가 세 걸음 더 와야 해요', 'man-purple': '가까이 오면 초록 칸이 더 커져요', 'man-leaf': '가시 따끔! 한 번은 튕겨 내요',
+    'man-bear': '곰 귀라 가까우면 잘 맞고, 게이지가 느려요', 'man-lion': '귀가 쫑긋! 가까우면 잘 맞고, 빨리 주워요', 'man-bunny': '빨리 줍고, 첫 쓰레기도 일찍 주워요', 'man-bird': '빨리 줍고, 가까우면 잘 맞고, 세 걸음 더 멀리', 'man-naebok': '가벼워서 빨리 줍고, 게이지가 느려요', 'man-brown': '빨리 줍고, 게이지가 느리고, 처음도 일찍', 'man-army': '경계 근무! 가까우면 잘 맞고, 세 걸음 더 멀리', 'man-duke': '위엄으로 한 번 튕겨 내고, 빨리 주워요', 'man-sky': '한 번 튕겨 내고, 빨리 줍고, 게이지가 느려요',
+    'girl-dress': '상대가 세 걸음 더 와야 해요', 'girl-denim': '쓰레기를 12% 빨리 주워요', 'girl-knit': '가까이 오면 초록 칸이 더 커져요', 'girl-coat': '손이 안 떨려서 게이지가 10% 느려요', 'girl-bear': '곰 귀라 가까이 오면 초록 칸이 더 커져요', 'girl-hanbok': '첫 쓰레기를 2초 일찍 주워요', 'girl-ruby': '빨리 줍고, 첫 쓰레기도 일찍 주워요', 'girl-bowler': '게이지가 느리고, 첫 쓰레기를 일찍 주워요',
+    'girl-sky': '빨리 줍고, 가까우면 잘 맞고, 세 걸음 더 멀리', 'girl-lady': '빨리 줍고, 게이지가 느리고, 처음도 일찍', 'girl-black': '빨리 줍고, 가까우면 잘 맞고, 게이지가 느려요', 'girl-crop': '배로 통! 한 번 튕겨 내고, 빨리 주워요', 'girl-navy': '한 번 튕겨 내고, 빨리 줍고, 게이지가 느려요',
   },
 };
 const peekTips = Object.fromEntries(Object.entries(PEEK).flatMap(([role, o]) => Object.entries(o).map(([id, text]) => [`${role}:${id}`, text])));
@@ -252,12 +252,12 @@ export const TIPS = {
     note: '',
     roles: ['look', 'sneak'],
     ...peekTips,
-    'sneak:shoes': '걸음이 6% 빨라요', 'look:shoes': '3% 빨리 돌아봐요', 'sneak:battery': '상대 휙!이 10% 늦게 차요', 'look:battery': '휙!이 10% 빨리 차요', 'sneak:clover': '한 걸음 앞에서 시작해요', 'look:clover': '상대가 한 걸음 더 와야 해요',
-    'sneak:band': '8% 빨리 딱! 멈춰요', 'look:band': '상대가 6% 늦게 멈춰요', 'sneak:watch': '시간이 2초 늘어요', 'look:watch': '영상이 2초 일찍 끝나요', 'sneak:pill': '졸려서 걸음이 3% 느려요', 'look:pill': '졸려서 휙!이 4% 늦게 차요',
-    'sneak:sun': '눈부셔서 상대가 3% 늦게 돌아요', 'look:sun': '휙!이 7% 빨리 차요', 'sneak:hotpack': '남은 12초부터 15% 빨라요', 'look:hotpack': '남은 12초부터 휙!이 20% 빨리 차요', 'sneak:bag': '덧신을 신어서 발소리가 25% 작아요', 'look:bag': '짐을 늘어놔서 두 걸음 더 와야 해요',
-    'sneak:cleats': '처음 8초에 15% 빨라요', 'look:cleats': '처음 8초에 휙!이 20% 빨리 차요', 'sneak:gloves': '10% 빨리 딱! 멈춰요', 'look:gloves': '상대가 8% 늦게 멈춰요',
-    'sneak:flats': '발소리가 20% 작아요', 'look:flats': '휙!이 5% 빨리 차요', 'sneak:pad': '시간이 2.5초 늘어요', 'look:pad': '영상이 2.5초 일찍 끝나요',
-    'sneak:tag': '7% 빨리 딱! 멈춰요', 'look:tag': '상대가 5% 늦게 멈춰요',
+    'sneak:shoes': '걸음이 10% 빨라요', 'look:shoes': '쓰레기를 8% 빨리 주워요', 'sneak:battery': '상대가 쓰레기를 10% 늦게 주워요', 'look:battery': '쓰레기를 10% 빨리 주워요', 'sneak:clover': '세 걸음 앞에서 시작해요', 'look:clover': '상대가 두 걸음 더 와야 해요',
+    'sneak:band': '멈추면 초록 칸이 10% 좁아져요', 'look:band': '초록 칸이 12% 넓어요', 'sneak:watch': '상대가 첫 쓰레기를 2초 늦게 주워요', 'look:watch': '첫 쓰레기를 2초 일찍 주워요', 'sneak:pill': '졸려서 걸음이 5% 느려요', 'look:pill': '졸려서 쓰레기를 4% 늦게 주워요',
+    'sneak:sun': '눈부셔서 상대 게이지가 4% 빨라요', 'look:sun': '가까이 오면 초록 칸이 조금 더 커져요', 'sneak:hotpack': '남은 18초부터 20% 빨라요', 'look:hotpack': '남은 18초부터 쓰레기를 20% 빨리', 'sneak:bag': '덧신을 신어서 가까이 가도 덜 들켜요', 'look:bag': '짐을 늘어놔서 세 걸음 더 와야 해요',
+    'sneak:cleats': '처음 8초에 20% 빨라요', 'look:cleats': '처음 8초에 쓰레기를 15% 빨리', 'sneak:gloves': '멈추면 초록 칸이 14% 좁아져요', 'look:gloves': '초록 칸이 16% 넓어요',
+    'sneak:flats': '조용해서 가까이 가도 조금 덜 들켜요', 'look:flats': '게이지가 7% 느려요', 'sneak:pad': '상대가 첫 쓰레기를 2.5초 늦게 주워요', 'look:pad': '첫 쓰레기를 2.5초 일찍 주워요',
+    'sneak:tag': '멈추면 초록 칸이 8% 좁아져요', 'look:tag': '초록 칸이 10% 넓어요',
   },
 };
 // 효과가 빠진 물건 찾기. games: 확인할 게임 id들. 처음부터 입는 옷('')은 없어도 돼요

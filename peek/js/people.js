@@ -101,9 +101,16 @@ export function actProp(g, act, t) {
   if (prop === 'torch') { const [x, y] = hand(1, p.ra); g.save(); g.translate(x, y); g.beginPath(); g.moveTo(-5, -4); g.lineTo(5, -4); g.lineTo(2.4, 9); g.lineTo(-2.4, 9); g.closePath(); fs(g, '#c98f77', C.line, 1.9); const k = 1 + Math.sin(t * 14) * 0.08; g.scale(k, k); ell(g, 0, -11, 5, 7.6); fs(g, '#ffb347', C.line, 1.9); ell(g, 0, -9, 2.3, 3.8); fs(g, '#fff2b0', null); g.restore(); }
 }
 
+// 구긴 종이 쓰레기
+export function trash(g, x, y, r, a = 0) {
+  g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); for (let i = 0; i < 9; i++) { const q = (i / 9) * TAU, d = r * [1, 0.84, 1.02, 0.88, 1.04, 0.86, 1, 0.9, 1.03][i]; g[i ? 'lineTo' : 'moveTo'](Math.cos(q) * d, Math.sin(q) * d); } g.closePath(); g.lineJoin = 'round'; fs(g, '#fffdf4', C.line, Math.max(1.6, r * 0.2));
+  line(g, [-r * 0.6, -r * 0.2, -r * 0.1, r * 0.1, r * 0.1, -r * 0.5], r * 0.13, '#b9ab9c'); line(g, [r * 0.55, r * 0.05, r * 0.1, r * 0.3, -r * 0.2, r * 0.65], r * 0.13, '#b9ab9c'); g.restore();
+}
+export const GRIP = [31, -79]; // 쓰레기를 든 손의 자리 (의자가 원점)
+
 // ───────────── 의자에 앉은 사람 (몰래 보는 쪽). 의자 바퀴 밑이 원점 ─────────────
 // a: 얼마나 돌았는지 0(화면을 봐요) ~ 1(완전히 뒤를 봐요)
-// p: { t, wear, props, nod(고개 숙임), type(타자), hold(머리 감싸기), jolt(움찔), eye, mo, fx, fy, blink, puff, sweat }
+// p: { t, wear, props, nod(고개 숙임), type(타자), hold(머리 감싸기), up(쓰레기를 든 팔을 얼마나 들었는지 0~1), ball(손에 쓰레기가 있는지), jolt(움찔), eye, mo, fx, fy, blink, puff, sweat }
 export function sitter(g, who, a, p) {
   const man = who === 'man', suit = suitOf(who, p.wear), sleeve = suit?.sleeve || (man ? C.cream : C.red), hand = handOf(p.props, suit?.hand || C.skin), t = p.t, turn = Math.cos(a * Math.PI), front = turn < 0, sq = 0.66 + 0.34 * Math.abs(turn), side = 1 - Math.abs(turn);
   // 의자 다리와 바퀴
@@ -118,11 +125,12 @@ export function sitter(g, who, a, p) {
     g.save(); g.scale(sq, 1);
     for (const s of [-1, 1]) { const col = suit?.leg || (man ? '#4b5a7a' : '#f6cdb6'), k = Math.sin(t * 2 + s) * 0.6; line(g, [s * 7, -40, s * 9, -30, s * 9 + k, -20], 11); line(g, [s * 7, -40, s * 9, -30, s * 9 + k, -20], 7, col); ell(g, s * 10 + k, -17, 6.6, 4.8); fs(g, SOLE[shod(p.props)] || suit?.shoe || (man ? C.white : C.red), C.line, 2); }
     g.save(); g.translate(0, -30); if (suit) suit.body(g, t, 0); else (man ? varsity : redJacket)(g); onBody(g, p.props); g.restore();
-    if (!p.hold) for (const s of [-1, 1]) arm(g, s * (man ? 13 : 11.5), -60, s * -0.16, 12, sleeve, hand, p.props?.includes('watch') && s < 0, suit?.short);
+    if (!p.hold) for (const s of p.up == null ? [-1, 1] : [-1]) arm(g, s * (man ? 13 : 11.5), -60, s * -0.16, 12, sleeve, hand, p.props?.includes('watch') && s < 0, suit?.short);
     g.restore();
     if (p.hold) elbows(g, H + 5 + bob, sleeve, suit?.short, t);
     g.save(); g.translate(side * 6, H + 5 + bob + (p.nod || 0) * 5); g.scale(0.8 + 0.2 * sq, 1); g.rotate((p.tilt || 0)); face(g, who, 24, { ...p, fx: (p.fx || 0) * (1 - side) + side }); if (p.sweat) sweat(g, t); g.restore();
     if (p.hold) hands(g, H + 5 + bob, hand, t);
+    if (p.up != null) { arm(g, (man ? 13 : 11.5) * sq, -60, -0.5 - p.up * 1.75, 19, sleeve, hand, false, suit?.short); if (p.ball) trash(g, GRIP[0] * (0.5 + 0.5 * sq), GRIP[1] + Math.sin(t * 9) * 0.8, 9, t * 0.6); } // 던질 준비
   } else { // 뒷모습: 몸, 등받이, 뒤통수 순서
     for (const s of [-1, 1]) { const q = p.type ? Math.sin(t * 26 + s * 1.6) * 1.8 : 0; if (!p.hold) { line(g, [s * 13 * sq, -58, s * 21 * sq, -52 + q, s * 16 * sq, -66 + q], 11); line(g, [s * 13 * sq, -58, s * 21 * sq, -52 + q, s * 16 * sq, -66 + q], 7.4, suit?.short ? C.skin : sleeve); if (suit?.short) line(g, [s * 13 * sq, -58, s * 19 * sq, -53.5 + q], 7.4, sleeve); } }
     g.beginPath(); g.moveTo(-12 * sq, -67); g.quadraticCurveTo(-18 * sq, -52, -15 * sq, -40); g.lineTo(15 * sq, -40); g.quadraticCurveTo(18 * sq, -52, 12 * sq, -67); g.closePath(); fs(g, suit?.back || sleeve, C.line, 2.4);

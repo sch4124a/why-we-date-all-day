@@ -110,7 +110,7 @@ export const GAMES = [
     },
   },
   {
-    id: 'peek', name: '이상한거 봤어 안봤어', sub: '뒤돌아보면 얼음! 살금살금', href: 'peek/', ready: true,
+    id: 'peek', name: '이상한거 봤어 안봤어', sub: '작은 점을 콕! 쓰레기를 휙', href: 'peek/', ready: true,
     pic(g, t) { // 눈치 보는 뽀글이와 19 화면. 살색은 뜻 없는 네모 무늬예요
       const u = t % 3.2 > 1.7, line = (w) => { g.strokeStyle = C.line; g.lineWidth = w; g.stroke(); }, skin = ['#f6c7a8', '#eeb08f', '#ffd9c2', '#e79f7f', '#f9b9a6', '#ffe6d6'];
       rr(g, 38, 8, 60, 44, 8); g.fillStyle = '#3d3f5c'; g.fill(); line(2.2);

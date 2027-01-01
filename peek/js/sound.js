@@ -45,7 +45,12 @@ function sched() {
 
 export const step = (v) => { if (on()) { hiss(420 + Math.random() * 160, 240, 0.07, 0.12 + v * 0.42, 0, 1.4); if (v > 0.75 && Math.random() < 0.3) tone(230, 330, 0.12, 0.05 + v * 0.05, 0.02, 'sawtooth'); } };
 export const alert = () => { if (on()) { tone(1320, 1760, 0.09, 0.34, 0, 'square'); hiss(700, 3600, 0.22, 0.4, 0.02, 0.8); } };
-export const spin = () => { if (on()) hiss(600, 3200, 0.26, 0.42, 0, 0.8); };
+export const grab = () => { if (on()) { for (const k of [0, 0.05, 0.11, 0.16]) hiss(2400 + Math.random() * 2200, 1500, 0.05, 0.42, k, 1.6); hiss(600, 3000, 0.22, 0.3, 0.05, 0.8); } }; // 바스락, 휙
+export const toss = () => { if (on()) { hiss(500, 2600, 0.3, 0.5, 0, 0.9); tone(330, 760, 0.3, 0.1, 0, 'sine'); } };
+export const thud = () => { if (on()) { hiss(900, 400, 0.08, 0.5); tone(190, 90, 0.1, 0.3); } };
+export const bonk = () => { if (on()) { hiss(1700, 600, 0.09, 0.8); tone(760, 300, 0.13, 0.5); tone(1568, 2093, 0.25, 0.16, 0.05, 'sine'); } };
+let rolling = null;
+export function roll(play) { if (play === !!rolling) return; clearInterval(rolling); rolling = null; if (play) rolling = setInterval(() => { if (on()) tone(150, 120, 0.05, 0.13, 0, 'triangle'); }, 62); } // 두구두구. 게이지가 움직이는 동안
 export const heartbeat = (v) => { if (on()) { tone(95, 55, 0.12, 0.3 + v * 0.4, 0, 'sine'); tone(80, 48, 0.14, 0.2 + v * 0.3, 0.14, 'sine'); } };
 export const stiff = () => { if (on()) { tone(240, 180, 0.08, 0.2, 0, 'square'); } };
 export const itch = () => { if (on()) { tone(700, 520, 0.07, 0.16); tone(640, 480, 0.07, 0.14, 0.1); } };
